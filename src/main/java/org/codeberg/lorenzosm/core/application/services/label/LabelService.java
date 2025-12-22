@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.application.services.label;
+
+import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
+import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
+import org.codeberg.lorenzosm.core.application.dto.label.out.LabelDto;
+import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
+import org.codeberg.lorenzosm.core.domain.model.label.Label;
+
+public interface LabelService {
+
+  @Nonnull
+  LabelDto getLabel(@Nonnull GetLabelQuery query);
+
+  @Nonnull
+  CursoredPageDto<LabelSummaryDto> listLabels(@Nonnull Query<Label> query);
+}

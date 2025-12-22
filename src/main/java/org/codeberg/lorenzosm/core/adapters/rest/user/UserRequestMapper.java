@@ -1,0 +1,173 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.rest.user;
+
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.role;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userEmailVerificationStatusIs;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userFirstNameIs;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIdIsIn;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIsCreatedAfterOrAt;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIsCreatedBefore;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userLastNameIs;
+
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import java.net.URI;
+import java.util.Objects;
+import java.util.Set;
+import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
+import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
+import org.codeberg.lorenzosm.core.adapters.rest.user.dto.DeleteUserRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.user.dto.GetUserRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.user.dto.ListUsersRequest;
+import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
+import org.codeberg.lorenzosm.core.application.mappers.UserRoleMapper;
+import org.codeberg.lorenzosm.core.domain.model.user.Email;
+import org.codeberg.lorenzosm.core.domain.model.user.Phone;
+import org.codeberg.lorenzosm.core.domain.model.user.Picture;
+import org.codeberg.lorenzosm.core.domain.model.user.Role;
+import org.codeberg.lorenzosm.core.domain.model.user.User;
+import org.codeberg.lorenzosm.core.domain.model.user.UserAbout;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+
+@Dependent
+class UserRequestMapper {
+
+  private final JsonPatchUtil jsonPatchUtil;
+  private final UserRoleMapper userRoleMapper;
+  private final IdMapper idMapper;
+  private final PaginationRequestMapper paginationRequestMapper;
+
+  @Inject
+  UserRequestMapper(
+      @Nonnull JsonPatchUtil jsonPatchUtil,
+      @Nonnull UserRoleMapper userRoleMapper,
+      @Nonnull IdMapper idMapper,
+      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+    this.jsonPatchUtil = jsonPatchUtil;
+    this.userRoleMapper = userRoleMapper;
+    this.idMapper = idMapper;
+    this.paginationRequestMapper = paginationRequestMapper;
+  }
+
+  @Nonnull
+  UpdateUserCommand toCommand(@Nonnull UserDto existing, @Nonnull JsonMergePatch jsonMergePatch) {
+    final UserDto desired = jsonPatchUtil.mergePatchDto(existing, jsonMergePatch, UserDto.class);
+
+    final var update = UpdateUserCommand.newBuilder(UserId.of(existing.id()));
+
+    if (!Objects.equals(desired.id(), existing.id())) {
+      throw new ImmutableFieldException("id");
+    }
+    if (!Objects.equals(desired.firstName(), existing.firstName())) {
+      throw new ImmutableFieldException("firstName");
+    }
+    if (!Objects.equals(desired.lastName(), existing.lastName())) {
+      throw new ImmutableFieldException("lastName");
+    }
+    if (!Objects.equals(desired.email(), existing.email())) {
+      throw new ImmutableFieldException("email");
+    }
+    if (!Objects.equals(desired.username(), existing.username())) {
+      throw new ImmutableFieldException("username");
+    }
+    if (!Objects.equals(desired.emailVerified(), existing.emailVerified())) {
+      throw new ImmutableFieldException("emailVerified");
+    }
+    if (!Objects.equals(desired.createdAt(), existing.createdAt())) {
+      throw new ImmutableFieldException("createdAt");
+    }
+
+    if (!Objects.equals(desired.about(), existing.about())) {
+      final String desiredAbout = desired.about();
+      if (desiredAbout != null) {
+        update.about(UserAbout.of(desiredAbout));
+      } else {
+        update.about(null);
+      }
+    }
+    if (!Objects.equals(desired.profilePictureUrl(), existing.profilePictureUrl())) {
+      final URI desiredProfilePictureUrl = desired.profilePictureUrl();
+      if (desiredProfilePictureUrl != null) {
+        update.profilePicture(Picture.of(desiredProfilePictureUrl));
+      } else {
+        update.profilePicture(null);
+      }
+    }
+    if (!Objects.equals(desired.contactEmail(), existing.contactEmail())) {
+      final String desiredContactEmail = desired.contactEmail();
+      if (desiredContactEmail != null) {
+        update.contactEmail(Email.of(desiredContactEmail));
+      } else {
+        update.contactEmail(null);
+      }
+    }
+    if (!Objects.equals(desired.contactPhoneNumber(), existing.contactPhoneNumber())) {
+      final String desiredContactPhoneNumber = desired.contactPhoneNumber();
+      if (desiredContactPhoneNumber != null) {
+        update.contactPhone(Phone.of(desiredContactPhoneNumber));
+      } else {
+        update.contactPhone(null);
+      }
+    }
+
+    return update.build();
+  }
+
+  @Nonnull
+  GetUserQuery toQuery(@Nonnull GetUserRequest request) {
+    return new GetUserQuery(UserId.of(request.userId()));
+  }
+
+  @Nonnull
+  Query<User> toQuery(@Nonnull ListUsersRequest request) {
+    final SpecificationBuilder<User> filters = SpecificationBuilder.newBuilder();
+
+    if (!request.userIds().isEmpty()) {
+      final Set<UserId> userIds = idMapper.toDomainSkippingInvalid(request.userIds(), UserId::of);
+      filters.and(userIdIsIn(userIds));
+    }
+
+    if (request.firstName() != null) {
+      filters.and(userFirstNameIs(request.firstName()));
+    }
+    if (request.lastName() != null) {
+      filters.and(userLastNameIs(request.lastName()));
+    }
+    if (request.emailVerified() != null) {
+      filters.and(userEmailVerificationStatusIs(request.emailVerified()));
+    }
+    if (request.createdAfterOrAt() != null) {
+      filters.and(userIsCreatedAfterOrAt(request.createdAfterOrAt()));
+    }
+    if (request.createdBefore() != null) {
+      filters.and(userIsCreatedBefore(request.createdBefore()));
+    }
+    if (request.role() != null) {
+      final Role role = userRoleMapper.toDomain(request.role());
+      filters.and(role(role));
+    }
+
+    return Query.<User>newBuilder()
+        .filter(filters.build())
+        .pagination(paginationRequestMapper.toQuery(request.paginationRequest()))
+        .build();
+  }
+
+  @Nonnull
+  DeleteUserCommand toCommand(@Nonnull DeleteUserRequest request) {
+    return new DeleteUserCommand(UserId.of(request.userId()));
+  }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~ SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<persistence xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.2"
+  xmlns="https://jakarta.ee/xml/ns/persistence"
+  xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd">
+  <persistence-unit name="test" transaction-type="RESOURCE_LOCAL">
+    <class>org.codeberg.lorenzosm.core.domain.model.announcement.Announcement</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.faq.Faq</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.label.Label</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.milestone.Milestone</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.project.Project</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.request.Request</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.resource.Resource</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.space.Space</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.task.Task</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.task.Assignment</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.team.Team</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.team.TeamMember</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.topic.Topic</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.topic.Message</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.update.Update</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.user.User</class>
+  </persistence-unit>
+</persistence>

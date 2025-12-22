@@ -1,0 +1,38 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.application.dto.label.in;
+
+import jakarta.annotation.Nonnull;
+import java.util.Set;
+import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
+import org.codeberg.lorenzosm.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+
+public sealed interface LabelSpecification extends LeafSpecification<Label> {
+
+  static @Nonnull ByLabelIdIn labelIdIs(@Nonnull LabelId labelId) {
+    return new ByLabelIdIn(Set.of(labelId));
+  }
+
+  static @Nonnull ByLabelIdIn labelIdIsIn(@Nonnull Set<LabelId> labelIds) {
+    return new ByLabelIdIn(labelIds);
+  }
+
+  static @Nonnull ByNameContains labelNameContains(@Nonnull String substring) {
+    return new ByNameContains(substring);
+  }
+
+  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheLabel(@Nonnull UserId userId) {
+    return new BySpaceWhereUserIsMember(userId);
+  }
+
+  record ByLabelIdIn(@Nonnull Set<LabelId> ids) implements LabelSpecification {}
+
+  record ByNameContains(@Nonnull String substring) implements LabelSpecification {}
+
+  record BySpaceWhereUserIsMember(@Nonnull UserId userId) implements LabelSpecification {}
+}

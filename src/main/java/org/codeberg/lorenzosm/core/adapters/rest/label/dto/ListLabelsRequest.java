@@ -1,0 +1,26 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.rest.label.dto;
+
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.BeanParam;
+import jakarta.ws.rs.QueryParam;
+import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+
+@Schema(description = "Request to list labels.")
+public record ListLabelsRequest(
+
+    @QueryParam("name_contains")
+    @Parameter(description = "Name of the labels must contain the given substring. Filtering is case-insensitive.")
+    @Nullable String nameContains,
+
+    @Valid
+    @BeanParam
+    @Nonnull PaginationRequest paginationRequest) {}

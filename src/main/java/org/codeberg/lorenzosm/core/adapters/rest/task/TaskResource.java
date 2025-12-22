@@ -1,0 +1,100 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.rest.task;
+
+import io.quarkiverse.bucket4j.runtime.RateLimited;
+import jakarta.annotation.Nonnull;
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.BeanParam;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriBuilder;
+import java.net.URI;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.CreateTaskRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.GetTaskRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.ListTasksRequest;
+import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
+import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
+import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
+import org.codeberg.lorenzosm.core.application.services.task.TaskService;
+import org.codeberg.lorenzosm.core.domain.model.task.Task;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+
+@Path("/tasks")
+@Tag(name = "tasks")
+// FIXME: [portability] use a framework-independent solution
+@RateLimited(bucket = "group1")
+public class TaskResource {
+
+  private final TaskService taskService;
+  private final TaskAuthorizationService authorizationService;
+  private final TaskRequestMapper requestMapper;
+
+  @Inject
+  TaskResource(
+      @Nonnull TaskService taskService,
+      @Nonnull TaskAuthorizationService authorizationService,
+      @Nonnull TaskRequestMapper requestMapper) {
+    this.taskService = taskService;
+    this.authorizationService = authorizationService;
+    this.requestMapper = requestMapper;
+  }
+
+  @POST
+  @Consumes(MediaType.APPLICATION_JSON)
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(operationId = "createTask", summary = "Create a task in a space.")
+  public Response createTask(@Valid CreateTaskRequest request) {
+    final UserId creator = authorizationService.authorizeCreate();
+
+    final CreateTaskCommand createCommand = requestMapper.toCommand(request, creator);
+
+    final TaskDto task = taskService.createTask(createCommand);
+
+    final URI location =
+        UriBuilder.fromResource(TaskResource.class)
+            .path(TaskResource.class, "getTask")
+            .resolveTemplate("id", task.getId())
+            .build();
+
+    return Response.created(location).entity(task).build();
+  }
+
+  @GET
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(operationId = "listTasks", summary = "List tasks matching specified filters.")
+  public CursoredPageDto<TaskSummaryDto> listTasks(@Valid @BeanParam ListTasksRequest request) {
+    final Query<Task> query = requestMapper.toQuery(request);
+
+    // FIXME: [security] [bug] a professor is not able to view tasks from their spaces.
+    final Query<Task> authorizedQuery = authorizationService.authorizeList(query);
+
+    return taskService.listTasks(authorizedQuery);
+  }
+
+  @GET
+  @Path("/{id}")
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(operationId = "getTask", summary = "Retrieve a task by id.")
+  public TaskDto getTask(@Valid @BeanParam GetTaskRequest request) {
+    final GetTaskQuery query = requestMapper.toQuery(request);
+
+    final GetTaskQuery authorizedQuery = authorizationService.authorizeGet(query);
+
+    return taskService.getTask(authorizedQuery);
+  }
+}

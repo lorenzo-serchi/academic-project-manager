@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<validation-config
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  version="3.0"
+  xmlns="https://jakarta.ee/xml/ns/validation/configuration"
+  xsi:schemaLocation="https://jakarta.ee/xml/ns/validation/configuration
+            https://jakarta.ee/xml/ns/validation/configuration/validation-configuration-3.0.xsd">
+  <constraint-mapping>META-INF/validation/constraints.xml</constraint-mapping>
+</validation-config>
+

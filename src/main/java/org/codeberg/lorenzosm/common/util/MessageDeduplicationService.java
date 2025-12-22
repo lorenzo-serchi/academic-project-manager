@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.common.util;
+
+import jakarta.annotation.Nonnull;
+
+/** Ensures messages are processed at most once for a given subscriber. */
+public interface MessageDeduplicationService {
+
+  void markProcessed(@Nonnull String messageId, @Nonnull String subscriberId);
+}

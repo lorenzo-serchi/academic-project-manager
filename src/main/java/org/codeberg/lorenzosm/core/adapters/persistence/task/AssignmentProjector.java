@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.persistence.task;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.Dependent;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.From;
+import jakarta.persistence.criteria.Selection;
+import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils.AssignmentEntityDtoPartial;
+import org.codeberg.lorenzosm.core.adapters.persistence.team.TeamProjector;
+import org.codeberg.lorenzosm.core.domain.model.task.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.task.Assignment_;
+
+@Dependent
+public class AssignmentProjector {
+
+  private final TeamProjector teamProjector;
+
+  public AssignmentProjector(@Nonnull TeamProjector teamProjector) {
+    this.teamProjector = teamProjector;
+  }
+
+  /**
+   * Selects basic fields of an assignment. Joins on team with a partial projection.
+   *
+   * @see TeamProjector#project(From, CriteriaBuilder)
+   */
+  @Nonnull
+  Selection<AssignmentEntityDtoPartial> project(
+      @Nonnull From<?, Assignment> assignment, @Nonnull CriteriaBuilder cb) {
+    return cb.construct(
+        AssignmentEntityDtoPartial.class,
+        assignment.get(AbstractBaseEntity_.id),
+        teamProjector.project(assignment.join(Assignment_.team), cb),
+        assignment.get(Assignment_.progress),
+        assignment.get(Assignment_.score),
+        assignment.get(Assignment_.published),
+        assignment.get(Assignment_.lastActiveAt));
+  }
+}

@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.common.adapters.messaging;
+
+import jakarta.annotation.Nonnull;
+import java.util.Objects;
+import java.util.StringJoiner;
+import java.util.function.Consumer;
+import org.codeberg.lorenzosm.common.adapters.messaging.dto.DomainEventDto;
+
+public class EventHandler<T extends DomainEventDto> {
+
+  private final String aggregateType;
+  private final Class<T> eventClass;
+  private final Consumer<T> handler;
+  private final String subscriberId;
+
+  public EventHandler(
+      @Nonnull String aggregateType,
+      @Nonnull Class<T> eventClass,
+      @Nonnull Consumer<T> handler,
+      @Nonnull String subscriberId) {
+    this.aggregateType = Objects.requireNonNull(aggregateType);
+    this.eventClass = Objects.requireNonNull(eventClass);
+    this.handler = Objects.requireNonNull(handler);
+    this.subscriberId = Objects.requireNonNull(subscriberId);
+  }
+
+  public boolean handles(@Nonnull DomainEventDto event) {
+    return aggregateType.equals(event.aggregateType()) && eventClass.isInstance(event);
+  }
+
+  public void handle(@Nonnull DomainEventDto event) {
+    handler.accept(eventClass.cast(event));
+  }
+
+  public @Nonnull String getSubscriberId() {
+    return subscriberId;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof EventHandler<?> that)) {
+      return false;
+    }
+    return Objects.equals(aggregateType, that.aggregateType) && Objects.equals(
+        eventClass, that.eventClass) && Objects.equals(subscriberId, that.subscriberId);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(aggregateType, eventClass, subscriberId);
+  }
+
+  @Override
+  public String toString() {
+    return new StringJoiner(", ", EventHandler.class.getSimpleName() + "[", "]")
+        .add("aggregateType='" + aggregateType + "'")
+        .add("eventClass=" + eventClass)
+        .add("subscriberId='" + subscriberId + "'")
+        .toString();
+  }
+}

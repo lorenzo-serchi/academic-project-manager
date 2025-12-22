@@ -1,0 +1,161 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.common.adapters.persistence;
+
+import jakarta.annotation.Nonnull;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
+import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
+import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
+import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
+import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
+import org.codeberg.lorenzosm.common.domain.model.repositories.NoLoadStrategyException;
+import org.codeberg.lorenzosm.common.util.Cursor;
+import org.codeberg.lorenzosm.common.util.CursoredPage;
+
+/** Implementation note: this class is a Fragile Base Class. */
+public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements BaseRepository<E> {
+
+  private static final long DEFAULT_START_ID = 1L;
+  private static final long DEFAULT_LIMIT = 20L;
+  protected EntityManager em;
+  private JpaBaseSpecificationMapper<E> predicateMapper;
+  private JpaRepositoryConfig config;
+
+  protected JpaBaseRepository() {}
+
+  protected JpaBaseRepository(
+      @Nonnull JpaBaseSpecificationMapper<E> predicateMapper,
+      @Nonnull EntityManager em,
+      @Nonnull JpaRepositoryConfig config) {
+    this.predicateMapper = predicateMapper;
+    this.em = em;
+    this.config = config;
+  }
+
+  /** Implementation note: avoid overriding this method, as {@link #addAll(Set)} depends on it). */
+  @Override
+  public void add(@Nonnull E entity) {
+    if (entity.id() != null) {
+      em.merge(entity);
+    } else {
+      em.persist(entity);
+    }
+  }
+
+  @Override
+  public void addAll(@Nonnull Set<E> entities) {
+    int i = 0;
+    for (E entity : entities) {
+      if (i > 0 && i % config.jdbcBatchSize() == 0) {
+        em.flush();
+        em.clear();
+      }
+      add(entity);
+      i++;
+    }
+  }
+
+  /**
+   * Implementation note: avoid overriding this method, as {@link #removeAll(Set)} depends on it.
+   */
+  @Override
+  public void remove(@Nonnull E entity) {
+    E managedEntity = em.contains(entity) ? entity : em.merge(entity);
+    em.remove(managedEntity);
+  }
+
+  @Override
+  public void removeAll(@Nonnull Set<E> entities) {
+    int i = 0;
+    for (E entity : entities) {
+      if (i > 0 && i % config.jdbcBatchSize() == 0) {
+        em.flush();
+        em.clear();
+      }
+      remove(entity);
+      i++;
+    }
+  }
+
+  protected final <D extends BaseEntity> CursoredPage<D> findAll(
+      @Nonnull Root<E> entity, @Nonnull Query<E> query, @Nonnull CriteriaQuery<D> cq) {
+    CriteriaBuilder cb = em.getCriteriaBuilder();
+
+    // extract the filters predicate
+    final Predicate filters =
+        predicateMapper.toCriteriaPredicate(query.filters(), entity, cq, cb);
+
+    // TODO: implement sorting
+
+    // create the cursor predicate
+    final Cursor queryCursor = query.cursor();
+    final long startId;
+    if (queryCursor != null) {
+      startId = Math.max(DEFAULT_START_ID, queryCursor.key());
+    } else {
+      startId = DEFAULT_START_ID;
+    }
+    final Long queryLimit = query.limit();
+    final long limit;
+    if (queryLimit != null) {
+      limit = Math.max(0L, queryLimit);
+    } else {
+      limit = DEFAULT_LIMIT;
+    }
+    final long prevStartId = Long.max(DEFAULT_START_ID, startId - limit);
+    final Predicate cursorPredicate =
+        cb.greaterThanOrEqualTo(entity.get(AbstractBaseEntity_.id), prevStartId);
+
+    // fetch results
+    final long maxResults = (startId > limit) ? 2 * limit + 1 : startId + limit;
+    final List<D> entities =
+        em.createQuery(
+                cq.where(cb.and(filters, cursorPredicate))
+                    .orderBy(cb.asc(entity.get(AbstractBaseEntity_.id))))
+            .setMaxResults(Math.toIntExact(maxResults))
+            .getResultList();
+
+    // build page
+    final CursoredPage.Builder<D> page = CursoredPage.newBuilder();
+
+    // TODO: [test] check edge cases
+    final List<D> prevEntities = entities.stream().filter(e -> e.id() < startId).toList();
+    if (!prevEntities.isEmpty() && prevEntities.size() >= limit) {
+      final Cursor prevCursor = new Cursor(prevEntities.getFirst().id());
+      page.prevCursor(prevCursor);
+    }
+
+    // TODO: [test] check edge cases
+    final List<D> nextEntities =
+        new ArrayList<>(entities.stream().filter(e -> e.id() >= startId).toList());
+    if (nextEntities.size() > limit) {
+      final Cursor nextCursor = new Cursor(nextEntities.removeLast().id());
+      page.nextCursor(nextCursor);
+    }
+
+    return page.data(nextEntities).build();
+  }
+
+  protected final @Nonnull TypedQuery<E> applyLoadStrategy(
+      @Nonnull TypedQuery<E> q, @Nonnull EntityLoadStrategy<E> loadStrategy) {
+    try {
+      return q.setHint("jakarta.persistence.loadgraph", loadStrategy.strategyId());
+    } catch (NoLoadStrategyException e) {
+      return q;
+    }
+  }
+}

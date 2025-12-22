@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.application.services.team;
+
+import jakarta.annotation.Nonnull;
+import java.time.Instant;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
+import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
+import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
+import org.codeberg.lorenzosm.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
+
+public interface TeamService {
+
+  @Nonnull
+  TeamDto createTeam(@Nonnull CreateTeamCommand createCommand);
+
+  /** Lists teams by applying the supplied {@code query}. */
+  @Nonnull
+  CursoredPageDto<TeamSummaryDto> listTeams(@Nonnull Query<Team> query);
+
+  void updateTeamLastActiveAt(@Nonnull TeamId teamId, @Nonnull Instant instant);
+}

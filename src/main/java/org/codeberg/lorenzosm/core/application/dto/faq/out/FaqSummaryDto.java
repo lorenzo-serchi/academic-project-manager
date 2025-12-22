@@ -1,0 +1,111 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.application.dto.faq.out;
+
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import jakarta.annotation.Nonnull;
+import jakarta.validation.constraints.NotNull;
+import java.time.Instant;
+import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+@Schema(name = "FAQSummary", description = "Represents essential information of a FAQ.")
+@JsonDeserialize(builder = FaqSummaryDto.Builder.class)
+public class FaqSummaryDto implements ApplicationDto {
+
+  /** The cutoff length for the answer. */
+  public static final int ANSWER_SUMMARY_CUTOFF = 200;
+
+  @Schema(description = "Identifier of the FAQ.", readOnly = true)
+  private final @NotNull String id;
+
+  @Schema(description = "Question of the FAQ.", readOnly = true)
+  private final @NotNull String question;
+
+  @Schema(
+      description = "The first " + ANSWER_SUMMARY_CUTOFF + " characters of the answer of the FAQ.")
+  private final @NotNull String answerSummary;
+
+  @Schema(description = "Drafted status of the FAQ.")
+  private final boolean drafted;
+
+  @Schema(description = "Last modification date of the FAQ.", readOnly = true)
+  private final @NotNull Instant modifiedAt;
+
+  private FaqSummaryDto(Builder builder) {
+    id = builder.id;
+    question = builder.question;
+    answerSummary = builder.answerSummary;
+    drafted = builder.drafted;
+    modifiedAt = builder.modifiedAt;
+  }
+
+  public static Builder newBuilder() {
+    return new Builder();
+  }
+
+  public @Nonnull String getId() {
+    return id;
+  }
+
+  public @Nonnull String getQuestion() {
+    return question;
+  }
+
+  public @Nonnull String getAnswerSummary() {
+    return answerSummary;
+  }
+
+  public boolean getDrafted() {
+    return drafted;
+  }
+
+  public @Nonnull Instant getModifiedAt() {
+    return modifiedAt;
+  }
+
+  @JsonPOJOBuilder(withPrefix = "")
+  public static final class Builder {
+
+    private String id;
+    private String question;
+    private String answerSummary;
+    private Boolean drafted;
+    private Instant modifiedAt;
+
+    private Builder() {}
+
+    public Builder id(@Nonnull String id) {
+      this.id = id;
+      return this;
+    }
+
+    public Builder question(@Nonnull String question) {
+      this.question = question;
+      return this;
+    }
+
+    public Builder answerSummary(@Nonnull String answerSummary) {
+      this.answerSummary = answerSummary;
+      return this;
+    }
+
+    public Builder drafted(boolean drafted) {
+      this.drafted = drafted;
+      return this;
+    }
+
+    public Builder modifiedAt(Instant modifiedAt) {
+      this.modifiedAt = modifiedAt;
+      return this;
+    }
+
+    public FaqSummaryDto build() {
+      return new FaqSummaryDto(this);
+    }
+  }
+}

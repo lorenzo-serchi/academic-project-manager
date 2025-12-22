@@ -1,0 +1,130 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.testsupport.factories;
+
+import jakarta.annotation.Nonnull;
+import jakarta.persistence.EntityManager;
+import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
+import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.label.LabelProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
+import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.SpaceMemberProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.AssignmentProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.TaskProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.team.TeamProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
+import org.codeberg.lorenzosm.core.adapters.persistence.user.UserProjector;
+import org.codeberg.lorenzosm.core.application.services.task.internal.TaskQueryRepository;
+import org.codeberg.lorenzosm.core.application.services.user.internal.UserQueryRepository;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceRepository;
+import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberRepository;
+import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
+import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
+import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
+
+public final class RepositoryFactory {
+
+  private RepositoryFactory() {}
+
+  public static @Nonnull UserRepository userRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return jpaUserRepository(em, repositoryConfig);
+  }
+
+  public static @Nonnull JpaUserRepository jpaUserRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaUserRepository(
+        new JpaUserSpecificationMapper(), new UserProjector(), em, repositoryConfig);
+  }
+
+  public static @Nonnull UserQueryRepository userQueryRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaUserRepository(
+        new JpaUserSpecificationMapper(), new UserProjector(), em, repositoryConfig);
+  }
+
+  public static @Nonnull LabelRepository labelRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaLabelRepository(
+        new JpaLabelSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        em,
+        repositoryConfig,
+        new LabelProjector());
+  }
+
+  public static @Nonnull SpaceRepository spaceRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return jpaSpaceRepository(em, repositoryConfig);
+  }
+
+  public static @Nonnull JpaSpaceRepository jpaSpaceRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaSpaceRepository(
+        new JpaSpaceSpecificationMapper(), new UserProjector(), em, repositoryConfig);
+  }
+
+  public static @Nonnull SpaceMemberRepository spaceMemberRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaSpaceMemberRepository(
+        new JpaSpaceMemberSpecificationMapper(
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper()),
+            new JpaUserUtils(
+                new JpaUserSpecificationMapper(),
+                RepositoryFactory.userQueryRepository(em, repositoryConfig))),
+        new SpaceMemberProjector(new UserProjector()),
+        em,
+        repositoryConfig);
+  }
+
+  public static @Nonnull TaskRepository taskRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return jpaTaskRepository(em, repositoryConfig);
+  }
+
+  public static @Nonnull TaskQueryRepository taskQueryRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return jpaTaskRepository(em, repositoryConfig);
+  }
+
+  public static @Nonnull JpaTaskRepository jpaTaskRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaTaskRepository(
+        new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new TaskProjector(),
+        new JpaTaskUtils(
+            new AssignmentProjector(new TeamProjector()),
+            new LabelProjector(),
+            new JpaUserUtils(
+                new JpaUserSpecificationMapper(),
+                RepositoryFactory.userQueryRepository(em, repositoryConfig))),
+        em,
+        repositoryConfig);
+  }
+
+  public static @Nonnull TeamRepository teamRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaTeamRepository(
+        new JpaTeamSpecificationMapper(
+            new JpaUserSpecificationMapper(), new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        userQueryRepository(em, repositoryConfig),
+        new TeamProjector(),
+        em,
+        repositoryConfig);
+  }
+}

@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.application.services.task.internal;
+
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.core.domain.model.task.Task;
+
+public interface TaskQueryRepository {
+
+  @Nonnull
+  CursoredPage<TaskEntityDto> findAll(
+      @Nonnull Query<Task> query, @Nullable Integer statementSummaryCutoff);
+}

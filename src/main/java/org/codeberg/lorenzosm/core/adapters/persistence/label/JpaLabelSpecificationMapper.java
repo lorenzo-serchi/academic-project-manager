@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.persistence.label;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.Dependent;
+import jakarta.persistence.criteria.Expression;
+import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
+import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
+import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaSpecification;
+import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
+import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByLabelIdIn;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByNameContains;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.BySpaceWhereUserIsMember;
+import org.codeberg.lorenzosm.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelName_;
+import org.codeberg.lorenzosm.core.domain.model.label.Label_;
+
+@Dependent
+public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Label> {
+
+  private final JpaSpaceUtils spaceUtils;
+
+  public JpaLabelSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {this.spaceUtils = spaceUtils;}
+
+  @Override
+  protected @Nonnull JpaSpecification<Label> toJpaSpecification(@Nonnull LeafSpecification<Label> spec) {
+    if (spec instanceof LabelSpecification labelSpecification) {
+      return switch (labelSpecification) {
+        case ByNameContains byNameContains -> toJpa(byNameContains);
+        case BySpaceWhereUserIsMember bySpaceWhereUserIsMember -> toJpa(bySpaceWhereUserIsMember);
+        case ByLabelIdIn byLabelIdIn -> toJpa(byLabelIdIn);
+      };
+    } else {
+      throw new IllegalStateException("Unexpected value: " + spec);
+    }
+  }
+
+  private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByLabelIdIn s) {
+    return (label, cq, cb) ->
+        label.get(Label_.labelId).in(s.ids());
+  }
+
+  private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByNameContains s) {
+    return (label, cq, cb) -> {
+      final Expression<String> labelName =
+          cb.lower(label.get(Label_.name).get(LabelName_.nameText));
+
+      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+
+      return cb.like(labelName, pattern, '#');
+    };
+  }
+
+  private @Nonnull JpaSpecification<Label> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
+    return (label, cq, cb) ->
+        label.get(Label_.space)
+            .in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
+  }
+}
+

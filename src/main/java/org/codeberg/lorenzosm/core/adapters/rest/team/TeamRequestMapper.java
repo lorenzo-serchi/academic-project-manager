@@ -1,0 +1,117 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.rest.team;
+
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsCreatedAfterOrAt;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsCreatedBefore;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamMemberFullNameContains;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsTeamMember;
+
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.enterprise.context.Dependent;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
+import org.codeberg.lorenzosm.core.adapters.rest.team.dto.CreateTeamRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.team.dto.ListTeamsRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.team.dto.TeamSortRuleDto.TeamSortFieldDto;
+import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule.TeamSortField;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
+import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
+import org.codeberg.lorenzosm.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+
+@Dependent
+class TeamRequestMapper {
+
+  private final SortRuleMapper sortRuleMapper;
+  private final PaginationRequestMapper paginationRequestMapper;
+
+  TeamRequestMapper(
+      @Nonnull SortRuleMapper sortRuleMapper,
+      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+    this.sortRuleMapper = sortRuleMapper;
+    this.paginationRequestMapper = paginationRequestMapper;
+  }
+
+  @Nonnull
+  CreateTeamCommand toCommand(@Nonnull CreateTeamRequest request, @Nonnull UserId userId) {
+    final SpaceId spaceId;
+    try {
+      spaceId = SpaceId.of(request.spaceId());
+    } catch (InvalidEntityIdException e) {
+      throw new SpaceNotFoundException(request.spaceId());
+    }
+
+    return CreateTeamCommand.newBuilder()
+        .spaceId(spaceId)
+        .discoverable(request.discoverable())
+        .creatorPublishingConsent(request.creatorPublishingConsent())
+        .creatorId(userId)
+        .build();
+  }
+
+  @Nullable
+  Query<Team> toQuery(@Nonnull ListTeamsRequest request, @Nullable UserId userId) {
+    final var query = Query.<Team>newBuilder();
+
+    // map filters
+    final SpecificationBuilder<Team> filters = SpecificationBuilder.newBuilder();
+
+    if (request.memberFullNameContains() != null) {
+      filters.and(teamMemberFullNameContains(request.memberFullNameContains()));
+    }
+    if (request.createdAfterOrAt() != null) {
+      filters.and(teamIsCreatedAfterOrAt(request.createdAfterOrAt()));
+    }
+    if (request.createdBefore() != null) {
+      filters.and(teamIsCreatedBefore(request.createdBefore()));
+    }
+    if (request.requesterIsMember() != null) {
+      if (userId != null) {
+        filters.and(userIsTeamMember(userId));
+      } else {
+        return null;
+      }
+    }
+
+    query.filter(filters.build());
+
+    // FIXME: deserializing sort rules doesn't work to begin with... see SortRuleDtoConverterProvider
+    // map sorting
+//    if (!request.sortRules().isEmpty()) {
+//      final SortRule<Team> sortRule =
+//          sortRuleMapper.toDomain(request.sortRules(), TeamSortFieldDto.class, this::mapSortRule);
+//      if (sortRule != null) {
+//        query.sortBy(sortRule);
+//      }
+//    }
+
+    // map pagination
+    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
+    query.pagination(pagination);
+
+    return query.build();
+  }
+
+  private @Nonnull SingletonSortRule<Team> mapSortRule(
+      @Nonnull TeamSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
+    final TeamSortField teamSortField =
+        switch (sortFieldDto) {
+          case LAST_ACTIVE_AT -> TeamSortField.LAST_ACTIVE;
+          case CREATED_AT -> TeamSortField.CREATED_AT;
+        };
+    return new TeamSortRule(teamSortField, sortDirection);
+  }
+}

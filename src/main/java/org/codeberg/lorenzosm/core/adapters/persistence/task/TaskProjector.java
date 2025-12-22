@@ -1,0 +1,46 @@
+/*
+ * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.persistence.task;
+
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.enterprise.context.Dependent;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.From;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Selection;
+import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
+import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskRepository.TaskEntityDtoPartial;
+import org.codeberg.lorenzosm.core.domain.model.task.Task;
+import org.codeberg.lorenzosm.core.domain.model.task.TaskStatement_;
+import org.codeberg.lorenzosm.core.domain.model.task.Task_;
+
+@Dependent
+public class TaskProjector {
+
+  /** Selects basic fields of a task. Joins on assignment to fetch the assignment DB id. */
+  @Nonnull
+  Selection<TaskEntityDtoPartial> project(
+      @Nonnull From<?, Task> task,
+      @Nullable Integer statementSummaryCutoff,
+      @Nonnull CriteriaBuilder cb) {
+    return cb.construct(
+        TaskEntityDtoPartial.class,
+        task.get(AbstractBaseEntity_.id),
+        task.get(Task_.taskId),
+        task.get(Task_.title),
+        JpaUtils.truncateWithEllipsis(
+            task.get(Task_.statement).get(TaskStatement_.statementText),
+            statementSummaryCutoff,
+            cb),
+        task.get(Task_.drafted),
+        task.get(Task_.createdAt),
+        // FIXME: [performance] this defeats the purpose of fetching the task in parts. Need
+        // the DB id of the assignment to fetch the assignments themselves though...
+        task.join(Task_.assignment, JoinType.LEFT).get(AbstractBaseEntity_.id));
+  }
+}
