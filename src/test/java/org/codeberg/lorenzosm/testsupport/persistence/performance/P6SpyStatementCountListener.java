@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
  */
 public class P6SpyStatementCountListener extends SimpleJdbcEventListener {
 
+  // FIXME: refactor this with a separate statement count holder class
   private static final Logger LOG = LoggerFactory.getLogger(P6SpyStatementCountListener.class);
   private static final ThreadLocal<Long> SELECTS = ThreadLocal.withInitial(() -> 0L);
   private static final ThreadLocal<Long> INSERTS = ThreadLocal.withInitial(() -> 0L);
@@ -71,6 +72,7 @@ public class P6SpyStatementCountListener extends SimpleJdbcEventListener {
     SELECTS.set(0L);
     INSERTS.set(0L);
     UPDATES.set(0L);
+    DELETES.set(0L);
     OTHER.set(0L);
   }
 

@@ -77,7 +77,6 @@ class DefaultTaskServiceIT extends QueryEfficiencyIT {
 
     // [2 inserts] [jpa] inserts task and task_label
     assertInsertCount(2);
-
   }
 
   @Test
