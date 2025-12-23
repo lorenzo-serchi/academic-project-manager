@@ -38,7 +38,7 @@ the [Jakarta Bean Validation](https://jakarta.ee/specifications/bean-validation/
 specification, and the use of Message Bundles and a rich domain exception handling to provide i18n
 in the detail messages.
 
-The runtime framework is [Quarkus](https://quarkus.io/userAbout). It follows the main specifications
+The runtime framework is [Quarkus](https://quarkus.io/about). It follows the main specifications
 of the standards listed, and features optimizations and features specifically for cloud-native
 environments. This is backed by a PostgreSQL database for persistence.
 
@@ -112,7 +112,7 @@ which publishes the events to Kafka (through CDC).
 
 Configurations and details for the Debezium Connector for the PostgreSQL database used by Quarkus
 can be
-found [here](https://codeberg.org/lorenzosm/project-manager/deployment/kafka-connectors/quarkus-db).
+found [here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db).
 
 ### Notes on testing
 
@@ -142,7 +142,7 @@ Depending on how you intend to run the application,
 
 ### Development Configuration
 
-From the [deployment directory](/deployment), start the services in the Docker Compose file with:
+From the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment), start the services in the Docker Compose file with:
 
 ```shell
 docker compose up -d
@@ -151,7 +151,7 @@ docker compose up -d
 this will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for
 Quarkus.
 It will also start Kafka Connect, and
-an [init](https://codeberg.org/lorenzosm/project-manager/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
+an [init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
 from the root directory, start Quarkus with:
 
@@ -236,9 +236,9 @@ trying out the application.
 There is no seeded data at startup. Quarkus runs Hibernate's
 [hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to generate drop and create the
 schema in PostgreSQL when it starts up. There is a
-[app seeder](https://codeberg.org/lorenzosm/project-manager/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
+[app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
 in the tests directory that you may run to generate some data once Quarkus is up and running (the
-seed is specified in[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/test/resources/instancio.properties)). Make sure to
+seed is specified in [instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)). Make sure to
 use the admin user (charlie) to be able to view all the data added.
 > ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
 > space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
