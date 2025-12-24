@@ -7,15 +7,15 @@ SPDX-License-Identifier: MIT
 
 This is a proof-of-concept back-end application for managing academic assignments:
 
-- professors can set up spaces where tasks are created, assigned to teams of students, tracked to
-  completion, and added to projects.
+- professors can set up spaces where tasks are created, assigned to teams of candidates (role that
+  students may join the space with), tracked to completion, and added to projects.
 
 - spaces feature FAQs, assignment showcases, and announcements to foster a learning environment.
 
-- teams of students may have discussions or upload resources for their assigned task, which the
+- teams of candidates may have discussions or upload resources for their assigned task, which the
   professor may interact with and view.
 
-- students may join the space as advisors, thereby being able to assist candidates in their
+- other students may join the space as advisors, thereby being able to assist candidates in their
   assignments, and setting milestones to signal turning points of the assignment to the professor.
 
 - labels may be used to filter through resources, tasks, topics and FAQs.
@@ -62,7 +62,7 @@ project is organized in three main packages (one core, and one common):
       by the Application Layer).
     - **persistence**:
       includes [Jakarta Persistence](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2)
-      implementations of Repositories (used by the Domain) and QueryRepositories (used by the
+      implementations of Repositories (used by the Domain) and Query Repositories (used by the
       Application).
     - **messaging**:
       includes [MicroProfile Reactive Messaging](https://download.eclipse.org/microprofile/microprofile-reactive-messaging-3.0.1/microprofile-reactive-messaging-spec-3.0.1.html)
@@ -82,10 +82,10 @@ alongside
 the [Criteria API](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2#a6925)
 to ensure dynamic and type-safe queries.
 
-To tackle issues related to Lazy Loading and N+1 issues, most relationships are statically marked as
-lazy loaded, and there are entity-specific, type-safe,
-selectable loading strategies that are provided to the Repositories when loading entities, and
-are bound to
+To reduce the number of unnecessary queries and the N+1 Problem, most relationships are statically 
+marked as lazy loaded, and there are entity-specific, type-safe, selectable loading strategies 
+that are provided to the Repositories (by Application or Domain services) when loading entities, 
+and are bound to
 [entity graphs](https://docs.hibernate.org/orm/7.2/userguide/html_single/#fetching-strategies-dynamic-fetching-entity-graph)
 used to load the entities.
 
@@ -104,7 +104,7 @@ a [Quarkus Extension](https://debezium.io/documentation/reference/stable/integra
 that persists the events in an Outbox Table with a structure digestible by a corresponding Debezium
 CDC Kafka Connector configured with
 an [Outbox Event Router SMT](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html),
-which publishes the events to Kafka (through CDC).
+which in turn publishes the events to Kafka (through CDC).
 
 > ⚠️ Events are (de)serialized using [Jackson](https://github.com/FasterXML/jackson) and have no
 > schema versioning. This is fine
@@ -119,7 +119,7 @@ found [here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/depl
 To ensure the architecture choices are enforced, there are tests written
 with [ArchUnit](https://www.archunit.org/).
 
-To keep the N+1 problem under control, [P6Spy](https://github.com/p6spy/p6spy) (a JDBC proxy) is
+To keep the N+1 Problem under control, [P6Spy](https://github.com/p6spy/p6spy) (a JDBC proxy) is
 used to count queries made by application services
 during integration tests (inspired
 by: [Vlad Mihalcea's article](https://vladmihalcea.com/how-to-detect-the-n-plus-one-query-problem-during-testing/)).
@@ -128,7 +128,7 @@ For data generation, [Instancio](https://www.instancio.org/)
 and [Data Faker](https://www.datafaker.net/) are used, since together they allow to structure test
 data in a more reproducible and maintainable way.
 
-## Prerequisites
+## Running
 
 Ensure you have:
 
@@ -136,9 +136,7 @@ Ensure you have:
 - A Docker engine installed and running.
 - Docker Compose (either plugin or standalone).
 
-## Running
-
-Depending on how you intend to run the application,
+Depending on how you intend to run the application, two possible options are: development and deployment.
 
 ### Development Configuration
 
