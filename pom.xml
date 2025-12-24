@@ -21,40 +21,41 @@
     <!-- quarkus -->
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-    <quarkus.debezium-outbox.version>3.3.0.Final</quarkus.debezium-outbox.version>
+    <quarkus.platform.version>3.29.4</quarkus.platform.version>
+    <quarkus.debezium-outbox.version>3.3.2.Final</quarkus.debezium-outbox.version>
     <quarkus.resteasy-problem.version>3.21.0</quarkus.resteasy-problem.version>
     <quarkus.bucket4j.version>1.0.7</quarkus.bucket4j.version>
 
     <!-- performance testing -->
-    <datasource-proxy.version>1.10.1</datasource-proxy.version>
-    <hypersistence-utils.version>3.13.2</hypersistence-utils.version>
+    <datasource-proxy.version>1.11.0</datasource-proxy.version>
+    <hypersistence-utils.version>3.14.1</hypersistence-utils.version>
     <p6spy.version>3.9.1</p6spy.version>
 
     <!-- functionality testing -->
     <archunit.version>1.4.1</archunit.version>
     <rest-assured.version>5.5.6</rest-assured.version>
-    <mockito.version>5.20.0</mockito.version>
+    <mockito.version>5.21.0</mockito.version>
     <instancio.version>5.5.1</instancio.version>
     <datafaker.version>2.5.3</datafaker.version>
-    <assertj.version>3.27.3</assertj.version>
-    <testcontainers.version>2.0.2</testcontainers.version>
+    <assertj.version>3.27.6</assertj.version>
+    <testcontainers.version>2.0.3</testcontainers.version>
     <surefire-plugin.version>3.5.4</surefire-plugin.version>
 
     <!-- plugins -->
-    <compiler-plugin.version>3.13.0</compiler-plugin.version>
+    <compiler-plugin.version>3.14.1</compiler-plugin.version>
     <license-plugin.version>2.7.0</license-plugin.version>
-    <spotbugs-plugin.version>4.9.8.0</spotbugs-plugin.version>
+    <spotbugs-plugin.version>4.9.8.2</spotbugs-plugin.version>
     <findsecbugs-plugin.version>1.12.0</findsecbugs-plugin.version>
     <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
     <dependency-check-plugin.version>12.1.9</dependency-check-plugin.version>
-    <smallrye-open-api-plugin.version>4.2.1</smallrye-open-api-plugin.version>
+    <smallrye-open-api-plugin.version>4.2.3</smallrye-open-api-plugin.version>
     <versions-plugin.version>2.20.1</versions-plugin.version>
 
     <!-- other -->
-    <libphonenumber.version>9.0.17</libphonenumber.version>
+    <libphonenumber.version>9.0.21</libphonenumber.version>
     <!-- This is needed only until quarkus uses Jackson 3 -->
     <jackson-sealed-module.version>2.19.0.0</jackson-sealed-module.version>
-    <spring-security-crypto.version>7.0.0</spring-security-crypto.version>
+    <spring-security-crypto.version>7.0.2</spring-security-crypto.version>
     <json-patch-tools.version>1.13</json-patch-tools.version>
     <zxcvbn.version>1.9.0</zxcvbn.version>
   </properties>
