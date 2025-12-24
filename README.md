@@ -80,14 +80,14 @@ the [Specification Pattern](https://en.wikipedia.org/wiki/Specification_pattern)
 composable and persistence-agnostic filters,
 alongside
 the [Criteria API](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2#a6925)
-to ensure dynamic and type-safe queries.
+to enable dynamic and type-safe queries.
 
 To reduce the number of unnecessary queries and the N+1 Problem, most relationships are statically 
 marked as lazy loaded, and there are entity-specific, type-safe, selectable loading strategies 
 that are provided to the Repositories (by Application or Domain services) when loading entities, 
 and are bound to
 [entity graphs](https://docs.hibernate.org/orm/7.2/userguide/html_single/#fetching-strategies-dynamic-fetching-entity-graph)
-used to load the entities.
+used to load the entities. The Query Repositories, on the other hand, return immutable DTOs.
 
 ### Transactional Outbox
 
@@ -143,11 +143,11 @@ Depending on how you intend to run the application, two possible options are: de
 From the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment), start the services in the Docker Compose file with:
 
 ```shell
-docker compose up -d
+docker compose up -d --build
 ```
 
-this will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for
-Quarkus.
+the --build flag is necessary only the first time (to build an optimized Keycloak image). The command 
+will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for Quarkus.
 It will also start Kafka Connect, and
 an [init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
@@ -169,8 +169,10 @@ In general, you may create an "all dependencies included" Docker Container in on
 You can create a containerized jar with:
 
 ```shell
-./mvnw clean install -Dquarkus.container-image.build=true
+./mvnw clean install -Dquarkus.container-image.build=true -Dquarkus.profile=prod
 ```
+
+> 💡 You may need to also set the flag -DskipTests=true if there are failing tests.
 
 You can create a native image with:
 
@@ -178,14 +180,24 @@ You can create a native image with:
 ./mvnw install \
 -Dnative
 -Dquarkus.native.container-build=true \
--Dquarkus.container-image.build=true
+-Dquarkus.container-image.build=true \
+-Dquarkus.profile=prod
 ```
 
-> ⚠️ [This](https://quarkus.io/guides/building-native-image#container-runtime) last one will
-> work if you're on a Linux system, have a working container runtime, and a working C development
-> environment (you won't have to install [GraalVM](https://www.graalvm.org/) separately).
-> For other scenarios,
-> see [Building a Native Executable](https://quarkus.io/guides/building-native-image).
+this command will work so long as you're on a Linux system, have a working container runtime, and 
+a working C development environment (you won't have to install [GraalVM](https://www.graalvm.org/) 
+separately). For other scenarios, see [Building a Native Executable](https://quarkus.io/guides/building-native-image).
+
+Then, uncomment the quarkus service in the
+[main compose file](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/docker-compose.yml)
+and run:
+
+```shell
+docker compose up quarkus -d
+```
+
+> ⚠️ As of this writing, you can't create a native image (see the comment in [production profile]() in application.yml).
+
 
 ## Usage Guide
 
