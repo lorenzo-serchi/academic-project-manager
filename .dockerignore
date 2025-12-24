@@ -1,0 +1,10 @@
+#
+# SPDX-FileCopyrightText: 2013–2025 The Apache Software Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+
+*
+!target/*-runner
+!target/*-runner.jar
+!target/lib/*
+!target/quarkus-app/*
