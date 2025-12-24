@@ -112,7 +112,7 @@ quarkus:
 "%prod":
   kafka:
     bootstrap:
-      servers: ${KAFKA_BOOTSTRAP_SERVERS}
+      servers: ${QUARKUS_KAFKA_BOOTSTRAP_SERVERS}
   app:
     allowed-roles:
       student: student
@@ -123,16 +123,18 @@ quarkus:
   #      professor: ${QUARKUS_AUTH_PROFESSOR_ROLE}
   #      admin: ${QUARKUS_AUTH_ADMIN_ROLE}
   quarkus:
-    package:
-      keycloak:
-        admin-client:
-          server-url: ${QUARKUS_OIDC_AUTH_SERVER_URL}
-          realm: ${QUARKUS_AUTH_REALM}
-          client-id: ${QUARKUS_AUTH_CLIENT_ID}
-          client-secret: ${QUARKUS_AUTH_CLIENT_SECRET}
-          grant-type: CLIENT_CREDENTIALS
+    log:
+      level: DEBUG
+      min-level: DEBUG
     oidc:
-      auth-server-url: ${QUARKUS_OIDC_AUTH_SERVER_URL}
+      auth-server-url: ${QUARKUS_OIDC_BASE_URL}
+    keycloak:
+      admin-client:
+        server-url: ${QUARKUS_OIDC_AUTH_SERVER_URL}
+        realm: ${QUARKUS_KC_REALM}
+        client-id: ${QUARKUS_OIDC_CLIENT_ID}
+        client-secret: ${QUARKUS_OIDC_CLIENT_SECRET}
+        grant-type: CLIENT_CREDENTIALS
     datasource:
       db-kind: ${QUARKUS_DB_KIND}
       username: ${QUARKUS_DB_USER}

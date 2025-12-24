@@ -173,12 +173,14 @@ services:
 #      # QUARKUS_AUTH_STUDENT_ROLE: ${AUTH_STUDENT_ROLE}
 #      # QUARKUS_AUTH_PROFESSOR_ROLE: ${AUTH_PROFESSOR_ROLE}
 #      # QUARKUS_AUTH_ADMIN_ROLE: ${AUTH_ADMIN_ROLE}
-#      QUARKUS_OIDC_BASE_URL: "http://keycloak:8080/realms/${KC_REALM}"
-#      QUARKUS_KEYCLOAK_REALM: ${KC_REALM}
 #      QUARKUS_DB_KIND: postgresql
 #      QUARKUS_DB_USER: ${QUARKUS_DB_USER}
 #      QUARKUS_DB_PASSWORD: ${QUARKUS_DB_PASSWORD}
 #      QUARKUS_DB_JDBC_URL: jdbc:postgresql://quarkus-db:5432/${QUARKUS_DB_NAME}
+#      QUARKUS_OIDC_BASE_URL: "http://keycloak:8080/realms/${KC_REALM}"
+#      QUARKUS_OIDC_CLIENT_ID: ${QUARKUS_OIDC_CLIENT_ID}
+#      QUARKUS_OIDC_CLIENT_SECRET: ${QUARKUS_OIDC_CLIENT_SECRET}
+#      QUARKUS_KC_REALM: ${KC_REALM}
 #    healthcheck:
 #      test: curl -f http://localhost:8080/q/health
 #      interval: 10s
