@@ -32,16 +32,16 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
   private static final long DEFAULT_START_ID = 1L;
   private static final long DEFAULT_LIMIT = 20L;
   protected EntityManager em;
-  private JpaBaseSpecificationMapper<E> predicateMapper;
+  private JpaBaseSpecificationMapper<E> specificationMapper;
   private JpaRepositoryConfig config;
 
   protected JpaBaseRepository() {}
 
   protected JpaBaseRepository(
-      @Nonnull JpaBaseSpecificationMapper<E> predicateMapper,
+      @Nonnull JpaBaseSpecificationMapper<E> specificationMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
-    this.predicateMapper = predicateMapper;
+    this.specificationMapper = specificationMapper;
     this.em = em;
     this.config = config;
   }
@@ -97,7 +97,7 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
 
     // extract the filters predicate
     final Predicate filters =
-        predicateMapper.toCriteriaPredicate(query.filters(), entity, cq, cb);
+        specificationMapper.toCriteriaPredicate(query.filters(), entity, cq, cb);
 
     // TODO: implement sorting
 

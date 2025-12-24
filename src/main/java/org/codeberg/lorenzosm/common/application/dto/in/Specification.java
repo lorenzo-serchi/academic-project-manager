@@ -19,7 +19,7 @@ import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
  * <p>The intent is to hide the details of the persistence adapter from the rest of the
  * application.
  *
- * <p>Each specification should implement the {@link LeafSpecification LeafPredicate<E>} interface
+ * <p>Each specification should implement the {@link LeafSpecification LeafSpecification<E>} interface
  * in order to define a propositional function.
  *
  * @see LeafSpecification
