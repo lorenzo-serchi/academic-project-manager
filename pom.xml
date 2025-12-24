@@ -19,7 +19,6 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
     <!-- quarkus -->
-    <quarkus.platform.version>3.29.0</quarkus.platform.version>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
     <quarkus.debezium-outbox.version>3.3.0.Final</quarkus.debezium-outbox.version>
@@ -32,7 +31,6 @@
     <p6spy.version>3.9.1</p6spy.version>
 
     <!-- functionality testing -->
-    <junit.version>5.14.1</junit.version>
     <archunit.version>1.4.1</archunit.version>
     <rest-assured.version>5.5.6</rest-assured.version>
     <mockito.version>5.20.0</mockito.version>
@@ -441,22 +439,71 @@
           </execution>
         </executions>
       </plugin>
-      <!-- checks if newer versions of dependencies are available. -->
+      <!-- automatically updates dependencies, and displays missing ones to manually update. -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>versions-maven-plugin</artifactId>
         <version>${versions-plugin.version}</version>
         <executions>
           <execution>
-            <id>display-and-update-properties</id>
+            <id>update-quarkus</id>
+            <phase>prepare-package</phase>
+            <goals><goal>update-properties</goal></goals>
+            <configuration>
+              <allowMinorUpdates>false</allowMinorUpdates>
+              <includeProperties>
+                <!-- quarkus -->
+                quarkus.platform.version,
+                quarkus.debezium-outbox.version,
+                quarkus.resteasy-problem.version,
+                quarkus.bucket4j.version
+              </includeProperties>
+            </configuration>
+          </execution>
+          <execution>
+            <id>update-other-dependencies</id>
             <phase>prepare-package</phase>
             <goals>
-              <goal>display-property-updates</goal>
-              <goal>update-property</goal>
+              <goal>update-properties</goal>
             </goals>
             <configuration>
               <allowMajorUpdates>false</allowMajorUpdates>
+              <includeProperties>
+                <!-- performance testing -->
+                datasource-proxy.version,
+                hypersistence-utils.version,
+                p6spy.version,
+                <!-- functionality testing -->
+                archunit.version,
+                rest-assured.version,
+                mockito.version,
+                instancio.version,
+                datafaker.version,
+                assertj.version,
+                testcontainers.version,
+                surefire-plugin.version,
+                <!-- plugins -->
+                compiler-plugin.version,
+                license-plugin.version,
+                spotbugs-plugin.version,
+                findsecbugs-plugin.version,
+                checkstyle-plugin.version,
+                dependency-check-plugin.version,
+                smallrye-open-api-plugin.version,
+                versions-plugin.version,
+                <!-- other -->
+                libphonenumber.version,
+                jackson-sealed-module.version,
+                spring-security-crypto.version,
+                json-patch-tools.version,
+                zxcvbn.version
+              </includeProperties>
             </configuration>
+          </execution>
+          <execution>
+            <id>display missing updates</id>
+            <phase>prepare-package</phase>
+            <goals><goal>display-property-updates</goal></goals>
           </execution>
         </executions>
       </plugin>
