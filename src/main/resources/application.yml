@@ -31,6 +31,9 @@ quarkus:
             period: 5M
 "%test":
   quarkus:
+    datasource:
+      jdbc:
+        driver: "org.codeberg.lorenzosm.testsupport.persistence.performance.P6SpyPGDataSource"
     log:
       handler:
         console:
