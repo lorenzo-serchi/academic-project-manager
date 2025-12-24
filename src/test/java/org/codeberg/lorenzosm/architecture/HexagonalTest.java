@@ -38,7 +38,7 @@ class HexagonalTest {
         @Override
         public boolean test(JavaClass javaClass) {
           return resideInAnyPackage(
-                  "..shared.util..", "jakarta.annotation..", "org.slf4j..", "java..")
+                  "..common.util..", "jakarta.annotation..", "org.slf4j..", "java..")
               .test(javaClass);
         }
       };
@@ -160,7 +160,7 @@ class HexagonalTest {
         .that(areCommandsAndQueries)
         .should()
         .onlyDependOnClassesThat(
-            resideInAnyPackage("..domain.model..", "..shared.application.dto..")
+            resideInAnyPackage("..domain.model..", "..common.application.dto..")
                 .or(areInnerClasses)
                 .or(areCommonDependencies))
         .check(classes);
