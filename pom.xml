@@ -39,8 +39,6 @@
     <assertj.version>3.27.3</assertj.version>
     <testcontainers.version>2.0.2</testcontainers.version>
     <surefire-plugin.version>3.5.4</surefire-plugin.version>
-    <log4j.version>2.25.3</log4j.version>
-    <slf4j.version>2.0.17</slf4j.version>
 
     <!-- plugins -->
     <compiler-plugin.version>3.13.0</compiler-plugin.version>
@@ -67,13 +65,6 @@
         <groupId>${quarkus.platform.group-id}</groupId>
         <artifactId>${quarkus.platform.artifact-id}</artifactId>
         <version>${quarkus.platform.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.junit</groupId>
-        <artifactId>junit-bom</artifactId>
-        <version>${junit.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -210,20 +201,6 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- testing (logging) -->
-    <!--    <dependency>-->
-    <!--      <groupId>org.apache.logging.log4j</groupId>-->
-    <!--      <artifactId>log4j-slf4j2-impl</artifactId>-->
-    <!--      <version>${log4j.version}</version>-->
-    <!--      <scope>test</scope>-->
-    <!--    </dependency>-->
-    <!--    <dependency>-->
-    <!--      <groupId>org.apache.logging.log4j</groupId>-->
-    <!--      <artifactId>log4j-core</artifactId>-->
-    <!--      <version>${log4j.version}</version>-->
-    <!--      <scope>test</scope>-->
-    <!--    </dependency>-->
-
     <!-- testing (api) -->
     <dependency>
       <groupId>io.rest-assured</groupId>
@@ -331,15 +308,6 @@
             </native.image.path>
             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
             <maven.home>${maven.home}</maven.home>
-            <!--
-            temporary workaround to be able to use log4j as a backend when Quarkus isn't running
-            (see: https://github.com/quarkusio/quarkus/issues/7696). (commented out)
-            -->
-            <!--            <classpathDependencyExcludes>-->
-            <!--              <classpathDependencyExclude>-->
-            <!--                org.jboss.slf4j:slf4j-jboss-logmanager-->
-            <!--              </classpathDependencyExclude>-->
-            <!--            </classpathDependencyExcludes>-->
           </systemPropertyVariables>
         </configuration>
       </plugin>
