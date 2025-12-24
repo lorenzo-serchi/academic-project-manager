@@ -82,9 +82,9 @@ alongside
 the [Criteria API](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2#a6925)
 to enable dynamic and type-safe queries.
 
-To reduce the number of unnecessary queries and the N+1 Problem, most relationships are statically 
-marked as lazy loaded, and there are entity-specific, type-safe, selectable loading strategies 
-that are provided to the Repositories (by Application or Domain services) when loading entities, 
+To reduce the number of unnecessary queries and the N+1 Problem, most relationships are statically
+marked as lazy loaded, and there are entity-specific, type-safe, selectable loading strategies
+that are provided to the Repositories (by Application or Domain services) when loading entities,
 and are bound to
 [entity graphs](https://docs.hibernate.org/orm/7.2/userguide/html_single/#fetching-strategies-dynamic-fetching-entity-graph)
 used to load the entities. The Query Repositories, on the other hand, return immutable DTOs.
@@ -146,10 +146,10 @@ From the [deployment directory](https://codeberg.org/lorenzosm/project-manager/s
 docker compose up -d --build
 ```
 
-the --build flag is necessary only the first time (to build an optimized Keycloak image). The command 
-will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for Quarkus.
-It will also start Kafka Connect, and
-an [init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
+the --build flag is necessary only the first time (to build an optimized Keycloak image). The
+command will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for Quarkus.
+It will also start Kafka Connect, and an 
+[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
 from the root directory, start Quarkus with:
 
@@ -184,9 +184,10 @@ You can create a native image with:
 -Dquarkus.profile=prod
 ```
 
-this command will work so long as you're on a Linux system, have a working container runtime, and 
-a working C development environment (you won't have to install [GraalVM](https://www.graalvm.org/) 
-separately). For other scenarios, see [Building a Native Executable](https://quarkus.io/guides/building-native-image).
+this command will work so long as you're on a Linux system, have a working container runtime, and
+a working C development environment (you won't have to install [GraalVM](https://www.graalvm.org/)
+separately). For other scenarios, see 
+[Building a Native Executable](https://quarkus.io/guides/building-native-image).
 
 Then, uncomment the quarkus service in the
 [main compose file](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/docker-compose.yml)
@@ -196,20 +197,20 @@ and run:
 docker compose up quarkus -d
 ```
 
-> ⚠️ As of this writing, you can't create a native image (see the comment in [production profile]() in application.yml).
-
+> ⚠️ As of this writing, you can't create a native image (see the comment in production profile
+>in 
+> [application.yml](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/main/resources/application.yml)).
 
 ## Usage Guide
 
 The [Dev UI](http://localhost:8080/q/dev-ui) includes a
-[Swagger UI](http://localhost:8080/q/dev-ui/quarkus-smallrye-openapi/swagger-ui), where you may
-test endpoints directly in the browser. If you prefer to use a standalone client, since Quarkus
-supports the MicroProfile OpenAPI spec, in the Dev UI you may also access the OpenAPI schema and
-import it in your favourite API client.
+[Swagger UI](http://localhost:8080/q/dev-ui/quarkus-smallrye-openapi/swagger-ui) where you may
+test endpoints directly in the browser. If you prefer to use a standalone client, you can also
+download the OpenAPI schema and import it in your favourite API client.
 
-There are three users alice (professor), bob (student) and charlie (admin) that you may use to test
-the app's functionality. To perform authenticated requests, you may fetch an access token from the
-running Keycloak container at [localhost:8081](http://localhost:8081) using the [Resource  Owner
+There are three users, alice (professor), bob (student), and charlie (admin), that you may use to
+try out the app's functionality. To perform authenticated requests, you may fetch an access token
+from the running Keycloak container at [localhost:8180](http://localhost:8081) using the [Resource  Owner
 Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
 grant in the "dev" realm, and using the "postman" client id. Each user has password equal to their
 username. For instance, for charlie (admin), the following request will return an access token:
@@ -230,9 +231,9 @@ trying out the application.
 
 > ⚠️ Due to the architecture of the system, the users don't actually exist in the Quarkus DB
 > yet. They are only set in Keycloak. You **need** to log in the Keycloak
-> [management interface](http://localhost:8081) > Manage Realms > dev; then Users and pick the user
-> you wish to use, and click on "Save" (this generates an event that Quarkus uses to create the
-> user in its own DB).
+> [management interface](http://localhost:8081) > with "admin" username and "admin" password; then
+> Manage Realms > dev; then Users, and pick the user you wish to use, and click on "Save" (this 
+> generates an event that Quarkus uses to create the user in its own DB).
 >
 >Also **note** that when Quarkus reloads (in dev mode) it will drop the schema and data (unless you
 > change the schema-management strategy in application.yml), so you will have to repeat the
@@ -248,8 +249,9 @@ There is no seeded data at startup. Quarkus runs Hibernate's
 schema in PostgreSQL when it starts up. There is a
 [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
 in the tests directory that you may run to generate some data once Quarkus is up and running (the
-seed is specified in [instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)). Make sure to
-use the admin user (charlie) to be able to view all the data added.
+seed is specified in 
+[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)).
+Make sure to use the admin user (charlie) to be able to view all the data added.
 > ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
 > space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
 > if running Quarkus in dev mode with the drop-and-create strategy (will fix).
