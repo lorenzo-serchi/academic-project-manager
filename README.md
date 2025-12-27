@@ -157,7 +157,7 @@ from the root directory, start Quarkus with:
 ./mvnw quarkus:dev
 ```
 
-the application should then be running at [localhost:8080](http://localhost:8080). Navigating with
+the application should then be running at [localhost:8081](http://localhost:8081). Navigating with
 a browser, you may then inspect the Dev UI to view features exposed by the application.
 
 ### Deployment Configuration
@@ -172,7 +172,7 @@ You can create a containerized jar with:
 ./mvnw clean install -Dquarkus.container-image.build=true -Dquarkus.profile=prod
 ```
 
-> 💡 You may need to also set the flag -DskipTests=true if there are failing tests.
+> 💡 You may need to also set the flag -DskipTests if there are failing tests.
 
 You can create a native image with:
 
@@ -197,33 +197,36 @@ and run:
 docker compose up quarkus -d
 ```
 
-> ⚠️ As of this writing, you can't create a native image (see the comment in production profile
->in 
-> [application.yml](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/main/resources/application.yml)).
-
 ## Usage Guide
 
-The [Dev UI](http://localhost:8080/q/dev-ui) includes a
-[Swagger UI](http://localhost:8080/q/dev-ui/quarkus-smallrye-openapi/swagger-ui) where you may
+The [Dev UI](http://localhost:8081/q/dev-ui) includes a
+[Swagger UI](http://localhost:8081/q/dev-ui/quarkus-smallrye-openapi/swagger-ui) where you may
 test endpoints directly in the browser. If you prefer to use a standalone client, you can also
-download the OpenAPI schema and import it in your favourite API client.
+download the OpenAPI schema and import it there.
 
 There are three users, alice (professor), bob (student), and charlie (admin), that you may use to
-try out the app's functionality. To perform authenticated requests, you may fetch an access token
-from the running Keycloak container at [localhost:8180](http://localhost:8081) using the [Resource  Owner
-Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
-grant in the "dev" realm, and using the "postman" client id. Each user has password equal to their
-username. For instance, for charlie (admin), the following request will return an access token:
+try out the app's functionality. Each user has password equal to their username. To perform
+authenticated requests, you will need to fetch an access token from the running Keycloak container.
+However, for the time being (to support container deployment), you will have to add the following 
+local DNS entry in your host system (e.g., for a Unix system, under /etc/hosts):
+
+```text
+127.0.0.1 keycloak
+```
+
+then request the token from [keycloak:8080](http://keycloak:8080) using the
+[Resource  Owner Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
+grant in the "dev" realm, and using the "postman" client
+id. For instance, for charlie (admin), the following request will return an admin access token:
 
 ```shell
-curl -X POST "http://localhost:8180/realms/dev/protocol/openid-connect/token" \
+curl -X POST "http://keycloak:8080/realms/dev/protocol/openid-connect/token" \
   --header 'Content-Type: application/x-www-form-urlencoded' \
   --data 'grant_type=password' \
   --data 'client_id=postman' \
   --data 'username=charlie' \
   --data 'password=charlie' \
   --header 'Authorization: Bearer'
-``\`
 ```
 
 the duration is set to 24 hours, such that you don't have to worry about refreshing it while you're
@@ -231,8 +234,8 @@ trying out the application.
 
 > ⚠️ Due to the architecture of the system, the users don't actually exist in the Quarkus DB
 > yet. They are only set in Keycloak. You **need** to log in the Keycloak
-> [management interface](http://localhost:8081) > with "admin" username and "admin" password; then
-> Manage Realms > dev; then Users, and pick the user you wish to use, and click on "Save" (this 
+> [management interface](http://keycloak:8080) > with "admin" username and "admin" password; then
+> Manage Realms > dev; then Users, and pick the user you wish to use, and click on "Save" (this
 > generates an event that Quarkus uses to create the user in its own DB).
 >
 >Also **note** that when Quarkus reloads (in dev mode) it will drop the schema and data (unless you
