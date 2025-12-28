@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
 import java.time.Instant;
+import java.util.List;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -34,12 +35,11 @@ public record ListTeamsRequest(
     @Parameter(description = "Only teams in which the authenticated user is a member of are listed.")
     @Nullable Boolean requesterIsMember,
 
-    // FIXME: resteasy reactive (Quarkus rest) crashes when attempting this -> see SortRuleDtoConverterProvider
-//    @QueryParam("sort")
-//    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-//        + "sort field, if multiple exist. Order of application is also determined by the latest "
-//        + "occurrence.")
-//    @Nonnull List<TeamSortRuleDto> sortRules,
+    @QueryParam("sort")
+    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
+        + "sort field, if multiple exist. Order of application is also determined by the latest "
+        + "occurrence.")
+    @Nonnull List<TeamSortRuleDto> sortRules,
 
     @Valid
     @BeanParam

@@ -17,6 +17,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
@@ -88,15 +89,14 @@ class TeamRequestMapper {
 
     query.filter(filters.build());
 
-    // FIXME: deserializing sort rules doesn't work to begin with... see SortRuleDtoConverterProvider
     // map sorting
-//    if (!request.sortRules().isEmpty()) {
-//      final SortRule<Team> sortRule =
-//          sortRuleMapper.toDomain(request.sortRules(), TeamSortFieldDto.class, this::mapSortRule);
-//      if (sortRule != null) {
-//        query.sortBy(sortRule);
-//      }
-//    }
+    if (!request.sortRules().isEmpty()) {
+      final SortRule<Team> sortRule =
+          sortRuleMapper.toDomain(request.sortRules(), TeamSortFieldDto.class, this::mapSortRule);
+      if (sortRule != null) {
+        query.sortBy(sortRule);
+      }
+    }
 
     // map pagination
     final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
