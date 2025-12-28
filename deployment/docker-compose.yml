@@ -104,7 +104,6 @@ services:
       KC_DB: ${KC_DB}
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
-      KC_HOSTNAME: localhost
       KC_HOSTNAME: keycloak
       KC_HEALTH_ENABLED: true
       # enable insecure HTTP
@@ -225,8 +224,6 @@ services:
       start_period: 30s
 
 networks:
-  quarkus-net:
-    name: quarkus-net
   frontend-net:
     name: frontend-net
   backend-net:
