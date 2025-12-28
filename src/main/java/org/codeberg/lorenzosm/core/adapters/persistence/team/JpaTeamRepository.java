@@ -73,7 +73,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
             .setParameter("teamId", teamId);
     Team team = null;
     try {
-      team = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      team = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -101,7 +101,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
     final CriteriaQuery<TeamEntityDtoPartial> cq = cb.createQuery(TeamEntityDtoPartial.class);
     final Root<Team> team = cq.from(Team.class);
     cq.select(teamProjector.project(team, cb));
-    final CursoredPage<TeamEntityDtoPartial> teamsPartial = findAll(team, query, cq);
+    final CursoredPage<TeamEntityDtoPartial> teamsPartial = super.findAll(team, query, cq);
 
     // fetch the user information separately
     final List<TeamEntityDtoPartial> teamsPartialData = teamsPartial.getData();

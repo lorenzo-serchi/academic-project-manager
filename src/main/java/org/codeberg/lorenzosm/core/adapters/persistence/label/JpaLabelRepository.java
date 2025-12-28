@@ -60,7 +60,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
             .setParameter("labelId", labelId);
     Label label = null;
     try {
-      label = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      label = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -84,7 +84,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
                 """, Label.class)
             .setParameter("labelIds", labelIds)
             .setParameter("spaceId", spaceId);
-    return applyLoadStrategy(q, loadStrategy)
+    return super.applyLoadStrategy(q, loadStrategy)
         .getResultStream()
         .collect(Collectors.toSet());
   }
@@ -99,7 +99,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
                 WHERE t.taskId = :taskId
                 """, Label.class)
             .setParameter("taskId", taskId);
-    return applyLoadStrategy(q, loadStrategy)
+    return super.applyLoadStrategy(q, loadStrategy)
         .getResultStream()
         .collect(Collectors.toSet());
   }
@@ -113,6 +113,6 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
     final Root<Label> label = cq.from(Label.class);
     cq.select(labelProjector.project(label, cb));
 
-    return findAll(label, query, cq);
+    return super.findAll(label, query, cq);
   }
 }

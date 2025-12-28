@@ -59,6 +59,6 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
             faq.get(Faq_.modifiedAt),
             faq.get(Faq_.space).get(Space_.spaceId)));
 
-    return findAll(faq, query, cq);
+    return super.findAll(faq, query, cq);
   }
 }

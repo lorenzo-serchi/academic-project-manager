@@ -63,7 +63,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
             .setParameter("spaceMemberId", id);
     SpaceMember spaceMember = null;
     try {
-      spaceMember = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      spaceMember = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -91,7 +91,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
                 """, SpaceMember.class)
             .setParameter("userIds", userIds)
             .setParameter("taskId", taskId);
-    return applyLoadStrategy(q, loadStrategy)
+    return super.applyLoadStrategy(q, loadStrategy)
         .getResultStream()
         .collect(Collectors.toSet());
   }
@@ -106,7 +106,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
                 WHERE a.assignmentId = :assignmentId
                 """, SpaceMember.class)
             .setParameter("assignmentId", assignmentId);
-    return applyLoadStrategy(q, loadStrategy)
+    return super.applyLoadStrategy(q, loadStrategy)
         .getResultStream()
         .collect(Collectors.toSet());
   }
@@ -125,7 +125,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
 //            .setParameter("spaceId", spaceId);
     SpaceMember spaceMember = null;
     try {
-      spaceMember = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      spaceMember = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -146,7 +146,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
             .setParameter("spaceId", spaceId);
     SpaceMember organizer = null;
     try {
-      organizer = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      organizer = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -187,6 +187,6 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
     final Root<SpaceMember> spaceMember = cq.from(SpaceMember.class);
     cq.select(projector.project(spaceMember, cb));
 
-    return findAll(spaceMember, query, cq);
+    return super.findAll(spaceMember, query, cq);
   }
 }

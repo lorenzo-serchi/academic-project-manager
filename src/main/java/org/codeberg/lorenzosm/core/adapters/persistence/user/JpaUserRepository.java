@@ -58,7 +58,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
             .setParameter("userId", userId);
     User user = null;
     try {
-      user = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      user = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -78,7 +78,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
                 WHERE u.userId IN :userIds
                 """, User.class)
             .setParameter("userIds", userIds);
-    return applyLoadStrategy(q, loadStrategy)
+    return super.applyLoadStrategy(q, loadStrategy)
         .getResultStream()
         .collect(Collectors.toSet());
   }
@@ -95,7 +95,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
             .setParameter("email", email);
     User user = null;
     try {
-      user = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      user = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -114,7 +114,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
             .setParameter("username", username);
     User user = null;
     try {
-      user = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      user = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -130,6 +130,6 @@ public class JpaUserRepository extends JpaBaseRepository<User>
     final Root<User> user = cq.from(User.class);
     cq.select(userProjector.project(user, cb));
 
-    return findAll(user, query, cq);
+    return super.findAll(user, query, cq);
   }
 }

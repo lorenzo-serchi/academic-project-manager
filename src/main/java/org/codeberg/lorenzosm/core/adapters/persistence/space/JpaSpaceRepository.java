@@ -59,7 +59,7 @@ public class JpaSpaceRepository extends JpaBaseRepository<Space>
             .setParameter("spaceId", spaceId);
     Space space = null;
     try {
-      space = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      space = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -98,6 +98,6 @@ public class JpaSpaceRepository extends JpaBaseRepository<Space>
             space.get(Space_.createdAt),
             userProjector.project(space.join(Space_.organizer).join(SpaceMember_.user), cb)));
 
-    return findAll(space, query, cq);
+    return super.findAll(space, query, cq);
   }
 }

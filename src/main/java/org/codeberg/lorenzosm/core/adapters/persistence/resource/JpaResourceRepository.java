@@ -52,6 +52,6 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
             spaceMemberProjector.project(resource.join(Resource_.creator), cb),
             resource.get(Resource_.createdAt)));
 
-    return findAll(resource, query, cq);
+    return super.findAll(resource, query, cq);
   }
 }

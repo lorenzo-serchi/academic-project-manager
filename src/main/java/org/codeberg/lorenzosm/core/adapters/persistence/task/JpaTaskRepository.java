@@ -87,7 +87,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
             .setParameter("taskId", taskId);
     Task task = null;
     try {
-      task = applyLoadStrategy(q, loadStrategy).getSingleResult();
+      task = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
     } catch (NoResultException ignored) {
       // method returns a nullable Optional
     }
@@ -115,7 +115,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
     final CriteriaQuery<TaskEntityDtoPartial> cq = cb.createQuery(TaskEntityDtoPartial.class);
     final Root<Task> task = cq.from(Task.class);
     cq.select(taskProjector.project(task, statementSummaryCutoff, cb));
-    final CursoredPage<TaskEntityDtoPartial> tasksPartial = findAll(task, query, cq);
+    final CursoredPage<TaskEntityDtoPartial> tasksPartial = super.findAll(task, query, cq);
 
     // fetch the labels
     final Set<Long> taskIds =
