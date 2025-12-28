@@ -77,9 +77,8 @@ quarkus:
   quarkus:
     http:
       port: 8081
-    access-log:
-      enabled: true
-      output: console
+      access-log:
+        enabled: true
     devservices:
       enabled: false
     oidc:
