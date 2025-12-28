@@ -76,16 +76,17 @@ quarkus:
       admin: admin
   quarkus:
     http:
-      access-log:
-        enabled: true
-        output: console
+      port: 8081
+    access-log:
+      enabled: true
+      output: console
     devservices:
       enabled: false
     oidc:
-      auth-server-url: http://localhost:8180/realms/dev
+      auth-server-url: http://localhost:8080/realms/dev
     keycloak:
       admin-client:
-        server-url: http://localhost:8180
+        server-url: http://localhost:8080
         realm: dev
         client-id: quarkus
         client-secret: JkiEuCJ9otlchMjQ335Xr80osLLebUYR
