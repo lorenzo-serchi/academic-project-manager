@@ -100,7 +100,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
     // fetch the page of teams with a partial projection (mitigates cartesian explosion)
     final CriteriaQuery<TeamEntityDtoPartial> cq = cb.createQuery(TeamEntityDtoPartial.class);
     final Root<Team> team = cq.from(Team.class);
-    cq.select(cb.construct(TeamEntityDtoPartial.class, teamProjector.project(team, cb)));
+    cq.select(teamProjector.project(team, cb));
     final CursoredPage<TeamEntityDtoPartial> teamsPartial = findAll(team, query, cq);
 
     // fetch the user information separately
