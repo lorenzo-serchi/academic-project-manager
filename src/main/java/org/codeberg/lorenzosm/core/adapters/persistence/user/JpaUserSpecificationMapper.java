@@ -65,11 +65,21 @@ public class JpaUserSpecificationMapper extends JpaBaseSpecificationMapper<User>
   }
 
   private @Nonnull JpaSpecification<User> toJpa(@Nonnull ByFirstName s) {
-    return (user, cq, cb) -> cb.equal(user.get(User_.firstName), s.firstName());
+    return (user, cq, cb) -> {
+      final Expression<String> firstNameLowercase = cb.lower(user.get(User_.firstName));
+      final String targetLowercase = s.firstName().toLowerCase();
+
+      return cb.equal(firstNameLowercase, targetLowercase);
+    };
   }
 
   private @Nonnull JpaSpecification<User> toJpa(@Nonnull ByLastName s) {
-    return (user, cq, cb) -> cb.equal(user.get(User_.lastName), s.lastName());
+    return (user, cq, cb) -> {
+      final Expression<String> lastNameLowercase = cb.lower(user.get(User_.lastName));
+      final String targetLowercase = s.lastName().toLowerCase();
+
+      return cb.equal(lastNameLowercase, targetLowercase);
+    };
   }
 
   private @Nonnull JpaSpecification<User> toJpa(@Nonnull ByEmailVerified s) {

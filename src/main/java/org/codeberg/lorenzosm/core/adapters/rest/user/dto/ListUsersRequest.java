@@ -29,11 +29,11 @@ public record ListUsersRequest(
     @Nullable String fullNameContains,
 
     @QueryParam("first_name")
-    @Parameter(description = "Substring that the users's first name must contain.")
+    @Parameter(description = "The users's first name must match (case-insensitive).")
     @Nullable String firstName,
 
     @QueryParam("last_name")
-    @Parameter(description = "Substring that the users's last name must contain.")
+    @Parameter(description = "The users's last name must match (case-insensitive).")
     @Nullable String lastName,
 
     @QueryParam("email_verified")
