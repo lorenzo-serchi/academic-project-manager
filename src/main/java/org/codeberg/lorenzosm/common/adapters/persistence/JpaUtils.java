@@ -37,7 +37,7 @@ public final class JpaUtils {
       processed = substring;
     }
 
-    return escapePattern("%" + processed + "%", escapeChar);
+    return "%" + escapePattern(processed, escapeChar) + "%";
   }
 
   public static @Nonnull String escapePattern(@Nonnull String pattern, char escapeChar) {
