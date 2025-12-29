@@ -33,7 +33,7 @@ public abstract class RestResourceIT {
 
   // FIXME: don't hardcode
   private static final String BASE_URI = "http://localhost";
-  private static final int PORT = 8081;
+  private static final int PORT = 8082;
   private static final String BASE_PATH = "/api/v1";
   private static final String PROFESSOR_USERNAME = "alice";
   private static final String STUDENT_USERNAME = "bob";
