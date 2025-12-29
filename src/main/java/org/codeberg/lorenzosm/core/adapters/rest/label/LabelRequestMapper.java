@@ -10,14 +10,22 @@ import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecific
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.GetLabelRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelSortRuleDto.LabelSortFieldDto;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.ListLabelsRequest;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSortRule;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSortRule.LabelSortField;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
@@ -27,13 +35,17 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 public class LabelRequestMapper {
 
   private final PaginationRequestMapper paginationRequestMapper;
+  private final SortRuleMapper sortRuleMapper;
   private final IdMapper idMapper;
 
   LabelRequestMapper(
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
-    this.paginationRequestMapper = paginationRequestMapper;}
+      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull SortRuleMapper sortRuleMapper,
       @Nonnull IdMapper idMapper) {
+    this.paginationRequestMapper = paginationRequestMapper;
+    this.sortRuleMapper = sortRuleMapper;
     this.idMapper = idMapper;
+  }
 
   @Nonnull
   GetLabelQuery toQuery(@Nonnull GetLabelRequest request) {
@@ -49,6 +61,9 @@ public class LabelRequestMapper {
 
   @Nonnull
   Query<Label> toQuery(@Nonnull ListLabelsRequest request) {
+    final var query = Query.<Label>newBuilder();
+
+    // map filters
     final SpecificationBuilder<Label> filters = SpecificationBuilder.newBuilder();
 
     if (request.spaceId() != null) {
@@ -61,9 +76,31 @@ public class LabelRequestMapper {
       filters.and(labelNameContains(request.nameContains()));
     }
 
-    return Query.<Label>newBuilder()
-        .filter(filters.build())
-        .pagination(paginationRequestMapper.toQuery(request.paginationRequest()))
-        .build();
+    query.filter(filters.build());
+
+    // map sorting
+    if (!request.sortRules().isEmpty()) {
+      final SortRule<Label> sortRule =
+          sortRuleMapper.toDomain(request.sortRules(), LabelSortFieldDto.class, this::mapSortRule);
+      if (sortRule != null) {
+        query.sortBy(sortRule);
+      }
+    }
+
+    // map pagination
+    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
+    query.pagination(pagination);
+
+    return query.build();
+  }
+
+  private @Nonnull SingletonSortRule<Label> mapSortRule(
+      @Nonnull LabelSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
+    final LabelSortField labelSortField =
+        switch (sortFieldDto) {
+          case NAME -> LabelSortField.NAME;
+          case CREATED_AT -> LabelSortField.CREATED_AT;
+        };
+    return new LabelSortRule(labelSortField, sortDirection);
   }
 }

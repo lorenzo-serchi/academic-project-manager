@@ -26,6 +26,12 @@ public record ListLabelsRequest(
     @Parameter(description = "Name of the labels must contain the given substring. Filtering is case-insensitive.")
     @Nullable String nameContains,
 
+    @QueryParam("sort")
+    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
+        + "sort field, if multiple exist. Order of application is also determined by the latest "
+        + "occurrence.")
+    @Nonnull List<LabelSortRuleDto> sortRules,
+
     @Valid
     @BeanParam
     @Nonnull PaginationRequest paginationRequest) {}
