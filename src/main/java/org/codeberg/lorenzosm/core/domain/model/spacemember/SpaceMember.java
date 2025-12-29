@@ -51,7 +51,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
     })
 public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> {
 
-  public static final int MAX_MAX_ADVISABLE_TASKS = 1000;
+  public static final int MAX_MAX_ADVISABLE_TASKS = 100;
   static final String WITH_USER = "graph.SpaceMember.withUser";
   static final String WITH_USER_AND_SPACE = "graph.SpaceMember.withUserAndSpace";
 

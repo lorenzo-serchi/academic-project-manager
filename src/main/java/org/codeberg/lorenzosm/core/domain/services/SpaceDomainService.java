@@ -78,8 +78,8 @@ public class SpaceDomainService {
       candidatePasswordHash = passwordHashingService.hash(candidatePassword);
     } catch (PasswordException e) {
       if (e.errorType() == TOO_LONG) {
-        throw SpaceException.ofCandidatePasswordTooLong(candidatePassword.length(),
-            e.maxLengthNonNull());
+        throw SpaceException.ofCandidatePasswordTooLong(
+            candidatePassword.length(), e.maxLengthNonNull());
       } else {
         throw SpaceException.ofInvalidCandidatePassword();
       }
@@ -89,8 +89,8 @@ public class SpaceDomainService {
       advisorPasswordHash = passwordHashingService.hash(advisorPassword);
     } catch (PasswordException e) {
       if (e.errorType() == TOO_LONG) {
-        throw SpaceException.ofAdvisorPasswordTooLong(advisorPassword.length(),
-            e.maxLengthNonNull());
+        throw SpaceException.ofAdvisorPasswordTooLong(
+            advisorPassword.length(), e.maxLengthNonNull());
       } else {
         throw SpaceException.ofInvalidAdvisorPassword();
       }
