@@ -13,8 +13,8 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface FaqSpecification extends LeafSpecification<Faq> {
 
-  static @Nonnull BySpace spaceIdIs(@Nonnull SpaceId spaceId) {
-    return new BySpace(spaceId);
+  static @Nonnull BySpaceIdIs spaceOfFaqHasId(@Nonnull SpaceId spaceId) {
+    return new BySpaceIdIs(spaceId);
   }
 
   static @Nonnull ByDrafted faqDraftedStatusIs(boolean value) {
@@ -37,7 +37,7 @@ public sealed interface FaqSpecification extends LeafSpecification<Faq> {
     return new BySpaceWhereUserIsMember(userId);
   }
 
-  record BySpace(@Nonnull SpaceId spaceId) implements FaqSpecification {}
+  record BySpaceIdIs(@Nonnull SpaceId spaceId) implements FaqSpecification {}
 
   record ByDrafted(boolean value) implements FaqSpecification {}
 

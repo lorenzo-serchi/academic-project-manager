@@ -6,7 +6,7 @@
 package org.codeberg.lorenzosm.core.adapters.rest.faq;
 
 import static org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.faqDraftedStatusIs;
-import static org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.spaceIdIs;
+import static org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.spaceOfFaqHasId;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -68,7 +68,7 @@ class FaqRequestMapper {
     if (request.spaceId() != null) {
       final SpaceId spaceId = idMapper.toDomainOrNull(request.spaceId(), SpaceId::of);
       if (spaceId != null) {
-        filters.and(spaceIdIs(spaceId));
+        filters.and(spaceOfFaqHasId(spaceId));
       }
     }
 

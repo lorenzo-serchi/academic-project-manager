@@ -13,7 +13,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecif
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.ByDrafted;
-import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpace;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpaceIdIs;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpaceWhereUserIsOrganizer;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
@@ -31,7 +31,7 @@ public class JpaFaqSpecificationMapper extends JpaBaseSpecificationMapper<Faq> {
   protected @Nonnull JpaSpecification<Faq> toJpaSpecification(@Nonnull LeafSpecification<Faq> spec) {
     if (spec instanceof FaqSpecification faqSpecification) {
       return switch (faqSpecification) {
-        case BySpace bySpace -> toJpa(bySpace);
+        case BySpaceIdIs bySpaceIdIs -> toJpa(bySpaceIdIs);
         case ByDrafted byDrafted -> toJpa(byDrafted);
         case BySpaceWhereUserIsOrganizer bySpaceWhereUserIsOrganizer ->
             toJpa(bySpaceWhereUserIsOrganizer);
@@ -42,7 +42,7 @@ public class JpaFaqSpecificationMapper extends JpaBaseSpecificationMapper<Faq> {
     }
   }
 
-  private @Nonnull JpaSpecification<Faq> toJpa(@Nonnull BySpace s) {
+  private @Nonnull JpaSpecification<Faq> toJpa(@Nonnull BySpaceIdIs s) {
     return (faq, cq, cb) -> cb.equal(faq.join(Faq_.space).get(Space_.spaceId), s.spaceId());
   }
 
