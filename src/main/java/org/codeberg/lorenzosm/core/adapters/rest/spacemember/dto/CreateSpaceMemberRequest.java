@@ -10,7 +10,6 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import org.codeberg.lorenzosm.core.application.dto.spacemember.out.JoinSpaceRequestRoleDto;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 

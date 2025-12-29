@@ -21,7 +21,7 @@ import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.domain.model.task.AssignmentProgress;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "Assignment", description = "Represents a task assignment.")
+@Schema(name = "Assignment", description = "A task assignment in a space.")
 @JsonDeserialize(builder = AssignmentDto.Builder.class)
 public class AssignmentDto implements ApplicationDto {
 

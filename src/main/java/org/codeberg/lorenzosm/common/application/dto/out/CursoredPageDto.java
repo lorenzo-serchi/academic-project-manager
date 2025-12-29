@@ -18,7 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "CursoredPage",
-    description = "Represents a page of data. Enables fetching more via cursor-based pagination.")
+    description = "Page of data. Enables fetching more via cursor-based pagination.")
 @JsonDeserialize(builder = CursoredPageDto.Builder.class)
 public class CursoredPageDto<D> implements ApplicationDto {
 

@@ -29,7 +29,7 @@ public record ListSpaceMembersRequest(
     @Nullable SpaceRoleDto role,
 
     @QueryParam("space_id_in")
-    @Parameter(description = "Identifiers of the spaces where the space members must belong to.")
+    @Parameter(description = "Identifiers of the spaces that the space members must belong to.")
     @Nonnull Set<String> spaceIds,
 
     @QueryParam("available_advisable_tasks")

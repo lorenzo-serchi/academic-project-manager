@@ -7,7 +7,7 @@ package org.codeberg.lorenzosm.common.application.dto.out;
 
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-@Tag(name = "RequestStatus", description = "Represents the status of a request.")
+@Tag(name = "RequestStatus", description = "Status of a request.")
 public enum RequestStatusDto implements ApplicationDto {
   PENDING,
   ACCEPTED,

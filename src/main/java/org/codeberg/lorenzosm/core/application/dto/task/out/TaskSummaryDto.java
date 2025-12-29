@@ -17,7 +17,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "TaskSummary", description = "Represents summary information of a task.")
+@Schema(name = "TaskSummary", description = "Essential information of a task.")
 @JsonDeserialize(builder = TaskSummaryDto.Builder.class)
 public class TaskSummaryDto implements ApplicationDto {
 

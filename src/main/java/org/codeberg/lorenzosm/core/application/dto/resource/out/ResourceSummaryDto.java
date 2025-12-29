@@ -21,7 +21,7 @@ import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryD
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "ResourceSummary", description = "Represents summary information of a resource.")
+@Schema(name = "ResourceSummary", description = "Essential information of a resource.")
 @JsonDeserialize(builder = Builder.class)
 public class ResourceSummaryDto implements ApplicationDto {
 

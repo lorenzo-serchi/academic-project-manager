@@ -20,7 +20,7 @@ import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 //TODO: add usageCount
-@Schema(name = "Label", description = "Represents a label.")
+@Schema(name = "Label", description = "A label in a space.")
 @JsonDeserialize(builder = LabelDto.Builder.class)
 public class LabelDto implements ApplicationDto {
 

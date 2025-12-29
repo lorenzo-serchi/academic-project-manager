@@ -19,7 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "FAQ",
-    description = "Represents a FAQ.")
+    description = "A FAQ in a space.")
 @JsonDeserialize(builder = FaqDto.Builder.class)
 public class FaqDto implements ApplicationDto {
 

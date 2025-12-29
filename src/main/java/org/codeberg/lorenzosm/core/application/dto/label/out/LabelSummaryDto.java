@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "LabelSummary", description = "Represents summary information of a label.")
+@Schema(name = "LabelSummary", description = "Essential information of a label.")
 @JsonDeserialize(builder = LabelSummaryDto.Builder.class)
 public class LabelSummaryDto implements ApplicationDto {
 

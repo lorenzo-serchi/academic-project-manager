@@ -17,7 +17,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.user.HalfStep;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "AssignmentScore", description = "Represents an assignment score.")
+@Schema(name = "AssignmentScore", description = "A score given to an assignment.")
 @JsonDeserialize(builder = AssignmentScoreDto.Builder.class)
 public class AssignmentScoreDto implements ApplicationDto {
 

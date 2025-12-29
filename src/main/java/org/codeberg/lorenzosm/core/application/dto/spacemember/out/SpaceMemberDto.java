@@ -18,7 +18,7 @@ import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "SpaceMember", description = "Represents a space member.")
+@Schema(name = "SpaceMember", description = "A member of a space.")
 @JsonDeserialize(builder = SpaceMemberDto.Builder.class)
 public class SpaceMemberDto implements ApplicationDto {
 

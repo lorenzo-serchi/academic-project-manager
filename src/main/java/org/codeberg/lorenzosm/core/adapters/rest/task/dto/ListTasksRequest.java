@@ -19,7 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 public record ListTasksRequest(
 
     @QueryParam("title_contains")
-    @Parameter(description = "Title of the tasks must contain the given substring. Filtering is case-insensitive.")
+    @Parameter(description = "Title of the tasks must contain the given substring (case-insensitive).")
     @Nullable String titleContains,
 
     @QueryParam("drafted")

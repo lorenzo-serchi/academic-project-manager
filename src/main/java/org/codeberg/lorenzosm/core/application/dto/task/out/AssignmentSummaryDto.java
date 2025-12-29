@@ -17,7 +17,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "AssignmentSummary",
-    description = "Represents essential information of a task assignment.")
+    description = "Essential information of a task assignment.")
 @JsonDeserialize(builder = AssignmentSummaryDto.Builder.class)
 public class AssignmentSummaryDto implements ApplicationDto  {
 

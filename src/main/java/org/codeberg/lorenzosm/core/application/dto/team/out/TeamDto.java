@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 // TODO: validation
-@Schema(name = "Team", description = "Represents a team.")
+@Schema(name = "Team", description = "A team in a space.")
 @JsonDeserialize(builder = TeamDto.Builder.class)
 public class TeamDto implements ApplicationDto {
 

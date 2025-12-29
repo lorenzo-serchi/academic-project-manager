@@ -22,7 +22,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskStatement;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "Task", description = "Represents a task.")
+@Schema(name = "Task", description = "A task in a space.")
 @JsonDeserialize(builder = TaskDto.Builder.class)
 public class TaskDto implements ApplicationDto {
 

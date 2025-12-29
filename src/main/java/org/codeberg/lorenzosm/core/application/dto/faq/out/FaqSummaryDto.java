@@ -13,7 +13,7 @@ import java.time.Instant;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "FAQSummary", description = "Represents essential information of a FAQ.")
+@Schema(name = "FAQSummary", description = "Essential information of a FAQ.")
 @JsonDeserialize(builder = FaqSummaryDto.Builder.class)
 public class FaqSummaryDto implements ApplicationDto {
 

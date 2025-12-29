@@ -18,7 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 public record ListFaqsRequest(
 
     @QueryParam("space_id")
-    @Parameter(description = "Identifier of the space the FAQs must belong to.")
+    @Parameter(description = "Identifier of the space that the FAQs must belong to.")
     @Nullable String spaceId,
 
     @QueryParam("drafted")

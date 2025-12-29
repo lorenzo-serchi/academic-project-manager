@@ -22,7 +22,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.PhoneNumber;
 import org.codeberg.lorenzosm.core.domain.model.user.UserAbout;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "User", description = "Represents a user.")
+@Schema(name = "User", description = "A registered user.")
 @JsonDeserialize(builder = UserDto.Builder.class)
 public class UserDto implements ApplicationDto {
 
@@ -55,7 +55,7 @@ public class UserDto implements ApplicationDto {
   @Size(max = UserAbout.MAX_TEXT_LENGTH, message = "{user.dto.about.too_long}")
   private final String about;
 
-  @Schema(description = "Profile picture URL of the user.")
+  @Schema(description = "URL of the user's profile picture.")
   private final URI profilePictureUrl;
 
   @Schema(description = "Contact email of the user.")

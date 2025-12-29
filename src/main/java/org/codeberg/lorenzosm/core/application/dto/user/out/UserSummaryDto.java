@@ -15,7 +15,7 @@ import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "UserSummary", description = "Represents essential information of a user.")
+@Schema(name = "UserSummary", description = "Essential information of a user.")
 @JsonDeserialize(builder = UserSummaryDto.Builder.class)
 public class UserSummaryDto implements ApplicationDto {
 
@@ -31,7 +31,7 @@ public class UserSummaryDto implements ApplicationDto {
   @Schema(description = "Username of the user.", readOnly = true)
   private final @NotNull String username;
 
-  @Schema(description = "Profile picture URL of the user.", readOnly = true)
+  @Schema(description = "URL of the user's profile picture.", readOnly = true)
   private final URI profilePictureUrl;
 
   @Schema(description = "Contact email of the user.", readOnly = true)

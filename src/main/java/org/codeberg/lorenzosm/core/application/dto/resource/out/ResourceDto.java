@@ -25,7 +25,7 @@ import org.codeberg.lorenzosm.core.domain.model.resource.ResourceName;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourcePath;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "Resource", description = "Represents a resource.")
+@Schema(name = "Resource", description = "A resource in a space.")
 @JsonDeserialize(builder = Builder.class)
 public class ResourceDto implements ApplicationDto {
 

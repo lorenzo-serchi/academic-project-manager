@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementMessage
 import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementTitle;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "Announcement", description = "represents an announcement")
+@Schema(name = "Announcement", description = "An announcement in a space.")
 public class AnnouncementDto implements ApplicationDto {
 
   @Schema(description = "Identifier of the announcement.", readOnly = true)

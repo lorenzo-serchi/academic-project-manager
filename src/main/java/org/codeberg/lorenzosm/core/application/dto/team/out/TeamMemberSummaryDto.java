@@ -15,7 +15,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "TeamMemberSummary",
-    description = "Represents essential information of a team member.")
+    description = "Essential information of a team member.")
 @JsonDeserialize(builder = TeamMemberSummaryDto.Builder.class)
 public class TeamMemberSummaryDto implements ApplicationDto {
 
