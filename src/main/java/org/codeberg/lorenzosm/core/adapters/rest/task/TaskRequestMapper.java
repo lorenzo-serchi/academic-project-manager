@@ -17,15 +17,22 @@ import jakarta.enterprise.context.Dependent;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.CreateTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.GetTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.ListTasksRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.TaskSortRuleDto.TaskSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule.TaskSortField;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
@@ -87,24 +94,23 @@ class TaskRequestMapper {
 
   @Nonnull
   Query<Task> toQuery(@Nonnull ListTasksRequest request) {
+    final var query = Query.<Task>newBuilder();
+
+    // map filters
     final SpecificationBuilder<Task> filters = SpecificationBuilder.newBuilder();
 
     if (request.titleContains() != null) {
       filters.and(taskTitleContains(request.titleContains()));
     }
-
     if (request.drafted() != null) {
       filters.and(taskDraftedStatusIs(request.drafted()));
     }
-
     if (request.assigned() != null) {
       filters.and(taskAssignedStatusIs(request.assigned()));
     }
-
     if (request.archived() != null) {
       filters.and(taskArchivedStatusIs(request.archived()));
     }
-
     if (request.published() != null) {
       filters.and(taskPublishedStatusIs(request.published()));
     }
@@ -115,11 +121,33 @@ class TaskRequestMapper {
       filters.and(labelIdIn(labelIds));
     }
 
-    // TODO: sorting
+    query.filter(filters.build());
 
-    return Query.<Task>newBuilder()
-        .filter(filters.build())
-        .pagination(paginationRequestMapper.toQuery(request.paginationRequest()))
-        .build();
+    // map sorting
+    if (!request.sortRules().isEmpty()) {
+      final SortRule<Task> sortRule =
+          sortRuleMapper.toDomain(request.sortRules(), TaskSortFieldDto.class, this::mapSortRule);
+      if (sortRule != null) {
+        query.sortBy(sortRule);
+      }
+    }
+
+    // map pagination
+    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
+    query.pagination(pagination);
+
+    return query.build();
+  }
+
+  private @Nonnull SingletonSortRule<Task> mapSortRule(
+      @Nonnull TaskSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
+    final TaskSortField taskSortField =
+        switch (sortFieldDto) {
+          case PROGRESS -> TaskSortField.PROGRESS;
+          case MODIFIED_AT -> TaskSortField.MODIFIED_AT;
+          case ASSIGNED_AT -> TaskSortField.ASSIGNED_AT;
+          case TITLE -> TaskSortField.TITLE;
+        };
+    return new TaskSortRule(taskSortField, sortDirection);
   }
 }

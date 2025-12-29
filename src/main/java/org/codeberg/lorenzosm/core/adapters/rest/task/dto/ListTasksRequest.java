@@ -10,6 +10,7 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
+import java.util.List;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -41,6 +42,12 @@ public record ListTasksRequest(
     @QueryParam("label_id_in")
     @Parameter(description = "List of label identifiers that labels assigned to the task must have their identifier be included in.")
     @Nonnull Set<String> labelIds,
+
+    @QueryParam("sort")
+    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
+        + "sort field, if multiple exist. Order of application is also determined by the latest "
+        + "occurrence.")
+    @Nonnull List<TaskSortRuleDto> sortRules,
 
     @Valid
     @BeanParam
