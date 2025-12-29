@@ -22,17 +22,25 @@ import java.net.URI;
 import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.user.dto.DeleteUserRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.user.dto.GetUserRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.user.dto.ListUsersRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.user.dto.UserSortRuleDto.UserSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserSortRule;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserSortRule.UserSortField;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
 import org.codeberg.lorenzosm.core.application.mappers.UserRoleMapper;
 import org.codeberg.lorenzosm.core.domain.model.user.Email;
@@ -49,6 +57,7 @@ class UserRequestMapper {
   private final JsonPatchUtil jsonPatchUtil;
   private final UserRoleMapper userRoleMapper;
   private final IdMapper idMapper;
+  private final SortRuleMapper sortRuleMapper;
   private final PaginationRequestMapper paginationRequestMapper;
 
   @Inject
@@ -56,10 +65,12 @@ class UserRequestMapper {
       @Nonnull JsonPatchUtil jsonPatchUtil,
       @Nonnull UserRoleMapper userRoleMapper,
       @Nonnull IdMapper idMapper,
+      @Nonnull SortRuleMapper sortRuleMapper,
       @Nonnull PaginationRequestMapper paginationRequestMapper) {
     this.jsonPatchUtil = jsonPatchUtil;
     this.userRoleMapper = userRoleMapper;
     this.idMapper = idMapper;
+    this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
   }
 
@@ -134,6 +145,9 @@ class UserRequestMapper {
 
   @Nonnull
   Query<User> toQuery(@Nonnull ListUsersRequest request) {
+    final var query = Query.<User>newBuilder();
+
+    // map filters
     final SpecificationBuilder<User> filters = SpecificationBuilder.newBuilder();
 
     if (!request.userIds().isEmpty()) {
@@ -163,14 +177,36 @@ class UserRequestMapper {
       filters.and(role(role));
     }
 
-    return Query.<User>newBuilder()
-        .filter(filters.build())
-        .pagination(paginationRequestMapper.toQuery(request.paginationRequest()))
-        .build();
+    query.filter(filters.build());
+
+    // map sorting
+    if (!request.sortRules().isEmpty()) {
+      final SortRule<User> sortRule =
+          sortRuleMapper.toDomain(request.sortRules(), UserSortFieldDto.class, this::mapSortRule);
+      if (sortRule != null) {
+        query.sortBy(sortRule);
+      }
+    }
+
+    // map pagination
+    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
+    query.pagination(pagination);
+
+    return query.build();
   }
 
   @Nonnull
   DeleteUserCommand toCommand(@Nonnull DeleteUserRequest request) {
     return new DeleteUserCommand(UserId.of(request.userId()));
+  }
+
+  private @Nonnull SingletonSortRule<User> mapSortRule(
+      @Nonnull UserSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
+    final UserSortField userSortField =
+        switch (sortFieldDto) {
+          case LAST_NAME -> UserSortField.LAST_NAME;
+          case CREATED_AT -> UserSortField.CREATED_AT;
+        };
+    return new UserSortRule(userSortField, sortDirection);
   }
 }

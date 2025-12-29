@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.codeberg.lorenzosm.core.application.dto.user.out.RoleDto;
@@ -50,6 +51,12 @@ public record ListUsersRequest(
     @QueryParam("role")
     @Parameter(description = "Role that the user must possess.")
     @Nullable RoleDto role,
+
+    @QueryParam("sort")
+    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
+        + "sort field, if multiple exist. Order of application is also determined by the latest "
+        + "occurrence.")
+    @Nonnull List<UserSortRuleDto> sortRules,
 
     @Valid
     @BeanParam
