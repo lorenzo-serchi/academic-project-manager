@@ -24,6 +24,8 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdExce
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.CreateSpaceMemberRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.GetSpaceMemberRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.ListSpaceMembersRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.SpaceMemberSortRuleDto.SpaceMemberSortFieldDto;
+import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceRoleMapper;
@@ -62,9 +64,14 @@ class SpaceMemberRequestMapper {
       throw new SpaceNotFoundException(request.spaceId());
     }
 
+    final SpaceRoleDto spaceRoleDto = switch (request.role()){
+      case ADVISOR -> SpaceRoleDto.ADVISOR;
+      case CANDIDATE -> SpaceRoleDto.CANDIDATE;
+    };
+
     return CreateSpaceMemberCommand.newBuilder()
         .spaceId(spaceId)
-        .role(spaceRoleMapper.toDomain(request.role()))
+        .role(spaceRoleMapper.toDomain(spaceRoleDto))
         .maxAdvisableTasks(request.maxAdvisableTasks())
         .password(request.password())
         .userId(userId)
