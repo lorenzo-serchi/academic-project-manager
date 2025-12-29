@@ -12,7 +12,7 @@ import org.codeberg.lorenzosm.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
-public interface ResourceSpecification extends LeafSpecification<Resource> {
+public sealed interface ResourceSpecification extends LeafSpecification<Resource> {
 
   static @Nonnull ByResourceIdIn resourceIdIsIn(@Nonnull Set<ResourceId> ids) {
     return new ByResourceIdIn(ids);
