@@ -9,11 +9,16 @@ import jakarta.annotation.Nonnull;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface TaskSpecification extends LeafSpecification<Task> {
+
+  static BySpaceIdIn spaceOfTaskHasIdIn(@Nonnull Set<SpaceId> spaceIds) {
+    return new BySpaceIdIn(spaceIds);
+  }
 
   static ByTaskIdIn taskIdIs(@Nonnull TaskId taskId) {
     return new ByTaskIdIn(Set.of(taskId));
@@ -112,6 +117,8 @@ public sealed interface TaskSpecification extends LeafSpecification<Task> {
   static BySpaceWhereUserIsMember userIsMemberOfSpace(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
+
+  record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements TaskSpecification {}
 
   record ByTaskIdIn(@Nonnull Set<TaskId> ids) implements TaskSpecification {}
 

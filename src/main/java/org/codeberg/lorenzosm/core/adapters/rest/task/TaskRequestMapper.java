@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.core.adapters.rest.task;
 
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.labelIdIn;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.spaceOfTaskHasIdIn;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskArchivedStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskAssignedStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskDraftedStatusIs;
@@ -99,6 +100,11 @@ class TaskRequestMapper {
     // map filters
     final SpecificationBuilder<Task> filters = SpecificationBuilder.newBuilder();
 
+    if (!request.spaceIds().isEmpty()) {
+      final Set<SpaceId> spaceIds =
+          idMapper.toDomainSkippingInvalid(request.spaceIds(), SpaceId::of);
+      filters.and(spaceOfTaskHasIdIn(spaceIds));
+    }
     if (request.titleContains() != null) {
       filters.and(taskTitleContains(request.titleContains()));
     }

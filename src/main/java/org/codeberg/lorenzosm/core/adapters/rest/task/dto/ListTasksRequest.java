@@ -19,6 +19,10 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 @Schema(description = "Request to list tasks.")
 public record ListTasksRequest(
 
+    @QueryParam("space_id_in")
+    @Parameter(description = "Identifiers of the spaces that the tasks must belong to.")
+    @Nonnull Set<String> spaceIds,
+
     @QueryParam("title_contains")
     @Parameter(description = "Title of the tasks must contain the given substring (case-insensitive).")
     @Nullable String titleContains,
