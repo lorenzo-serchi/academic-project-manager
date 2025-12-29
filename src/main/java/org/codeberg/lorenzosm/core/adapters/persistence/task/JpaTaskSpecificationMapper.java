@@ -23,11 +23,13 @@ import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByC
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByDrafted;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByLabelIn;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByPublished;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.BySpaceIdIn;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.BySpaceWhereUserIsOrganizer;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTaskIdIn;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTitleContains;
 import org.codeberg.lorenzosm.core.domain.model.label.Label_;
+import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
 import org.codeberg.lorenzosm.core.domain.model.task.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
@@ -47,6 +49,7 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   protected @Nonnull JpaSpecification<Task> toJpaSpecification(@Nonnull LeafSpecification<Task> spec) {
     if (spec instanceof TaskSpecification taskSpecification) {
       return switch (taskSpecification) {
+        case BySpaceIdIn bySpaceIdIn -> toJpa(bySpaceIdIn);
         case ByTitleContains byTitleContains -> toJpa(byTitleContains);
         case ByDrafted byDrafted -> toJpa(byDrafted);
         case ByAssigned byAssigned -> toJpa(byAssigned);
@@ -66,6 +69,14 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
     }
   }
 
+  private @Nonnull JpaSpecification<Task> toJpa(@Nonnull BySpaceIdIn s) {
+    return (task, cq, cb) ->
+        task
+            .join(Task_.space)
+            .get(Space_.spaceId)
+            .in(s.spaceIds());
+  }
+
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByTitleContains s) {
     return (task, cq, cb) -> {
       final Expression<String> taskTitle =
@@ -82,7 +93,8 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
         cb.equal(task.get(Task_.drafted), s.value());
   }
 
-  private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByAssigned s) {
+  @Nonnull
+  private JpaSpecification<Task> toJpa(@Nonnull ByAssigned s) {
     return (task, cq, cb) ->
         s.value()
             ? task.get(Task_.assignment).isNotNull()
@@ -106,7 +118,8 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
         task.join(Task_.labels, JoinType.LEFT).get(Label_.labelId).in(s.labelIds());
   }
 
-  private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByAdvisorIn s) {
+  @Nonnull
+  JpaSpecification<Task> toJpa(@Nonnull ByAdvisorIn s) {
     return (task, cq, cb) ->
         task
             .join(Task_.assignment, JoinType.LEFT)
@@ -115,7 +128,8 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
             .in(s.userIds());
   }
 
-  private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByAssignedCandidateIn s) {
+  @Nonnull
+  JpaSpecification<Task> toJpa(@Nonnull ByAssignedCandidateIn s) {
     return (task, cq, cb) ->
         task
             .join(Task_.assignment, JoinType.LEFT)

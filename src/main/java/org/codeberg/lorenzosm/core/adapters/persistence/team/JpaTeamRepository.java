@@ -51,11 +51,12 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
   @Inject
   public JpaTeamRepository(
       @Nonnull JpaTeamSpecificationMapper specificationMapper,
+      @Nonnull JpaTeamSortRuleMapper sortRuleMapper,
       @Nonnull UserQueryRepository userQueryRepository,
       @Nonnull TeamProjector teamProjector,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(specificationMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
     this.userQueryRepository = userQueryRepository;
     this.teamProjector = teamProjector;
   }

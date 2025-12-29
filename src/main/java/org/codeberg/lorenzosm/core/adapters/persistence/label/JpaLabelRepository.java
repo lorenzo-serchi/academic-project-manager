@@ -41,10 +41,11 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
   @Inject
   public JpaLabelRepository(
       @Nonnull JpaLabelSpecificationMapper specificationMapper,
+      @Nonnull JpaLabelSortRuleMapper sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig,
       @Nonnull LabelProjector labelProjector) {
-    super(specificationMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
     this.labelProjector = labelProjector;
   }
 

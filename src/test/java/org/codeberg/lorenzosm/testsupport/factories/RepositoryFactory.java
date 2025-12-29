@@ -9,23 +9,29 @@ import jakarta.annotation.Nonnull;
 import jakarta.persistence.EntityManager;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.LabelProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.SpaceMemberProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.AssignmentProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.TaskProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.TeamProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.UserProjector;
@@ -50,19 +56,23 @@ public final class RepositoryFactory {
   public static @Nonnull JpaUserRepository jpaUserRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaUserRepository(
-        new JpaUserSpecificationMapper(), new UserProjector(), em, repositoryConfig);
+        new JpaUserSpecificationMapper(),
+        new JpaUserSortRuleMapper(),
+        new UserProjector(),
+        em,
+        repositoryConfig);
   }
 
   public static @Nonnull UserQueryRepository userQueryRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
-    return new JpaUserRepository(
-        new JpaUserSpecificationMapper(), new UserProjector(), em, repositoryConfig);
+    return jpaUserRepository(em, repositoryConfig);
   }
 
   public static @Nonnull LabelRepository labelRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaLabelRepository(
         new JpaLabelSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaLabelSortRuleMapper(),
         em,
         repositoryConfig,
         new LabelProjector());
@@ -76,7 +86,11 @@ public final class RepositoryFactory {
   public static @Nonnull JpaSpaceRepository jpaSpaceRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaSpaceRepository(
-        new JpaSpaceSpecificationMapper(), new UserProjector(), em, repositoryConfig);
+        new JpaSpaceSpecificationMapper(),
+        new JpaSpaceSortRuleMapper(),
+        new UserProjector(),
+        em,
+        repositoryConfig);
   }
 
   public static @Nonnull SpaceMemberRepository spaceMemberRepository(
@@ -87,6 +101,7 @@ public final class RepositoryFactory {
             new JpaUserUtils(
                 new JpaUserSpecificationMapper(),
                 RepositoryFactory.userQueryRepository(em, repositoryConfig))),
+        new JpaSpaceMemberSortRuleMapper(),
         new SpaceMemberProjector(new UserProjector()),
         em,
         repositoryConfig);
@@ -106,13 +121,15 @@ public final class RepositoryFactory {
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaTaskRepository(
         new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaTaskSortRuleMapper(),
         new TaskProjector(),
         new JpaTaskUtils(
             new AssignmentProjector(new TeamProjector()),
             new LabelProjector(),
             new JpaUserUtils(
                 new JpaUserSpecificationMapper(),
-                RepositoryFactory.userQueryRepository(em, repositoryConfig))),
+                RepositoryFactory.userQueryRepository(em, repositoryConfig)),
+        new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper()))),
         em,
         repositoryConfig);
   }
@@ -122,6 +139,7 @@ public final class RepositoryFactory {
     return new JpaTeamRepository(
         new JpaTeamSpecificationMapper(
             new JpaUserSpecificationMapper(), new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaTeamSortRuleMapper(),
         userQueryRepository(em, repositoryConfig),
         new TeamProjector(),
         em,

@@ -6,10 +6,13 @@
 package org.codeberg.lorenzosm.core.adapters.persistence.resource;
 
 import jakarta.annotation.Nonnull;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
+import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.util.CursoredPage;
@@ -27,7 +30,14 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
 
   private final SpaceMemberProjector spaceMemberProjector;
 
-  public JpaResourceRepository(@Nonnull SpaceMemberProjector spaceMemberProjector) {
+  @Inject
+  public JpaResourceRepository(
+      @Nonnull SpaceMemberProjector spaceMemberProjector,
+      @Nonnull JpaResourceSpecificationMapper specificationMapper,
+      @Nonnull JpaResourceSortRuleMapper sortRuleMapper,
+      @Nonnull EntityManager em,
+      @Nonnull JpaRepositoryConfig config) {
+    super(specificationMapper, sortRuleMapper, em, config);
     this.spaceMemberProjector = spaceMemberProjector;
   }
 

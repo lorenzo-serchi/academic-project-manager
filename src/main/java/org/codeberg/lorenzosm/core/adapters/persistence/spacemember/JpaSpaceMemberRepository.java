@@ -43,11 +43,12 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
 
   @Inject
   public JpaSpaceMemberRepository(
-      @Nonnull JpaSpaceMemberSpecificationMapper spaceMemberSpecificationMapper,
+      @Nonnull JpaSpaceMemberSpecificationMapper specificationMapper,
+      @Nonnull JpaSpaceMemberSortRuleMapper sortRuleMapper,
       @Nonnull SpaceMemberProjector projector,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(spaceMemberSpecificationMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
     this.projector = projector;
   }
 

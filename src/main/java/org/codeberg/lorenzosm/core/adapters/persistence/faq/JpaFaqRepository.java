@@ -34,9 +34,10 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
   @Inject
   public JpaFaqRepository(
       @Nonnull JpaFaqSpecificationMapper specificationMapper,
+      @Nonnull JpaFaqSortRuleMapper sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(specificationMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
   }
 
   @Override

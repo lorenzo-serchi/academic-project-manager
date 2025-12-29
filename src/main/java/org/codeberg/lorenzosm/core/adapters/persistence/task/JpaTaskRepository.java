@@ -48,11 +48,12 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
   @Inject
   public JpaTaskRepository(
       @Nonnull JpaTaskSpecificationMapper specificationMapper,
+      @Nonnull JpaTaskSortRuleMapper sortRuleMapper,
       @Nonnull TaskProjector taskProjector,
       @Nonnull JpaTaskUtils taskUtils,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(specificationMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
     this.taskProjector = taskProjector;
     this.taskUtils = taskUtils;
   }

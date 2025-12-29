@@ -5,13 +5,18 @@
 
 package org.codeberg.lorenzosm.core.adapters.persistence.task;
 
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsAdvisor;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsAssignedCandidate;
+
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,14 +48,37 @@ public class JpaTaskUtils {
   private final AssignmentProjector assignmentProjector;
   private final LabelProjector labelProjector;
   private final JpaUserUtils userUtils;
+  private final JpaTaskSpecificationMapper taskSpecificationMapper;
 
   public JpaTaskUtils(
       @Nonnull AssignmentProjector assignmentProjector,
       @Nonnull LabelProjector labelProjector,
-      @Nonnull JpaUserUtils userUtils) {
+      @Nonnull JpaUserUtils userUtils,
+      @Nonnull JpaTaskSpecificationMapper taskSpecificationMapper) {
     this.assignmentProjector = assignmentProjector;
     this.labelProjector = labelProjector;
     this.userUtils = userUtils;
+    this.taskSpecificationMapper = taskSpecificationMapper;
+  }
+
+  public @Nonnull Subquery<Task> getTasksWhereUserIsAdvisor(
+      @Nonnull UserId userId, @Nonnull CriteriaQuery<?> cq, @Nonnull CriteriaBuilder cb) {
+    final Subquery<Task> sq = cq.subquery(Task.class);
+    final Root<Task> task = sq.from(Task.class);
+    final Predicate userIsAdvisorOfTask =
+        taskSpecificationMapper.toJpa(userIsAdvisor(userId)).toCriteriaPredicate(task, cq, cb);
+
+    return sq.select(task).where(userIsAdvisorOfTask);
+  }
+
+  public @Nonnull Subquery<Task> getTasksWhereUserIsTeamMember(
+      @Nonnull UserId userId, @Nonnull CriteriaQuery<?> cq, @Nonnull CriteriaBuilder cb) {
+    final Subquery<Task> sq = cq.subquery(Task.class);
+    final Root<Task> task = sq.from(Task.class);
+    final Predicate userIsTeamMember =
+        taskSpecificationMapper.toJpa(userIsAssignedCandidate(userId)).toCriteriaPredicate(task, cq, cb);
+
+    return sq.select(task).where(userIsTeamMember);
   }
 
   /**

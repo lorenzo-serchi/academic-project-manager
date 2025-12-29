@@ -10,6 +10,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
@@ -33,15 +34,18 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
   private static final long DEFAULT_LIMIT = 20L;
   protected EntityManager em;
   private JpaBaseSpecificationMapper<E> specificationMapper;
+  private JpaBaseSortRuleMapper<E> sortRuleMapper;
   private JpaRepositoryConfig config;
 
   protected JpaBaseRepository() {}
 
   protected JpaBaseRepository(
       @Nonnull JpaBaseSpecificationMapper<E> specificationMapper,
+      @Nonnull JpaBaseSortRuleMapper<E> sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
     this.specificationMapper = specificationMapper;
+    this.sortRuleMapper = sortRuleMapper;
     this.em = em;
     this.config = config;
   }
@@ -99,9 +103,7 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     final Predicate filters =
         specificationMapper.toCriteriaPredicate(query.filters(), entity, cq, cb);
 
-    // TODO: implement sorting
-
-    // create the cursor predicate
+    // create the cursor predicate and ordering
     final Cursor queryCursor = query.cursor();
     final long startId;
     if (queryCursor != null) {
@@ -119,13 +121,21 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     final long prevStartId = Long.max(DEFAULT_START_ID, startId - limit);
     final Predicate cursorPredicate =
         cb.greaterThanOrEqualTo(entity.get(AbstractBaseEntity_.id), prevStartId);
+    final Order cursorOrder = cb.asc(entity.get(AbstractBaseEntity_.id));
+
+    // build sorting
+    final List<Order> order = new ArrayList<>();
+    if (query.sortRule() != null) {
+      order.addAll(sortRuleMapper.toCriteriaOrder(query.sortRule(), entity, cb));
+    }
+    order.addLast(cursorOrder);
 
     // fetch results
     final long maxResults = (startId > limit) ? 2 * limit + 1 : startId + limit;
     final List<D> entities =
         em.createQuery(
                 cq.where(cb.and(filters, cursorPredicate))
-                    .orderBy(cb.asc(entity.get(AbstractBaseEntity_.id))))
+                    .orderBy(order))
             .setMaxResults(Math.toIntExact(maxResults))
             .getResultList();
 
