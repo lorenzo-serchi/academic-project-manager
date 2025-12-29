@@ -120,9 +120,11 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
         em.createQuery("""
                 SELECT sm
                 FROM SpaceMember sm JOIN sm.space s
-                """, SpaceMember.class);
-//            .setParameter("userId", userId)
-//            .setParameter("spaceId", spaceId);
+                WHERE sm.userId = :userId
+                  AND s.spaceId = :spaceId
+                """, SpaceMember.class)
+            .setParameter("userId", userId)
+            .setParameter("spaceId", spaceId);
     SpaceMember spaceMember = null;
     try {
       spaceMember = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
