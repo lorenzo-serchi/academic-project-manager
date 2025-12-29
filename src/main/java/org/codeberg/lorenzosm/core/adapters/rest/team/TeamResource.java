@@ -63,6 +63,12 @@ public class TeamResource {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "createTeam", summary = "Create a team in a space.")
+  @APIResponse(
+      responseCode = "201",
+      description = "The created team.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = TeamDto.class)))
   public Response createTeam(@Valid CreateTeamRequest request) {
     final UserId subjectId = authorizationService.authorizeCreate();
 

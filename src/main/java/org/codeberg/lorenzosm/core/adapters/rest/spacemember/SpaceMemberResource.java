@@ -68,6 +68,12 @@ public class SpaceMemberResource {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "createSpaceMember", summary = "Add a member to a space.")
+  @APIResponse(
+      responseCode = "201",
+      description = "The created space member.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = SpaceMemberDto.class)))
   public Response createSpaceMember(@Valid CreateSpaceMemberRequest request) {
     final UserId subjectId = authorizationService.authorizeCreate();
 

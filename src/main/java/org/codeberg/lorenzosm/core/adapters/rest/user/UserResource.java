@@ -118,6 +118,7 @@ public class UserResource {
   @Path("/{id}")
   @Consumes(MediaType.APPLICATION_JSON)
   @Operation(operationId = "deleteUser", summary = "Delete a user by id.")
+  @APIResponse(responseCode = "202", description = "The deletion request will be processed.")
   public Response delete(@Valid @BeanParam DeleteUserRequest request) {
     final DeleteUserCommand command = requestMapper.toCommand(request);
 

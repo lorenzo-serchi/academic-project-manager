@@ -71,6 +71,12 @@ public class SpaceResource {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "createSpace", summary = "Create a space.")
+  @APIResponse(
+      responseCode = "201",
+      description = "The created space.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = SpaceDto.class)))
   public Response createSpace(@Valid CreateSpaceRequest creationRequest) {
     final UserId subjectId = authorizationService.authorizeCreate();
 

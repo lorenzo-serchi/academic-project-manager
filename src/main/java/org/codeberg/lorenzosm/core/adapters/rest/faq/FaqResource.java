@@ -56,6 +56,12 @@ public class FaqResource {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "createFaq", summary = "Create a FAQ in a space.")
+  @APIResponse(
+      responseCode = "201",
+      description = "The created FAQ.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = FaqDto.class)))
   public Response createFaq(@Valid CreateFaqRequest creationRequest) {
     authorizationService.authorizeCreate();
 

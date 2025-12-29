@@ -61,6 +61,12 @@ public class TaskResource {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "createTask", summary = "Create a task in a space.")
+  @APIResponse(
+      responseCode = "201",
+      description = "The created task.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = TaskDto.class)))
   public Response createTask(@Valid CreateTaskRequest request) {
     final UserId creator = authorizationService.authorizeCreate();
 
