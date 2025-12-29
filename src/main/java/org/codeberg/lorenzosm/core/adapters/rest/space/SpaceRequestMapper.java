@@ -21,17 +21,25 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.CreateSpaceRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.GetSpaceRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.ListSpacesRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.space.dto.SpaceSortRuleDto.SpaceSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSortRule;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSortRule.SpaceSortField;
 import org.codeberg.lorenzosm.core.application.dto.space.in.UpdateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
@@ -47,14 +55,17 @@ class SpaceRequestMapper {
   private final PaginationRequestMapper paginationRequestMapper;
   private final IdMapper idMapper;
   private final JsonPatchUtil jsonPatchUtil;
+  private final SortRuleMapper sortRuleMapper;
 
   SpaceRequestMapper(
       @Nonnull PaginationRequestMapper paginationRequestMapper,
       @Nonnull IdMapper idMapper,
-      @Nonnull JsonPatchUtil jsonPatchUtil) {
+      @Nonnull JsonPatchUtil jsonPatchUtil,
+      @Nonnull SortRuleMapper sortRuleMapper) {
     this.paginationRequestMapper = paginationRequestMapper;
     this.idMapper = idMapper;
     this.jsonPatchUtil = jsonPatchUtil;
+    this.sortRuleMapper = sortRuleMapper;
   }
 
   @Nonnull
@@ -129,6 +140,9 @@ class SpaceRequestMapper {
 
   @Nullable
   Query<Space> toQuery(@Nonnull ListSpacesRequest request, @Nullable UserId userId) {
+    final var query = Query.<Space>newBuilder();
+
+    // map filters
     final SpecificationBuilder<Space> filters = SpecificationBuilder.newBuilder();
 
     if (request.nameContains() != null) {
@@ -159,9 +173,32 @@ class SpaceRequestMapper {
       filters.and(spaceDiscoverableStatusIs(request.discoverable()));
     }
 
-    return Query.<Space>newBuilder()
-        .filter(filters.build())
-        .pagination(paginationRequestMapper.toQuery(request.paginationRequest()))
-        .build();
+    query.filter(filters.build());
+
+    // map sorting
+    if (!request.sortRules().isEmpty()) {
+      final SortRule<Space> sortRule =
+          sortRuleMapper.toDomain(request.sortRules(), SpaceSortFieldDto.class, this::mapSortRule);
+      if (sortRule != null) {
+        query.sortBy(sortRule);
+      }
+    }
+
+    // map pagination
+    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
+    query.pagination(pagination);
+
+    return query.build();
+  }
+
+  private @Nonnull SingletonSortRule<Space> mapSortRule(
+      @Nonnull SpaceSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
+    final SpaceSortField spaceSortField =
+        switch (sortFieldDto) {
+          case NAME -> SpaceSortField.NAME;
+          case CREATED_AT -> SpaceSortField.CREATED_AT;
+          case MEMBERS_COUNT -> SpaceSortField.MEMBERS_COUNT;
+        };
+    return new SpaceSortRule(spaceSortField, sortDirection);
   }
 }

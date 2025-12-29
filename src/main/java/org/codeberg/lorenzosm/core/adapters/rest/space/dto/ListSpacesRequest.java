@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -46,6 +47,12 @@ public record ListSpacesRequest(
     @QueryParam("discoverable")
     @Parameter(description = "Determines if the spaces must be discoverable.")
     @Nullable Boolean discoverable,
+
+    @QueryParam("sort")
+    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
+        + "sort field, if multiple exist. Order of application is also determined by the latest "
+        + "occurrence.")
+    @Nonnull List<SpaceSortRuleDto> sortRules,
 
     @Valid
     @BeanParam
