@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.core.adapters.rest.user;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.role;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userEmailVerificationStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userFirstNameIs;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userFullNameContains;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIdIsIn;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIsCreatedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIsCreatedBefore;
@@ -139,7 +140,9 @@ class UserRequestMapper {
       final Set<UserId> userIds = idMapper.toDomainSkippingInvalid(request.userIds(), UserId::of);
       filters.and(userIdIsIn(userIds));
     }
-
+    if(request.fullNameContains() != null){
+      filters.and(userFullNameContains(request.fullNameContains()));
+    }
     if (request.firstName() != null) {
       filters.and(userFirstNameIs(request.firstName()));
     }

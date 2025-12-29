@@ -23,6 +23,10 @@ public record ListUsersRequest(
     @Parameter(description = "Identifiers of the users.")
     @Nonnull Set<String> userIds,
 
+    @QueryParam("name_contains")
+    @Parameter(description = "The users's full name must contain the given substring (case-insensitive).")
+    @Nullable String fullNameContains,
+
     @QueryParam("first_name")
     @Parameter(description = "Substring that the users's first name must contain.")
     @Nullable String firstName,
