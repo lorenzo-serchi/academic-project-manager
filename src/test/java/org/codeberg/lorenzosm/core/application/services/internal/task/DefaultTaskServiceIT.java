@@ -68,7 +68,7 @@ class DefaultTaskServiceIT extends QueryEfficiencyIT {
     taskService.createTask(createCommand);
     flushChanges();
 
-    assertTotalCount(8);
+    assertStatementCount(8);
 
     // [3 selects] fetch space, creator, and labels
     // [2 selects] domain logic checks
@@ -102,7 +102,7 @@ class DefaultTaskServiceIT extends QueryEfficiencyIT {
     taskService.assignTask(assignTaskCommand);
     flushChanges();
 
-    assertTotalCount(13);
+    assertStatementCount(13);
 
     // [3 selects] fetch task, team, and advisors
     // [2 selects] domain logic checks

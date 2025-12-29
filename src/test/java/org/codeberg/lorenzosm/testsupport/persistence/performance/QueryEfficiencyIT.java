@@ -60,7 +60,7 @@ public abstract class QueryEfficiencyIT {
     assertQueryCount(StatementType.DELETE, expectedCount);
   }
 
-  protected void assertTotalCount(long expectedCount) {
+  protected void assertStatementCount(long expectedCount) {
     assertQueryCount(StatementType.TOTAL, expectedCount);
   }
 
