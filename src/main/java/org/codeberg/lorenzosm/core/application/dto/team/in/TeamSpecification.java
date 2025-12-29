@@ -7,11 +7,17 @@ package org.codeberg.lorenzosm.core.application.dto.team.in;
 
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface TeamSpecification extends LeafSpecification<Team> {
+
+  static @Nonnull BySpaceIdIn spaceOfTeamHasIdIn(@Nonnull Set<SpaceId> spaceIds) {
+    return new BySpaceIdIn(spaceIds);
+  }
 
   static @Nonnull ByMemberFullNameContains teamMemberFullNameContains(@Nonnull String substring) {
     return new ByMemberFullNameContains(substring);
@@ -43,6 +49,8 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
   static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheTeam(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
+
+  record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements TeamSpecification {}
 
   record ByMemberFullNameContains(@Nonnull String substring) implements TeamSpecification {}
 

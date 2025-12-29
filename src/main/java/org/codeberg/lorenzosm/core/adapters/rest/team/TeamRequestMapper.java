@@ -5,6 +5,7 @@
 
 package org.codeberg.lorenzosm.core.adapters.rest.team;
 
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.spaceOfTeamHasIdIn;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsCreatedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsCreatedBefore;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamMemberFullNameContains;
@@ -13,6 +14,7 @@ import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecificat
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
@@ -21,6 +23,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.CreateTeamRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.ListTeamsRequest;
@@ -38,12 +41,15 @@ class TeamRequestMapper {
 
   private final SortRuleMapper sortRuleMapper;
   private final PaginationRequestMapper paginationRequestMapper;
+  private final IdMapper idMapper;
 
   TeamRequestMapper(
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull IdMapper idMapper) {
     this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
+    this.idMapper = idMapper;
   }
 
   @Nonnull
@@ -70,6 +76,11 @@ class TeamRequestMapper {
     // map filters
     final SpecificationBuilder<Team> filters = SpecificationBuilder.newBuilder();
 
+    if (!request.spaceIds().isEmpty()) {
+      final Set<SpaceId> spaceIds =
+          idMapper.toDomainSkippingInvalid(request.spaceIds(), SpaceId::of);
+      filters.and(spaceOfTeamHasIdIn(spaceIds));
+    }
     if (request.memberFullNameContains() != null) {
       filters.and(teamMemberFullNameContains(request.memberFullNameContains()));
     }

@@ -12,12 +12,17 @@ import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 @Schema(description = "Request to list teams.")
 public record ListTeamsRequest(
+
+    @QueryParam("space_id_in")
+    @Parameter(description = "Identifiers of the spaces that the tasks must belong to.")
+    @Nonnull Set<String> spaceIds,
 
     @QueryParam("member_name_contains")
     @Parameter(description = "Full name of at least one team member must contain the given substring.")
