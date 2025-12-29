@@ -23,18 +23,18 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public class CursoredPageDto<D> implements ApplicationDto {
 
   @Schema(description = "Data of the page.", readOnly = true)
-  private final @NotNull List<D> data;
+  private @NotNull List<D> data;
 
   @Schema(description = "Count of the number of elements in the page.", readOnly = true)
-  private final int count;
+  private int count;
 
   @Schema(description = "Cursor to fetch the previous page.", readOnly = true)
   @JsonInclude(JsonInclude.Include.NON_NULL)
-  private final String prevCursor;
+  private String prevCursor;
 
   @Schema(description = "Cursor to fetch the next page.", readOnly = true)
   @JsonInclude(JsonInclude.Include.NON_NULL)
-  private final String nextCursor;
+  private String nextCursor;
 
   private CursoredPageDto(Builder<D> builder) {
     data = List.copyOf(builder.data);
@@ -42,6 +42,9 @@ public class CursoredPageDto<D> implements ApplicationDto {
     prevCursor = builder.prevCursor;
     nextCursor = builder.nextCursor;
   }
+
+  // used for OpenAPI schema (fields cannot be final)
+  protected CursoredPageDto() {}
 
   public static <D> Builder<D> newBuilder() {
     return new Builder<>();

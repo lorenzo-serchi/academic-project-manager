@@ -28,6 +28,9 @@ import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.faq.FaqService;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/faqs")
@@ -72,6 +75,12 @@ public class FaqResource {
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listFaqs", summary = "List FAQs matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of FAQs.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = FaqsCursoredPageDto.class)))
   public CursoredPageDto<FaqSummaryDto> listFaqs(@Valid @BeanParam ListFaqsRequest request) {
     final Query<Faq> query = requestMapper.toQuery(request);
 
@@ -79,4 +88,9 @@ public class FaqResource {
 
     return faqService.listFaqs(authorizedQuery);
   }
+
+  @Schema(
+      name = "FAQsPage",
+      description = "A cursored page of FAQs. More FAQs may be fetched via cursor-based pagination.")
+  abstract static class FaqsCursoredPageDto extends CursoredPageDto<FaqSummaryDto> {}
 }

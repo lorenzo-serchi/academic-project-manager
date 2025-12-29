@@ -35,8 +35,10 @@ import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.user.UserService;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/users")
@@ -62,6 +64,12 @@ public class UserResource {
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listUsers", summary = "List users matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of users.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = UsersCursoredPageDto.class)))
   public CursoredPageDto<UserSummaryDto> listUsers(@Valid @BeanParam ListUsersRequest request) {
     final Query<User> query = requestMapper.toQuery(request);
 
@@ -123,4 +131,9 @@ public class UserResource {
       return Response.serverError().build();
     }
   }
+
+  @Schema(
+      name = "UsersPage",
+      description = "A cursored page of users. More users may be fetched via cursor-based pagination.")
+  abstract static class UsersCursoredPageDto extends CursoredPageDto<UserSummaryDto> {}
 }

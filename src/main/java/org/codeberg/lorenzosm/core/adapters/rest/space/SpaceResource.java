@@ -38,8 +38,10 @@ import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/spaces")
@@ -89,6 +91,12 @@ public class SpaceResource {
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listSpaces", summary = "List spaces matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of spaces.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = SpacesCursoredPageDto.class)))
   public CursoredPageDto<SpaceDto> listSpaces(@Valid @BeanParam ListSpacesRequest request) {
     final Query<Space> query = requestMapper.toQuery(request, subject.getId());
 
@@ -138,4 +146,9 @@ public class SpaceResource {
   }
 
   // TODO: DELETE spaces/{id}
+
+  @Schema(
+      name = "SpacesPage",
+      description = "A cursored page of spaces. More spaces may be fetched via cursor-based pagination.")
+  abstract static class SpacesCursoredPageDto extends CursoredPageDto<SpaceDto> {}
 }

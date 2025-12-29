@@ -23,6 +23,9 @@ import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.label.LabelService;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/labels")
@@ -59,6 +62,12 @@ public class LabelResource {
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listLabels", summary = "List labels matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of labels.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = LabelsCursoredPageDto.class)))
   public CursoredPageDto<LabelSummaryDto> listLabels(@Valid @BeanParam ListLabelsRequest request) {
     final Query<Label> query = requestMapper.toQuery(request);
 
@@ -66,4 +75,9 @@ public class LabelResource {
 
     return labelService.listLabels(authorizedQuery);
   }
+
+  @Schema(
+      name = "LabelsPage",
+      description = "A cursored page of labels. More labels may be fetched via cursor-based pagination.")
+  abstract static class LabelsCursoredPageDto extends CursoredPageDto<LabelSummaryDto> {}
 }

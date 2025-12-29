@@ -32,6 +32,9 @@ import org.codeberg.lorenzosm.core.application.services.task.TaskService;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/tasks")
@@ -77,6 +80,12 @@ public class TaskResource {
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listTasks", summary = "List tasks matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of tasks.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = TasksCursoredPageDto.class)))
   public CursoredPageDto<TaskSummaryDto> listTasks(@Valid @BeanParam ListTasksRequest request) {
     final Query<Task> query = requestMapper.toQuery(request);
 
@@ -97,4 +106,9 @@ public class TaskResource {
 
     return taskService.getTask(authorizedQuery);
   }
+
+  @Schema(
+      name = "TasksPage",
+      description = "A cursored page of tasks. More tasks may be fetched via cursor-based pagination.")
+  abstract static class TasksCursoredPageDto extends CursoredPageDto<TaskSummaryDto> {}
 }

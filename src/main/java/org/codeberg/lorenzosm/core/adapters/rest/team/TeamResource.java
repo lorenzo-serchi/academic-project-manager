@@ -31,6 +31,9 @@ import org.codeberg.lorenzosm.core.application.services.team.TeamService;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/teams")
@@ -79,6 +82,12 @@ public class TeamResource {
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listTeams", summary = "List teams matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of teams.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = TeamsCursoredPageDto.class)))
   public CursoredPageDto<TeamSummaryDto> listSpaces(@Valid @BeanParam ListTeamsRequest request) {
     final Query<Team> query = requestMapper.toQuery(request, subject.getId());
 
@@ -90,4 +99,9 @@ public class TeamResource {
 
     return teamService.listTeams(authorizedQuery);
   }
+
+  @Schema(
+      name = "TeamsPage",
+      description = "A cursored page of teams. More teams may be fetched via cursor-based pagination.")
+  abstract static class TeamsCursoredPageDto extends CursoredPageDto<TeamSummaryDto> {}
 }

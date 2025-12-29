@@ -37,7 +37,10 @@ import org.codeberg.lorenzosm.core.application.services.spacemember.SpaceMemberS
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/space-members")
@@ -86,6 +89,12 @@ public class SpaceMemberResource {
   @Operation(
       operationId = "listSpaceMembers",
       summary = "List space members matching specified filters.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of space members.",
+      content = @Content(
+          mediaType = MediaType.APPLICATION_JSON,
+          schema = @Schema(implementation = SpaceMembersCursoredPageDto.class)))
   public CursoredPageDto<SpaceMemberSummaryDto> listSpaceMembers(
       @Valid @BeanParam ListSpaceMembersRequest request) {
     final Query<SpaceMember> query = requestMapper.toQuery(request);
@@ -127,4 +136,9 @@ public class SpaceMemberResource {
   }
 
   //TODO: DELETE space-members/{id}
+
+  @Schema(
+      name = "SpaceMembersPage",
+      description = "A cursored page of space members. More space members may be fetched via cursor-based pagination.")
+  abstract static class SpaceMembersCursoredPageDto extends CursoredPageDto<SpaceMemberSummaryDto> {}
 }
