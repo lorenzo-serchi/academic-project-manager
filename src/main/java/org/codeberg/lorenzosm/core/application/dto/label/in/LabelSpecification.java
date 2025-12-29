@@ -10,9 +10,14 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface LabelSpecification extends LeafSpecification<Label> {
+
+  static @Nonnull BySpaceIdIs spaceOfTheLabelHasId(@Nonnull SpaceId spaceId) {
+    return new BySpaceIdIs(spaceId);
+  }
 
   static @Nonnull ByLabelIdIn labelIdIs(@Nonnull LabelId labelId) {
     return new ByLabelIdIn(Set.of(labelId));
@@ -29,6 +34,8 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
   static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheLabel(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
+
+  record BySpaceIdIs(@Nonnull SpaceId spaceId) implements LabelSpecification {}
 
   record ByLabelIdIn(@Nonnull Set<LabelId> ids) implements LabelSpecification {}
 

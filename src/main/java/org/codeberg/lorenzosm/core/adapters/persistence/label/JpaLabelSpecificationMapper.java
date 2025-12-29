@@ -16,10 +16,12 @@ import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByLabelIdIn;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByNameContains;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.BySpaceIdIs;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelName_;
 import org.codeberg.lorenzosm.core.domain.model.label.Label_;
+import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 
 @Dependent
 public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Label> {
@@ -32,6 +34,7 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
   protected @Nonnull JpaSpecification<Label> toJpaSpecification(@Nonnull LeafSpecification<Label> spec) {
     if (spec instanceof LabelSpecification labelSpecification) {
       return switch (labelSpecification) {
+        case BySpaceIdIs bySpaceIdIs -> toJpa(bySpaceIdIs);
         case ByNameContains byNameContains -> toJpa(byNameContains);
         case BySpaceWhereUserIsMember bySpaceWhereUserIsMember -> toJpa(bySpaceWhereUserIsMember);
         case ByLabelIdIn byLabelIdIn -> toJpa(byLabelIdIn);
@@ -39,6 +42,14 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
     }
+  }
+
+
+  private @Nonnull JpaSpecification<Label> toJpa(@Nonnull BySpaceIdIs s) {
+    return (label, cq, cb) ->
+        cb.equal(
+            label.join(Label_.space).get(Space_.spaceId),
+            s.spaceId());
   }
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByLabelIdIn s) {

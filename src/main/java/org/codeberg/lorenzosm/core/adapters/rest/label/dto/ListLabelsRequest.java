@@ -10,12 +10,17 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
+import java.util.List;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 @Schema(description = "Request to list labels.")
 public record ListLabelsRequest(
+
+    @QueryParam("space_id")
+    @Parameter(description = "Identifier of the space that the FAQs must belong to.")
+    @Nullable String spaceId,
 
     @QueryParam("name_contains")
     @Parameter(description = "Name of the labels must contain the given substring. Filtering is case-insensitive.")
