@@ -28,7 +28,7 @@ public class AppSeeder {
     props.put("jakarta.persistence.jdbc.url", "jdbc:postgresql://localhost:5432/quarkus");
     props.put("jakarta.persistence.jdbc.user", "quarkus");
     props.put("jakarta.persistence.jdbc.password", "quarkus");
-//    props.put("jakarta.persistence.schema-generation.database.action", "update");
+    props.put("jakarta.persistence.schema-generation.database.action", "update");
     props.put("hibernate.jdbc.batch_size", repositoryConfig.jdbcBatchSize());
     props.put("hibernate.order_inserts", "true");
     props.put("hibernate.order_updates", "true");
