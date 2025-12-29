@@ -16,8 +16,13 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
@@ -28,6 +33,8 @@ import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.SpaceMemberSort
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSortRule;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSortRule.SpaceMemberSortField;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceRoleMapper;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
@@ -43,15 +50,18 @@ class SpaceMemberRequestMapper {
   private final SpaceRoleMapper spaceRoleMapper;
   private final IdMapper idMapper;
   private final PaginationRequestMapper paginationRequestMapper;
+  private final SortRuleMapper sortRuleMapper;
 
   @Inject
   SpaceMemberRequestMapper(
       @Nonnull SpaceRoleMapper spaceRoleMapper,
       @Nonnull IdMapper idMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull SortRuleMapper sortRuleMapper) {
     this.spaceRoleMapper = spaceRoleMapper;
     this.idMapper = idMapper;
     this.paginationRequestMapper = paginationRequestMapper;
+    this.sortRuleMapper = sortRuleMapper;
   }
 
   @Nonnull
@@ -92,6 +102,9 @@ class SpaceMemberRequestMapper {
 
   @Nonnull
   Query<SpaceMember> toQuery(@Nonnull ListSpaceMembersRequest request) {
+    final var query = Query.<SpaceMember>newBuilder();
+
+    // map filters
     final SpecificationBuilder<SpaceMember> filters = SpecificationBuilder.newBuilder();
 
     if (request.fullNameContains() != null) {
@@ -116,8 +129,32 @@ class SpaceMemberRequestMapper {
       filters.and(spaceMemberJoinedAfterOrAt(request.joinedAfterOrAt()));
     }
 
-    return Query.<SpaceMember>newBuilder()
-        .filter(filters.build())
-        .pagination(paginationRequestMapper.toQuery(request.paginationRequest())).build();
+    query.filter(filters.build());
+
+    // map sorting
+    if (!request.sortRules().isEmpty()) {
+      final SortRule<SpaceMember> sortRule =
+          sortRuleMapper.toDomain(
+              request.sortRules(), SpaceMemberSortFieldDto.class, this::mapSortRule);
+      if (sortRule != null) {
+        query.sortBy(sortRule);
+      }
+    }
+
+    // map pagination
+    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
+    query.pagination(pagination);
+
+    return query.build();
+  }
+
+  private @Nonnull SingletonSortRule<SpaceMember> mapSortRule(
+      @Nonnull SpaceMemberSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
+    final SpaceMemberSortField spaceMemberSortField =
+        switch (sortFieldDto) {
+          case LAST_NAME -> SpaceMemberSortField.LAST_NAME;
+          case JOINED_AT -> SpaceMemberSortField.JOINED_AT;
+        };
+    return new SpaceMemberSortRule(spaceMemberSortField, sortDirection);
   }
 }
