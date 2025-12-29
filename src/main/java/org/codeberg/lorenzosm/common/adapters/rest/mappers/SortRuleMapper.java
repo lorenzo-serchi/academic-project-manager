@@ -11,6 +11,7 @@ import jakarta.enterprise.context.Dependent;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.SortDirectionDto;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.SortFieldDto;
@@ -30,6 +31,9 @@ public class SortRuleMapper{
     if (rawSortRuleDtos.isEmpty()) {
       return null;
     }
+
+    rawSortRuleDtos.removeIf(Objects::isNull);
+
     final List<SortRuleDto> sortRuleDtos = toNormalizedSortRules(rawSortRuleDtos);
 
     SortRule<E> sortRule = null;
