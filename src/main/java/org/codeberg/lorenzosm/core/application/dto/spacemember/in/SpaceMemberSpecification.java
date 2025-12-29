@@ -37,8 +37,8 @@ public sealed interface SpaceMemberSpecification extends LeafSpecification<Space
     return new ByRole(role);
   }
 
-  static @Nonnull BySpaceIn spaceOfTheSpaceMemberHasId(@Nonnull Set<SpaceId> spaceIds) {
-    return new BySpaceIn(spaceIds);
+  static @Nonnull BySpaceIdIn spaceOfTheSpaceMemberHasId(@Nonnull Set<SpaceId> spaceIds) {
+    return new BySpaceIdIn(spaceIds);
   }
 
   static @Nonnull ByAvailableAdvisableTasks spaceMemberHasAvailableAdvisableTasks(int count) {
@@ -61,7 +61,7 @@ public sealed interface SpaceMemberSpecification extends LeafSpecification<Space
 
   record ByRole(@Nonnull SpaceRole role) implements SpaceMemberSpecification {}
 
-  record BySpaceIn(@Nonnull Set<SpaceId> spaceIds) implements SpaceMemberSpecification {}
+  record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements SpaceMemberSpecification {}
 
   record ByAvailableAdvisableTasks(int count) implements SpaceMemberSpecification {}
 

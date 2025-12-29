@@ -90,25 +90,21 @@ class SpaceMemberRequestMapper {
     if (request.fullNameContains() != null) {
       filters.and(spaceMemberFullNameContains(request.fullNameContains()));
     }
-
     if (request.role() != null) {
       final SpaceRole spaceRole = spaceRoleMapper.toDomain(request.role());
       filters.and(spaceMemberHasRole(spaceRole));
     }
-
     if (!request.spaceIds().isEmpty()) {
-      final Set<SpaceId> spaceIds = idMapper.toDomainSkippingInvalid(request.spaceIds(), SpaceId::of);
+      final Set<SpaceId> spaceIds =
+          idMapper.toDomainSkippingInvalid(request.spaceIds(), SpaceId::of);
       filters.and(spaceOfTheSpaceMemberHasId(spaceIds));
     }
-
     if (request.availableAdvisableTasksCount() != null) {
       filters.and(spaceMemberHasAvailableAdvisableTasks(request.availableAdvisableTasksCount()));
     }
-
     if (request.joinedBefore() != null) {
       filters.and(spaceMemberJoinedBefore(request.joinedBefore()));
     }
-
     if (request.joinedAfterOrAt() != null) {
       filters.and(spaceMemberJoinedAfterOrAt(request.joinedAfterOrAt()));
     }

@@ -19,7 +19,7 @@ import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpe
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.ByJoinedBefore;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.ByMemberFullNameContains;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.ByRole;
-import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.BySpaceIn;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.BySpaceIdIn;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.BySpaceMemberIdIn;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
@@ -47,7 +47,7 @@ public class JpaSpaceMemberSpecificationMapper extends JpaBaseSpecificationMappe
         case ByMemberFullNameContains byMemberFullNameContains -> toJpa(byMemberFullNameContains);
         case BySpaceWhereUserIsMember bySpaceWhereUserIsMember -> toJpa(bySpaceWhereUserIsMember);
         case ByRole byRole -> toJpa(byRole);
-        case BySpaceIn bySpaceIn -> toJpa(bySpaceIn);
+        case BySpaceIdIn bySpaceIn -> toJpa(bySpaceIn);
         case ByAvailableAdvisableTasks byAvailableAdvisableTasks ->
             toJpa(byAvailableAdvisableTasks);
         case ByJoinedBefore byJoinedBefore -> toJpa(byJoinedBefore);
@@ -76,7 +76,7 @@ public class JpaSpaceMemberSpecificationMapper extends JpaBaseSpecificationMappe
         cb.equal(spaceMember.get(SpaceMember_.role), s.role());
   }
 
-  private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull BySpaceIn s) {
+  private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull BySpaceIdIn s) {
     return (spaceMember, cq, cb) ->
         spaceMember
             .join(SpaceMember_.space)
