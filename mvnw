@@ -1,8 +1,8 @@
 #!/bin/sh
 
 #
-# SPDX-FileCopyrightText: 2013-2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
-# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2013–2025 The Apache Software Foundation
+# SPDX-License-Identifier: Apache-2.0
 #
 
 # ----------------------------------------------------------------------------
