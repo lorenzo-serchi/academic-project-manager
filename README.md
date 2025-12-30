@@ -234,7 +234,7 @@ trying out the application.
 
 > ⚠️ Due to the architecture of the system, the users don't actually exist in the Quarkus DB
 > yet. They are only set in Keycloak. You **need** to log in the Keycloak
-> [management interface](http://keycloak:8080) > with "admin" username and "admin" password; then
+> [management interface](http://keycloak:8080) with "admin" username and "admin" password; then
 > Manage Realms > dev; then Users, and pick the user you wish to use, and click on "Save" (this
 > generates an event that Quarkus uses to create the user in its own DB).
 >
@@ -261,18 +261,31 @@ Make sure to use the admin user (charlie) to be able to view all the data added.
 
 ## TODO
 
-In order of priority:
+Planned features, in order of priority:
 
-- [ ] Sorting in list APIs.
-- [ ] Resource upload/dowload.
+- [x] Sorting in list APIs.
+- [ ] Resource upload/download.
 - [ ] Topics and messages.
+- [ ] Milestones.
 - [ ] Requests.
 - [ ] Updates.
 - [ ] Projects.
 - [ ] FAQs.
 - [ ] Announcements.
-- [ ] Migration of AuthZ to [SpiceDB](https://authzed.com/spicedb) (a Google Zanzibar-inspired
-  database) for more maintainable and testable authorization.
+
+Uncertain features (i.e., extent/goal/implementation are unclear):
+- [ ] Email domain restriction (e.g., "academic" emails only).
+- [ ] Messages tied to resources. Issues: if resource is deleted, discussion is lost; deletion of 
+  resource followed by new revision upload (e.g., statement-v2.txt) -> loses discussion thread. 
+  Alternatives: citing resources in topics/messages; or introduce versioning with a stable discussion 
+  across versions; or ...
+- [ ] Email integration (to what end? to what extent?). 
+- [ ] Integration of tasks with external repositories (e.g., Codeberg, GitHub, ...): just a link?
+  or more...
+- [ ] Meetings and integration with third-party calendars.
+- [ ] Exams and integration with third-party software.
+- [ ] Migration of AuthZ to [SpiceDB](https://authzed.com/spicedb) (a Google Zanzibar-inspired database) for more maintainable 
+  and testable authorization.
 - [ ] Migration to event schema registries.
 
 ## Notice
