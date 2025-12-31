@@ -405,6 +405,10 @@
             <goals>
               <goal>add-third-party</goal>
             </goals>
+            <configuration>
+              <outputDirectory>src/main/resources/META-INF</outputDirectory>
+              <thirdPartyFilename>THIRD_PARTY</thirdPartyFilename>
+            </configuration>
           </execution>
         </executions>
       </plugin>
