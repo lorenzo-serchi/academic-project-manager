@@ -22,6 +22,7 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentRepository;
 import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEventPublisher;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberRepository;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
@@ -82,14 +83,14 @@ public class DefaultAssignmentService implements AssignmentService {
     // fetch the team
     final Team team =
         teamRepository
-            .findById(assignCommand.teamId(), Team.LoadStrategy.LOAD_WITH_MEMBERS)
+            .findById(assignCommand.teamId(), Team.LoadStrategy.LOAD_WITH_SPACE_AND_MEMBERS)
             .orElseThrow(() -> new TeamNotFoundException(assignCommand.teamId()));
 
     // fetch the advisors
     final Set<UserId> advisorUserIds = assignCommand.advisorUserIds();
     final Set<SpaceMember> advisors =
         spaceMemberRepository.findByUserIdsInSpaceOfTask(
-            advisorUserIds, task.getTaskId(), SpaceMember.LoadStrategy.LOAD_WITH_USER);
+            advisorUserIds, task.getTaskId(), LoadStrategy.LOAD_WITH_USER_AND_SPACE);
     if (advisorUserIds.size() != advisors.size()) {
       // TODO: give feedback on which advisor was not found
       // TODO: use a specific SpaceMemberNotFoundError (e.g. for advisors/candidates/organizer)

@@ -10,10 +10,10 @@ import jakarta.enterprise.context.Dependent;
 import java.util.Set;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentFactory;
+import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
-import org.codeberg.lorenzosm.core.domain.model.task.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
 
@@ -32,6 +32,15 @@ public class AssignmentDomainService {
   // TODO: [domain logic] limit the number of advisors that can be assigned
   public Assignment assignTask(
       @Nonnull Task task, @Nonnull Team team, @Nonnull Set<SpaceMember> advisors) {
+    if(!task.getSpace().equals(team.getSpace())){
+      throw AssignmentException.ofTaskAndTeamHaveDifferentSpace();
+    }
+    if(advisors.stream().map(SpaceMember::getSpace).anyMatch(space -> !task.getSpace().equals(space))){
+      throw AssignmentException.ofTaskAndAdvisorsHaveDifferentSpace();
+    }
+    if (!team.isVerified()) {
+      throw AssignmentException.ofUnverifiedTeamUnassignable();
+    }
     if (task.isDrafted()) {
       final boolean taskCreatorIsTheTeamLeader =
           taskRepository
@@ -39,9 +48,6 @@ public class AssignmentDomainService {
       if (!taskCreatorIsTheTeamLeader) {
         throw AssignmentException.ofDraftedTaskUnassignable();
       }
-    }
-    if (!team.isVerified()) {
-      throw AssignmentException.ofUnverifiedTeamUnassignable();
     }
     if (teamRepository.isTeamAssigned(team.getTeamId())) {
       throw AssignmentException.ofAssignedTeamUnassignable();

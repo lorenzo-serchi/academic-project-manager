@@ -47,8 +47,12 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 @NamedEntityGraph(
     name = Team.WITH_MEMBERS,
     attributeNodes = @NamedAttributeNode(value = "members"))
+@NamedEntityGraph(
+    name = Team.WITH_SPACE_AND_MEMBERS,
+    attributeNodes = {@NamedAttributeNode(value = "space"), @NamedAttributeNode(value = "members")})
 public class Team extends AggregateRoot<TeamId, TeamEvent> {
 
+  static final String WITH_SPACE_AND_MEMBERS = "graph.Team.withSpaceAndMembers";
   static final String WITH_MEMBERS = "graph.Team.withMembers";
 
   @Embedded
@@ -248,6 +252,9 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
   }
 
   public enum LoadStrategy implements EntityLoadStrategy<Team> {
+    /** Load the team alongside the space and team members. */
+    LOAD_WITH_SPACE_AND_MEMBERS(WITH_SPACE_AND_MEMBERS),
+
     /** Load the team alongside the team members. */
     LOAD_WITH_MEMBERS(WITH_MEMBERS);
 
