@@ -91,6 +91,7 @@ services:
   keycloak:
     build:
       context: ./keycloak/
+    restart: always
     container_name: keycloak
     ports:
       - "8080:8080"
