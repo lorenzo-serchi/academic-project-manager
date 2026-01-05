@@ -10,8 +10,8 @@ import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecific
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule;

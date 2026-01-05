@@ -29,6 +29,11 @@ public record PaginationRequest(
         message = "{common.pagination.cursor.invalid}")
     @Nullable String cursor,
 
+    @QueryParam("direction")
+    @Parameter(description = "Direction in which to fetch the next page.")
+    @DefaultValue(value = "NEXT")
+    @Nonnull CursorDirectionDto cursorDirection,
+
     @QueryParam("limit")
     @Parameter(description = "Limit for the number of results.")
     @DefaultValue("20")
@@ -36,9 +41,24 @@ public record PaginationRequest(
     @Max(value = 50, message = "{common.pagination.limit.too_big}")
     @Nonnull Long limit) {
 
+  //FIXME [before-git] check if case insensitive
+  @Schema(
+      name = "CursorDirection",
+      description = """
+        Direction in which to fetch the next page. Values (case-sensitive):
+        \n• NEXT - Next page.
+        \n• PREV - Previous page.""")
+  public enum CursorDirectionDto {
+    NEXT,
+    PREV
+  }
+
   public PaginationRequest {
     if (limit == null) {
       limit = 20L;
+    }
+    if(cursorDirection == null){
+      cursorDirection = CursorDirectionDto.NEXT;
     }
   }
 }

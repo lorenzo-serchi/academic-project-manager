@@ -127,12 +127,15 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     } else {
       limit = DEFAULT_LIMIT;
     }
-    final long prevStartId = Long.max(DEFAULT_START_ID, startId - limit);
+
     final Predicate cursorPredicate =
-        cb.greaterThanOrEqualTo(entity.get(AbstractBaseEntity_.id), prevStartId);
+        switch (query.cursorDirection()) {
+          case NEXT -> cb.greaterThanOrEqualTo(entity.get(AbstractBaseEntity_.id), startId);
+          case PREV -> cb.lessThan(entity.get(AbstractBaseEntity_.id), startId);
+        };
     final Order cursorOrder = cb.asc(entity.get(AbstractBaseEntity_.id));
 
-    // build sorting
+    // prepare sorting
     final List<Order> order = new ArrayList<>();
     if (sortRuleMapper != null && query.sortRule() != null) {
       order.addAll(sortRuleMapper.toCriteriaOrder(query.sortRule(), entity, cb));
@@ -140,33 +143,23 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     order.addLast(cursorOrder);
 
     // fetch results
-    final long maxResults = (startId > limit) ? 2 * limit + 1 : startId + limit;
     final List<D> entities =
-        em.createQuery(
-                cq.where(cb.and(filters, cursorPredicate))
-                    .orderBy(order))
-            .setMaxResults(Math.toIntExact(maxResults))
+        em.createQuery(cq.where(cb.and(filters, cursorPredicate)).orderBy(order))
+            .setMaxResults(Math.toIntExact(limit + 1))
             .getResultList();
 
     // build page
-    final CursoredPage.Builder<D> page = CursoredPage.newBuilder();
-
-    // TODO: [test] check edge cases
-    final List<D> prevEntities = entities.stream().filter(e -> e.id() < startId).toList();
-    if (!prevEntities.isEmpty() && prevEntities.size() >= limit) {
-      final Cursor prevCursor = new Cursor(prevEntities.getFirst().id());
-      page.prevCursor(prevCursor);
-    }
-
-    // TODO: [test] check edge cases
-    final List<D> nextEntities =
-        new ArrayList<>(entities.stream().filter(e -> e.id() >= startId).toList());
-    if (nextEntities.size() > limit) {
-      final Cursor nextCursor = new Cursor(nextEntities.removeLast().id());
+    final var page = CursoredPage.<D>newBuilder();
+    if (!entities.isEmpty() && entities.size() > limit) {
+      final Cursor nextCursor =
+          switch (query.cursorDirection()) {
+            case NEXT -> new Cursor(entities.removeLast().id());
+            case PREV -> new Cursor(entities.removeFirst().id());
+          };
       page.nextCursor(nextCursor);
     }
 
-    return page.data(nextEntities).build();
+    return page.data(entities).build();
   }
 
   protected final @Nonnull TypedQuery<E> applyLoadStrategy(

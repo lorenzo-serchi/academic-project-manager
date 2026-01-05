@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.common.application.dto.in;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination.CursorDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.TrueSpec;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
 import org.codeberg.lorenzosm.common.util.Cursor;
@@ -19,7 +20,10 @@ public final class Query<E extends AbstractBaseEntity> {
 
   private Query(@Nonnull Builder<E> builder) {
     pagination =
-        Pagination.newBuilder().cursor(builder.cursor).limit(builder.limit).build();
+        Pagination.newBuilder(builder.cursorDirection)
+            .cursor(builder.cursor)
+            .limit(builder.limit)
+            .build();
     filters = builder.filters;
     sortRule = builder.sortRule;
   }
@@ -27,6 +31,7 @@ public final class Query<E extends AbstractBaseEntity> {
   public static <E extends AbstractBaseEntity> Builder<E> newBuilder(@Nonnull Query<E> other) {
     final Builder<E> builder = new Builder<>();
     builder.cursor = other.cursor();
+    builder.cursorDirection = other.cursorDirection();
     builder.limit = other.limit();
     builder.filters = other.filters();
     builder.sortRule = other.sortRule();
@@ -49,6 +54,10 @@ public final class Query<E extends AbstractBaseEntity> {
     return pagination.cursor();
   }
 
+  public @Nonnull CursorDirection cursorDirection() {
+    return pagination.cursorDirection();
+  }
+
   public @Nullable Long limit() {
     return pagination.limit();
   }
@@ -64,6 +73,7 @@ public final class Query<E extends AbstractBaseEntity> {
   public static class Builder<E extends AbstractBaseEntity> {
 
     private Cursor cursor;
+    private CursorDirection cursorDirection = CursorDirection.NEXT;
     private Long limit;
     private Specification<E> filters = TrueSpec.instance();
     private SortRule<E> sortRule;
@@ -72,12 +82,18 @@ public final class Query<E extends AbstractBaseEntity> {
 
     public Builder<E> pagination(@Nonnull Pagination pagination) {
       this.cursor = pagination.cursor();
+      this.cursorDirection = pagination.cursorDirection();
       this.limit = pagination.limit();
       return this;
     }
 
     public Builder<E> cursor(@Nullable Cursor cursor) {
       this.cursor = cursor;
+      return this;
+    }
+
+    public Builder<E> cursorDirection(@Nullable CursorDirection cursorDirection) {
+      this.cursorDirection = cursorDirection;
       return this;
     }
 

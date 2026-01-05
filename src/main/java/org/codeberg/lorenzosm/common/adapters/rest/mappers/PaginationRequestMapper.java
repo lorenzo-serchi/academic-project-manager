@@ -3,14 +3,16 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.common.adapters.rest.mappers.errormappers;
+package org.codeberg.lorenzosm.common.adapters.rest.mappers;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
+import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest.CursorDirectionDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination.CursorDirection;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
 import org.codeberg.lorenzosm.common.util.Cursor;
 
@@ -25,7 +27,7 @@ public class PaginationRequestMapper {
   }
 
   public Pagination toQuery(@Nonnull PaginationRequest request) {
-    var query = Pagination.newBuilder().limit(request.limit());
+    var query = Pagination.newBuilder(toDomain(request.cursorDirection())).limit(request.limit());
 
     if (request.cursor() != null) {
       try {
@@ -37,5 +39,12 @@ public class PaginationRequestMapper {
     }
 
     return query.build();
+  }
+
+  private @Nonnull CursorDirection toDomain(@Nonnull CursorDirectionDto cursorDirectionDto) {
+    return switch (cursorDirectionDto) {
+      case NEXT -> CursorDirection.NEXT;
+      case PREV -> CursorDirection.PREV;
+    };
   }
 }
