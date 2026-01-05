@@ -30,22 +30,22 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.topic.events.TopicEvent;
 import org.codeberg.lorenzosm.core.domain.model.topic.exceptions.MessageNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.topic.exceptions.TopicException;
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"title", "task_id"}))
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"title", "assignment_id"}))
 public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
   @Embedded
   private @NotNull TopicId topicId;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  private @NotNull Task task;
+  private @NotNull Assignment assignment;
 
   @Embedded
   private @NotNull TopicTitle title;
@@ -86,7 +86,7 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
   private Topic(Builder builder) {
     topicId = Objects.requireNonNull(builder.topicId);
-    task = Objects.requireNonNull(builder.task);
+    assignment = Objects.requireNonNull(builder.assignment);
     title = Objects.requireNonNull(builder.title);
     body = Objects.requireNonNull(builder.body);
     locked = builder.locked;
@@ -99,11 +99,11 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
   public static Builder newBuilder(
       @Nonnull TopicId topicId,
-      @Nonnull Task task,
+      @Nonnull Assignment assignment,
       @Nonnull TopicTitle title,
       @Nonnull TopicBody body,
       @Nonnull SpaceMember creator) {
-    return new Builder(topicId, task, title, body, creator);
+    return new Builder(topicId, assignment, title, body, creator);
   }
 
   public void lock() {
@@ -179,8 +179,8 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
     return topicId;
   }
 
-  public @Nonnull Task getTask() {
-    return task;
+  public @Nonnull Assignment getAssignment() {
+    return assignment;
   }
 
   public @Nonnull TopicTitle getTitle() {
@@ -241,7 +241,7 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
   public static final class Builder {
 
     private final TopicId topicId;
-    private final Task task;
+    private final Assignment assignment;
     private final TopicTitle title;
     private final TopicBody body;
     private final Instant createdAt;
@@ -254,12 +254,12 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
     private Builder(
         @Nonnull TopicId topicId,
-        @Nonnull Task task,
+        @Nonnull Assignment assignment,
         @Nonnull TopicTitle title,
         @Nonnull TopicBody body,
         @Nonnull SpaceMember creator) {
       this.topicId = topicId;
-      this.task = task;
+      this.assignment = assignment;
       this.title = title;
       this.body = body;
       this.createdAt = Instant.now();

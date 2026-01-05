@@ -17,8 +17,8 @@ import java.util.Objects;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
 import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.core.domain.model.task.Task;
 
 @Entity
 public class Milestone extends AggregateRoot<MilestoneId, DomainEvent<MilestoneId>> {
@@ -27,7 +27,7 @@ public class Milestone extends AggregateRoot<MilestoneId, DomainEvent<MilestoneI
   private @NotNull MilestoneId milestoneId;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  private @NotNull Task task;
+  private @NotNull Assignment assignment;
 
   @Embedded
   private @NotNull MilestoneTitle title;
@@ -46,12 +46,12 @@ public class Milestone extends AggregateRoot<MilestoneId, DomainEvent<MilestoneI
 
   public Milestone(
       @Nonnull MilestoneId milestoneId,
-      @Nonnull Task task,
+      @Nonnull Assignment assignment,
       @Nonnull MilestoneTitle title,
       @Nonnull MilestoneDescription description,
       @Nonnull SpaceMember creator) {
     this.milestoneId = Objects.requireNonNull(milestoneId);
-    this.task = Objects.requireNonNull(task);
+    this.assignment = Objects.requireNonNull(assignment);
     this.title = Objects.requireNonNull(title);
     this.description = Objects.requireNonNull(description);
     this.createdAt = Instant.now();
@@ -62,8 +62,8 @@ public class Milestone extends AggregateRoot<MilestoneId, DomainEvent<MilestoneI
     return milestoneId;
   }
 
-  public @Nonnull Task getTask() {
-    return task;
+  public @Nonnull Assignment getAssignment() {
+    return assignment;
   }
 
   public @Nonnull MilestoneTitle getTitle() {

@@ -28,12 +28,12 @@ import java.util.Set;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
 import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceException;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceExistsException;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.core.domain.model.task.Task;
 
 // TODO: ensure uniqueness of "path/name" withing a task
 @Entity
@@ -43,7 +43,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
   private @NotNull ResourceId resourceId;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  private @NotNull Task task;
+  private @NotNull Assignment assignment;
 
   private boolean folder;
 
@@ -87,7 +87,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
 
   private Resource(@Nonnull Builder builder) {
     resourceId = Objects.requireNonNull(builder.resourceId);
-    task = Objects.requireNonNull(builder.task);
+    assignment = Objects.requireNonNull(builder.assignment);
     folder = builder.folder;
     name = Objects.requireNonNull(builder.name);
     path = Objects.requireNonNull(builder.path);
@@ -101,11 +101,11 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
 
   public static Builder newBuilder(
       @Nonnull ResourceId resourceId,
-      @Nonnull Task task,
+      @Nonnull Assignment assignment,
       @Nonnull ResourceName name,
       @Nonnull ResourcePath path,
       @Nonnull SpaceMember creator) {
-    return new Builder(resourceId, task, name, path, creator);
+    return new Builder(resourceId, assignment, name, path, creator);
   }
 
   public void addLabels(@Nonnull Set<Label> labels) {
@@ -154,8 +154,8 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     return resourceId;
   }
 
-  public @Nonnull Task getTask() {
-    return task;
+  public @Nonnull Assignment getAssignment() {
+    return assignment;
   }
 
   public boolean isFolder() {
@@ -234,7 +234,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
   public static final class Builder {
 
     private final ResourceId resourceId;
-    private final Task task;
+    private final Assignment assignment;
     private final ResourceName name;
     private final ResourcePath path;
     private final SpaceMember creator;
@@ -248,12 +248,12 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
 
     private Builder(
         @Nonnull ResourceId resourceId,
-        @Nonnull Task task,
+        @Nonnull Assignment assignment,
         @Nonnull ResourceName name,
         @Nonnull ResourcePath path,
         @Nonnull SpaceMember creator) {
       this.resourceId = resourceId;
-      this.task = task;
+      this.assignment = assignment;
       this.name = name;
       this.path = path;
       this.creator = creator;
