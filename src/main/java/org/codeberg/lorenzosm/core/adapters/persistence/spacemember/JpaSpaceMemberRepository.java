@@ -32,7 +32,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberRepository;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceRole;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
@@ -93,9 +93,13 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
                 """, SpaceMember.class)
             .setParameter("userIds", userIds)
             .setParameter("taskId", taskId);
-    return super.applyLoadStrategy(q, loadStrategy)
+    final Set<SpaceMember> spaceMembers = super.applyLoadStrategy(q, loadStrategy)
         .getResultStream()
         .collect(Collectors.toSet());
+    if(spaceMembers.size() != userIds.size()){
+      throw new SpaceMemberNotFoundException();
+    }
+    return spaceMembers;
   }
 
   // TODO: [test] check how this handles nulls
