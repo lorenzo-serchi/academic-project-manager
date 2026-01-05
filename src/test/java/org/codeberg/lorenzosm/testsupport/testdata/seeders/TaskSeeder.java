@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -90,7 +91,7 @@ public class TaskSeeder {
       // create tasks
       final Set<Task> spaceTasks =
           TaskGenerator.generateTasks(
-              spaces,
+              Collections.singleton(space),
               space.getOrganizer(),
               faker.number().numberBetween(0, taskCount));
 
