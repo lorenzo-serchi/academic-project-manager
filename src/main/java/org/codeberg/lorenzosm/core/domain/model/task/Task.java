@@ -5,11 +5,6 @@
 
 package org.codeberg.lorenzosm.core.domain.model.task;
 
-import static org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventFactory.taskAssigned;
-import static org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventFactory.taskEnded;
-import static org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventFactory.taskProgressChanged;
-import static org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventFactory.taskPublished;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.AttributeOverride;
@@ -35,16 +30,15 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
-import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
+import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.core.domain.model.task.events.TaskEvent;
-import org.codeberg.lorenzosm.core.domain.model.task.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskException;
-import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 
@@ -70,7 +64,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
               @NamedAttributeNode(value = "team")
           })
     })
-public class Task extends AggregateRoot<TaskId, TaskEvent> {
+public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
 
   static final String WITH_SPACE = "graph.Task.withSpace";
   static final String WITH_SPACE_AND_LABELS = "graph.Task.withSpaceAndLabels";
@@ -148,17 +142,6 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
     return new Builder(taskId, space, title, statement, creator);
   }
 
-  public void assignTo(@Nonnull Team team, @Nonnull Set<SpaceMember> advisors) {
-    if (isAssigned()) {
-      throw AssignmentException.ofAssignedTaskUnassignable();
-    }
-    this.assignment = TaskFactory.initializeAssignment(this, team, advisors);
-
-    final Set<UserId> advisorUserIds =
-        advisors.stream().map(SpaceMember::getUserId).collect(Collectors.toSet());
-    raiseEvent(taskAssigned(taskId, team.getTeamId(), advisorUserIds));
-  }
-
   public void changeTitle(@Nonnull TaskTitle title) {
     if (isAssigned()) {
       throw TaskException.ofAssignedTaskNotModifiable();
@@ -173,26 +156,6 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
     }
     this.statement = statement;
     this.modifiedAt = Instant.now();
-  }
-
-  public void updateProgress(@Nonnull AssignmentProgress progress) {
-    if (isAssigned() && assignment.updateProgress(progress)) {
-      raiseEvent(taskProgressChanged(taskId, assignment.getProgress()));
-    }
-  }
-
-  public void grade(@Nonnull AssignmentScore score) {
-    if (isAssigned()) {
-      assignment.grade(score);
-      raiseEvent(taskEnded(taskId, assignment.getScoreNonNull()));
-    }
-  }
-
-  public void publish() {
-    if (isAssigned()) {
-      assignment.publish();
-      raiseEvent(taskPublished(taskId));
-    }
   }
 
   public void addLabels(@Nonnull Set<Label> labels) {
@@ -228,95 +191,20 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
   }
 
   public final boolean isAssigned() {
+    // FIXME: will this perform another query?
     return assignment != null;
   }
 
-  /**
-   * Returns the assignment.
-   *
-   * @throws NullPointerException if there is no assignment.
-   */
-  private @Nonnull Assignment getAssignmentNotNull() {
-    return Objects.requireNonNull(assignment);
-  }
-
-  /**
-   * Returns the assignment id.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nonnull AssignmentId getAssignmentIdNotNull() {
-    return getAssignmentNotNull().getAssignmentId();
-  }
-
-  /**
-   * Returns the assigned team.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nonnull Team getAssignedTeamNotNull() {
-    return getAssignmentNotNull().getTeam();
-  }
-
-  /**
-   * Returns the advisors of the assignment.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nonnull Set<SpaceMember> getAdvisorsNotNull() {
-    return getAssignmentNotNull().getAdvisors();
-  }
-
-  /**
-   * Returns the progress of the assignment.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nonnull AssignmentProgress getProgressNotNull() {
-    return getAssignmentNotNull().getProgress();
-  }
-
-  /**
-   * Returns the end date of the assignment.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nullable Instant getEndedAtNotNull() {
-    return getAssignmentNotNull().getEndedAt();
-  }
-
-  /**
-   * Returns the score given to the assignment.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nullable AssignmentScore getScore() {
-    return getAssignmentNotNull().getScore();
-  }
-
-  public boolean isPublished() {
+  public void setAssignment(@Nullable Assignment assignment) {
     if (isAssigned()) {
-      return assignment.isPublished();
+      throw AssignmentException.ofAssignedTaskUnassignable();
+    } else {
+      this.assignment = assignment;
     }
-    return false;
   }
 
-  /**
-   * Returns the last active date of the assignment.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nonnull Instant getLastActiveAtNotNull() {
-    return getAssignmentNotNull().getLastActiveAt();
-  }
-
-  /**
-   * Returns the assigned at date.
-   *
-   * @throws NullPointerException if the task is not assigned.
-   */
-  public @Nonnull Instant getAssignedAtNotNull() {
-    return getAssignmentNotNull().getCreatedAt();
+  public @Nullable Assignment getAssignment() {
+    return assignment;
   }
 
   public @Nonnull Set<Label> getLabels() {
@@ -393,11 +281,11 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
     private final Space space;
     private final TaskTitle title;
     private final TaskStatement statement;
-    private final Assignment assignment;
     private final Instant modifiedAt;
     private final Instant createdAt;
     private final SpaceMember creator;
     private final UserId creatorUserId;
+    private final Assignment assignment = null;
 
     private Set<Label> labels = new HashSet<>();
     private boolean drafted = false;
@@ -412,7 +300,6 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
       this.space = space;
       this.title = title;
       this.statement = statement;
-      this.assignment = null;
       this.creator = creator;
       this.creatorUserId = creator.getUserId();
       this.createdAt = Instant.now();

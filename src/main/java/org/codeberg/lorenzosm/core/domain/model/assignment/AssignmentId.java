@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.domain.model.task;
+package org.codeberg.lorenzosm.core.domain.model.assignment;
 
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.Column;

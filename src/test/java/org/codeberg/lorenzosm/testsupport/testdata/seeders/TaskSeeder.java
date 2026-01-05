@@ -22,7 +22,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
-import org.codeberg.lorenzosm.core.domain.services.TaskDomainService;
+import org.codeberg.lorenzosm.core.domain.services.AssignmentDomainService;
 import org.codeberg.lorenzosm.testsupport.factories.DomainServiceFactory;
 import org.codeberg.lorenzosm.testsupport.factories.RepositoryFactory;
 import org.codeberg.lorenzosm.testsupport.testdata.FakerFactory;
@@ -40,7 +40,7 @@ import org.instancio.junit.InstancioExtension;
 public class TaskSeeder {
 
   private static final int DEFAULT_TASK_COUNT = 5;
-  private final TaskDomainService taskDomainService;
+  private final AssignmentDomainService assignmentDomainService;
   private final TaskRepository taskRepository;
   private int taskCount;
 
@@ -50,7 +50,7 @@ public class TaskSeeder {
   }
 
   private TaskSeeder(@Nonnull Builder builder) {
-    taskDomainService = builder.taskDomainService;
+    assignmentDomainService = builder.assignmentDomainService;
     taskRepository = builder.taskRepository;
     taskCount = builder.taskCount;
   }
@@ -105,7 +105,7 @@ public class TaskSeeder {
                   .filter(SpaceMember::canAdvise)
                   .filter(a -> faker.bool().bool())
                   .collect(Collectors.toSet());
-          taskDomainService.assignTask(spaceTask, assignedTeam, assignedAdvisors);
+          assignmentDomainService.assignTask(spaceTask, assignedTeam, assignedAdvisors);
         }
       }
       tasks.addAll(spaceTasks);
@@ -116,13 +116,13 @@ public class TaskSeeder {
 
   public static final class Builder {
 
-    private final TaskDomainService taskDomainService;
+    private final AssignmentDomainService assignmentDomainService;
     private final TaskRepository taskRepository;
     private int taskCount = DEFAULT_TASK_COUNT;
 
     private Builder(@Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
       taskRepository = RepositoryFactory.taskRepository(em, repositoryConfig);
-      taskDomainService = DomainServiceFactory.taskDomainService(em, repositoryConfig);
+      assignmentDomainService = DomainServiceFactory.assignmentDomainService(em, repositoryConfig);
     }
 
     public Builder taskCount(int taskCount) {

@@ -14,7 +14,7 @@ public class Aggregates {
   public static final String USER = "User";
   public static final String SPACE = "Space";
   public static final String SPACE_MEMBER = "SpaceMember";
-  public static final String TASK = "Task";
+  public static final String ASSIGNMENT = "Assignment";
   public static final String TOPIC = "Topic";
 
   private Aggregates() {}

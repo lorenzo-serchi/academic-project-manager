@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.domain.model.task;
+package org.codeberg.lorenzosm.core.domain.model.assignment;
 
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.Embeddable;
@@ -24,7 +24,7 @@ public class AssignmentProgress implements Comparable<AssignmentProgress> {
   protected AssignmentProgress() {}
 
   private AssignmentProgress(byte percentage) {
-    this.percentage = Objects.requireNonNull(percentage);
+    this.percentage = percentage;
   }
 
   public static AssignmentProgress of(byte percentage) {

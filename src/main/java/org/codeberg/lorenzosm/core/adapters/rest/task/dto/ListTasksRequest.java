@@ -36,11 +36,11 @@ public record ListTasksRequest(
     @Nullable Boolean assigned,
 
     @QueryParam("archived")
-    @Parameter(description = "Determines if the tasks must be archived.")
+    @Parameter(description = "Determines if the tasks' assignment must be archived.")
     @Nullable Boolean archived,
 
     @QueryParam("published")
-    @Parameter(description = "Determines if the tasks must be published.")
+    @Parameter(description = "Determines if the tasks' assignment must be published.")
     @Nullable Boolean published,
 
     @QueryParam("label_id_in")

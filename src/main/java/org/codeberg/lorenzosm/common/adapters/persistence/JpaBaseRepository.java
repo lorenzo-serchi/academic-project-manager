@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.common.adapters.persistence;
 
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -40,12 +41,17 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
   protected JpaBaseRepository() {}
 
   protected JpaBaseRepository(
-      @Nonnull JpaBaseSpecificationMapper<E> specificationMapper,
-      @Nonnull JpaBaseSortRuleMapper<E> sortRuleMapper,
+      @Nullable JpaBaseSpecificationMapper<E> specificationMapper,
+      @Nullable JpaBaseSortRuleMapper<E> sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
     this.specificationMapper = specificationMapper;
     this.sortRuleMapper = sortRuleMapper;
+    this.em = em;
+    this.config = config;
+  }
+
+  protected JpaBaseRepository(@Nonnull EntityManager em, @Nonnull JpaRepositoryConfig config) {
     this.em = em;
     this.config = config;
   }
@@ -100,8 +106,11 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     CriteriaBuilder cb = em.getCriteriaBuilder();
 
     // extract the filters predicate
-    final Predicate filters =
-        specificationMapper.toCriteriaPredicate(query.filters(), entity, cq, cb);
+    Predicate filters = cb.conjunction();
+    if (specificationMapper != null) {
+      filters =
+          cb.and(filters, specificationMapper.toCriteriaPredicate(query.filters(), entity, cq, cb));
+    }
 
     // create the cursor predicate and ordering
     final Cursor queryCursor = query.cursor();
@@ -125,7 +134,7 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
 
     // build sorting
     final List<Order> order = new ArrayList<>();
-    if (query.sortRule() != null) {
+    if (sortRuleMapper != null && query.sortRule() != null) {
       order.addAll(sortRuleMapper.toCriteriaOrder(query.sortRule(), entity, cb));
     }
     order.addLast(cursorOrder);

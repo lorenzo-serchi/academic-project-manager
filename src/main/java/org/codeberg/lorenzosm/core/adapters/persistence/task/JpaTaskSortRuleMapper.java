@@ -14,7 +14,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseSortRuleMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortField;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule.TaskSortField;
-import org.codeberg.lorenzosm.core.domain.model.task.Assignment_;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task_;

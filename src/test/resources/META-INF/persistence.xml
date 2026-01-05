@@ -20,7 +20,7 @@
     <class>org.codeberg.lorenzosm.core.domain.model.space.Space</class>
     <class>org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember</class>
     <class>org.codeberg.lorenzosm.core.domain.model.task.Task</class>
-    <class>org.codeberg.lorenzosm.core.domain.model.task.Assignment</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.assignment.Assignment</class>
     <class>org.codeberg.lorenzosm.core.domain.model.team.Team</class>
     <class>org.codeberg.lorenzosm.core.domain.model.team.TeamMember</class>
     <class>org.codeberg.lorenzosm.core.domain.model.topic.Topic</class>

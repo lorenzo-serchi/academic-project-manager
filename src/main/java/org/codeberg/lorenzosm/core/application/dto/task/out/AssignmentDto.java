@@ -18,7 +18,7 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentProgress;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(name = "Assignment", description = "A task assignment in a space.")

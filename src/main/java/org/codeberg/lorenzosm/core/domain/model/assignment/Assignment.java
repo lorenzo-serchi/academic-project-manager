@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.domain.model.task;
+package org.codeberg.lorenzosm.core.domain.model.assignment;
+
+import static org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEventFactory.taskAssigned;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -22,13 +24,17 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
-import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
+import java.util.stream.Collectors;
+import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
+import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEvent;
+import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.core.domain.model.task.exceptions.AssignmentException;
+import org.codeberg.lorenzosm.core.domain.model.task.Task;
+import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 
 @Entity
-public class Assignment extends AbstractBaseEntity {
+public class Assignment extends AggregateRoot<AssignmentId, AssignmentEvent> {
 
   @Embedded
   private @NotNull AssignmentId assignmentId;
@@ -71,7 +77,7 @@ public class Assignment extends AbstractBaseEntity {
 
   protected Assignment() {}
 
-  Assignment(
+  public Assignment(
       @Nonnull AssignmentId assignmentId,
       @Nonnull Task task,
       @Nonnull Team team,
@@ -86,12 +92,19 @@ public class Assignment extends AbstractBaseEntity {
     this.published = false;
     this.createdAt = Instant.now();
     this.lastActiveAt = Objects.requireNonNull(createdAt);
+    raiseEvent(
+        taskAssigned(
+            assignmentId,
+            task.getTaskId(),
+            team.getTeamId(),
+            advisors.stream().map(SpaceMember::getUserId).collect(Collectors.toSet())));
   }
 
   boolean updateProgress(@Nonnull AssignmentProgress progress) {
     if (hasEnded()) {
       throw AssignmentException.ofEndedAssignmentUnmodifiable();
     }
+    // allows decreasing progress
     if (this.progress.compareTo(progress) != 0) {
       this.progress = progress;
       return true;
@@ -99,7 +112,7 @@ public class Assignment extends AbstractBaseEntity {
     return false;
   }
 
-  void grade(@Nonnull AssignmentScore score) {
+  public void grade(@Nonnull AssignmentScore score) {
     if (hasEnded()) {
       throw AssignmentException.ofEndedAssignmentUnmodifiable();
     }
@@ -108,68 +121,68 @@ public class Assignment extends AbstractBaseEntity {
     this.score = score;
   }
 
-  void publish() {
+  public void publish() {
     if (!hasEnded()) {
       throw AssignmentException.ofActiveAssignmentNotPublishable();
     }
     published = true;
   }
 
-  final boolean hasEnded() {
+  public final boolean hasEnded() {
     return endedAt != null;
   }
 
   @Nullable
-  Instant getEndedAt() {
+  public Instant getEndedAt() {
     return endedAt;
   }
 
   @Nonnull
-  AssignmentId getAssignmentId() {
+  public AssignmentId getAssignmentId() {
     return assignmentId;
   }
 
   @Nonnull
-  Team getTeam() {
+  public Team getTeam() {
     return team;
   }
 
   @Nonnull
-  Task getTask() {
+  public Task getTask() {
     return task;
   }
 
   @Nonnull
-  Set<SpaceMember> getAdvisors() {
+  public Set<SpaceMember> getAdvisors() {
     return advisors;
   }
 
   @Nonnull
-  AssignmentProgress getProgress() {
+  public AssignmentProgress getProgress() {
     return progress;
   }
 
   @Nullable
-  AssignmentScore getScore() {
+  public AssignmentScore getScore() {
     return score;
   }
 
   @Nonnull
-  AssignmentScore getScoreNonNull() {
+  public AssignmentScore getScoreNonNull() {
     return Objects.requireNonNull(score);
   }
 
-  boolean isPublished() {
+  public boolean isPublished() {
     return published;
   }
 
   @Nonnull
-  Instant getLastActiveAt() {
+  public Instant getLastActiveAt() {
     return lastActiveAt;
   }
 
   @Nonnull
-  Instant getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 

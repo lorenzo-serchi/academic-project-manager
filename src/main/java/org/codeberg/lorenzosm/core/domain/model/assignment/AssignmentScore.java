@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.domain.model.task;
+package org.codeberg.lorenzosm.core.domain.model.assignment;
 
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.Embeddable;
@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Objects;
-import org.codeberg.lorenzosm.core.domain.model.task.exceptions.AssignmentException;
+import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.user.HalfStep;
 
 @Embeddable

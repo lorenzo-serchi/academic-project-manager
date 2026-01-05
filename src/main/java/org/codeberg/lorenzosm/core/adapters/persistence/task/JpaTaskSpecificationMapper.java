@@ -28,10 +28,10 @@ import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByS
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.BySpaceWhereUserIsOrganizer;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTaskIdIn;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTitleContains;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.label.Label_;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
-import org.codeberg.lorenzosm.core.domain.model.task.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task_;

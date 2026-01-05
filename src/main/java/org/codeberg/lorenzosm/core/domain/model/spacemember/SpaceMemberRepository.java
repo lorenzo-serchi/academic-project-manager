@@ -10,9 +10,9 @@ import java.util.Optional;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberNotFoundException;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 

@@ -13,8 +13,8 @@ import jakarta.persistence.criteria.Selection;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils.AssignmentEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.TeamProjector;
-import org.codeberg.lorenzosm.core.domain.model.task.Assignment;
-import org.codeberg.lorenzosm.core.domain.model.task.Assignment_;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 
 @Dependent
 public class AssignmentProjector {

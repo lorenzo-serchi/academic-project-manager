@@ -3,21 +3,21 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.domain.model.task.events;
+package org.codeberg.lorenzosm.core.domain.model.assignment.events;
 
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentScore;
-import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 
-public final class TaskEnded extends TaskEvent {
+public final class AssignmentEnded extends AssignmentEvent {
 
   private final AssignmentScore score;
 
-  TaskEnded(
+  AssignmentEnded(
       @Nonnull String id,
       @Nonnull Instant timestamp,
-      @Nonnull TaskId aggregateId,
+      @Nonnull AssignmentId aggregateId,
       @Nonnull AssignmentScore score) {
     super(id, timestamp, aggregateId);
     this.score = score;

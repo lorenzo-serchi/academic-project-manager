@@ -14,6 +14,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.math.BigDecimal;
 import java.util.Set;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest

@@ -26,6 +26,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.CursoredPage;
 import org.codeberg.lorenzosm.core.application.services.spacemember.internal.SpaceMemberEntityDto;
 import org.codeberg.lorenzosm.core.application.services.spacemember.internal.SpaceMemberQueryRepository;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;

@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentScore;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.user.HalfStep;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 

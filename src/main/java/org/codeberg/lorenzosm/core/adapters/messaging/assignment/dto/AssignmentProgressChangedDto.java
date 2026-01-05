@@ -1,25 +1,24 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.adapters.messaging.task.dto;
+package org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
-import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
 
-@JsonTypeName(TaskAssignedDto.TYPE)
-public final class TaskAssignedDto extends TaskEventDto {
+@JsonTypeName(AssignmentProgressChangedDto.TYPE)
+public final class AssignmentProgressChangedDto extends AssignmentEventDto {
 
-  static final String TYPE = "TaskAssigned";
+  static final String TYPE = "AssignmentProgressChanged";
   private final Payload payload;
 
   @JsonCreator
-  public TaskAssignedDto(
+  public AssignmentProgressChangedDto(
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull String aggregateId,
@@ -33,5 +32,5 @@ public final class TaskAssignedDto extends TaskEventDto {
     return payload;
   }
 
-  public record Payload(@Nonnull String teamId, @Nonnull Set<String> advisorUserIds) {}
+  public record Payload(byte percentage) {}
 }

@@ -10,7 +10,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import java.math.BigDecimal;
-import org.codeberg.lorenzosm.core.domain.model.task.exceptions.AssignmentException;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
+import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException;
 import org.junit.jupiter.api.Test;
 
 class AssignmentScoreTest {

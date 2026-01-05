@@ -32,10 +32,10 @@ import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEnti
 import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
-import org.codeberg.lorenzosm.core.domain.model.task.Assignment;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentProgress;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentScore;
-import org.codeberg.lorenzosm.core.domain.model.task.Assignment_;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;

@@ -17,11 +17,11 @@ import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentScoreDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentProgress;
-import org.codeberg.lorenzosm.core.domain.model.task.AssignmentScore;
-import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamMember;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -30,7 +30,6 @@ import org.slf4j.LoggerFactory;
 
 @Dependent
 public class AssignmentMapper {
-
 
   private static final Logger log = LoggerFactory.getLogger(AssignmentMapper.class);
   private final TeamMapper teamMapper;
@@ -71,7 +70,7 @@ public class AssignmentMapper {
   }
 
   public @Nonnull AssignmentDto toAppDto(
-      @Nonnull Task task,
+      @Nonnull Assignment assignment,
       @Nonnull SpaceId spaceId,
       @Nonnull Team assignedTeam,
       @Nonnull Set<SpaceMember> advisors,
@@ -100,12 +99,12 @@ public class AssignmentMapper {
     // map remaining parts
     return assignmentDto
         .team(teamMapper.toAppDto(assignedTeam, spaceId, teamMembers, teamMemberUsers))
-        .progress(task.getProgressNotNull().getPercentage())
-        .endedAt(task.getEndedAtNotNull())
-        .score(task.getScore() != null ? mapScore(task.getScore()) : null)
-        .published(task.isPublished())
-        .lastActiveAt(task.getLastActiveAtNotNull())
-        .createdAt(task.getAssignedAtNotNull())
+        .progress(assignment.getProgress().getPercentage())
+        .endedAt(assignment.getEndedAt())
+        .score(assignment.getScore() != null ? mapScore(assignment.getScore()) : null)
+        .published(assignment.isPublished())
+        .lastActiveAt(assignment.getLastActiveAt())
+        .createdAt(assignment.getCreatedAt())
         .build();
   }
 
