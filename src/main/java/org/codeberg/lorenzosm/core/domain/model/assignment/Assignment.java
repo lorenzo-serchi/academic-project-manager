@@ -38,6 +38,7 @@ public class Assignment extends AbstractBaseEntity {
   private @NotNull Team team;
 
   @OneToOne(mappedBy = Task_.ASSIGNMENT, optional = false)
+  @JoinColumn(unique = true, nullable = false, updatable = false)
   private @NotNull Task task;
 
   // FIXME: [performance] unidirectional
