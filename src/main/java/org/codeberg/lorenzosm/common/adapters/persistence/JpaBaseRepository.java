@@ -124,6 +124,9 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     final long limit;
     if (queryLimit != null) {
       limit = Math.max(0L, queryLimit);
+      if(limit == 0L){
+        return CursoredPage.emptyPage();
+      }
     } else {
       limit = DEFAULT_LIMIT;
     }
