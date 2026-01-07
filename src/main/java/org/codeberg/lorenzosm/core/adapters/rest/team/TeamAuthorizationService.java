@@ -8,7 +8,7 @@ package org.codeberg.lorenzosm.core.adapters.rest.team;
 import static org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder.whenever;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIdIs;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsNotDiscoverable;
-import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsOrganizerOfTheSpaceOfTheTeam;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsMemberOfTheSpaceOfTheTeam;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsTeamMember;
 
 import jakarta.annotation.Nonnull;
@@ -98,7 +98,7 @@ class TeamAuthorizationService extends BaseAuthorizationService {
       final UserId subjectId = subject.getIdNonNull();
 
       // students and professors must be members of the team's space
-      filter.and(userIsOrganizerOfTheSpaceOfTheTeam(subject.getIdNonNull()));
+      filter.and(userIsMemberOfTheSpaceOfTheTeam(subject.getIdNonNull()));
 
       // students may only view assigned/unpublished tasks when they are assigned to them
       if (!subject.isProfessor()) {
