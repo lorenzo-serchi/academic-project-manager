@@ -41,6 +41,15 @@ public class LoggedUser {
   }
 
   /**
+   * Checks whether the user has the given {@code id}.
+   *
+   * @return true iff the user is authenticated and has the given {@code id}.
+   */
+  public boolean hasId(@Nullable String id) {
+    return isAuthenticated() && userId.asString().equals(id);
+  }
+
+  /**
    * Returns the identifier of the currently authenticated user.
    *
    * @see #getIdNonNull()
