@@ -11,6 +11,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -80,6 +81,23 @@ public class TeamSummaryDto implements ApplicationDto {
 
   public @Nonnull Instant getLastActiveAt() {
     return lastActiveAt;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof TeamSummaryDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(leader, that.leader)
+        && Objects.equals(membersCount, that.membersCount)
+        && Objects.equals(verified, that.verified)
+        && Objects.equals(discoverable, that.discoverable)
+        && Objects.equals(createdAt, that.createdAt)
+        && Objects.equals(lastActiveAt, that.lastActiveAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, leader, membersCount, verified, discoverable, createdAt, lastActiveAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")

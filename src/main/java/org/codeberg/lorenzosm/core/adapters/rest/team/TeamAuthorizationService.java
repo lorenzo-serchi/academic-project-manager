@@ -22,6 +22,9 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
+import org.codeberg.lorenzosm.core.application.dto.team.out.TeamMemberSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.team.TeamService;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
@@ -52,14 +55,12 @@ class TeamAuthorizationService extends BaseAuthorizationService {
   @Nonnull
   GetTeamQuery authorizeGet(@Nonnull GetTeamQuery query) {
     // define policy
-    final Specification<Team> filters = addAuthorizationFilters(
-        SpecificationBuilder.newBuilder(teamIdIs(query.teamId())));
+    final Specification<Team> filters =
+        addAuthorizationFilters(SpecificationBuilder.newBuilder(teamIdIs(query.teamId())));
 
     // fetch the team to enforce the policy
     final Optional<TeamSummaryDto> team =
-       teamService
-            .listTeams(Query.with(filters))
-            .getData().stream().findFirst();
+        teamService.listTeams(Query.with(filters)).getData().stream().findFirst();
 
     // if query was successful then the client may fetch the full representation
     if (team.isPresent()) {
@@ -81,6 +82,32 @@ class TeamAuthorizationService extends BaseAuthorizationService {
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
 
     return Query.<Team>newBuilder(query).filter(authorizationFilters).build();
+  }
+
+  void authorizeUpdate(@Nonnull TeamDto team, @Nonnull UpdateTeamCommand update) {
+    ensureAuthenticated();
+
+    if (!subject.isStudent() && !subject.isProfessor()) {
+      throw new ForbiddenException();
+    }
+
+    if (!subject.isStudent()) {
+      if (update.discoverable() != null) {
+        throw new ForbiddenException();
+      }
+    } else {
+      if (update.verified() != null) {
+        throw new ForbiddenException();
+      }
+      final TeamMemberSummaryDto leader =
+          team.getMembers().stream()
+              .filter(TeamMemberSummaryDto::getLeader)
+              .findFirst()
+              .orElseThrow(ForbiddenException::new);
+      if(!subject.hasId(leader.getUser().getId())){
+        throw new ForbiddenException();
+      }
+    }
   }
 
   // policy for reading

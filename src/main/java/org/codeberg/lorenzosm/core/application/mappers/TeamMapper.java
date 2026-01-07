@@ -58,7 +58,7 @@ public class TeamMapper extends AbstractMapperImpl<TeamEntityDto, TeamSummaryDto
     return TeamDto.newBuilder()
         .id(team.getTeamId().asString())
         .spaceId(spaceId.asString())
-        .members(teamMemberMapper.toAppDto(team.getTeamId(), teamMembers, teamMemberUsers))
+        .members(teamMemberMapper.toAppDto(teamMembers, teamMemberUsers))
         .membersCount(team.getMembersCount())
         .verified(team.isVerified())
         .discoverable(team.isDiscoverable())

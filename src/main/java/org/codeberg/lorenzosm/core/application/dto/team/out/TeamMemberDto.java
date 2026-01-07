@@ -11,6 +11,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -33,14 +34,14 @@ public class TeamMemberDto implements ApplicationDto {
   private final Boolean publishingConsent;
 
   @Schema(description = "Date the team member joined the team.", readOnly = true)
-  private final @NotNull Instant createdAt;
+  private final @NotNull Instant joinedAt;
 
   private TeamMemberDto(Builder builder) {
     teamId = builder.teamId;
     user = builder.user;
     leader = builder.leader;
     publishingConsent = builder.publishingConsent;
-    createdAt = builder.createdAt;
+    joinedAt = builder.joinedAt;
   }
 
   public static Builder newBuilder() {
@@ -63,8 +64,23 @@ public class TeamMemberDto implements ApplicationDto {
     return publishingConsent;
   }
 
-  public @Nonnull Instant getCreatedAt() {
-    return createdAt;
+  public @Nonnull Instant getJoinedAt() {
+    return joinedAt;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof TeamMemberDto that)) return false;
+    return Objects.equals(teamId, that.teamId)
+        && Objects.equals(user, that.user)
+        && Objects.equals(leader, that.leader)
+        && Objects.equals(publishingConsent, that.publishingConsent)
+        && Objects.equals(joinedAt, that.joinedAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(teamId, user, leader, publishingConsent, joinedAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -74,7 +90,7 @@ public class TeamMemberDto implements ApplicationDto {
     private UserSummaryDto user;
     private boolean leader;
     private Boolean publishingConsent;
-    private Instant createdAt;
+    private Instant joinedAt;
 
     private Builder() {}
 
@@ -98,8 +114,8 @@ public class TeamMemberDto implements ApplicationDto {
       return this;
     }
 
-    public Builder createdAt(@Nonnull Instant createdAt) {
-      this.createdAt = createdAt;
+    public Builder joinedAt(@Nonnull Instant joinedAt) {
+      this.joinedAt = joinedAt;
       return this;
     }
 

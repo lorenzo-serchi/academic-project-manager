@@ -9,11 +9,15 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
+import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "TeamMemberSummary", description = "Essential information of a team member (read-only).")
+@Schema(
+    name = "TeamMemberSummary",
+    description = "Essential information of a team member (read-only).")
 @JsonDeserialize(builder = TeamMemberSummaryDto.Builder.class)
 public class TeamMemberSummaryDto implements ApplicationDto {
 
@@ -28,10 +32,14 @@ public class TeamMemberSummaryDto implements ApplicationDto {
       readOnly = true)
   private final Boolean publishingConsent;
 
+  @Schema(description = "Date the team member joined the team.", readOnly = true)
+  private final @NotNull Instant joinedAt;
+
   private TeamMemberSummaryDto(Builder builder) {
     user = builder.user;
     leader = builder.leader;
     publishingConsent = builder.publishingConsent;
+    joinedAt = builder.joinedAt;
   }
 
   public static Builder newBuilder() {
@@ -50,12 +58,31 @@ public class TeamMemberSummaryDto implements ApplicationDto {
     return publishingConsent;
   }
 
+  public @Nonnull Instant getJoinedAt() {
+    return joinedAt;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof TeamMemberSummaryDto that)) return false;
+    return Objects.equals(user, that.user)
+        && Objects.equals(leader, that.leader)
+        && Objects.equals(publishingConsent, that.publishingConsent)
+        && Objects.equals(joinedAt, that.joinedAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(user, leader, publishingConsent, joinedAt);
+  }
+
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
     private UserSummaryDto user;
     private Boolean leader;
     private Boolean publishingConsent;
+    private Instant joinedAt;
 
     private Builder() {}
 
@@ -71,6 +98,11 @@ public class TeamMemberSummaryDto implements ApplicationDto {
 
     public Builder publishingConsent(@Nonnull Boolean publishingConsent) {
       this.publishingConsent = publishingConsent;
+      return this;
+    }
+
+    public Builder joinedAt(@Nonnull Instant joinedAt) {
+      this.joinedAt = joinedAt;
       return this;
     }
 

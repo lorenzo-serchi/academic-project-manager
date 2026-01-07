@@ -11,12 +11,16 @@ import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecificat
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamMemberFullNameContains;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsTeamMember;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
+import java.util.Objects;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
+import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
@@ -33,6 +37,8 @@ import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule.TeamSortField;
+import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
@@ -46,14 +52,17 @@ class TeamRequestMapper {
   private final SortRuleMapper sortRuleMapper;
   private final PaginationRequestMapper paginationRequestMapper;
   private final IdMapper idMapper;
+  private final JsonPatchUtil jsonPatchUtil;
 
   TeamRequestMapper(
       @Nonnull SortRuleMapper sortRuleMapper,
       @Nonnull PaginationRequestMapper paginationRequestMapper,
-      @Nonnull IdMapper idMapper) {
+      @Nonnull IdMapper idMapper,
+      @Nonnull JsonPatchUtil jsonPatchUtil) {
     this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
     this.idMapper = idMapper;
+    this.jsonPatchUtil = jsonPatchUtil;
   }
 
   @Nonnull
@@ -71,6 +80,44 @@ class TeamRequestMapper {
         .creatorPublishingConsent(request.creatorPublishingConsent())
         .creatorId(userId)
         .build();
+  }
+
+  @Nonnull
+  UpdateTeamCommand toCommand(
+      @Nonnull TeamDto existingTeam, @Nonnull JsonMergePatch jsonMergePatch) {
+    final TeamDto desired =
+        jsonPatchUtil.mergePatchDto(existingTeam, jsonMergePatch, TeamDto.class);
+
+    var update =
+        UpdateTeamCommand.newBuilder().teamId(TeamId.of(existingTeam.getId()));
+
+    if (!Objects.equals(desired.getId(), existingTeam.getId())) {
+      throw new ImmutableFieldException(TeamDto.ID_KEY);
+    }
+    if (!Objects.equals(desired.getSpaceId(), existingTeam.getSpaceId())) {
+      throw new ImmutableFieldException(TeamDto.SPACE_ID_KEY);
+    }
+    if (!Objects.equals(desired.getMembers(), existingTeam.getMembers())) {
+      throw new ImmutableFieldException(TeamDto.MEMBERS_KEY);
+    }
+    if (!Objects.equals(desired.getMembersCount(), existingTeam.getMembersCount())) {
+      throw new ImmutableFieldException(TeamDto.MEMBERS_COUNT_KEY);
+    }
+    if (!Objects.equals(desired.getCreatedAt(), existingTeam.getCreatedAt())) {
+      throw new ImmutableFieldException(TeamDto.CREATED_AT_KEY);
+    }
+    if (!Objects.equals(desired.getLastActiveAt(), existingTeam.getLastActiveAt())) {
+      throw new ImmutableFieldException(TeamDto.LAST_ACTIVE_AT_KEY);
+    }
+
+    if (!Objects.equals(desired.getVerified(), existingTeam.getVerified())) {
+      update.verified(desired.getVerified());
+    }
+    if (!Objects.equals(desired.getDiscoverable(), existingTeam.getDiscoverable())) {
+      update.discoverable(desired.getDiscoverable());
+    }
+
+    return update.build();
   }
 
   @Nonnull

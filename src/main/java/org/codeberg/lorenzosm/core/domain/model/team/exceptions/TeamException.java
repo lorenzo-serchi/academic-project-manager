@@ -41,6 +41,10 @@ public class TeamException extends DomainException {
     return new TeamException(TeamError.CREATOR_SPACE_ROLE_FORBIDDEN, requiredRole, invalidRole);
   }
 
+  public static @Nonnull TeamException ofCannotUnverifyTeam() {
+    return new TeamException(TeamError.CANNOT_UNVERIFY_TEAM);
+  }
+
   /** Errors that may occur in the context of a team. */
   public enum TeamError implements DomainError {
     /** An attempt was made to create a team in a locked space. */
@@ -56,7 +60,10 @@ public class TeamException extends DomainException {
     LEADER_CANNOT_LEAVE("team.leader_cannot_leave"),
 
     /** The space role of the creator is forbidden. */
-    CREATOR_SPACE_ROLE_FORBIDDEN("team.creator_space_role_forbidden");
+    CREATOR_SPACE_ROLE_FORBIDDEN("team.creator_space_role_forbidden"),
+
+    /** Cannot unverify a verified team. */
+    CANNOT_UNVERIFY_TEAM("team.unverify_forbidden");
 
     private final String errorId;
 

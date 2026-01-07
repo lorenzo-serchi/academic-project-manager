@@ -29,11 +29,10 @@ public class TeamMemberMapper {
     this.userMapper = userMapper;
   }
 
-  public @Nonnull Set<TeamMemberDto> toAppDto(
-      @Nonnull TeamId teamId,
+  public @Nonnull Set<TeamMemberSummaryDto> toAppDto(
       @Nonnull Set<TeamMember> teamMembers,
       @Nonnull Set<User> teamMemberUsers) {
-    final Set<TeamMemberDto> teamMemberDtos = new HashSet<>();
+    final Set<TeamMemberSummaryDto> teamMemberSummaryDtos = new HashSet<>();
     for (TeamMember teamMember : teamMembers) {
       final User teamMemberUser =
           teamMemberUsers.stream()
@@ -45,15 +44,11 @@ public class TeamMemberMapper {
             "No user found for team member from the given users and team members. "
                 + "Not adding user information.");
       }
-      teamMemberDtos.add(toAppDto(teamId, teamMember, teamMemberUser));
+      teamMemberSummaryDtos.add(toSummaryAppDto(teamMember, teamMemberUser));
     }
-    return teamMemberDtos;
+    return teamMemberSummaryDtos;
   }
 
-  /**
-   * Implementation note: avoid overriding this method, as {@link #toAppDto(TeamId, Set, Set)}
-   * depends on it.
-   */
   public @Nonnull TeamMemberDto toAppDto(
       @Nonnull TeamId teamId, @Nonnull TeamMember teamMember, @Nullable User user) {
     final var teamMemberDto = TeamMemberDto.newBuilder();
@@ -66,11 +61,11 @@ public class TeamMemberMapper {
         .teamId(teamId.asString())
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
-        .createdAt(teamMember.getCreatedAt())
+        .joinedAt(teamMember.getCreatedAt())
         .build();
   }
 
-  public @Nonnull TeamMemberSummaryDto toSummaryAppDto(
+  private @Nonnull TeamMemberSummaryDto toSummaryAppDto(
       @Nonnull TeamMember teamMember, @Nullable User user) {
     final var teamMemberSummaryDto = TeamMemberSummaryDto.newBuilder();
 
@@ -81,6 +76,7 @@ public class TeamMemberMapper {
     return teamMemberSummaryDto
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
+        .joinedAt(teamMember.getCreatedAt())
         .build();
   }
 }

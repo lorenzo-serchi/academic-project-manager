@@ -17,8 +17,10 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.Update;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.TeamMapper;
@@ -34,6 +36,7 @@ import org.codeberg.lorenzosm.core.domain.model.team.Team.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamMember;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
+import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamException;
 import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
@@ -122,17 +125,42 @@ public class DefaultTeamService implements TeamService {
   public @Nonnull TeamDto getTeam(@Nonnull GetTeamQuery query) {
     final Team team =
         teamRepository
-            .findById(query.teamId(), LoadStrategy.LOAD_WITH_SPACE_AND_MEMBERS)
+            .findById(query.teamId(), Team.LoadStrategy.LOAD_WITH_SPACE_AND_MEMBERS)
             .orElseThrow(() -> new TeamNotFoundException(query.teamId()));
 
-    // fetch team members user info
-    final Set<UserId> teamMembersUserIds =
-        team.getMembers().stream().map(TeamMember::getUserId).collect(Collectors.toSet());
-    final Set<User> teamMembersUsers =
-        userRepository.findByIds(teamMembersUserIds, NoLoadStrategy.instance());
+    return toDto(team, team.getMembers());
+  }
 
-    return teamMapper.toAppDto(
-        team, team.getSpace().getSpaceId(), team.getMembers(), teamMembersUsers);
+  @Transactional
+  @MapPersistenceExceptions
+  @Override
+  public @Nonnull TeamDto updateTeam(@Nonnull UpdateTeamCommand updateCommand) {
+    final Team team =
+        teamRepository
+            .findById(updateCommand.teamId(), LoadStrategy.LOAD_WITH_SPACE_AND_MEMBERS)
+            .orElseThrow(() -> new TeamNotFoundException(updateCommand.teamId()));
+
+    final Update<Boolean> verifiedUpdate = updateCommand.verified();
+    if(verifiedUpdate!= null){
+      final boolean updatedVerified = verifiedUpdate.getNonNull();
+      if(updatedVerified){
+        team.verify();
+      } else {
+        throw TeamException.ofCannotUnverifyTeam();
+      }
+    }
+
+    final Update<Boolean> discoverableUpdate = updateCommand.discoverable();
+    if(discoverableUpdate != null){
+      final boolean updatedDiscoverable = discoverableUpdate.getNonNull();
+      if(updatedDiscoverable){
+        team.show();
+      } else {
+        team.hide();
+      }
+    }
+
+    return toDto(team, team.getMembers());
   }
 
   @Override
@@ -143,6 +171,18 @@ public class DefaultTeamService implements TeamService {
             .orElseThrow(() -> new TeamNotFoundException(teamId));
 
     team.updateLastActiveAt(instant);
+  }
+
+  // TODO: move to mapper (?)
+  private @Nonnull TeamDto toDto(@Nonnull Team team, @Nonnull Set<TeamMember> teamMembers){
+    // fetch team members user info
+    final Set<UserId> teamMembersUserIds =
+        teamMembers.stream().map(TeamMember::getUserId).collect(Collectors.toSet());
+    final Set<User> teamMembersUsers =
+        userRepository.findByIds(teamMembersUserIds, NoLoadStrategy.instance());
+
+    return teamMapper.toAppDto(
+        team, team.getSpace().getSpaceId(), team.getMembers(), teamMembersUsers);
   }
 
   // TODO: addCollaborator, kickCollaborator
