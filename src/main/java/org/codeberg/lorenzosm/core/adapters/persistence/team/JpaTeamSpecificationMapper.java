@@ -26,6 +26,7 @@ import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByM
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.BySpaceIdIn;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.BySpaceWhereUserIsOrganizer;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByTeamIdIn;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
@@ -50,6 +51,7 @@ public class JpaTeamSpecificationMapper extends JpaBaseSpecificationMapper<Team>
       @Nonnull LeafSpecification<Team> spec) {
     if (spec instanceof TeamSpecification teamSpecification) {
       return switch (teamSpecification) {
+        case ByTeamIdIn byTeamIdIn -> toJpa(byTeamIdIn);
         case BySpaceIdIn bySpaceIdIn -> toJpa(bySpaceIdIn);
         case ByMemberFullNameContains byMemberFullNameContains -> toJpa(byMemberFullNameContains);
         case ByCreatedAfterOrAt byCreatedAfterOrAt -> toJpa(byCreatedAfterOrAt);
@@ -63,6 +65,10 @@ public class JpaTeamSpecificationMapper extends JpaBaseSpecificationMapper<Team>
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
     }
+  }
+
+  private @Nonnull JpaSpecification<Team> toJpa(@Nonnull ByTeamIdIn s) {
+    return (team, cq, cb) -> team.get(Team_.teamId).in(s.teamIds());
   }
 
   private @Nonnull JpaSpecification<Team> toJpa(@Nonnull BySpaceIdIn s) {

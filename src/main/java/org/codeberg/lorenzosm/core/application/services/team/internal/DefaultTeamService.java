@@ -11,12 +11,14 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.common.util.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.TeamMapper;
@@ -28,9 +30,13 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberRepository;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.core.domain.model.team.Team.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
+import org.codeberg.lorenzosm.core.domain.model.team.TeamMember;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
 import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamNotFoundException;
+import org.codeberg.lorenzosm.core.domain.model.user.User;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 import org.codeberg.lorenzosm.core.domain.services.TeamDomainService;
 
@@ -39,6 +45,7 @@ public class DefaultTeamService implements TeamService {
 
   private final SpaceRepository spaceRepository;
   private final SpaceMemberRepository spaceMemberRepository;
+  private final UserRepository userRepository;
   private final TeamRepository teamRepository;
   private final TeamQueryRepository teamQueryRepository;
   private final TeamMapper teamMapper;
@@ -46,15 +53,16 @@ public class DefaultTeamService implements TeamService {
 
   @Inject
   public DefaultTeamService(
-      @Nonnull UserRepository userRepository,
       @Nonnull SpaceRepository spaceRepository,
       @Nonnull SpaceMemberRepository spaceMemberRepository,
+      @Nonnull UserRepository userRepository,
       @Nonnull TeamRepository teamRepository,
       @Nonnull TeamQueryRepository teamQueryRepository,
       @Nonnull TeamMapper teamMapper,
       @Nonnull TeamDomainService teamDomainService) {
     this.spaceRepository = spaceRepository;
     this.spaceMemberRepository = spaceMemberRepository;
+    this.userRepository = userRepository;
     this.teamRepository = teamRepository;
     this.teamQueryRepository = teamQueryRepository;
     this.teamMapper = teamMapper;
@@ -64,8 +72,8 @@ public class DefaultTeamService implements TeamService {
   /**
    * Creates a team in a space based on the {@code createCommand}.
    *
-   * <p><Strong>Warning:</Strong> As there is no locking on a space, the space's 'locked' status
-   * may concurrently be set to true, yet the team is created anyway.
+   * <p><Strong>Warning:</Strong> As there is no locking on a space, the space's 'locked' status may
+   * concurrently be set to true, yet the team is created anyway.
    *
    * @param createCommand command to create the team.
    * @return a representation of the created team.
@@ -106,6 +114,25 @@ public class DefaultTeamService implements TeamService {
   public @Nonnull CursoredPageDto<TeamSummaryDto> listTeams(@Nonnull Query<Team> query) {
     final CursoredPage<TeamEntityDto> teams = teamQueryRepository.findAll(query);
     return teamMapper.toSummaryAppDto(teams);
+  }
+
+  @Transactional
+  @MapPersistenceExceptions
+  @Override
+  public @Nonnull TeamDto getTeam(@Nonnull GetTeamQuery query) {
+    final Team team =
+        teamRepository
+            .findById(query.teamId(), LoadStrategy.LOAD_WITH_SPACE_AND_MEMBERS)
+            .orElseThrow(() -> new TeamNotFoundException(query.teamId()));
+
+    // fetch team members user info
+    final Set<UserId> teamMembersUserIds =
+        team.getMembers().stream().map(TeamMember::getUserId).collect(Collectors.toSet());
+    final Set<User> teamMembersUsers =
+        userRepository.findByIds(teamMembersUserIds, NoLoadStrategy.instance());
+
+    return teamMapper.toAppDto(
+        team, team.getSpace().getSpaceId(), team.getMembers(), teamMembersUsers);
   }
 
   @Override

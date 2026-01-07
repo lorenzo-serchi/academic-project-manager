@@ -23,8 +23,10 @@ import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.CreateTeamRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.team.dto.GetTeamRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.ListTeamsRequest;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.team.TeamService;
@@ -78,7 +80,7 @@ public class TeamResource {
 
     final URI location =
         UriBuilder.fromResource(TeamResource.class)
-            .path(TeamResource.class, "getTeam") // FIXME: this will crash, implement getTeam
+            .path(TeamResource.class, "getTeam")
             .resolveTemplate("id", team.getId())
             .build();
 
@@ -104,6 +106,18 @@ public class TeamResource {
     final Query<Team> authorizedQuery = authorizationService.authorizeList(query);
 
     return teamService.listTeams(authorizedQuery);
+  }
+
+  @GET
+  @Path("/{id}")
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(operationId = "getTeam", summary = "Retrieve a team by id.")
+  public TeamDto getTeam(@Valid @BeanParam GetTeamRequest request) {
+    final GetTeamQuery query = requestMapper.toQuery(request);
+
+    final GetTeamQuery authorizedQuery = authorizationService.authorizeGet(query);
+
+    return teamService.getTeam(authorizedQuery);
   }
 
   @Schema(

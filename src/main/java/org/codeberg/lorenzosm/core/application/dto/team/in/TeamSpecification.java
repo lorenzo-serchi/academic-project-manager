@@ -11,9 +11,18 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface TeamSpecification extends LeafSpecification<Team> {
+
+  static @Nonnull ByTeamIdIn teamIdIs(@Nonnull TeamId teamId) {
+    return new ByTeamIdIn(Set.of(teamId));
+  }
+
+  static @Nonnull ByTeamIdIn teamIdIsIn(@Nonnull Set<TeamId> teamIds) {
+    return new ByTeamIdIn(teamIds);
+  }
 
   static @Nonnull BySpaceIdIn spaceOfTeamHasIdIn(@Nonnull Set<SpaceId> spaceIds) {
     return new BySpaceIdIn(spaceIds);
@@ -49,6 +58,8 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
   static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheTeam(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
+
+  record ByTeamIdIn(@Nonnull Set<TeamId> teamIds) implements TeamSpecification {}
 
   record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements TeamSpecification {}
 

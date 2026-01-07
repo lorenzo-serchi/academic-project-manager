@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.core.adapters.rest.team;
 
 import static org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder.whenever;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIdIs;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsNotDiscoverable;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsOrganizerOfTheSpaceOfTheTeam;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsTeamMember;
@@ -14,21 +15,29 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
+import java.util.Optional;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
+import org.codeberg.lorenzosm.core.application.services.team.TeamService;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
 class TeamAuthorizationService extends BaseAuthorizationService {
 
+  private final TeamService teamService;
+
   @Inject
-  TeamAuthorizationService(@Nonnull LoggedUser subject) {
+  TeamAuthorizationService(@Nonnull LoggedUser subject, @Nonnull TeamService teamService) {
     super(subject);
+    this.teamService = teamService;
   }
 
   @Nonnull
@@ -38,6 +47,32 @@ class TeamAuthorizationService extends BaseAuthorizationService {
       throw new ForbiddenException();
     }
     return subject.getIdNonNull();
+  }
+
+  @Nonnull
+  GetTeamQuery authorizeGet(@Nonnull GetTeamQuery query) {
+    // define policy
+    final Specification<Team> filters = addAuthorizationFilters(
+        SpecificationBuilder.newBuilder(teamIdIs(query.teamId())));
+
+    // fetch the team to enforce the policy
+    final Optional<TeamSummaryDto> team =
+       teamService
+            .listTeams(Query.with(filters))
+            .getData().stream().findFirst();
+
+    // if query was successful then the client may fetch the full representation
+    if (team.isPresent()) {
+      final TeamSummaryDto foundTeam = team.get();
+      final String requestedTeamId = query.teamId().asString();
+      if (requestedTeamId.equals(foundTeam.getId())) {
+        return query;
+      } else {
+        throw new TeamNotFoundException(query.teamId());
+      }
+    } else {
+      throw new TeamNotFoundException(query.teamId());
+    }
   }
 
   @Nonnull

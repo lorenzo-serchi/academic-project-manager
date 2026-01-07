@@ -16,4 +16,8 @@ public class TeamNotFoundException extends EntityNotFoundException {
   public TeamNotFoundException(@Nonnull TeamId teamId) {
     super(MESSAGE_ID, teamId.asString());
   }
+
+  public TeamNotFoundException(@Nonnull String teamId) {
+    super(MESSAGE_ID, teamId);
+  }
 }

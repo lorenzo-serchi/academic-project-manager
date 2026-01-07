@@ -26,14 +26,18 @@ import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.CreateTeamRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.team.dto.GetTeamRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.ListTeamsRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.TeamSortRuleDto.TeamSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
+import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule.TeamSortField;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
+import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @Dependent
@@ -67,6 +71,18 @@ class TeamRequestMapper {
         .creatorPublishingConsent(request.creatorPublishingConsent())
         .creatorId(userId)
         .build();
+  }
+
+  @Nonnull
+  GetTeamQuery toQuery(@Nonnull GetTeamRequest request) {
+    final TeamId teamId;
+    try {
+      teamId = TeamId.of(request.teamId());
+    } catch (InvalidEntityIdException e) {
+      throw new TeamNotFoundException(request.teamId());
+    }
+
+    return new GetTeamQuery(teamId);
   }
 
   @Nullable
