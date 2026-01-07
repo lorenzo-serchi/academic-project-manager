@@ -23,7 +23,7 @@ public class Update<T> {
   }
 
   public static <T> Update<T> of(@Nonnull T value) {
-    return new Update<>(value);
+    return new Update<>(Objects.requireNonNull(value));
   }
 
   public static <T> Update<T> ofNullable(@Nullable T value) {
