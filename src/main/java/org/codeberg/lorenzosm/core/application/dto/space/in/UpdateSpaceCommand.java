@@ -79,12 +79,12 @@ public class UpdateSpaceCommand {
       return this;
     }
 
-    public Builder locked(@Nonnull Boolean locked) {
+    public Builder locked(boolean locked) {
       this.locked = Update.of(locked);
       return this;
     }
 
-    public Builder discoverable(@Nonnull Boolean discoverable) {
+    public Builder discoverable(boolean discoverable) {
       this.discoverable = Update.of(discoverable);
       return this;
     }
