@@ -15,7 +15,7 @@ import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "UserSummary", description = "Essential information of a user.")
+@Schema(name = "UserSummary", description = "Essential information of a user (read-only).")
 @JsonDeserialize(builder = UserSummaryDto.Builder.class)
 public class UserSummaryDto implements ApplicationDto {
 

@@ -16,7 +16,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "SpaceMemberSummary",
-    description = "Essential information of a space member.")
+    description = "Essential information of a space member (read-only).")
 @JsonDeserialize(builder = SpaceMemberSummaryDto.Builder.class)
 public class SpaceMemberSummaryDto implements ApplicationDto {
 

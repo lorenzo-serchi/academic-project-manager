@@ -13,7 +13,7 @@ import java.time.Instant;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "FAQSummary", description = "Essential information of a FAQ.")
+@Schema(name = "FAQSummary", description = "Essential information of a FAQ (read-only).")
 @JsonDeserialize(builder = FaqSummaryDto.Builder.class)
 public class FaqSummaryDto implements ApplicationDto {
 
@@ -27,10 +27,11 @@ public class FaqSummaryDto implements ApplicationDto {
   private final @NotNull String question;
 
   @Schema(
-      description = "The first " + ANSWER_SUMMARY_CUTOFF + " characters of the answer of the FAQ.")
+      description = "The first " + ANSWER_SUMMARY_CUTOFF + " characters of the answer of the FAQ.",
+      readOnly = true)
   private final @NotNull String answerSummary;
 
-  @Schema(description = "Drafted status of the FAQ.")
+  @Schema(description = "Drafted status of the FAQ.", readOnly = true)
   private final boolean drafted;
 
   @Schema(description = "Last modification date of the FAQ.", readOnly = true)

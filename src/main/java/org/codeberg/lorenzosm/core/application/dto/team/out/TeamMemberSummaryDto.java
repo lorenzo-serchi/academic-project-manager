@@ -13,9 +13,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(
-    name = "TeamMemberSummary",
-    description = "Essential information of a team member.")
+@Schema(name = "TeamMemberSummary", description = "Essential information of a team member (read-only).")
 @JsonDeserialize(builder = TeamMemberSummaryDto.Builder.class)
 public class TeamMemberSummaryDto implements ApplicationDto {
 

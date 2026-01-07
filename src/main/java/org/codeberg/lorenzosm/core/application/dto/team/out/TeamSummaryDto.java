@@ -15,7 +15,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "TeamSummary", description = "Essential information of a team.")
+@Schema(name = "TeamSummary", description = "Essential information of a team (read-only).")
 @JsonDeserialize(builder = TeamSummaryDto.Builder.class)
 public class TeamSummaryDto implements ApplicationDto {
 
@@ -31,7 +31,7 @@ public class TeamSummaryDto implements ApplicationDto {
   @Schema(description = "The verified status of the team.", readOnly = true)
   private final Boolean verified;
 
-  @Schema(description = "The discoverability status of the team.")
+  @Schema(description = "The discoverability status of the team.", readOnly = true)
   private final Boolean discoverable;
 
   @Schema(description = "Creation date of the team.", readOnly = true)

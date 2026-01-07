@@ -17,7 +17,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "TaskSummary", description = "Essential information of a task.")
+@Schema(name = "TaskSummary", description = "Essential information of a task (read-only).")
 @JsonDeserialize(builder = TaskSummaryDto.Builder.class)
 public class TaskSummaryDto implements ApplicationDto {
 
@@ -32,7 +32,8 @@ public class TaskSummaryDto implements ApplicationDto {
 
   @Schema(
       description =
-          "The first " + STATEMENT_SUMMARY_CUTOFF + " characters of the statement of the task.")
+          "The first " + STATEMENT_SUMMARY_CUTOFF + " characters of the statement of the task.",
+      readOnly = true)
   private final @NotNull String statementSummary;
 
   @Schema(description = "Drafted status of the task.", readOnly = true)
