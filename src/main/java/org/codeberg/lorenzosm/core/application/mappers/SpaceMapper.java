@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,15 +24,13 @@ public class SpaceMapper extends AbstractMapperImpl<SpaceEntityDto, SpaceDto> {
   private final UserMapper userMapper;
 
   @Inject
-  SpaceMapper(
-      @Nonnull CursorMapper cursorMapper,
-      @Nonnull UserMapper userMapper) {
+  SpaceMapper(@Nonnull CursorMapper cursorMapper, @Nonnull UserMapper userMapper) {
     super(cursorMapper);
     this.userMapper = userMapper;
   }
 
   @Override
-  public @Nonnull SpaceDto toSummaryAppDto(@Nonnull SpaceEntityDto spaceEntityDto) {
+  public @Nonnull SpaceDto toListableAppDto(@Nonnull SpaceEntityDto spaceEntityDto) {
     return SpaceDto.newBuilder()
         .id(spaceEntityDto.spaceId().asString())
         .name(spaceEntityDto.name().getText())
@@ -40,16 +38,13 @@ public class SpaceMapper extends AbstractMapperImpl<SpaceEntityDto, SpaceDto> {
         .locked(spaceEntityDto.locked())
         .discoverable(spaceEntityDto.discoverable())
         .createdAt(spaceEntityDto.createdAt())
-        .organizer(userMapper.toSummaryAppDto(spaceEntityDto.organizer()))
+        .organizer(userMapper.toListableAppDto(spaceEntityDto.organizer()))
         .build();
   }
 
   public @Nonnull SpaceDto toAppDto(@Nonnull Space space, @Nullable User organizer) {
-    final var spaceDto = SpaceDto.newBuilder();
-    if (organizer != null) {
-      spaceDto.organizer(userMapper.toSummaryAppDto(organizer));
-    }
-    return spaceDto
+    return SpaceDto.newBuilder()
+        .organizer(organizer != null ? userMapper.toSummaryAppDto(organizer) : null)
         .id(space.getSpaceId().asString())
         .name(toAppDto(space.getName()))
         .description(space.getDescription().getText())

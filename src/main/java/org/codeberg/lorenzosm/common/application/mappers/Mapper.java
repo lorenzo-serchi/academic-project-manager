@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,12 +14,12 @@ import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 public interface Mapper<E extends EntityDto, A extends ApplicationDto> {
 
   @Nonnull
-  A toSummaryAppDto(@Nonnull E entityDto);
+  A toListableAppDto(@Nonnull E entityDto);
 
   /**
    * Converts a cursored page of entity DTOs to a cursored page of application DTOs by calling
-   * {@link Mapper#toSummaryAppDto(E)}.
+   * {@link Mapper#toListableAppDto(E)}.
    */
   @Nonnull
-  CursoredPageDto<A> toSummaryAppDto(@Nonnull CursoredPage<E> entityDtos);
+  CursoredPageDto<A> toListableAppDto(@Nonnull CursoredPage<E> entityDtos);
 }

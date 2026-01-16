@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,7 +14,7 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqDto;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqSummaryDto;
@@ -75,6 +75,6 @@ class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqSe
   public @Nonnull CursoredPageDto<FaqSummaryDto> listFaqs(@Nonnull Query<Faq> query) {
     final CursoredPage<FaqEntityDto> faqs =
         faqQueryRepository.findAll(query, FaqSummaryDto.ANSWER_SUMMARY_CUTOFF);
-    return faqMapper.toSummaryAppDto(faqs);
+    return faqMapper.toListableAppDto(faqs);
   }
 }

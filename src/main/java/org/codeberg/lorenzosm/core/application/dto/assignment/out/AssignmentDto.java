@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.application.dto.task.out;
+package org.codeberg.lorenzosm.core.application.dto.assignment.out;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
@@ -25,13 +26,21 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @JsonDeserialize(builder = AssignmentDto.Builder.class)
 public class AssignmentDto implements ApplicationDto {
 
+  @Schema(description = "Identifier of the assignment.", readOnly = true)
+  private final @NotNull String id;
+
   @Schema(description = "Identifier of the task this is an assignment of.", readOnly = true)
   private final @NotNull String taskId;
+
+  @Schema(description = "Name of the task this is an assignment of.", readOnly = true)
+  private final @NotNull String taskTitle;
 
   @Schema(description = "Assigned team.", readOnly = true)
   private final @NotNull TeamDto team;
 
-  @Schema(description = "Summary information of the advisors advising the assignment.", readOnly = true)
+  @Schema(
+      description = "Summary information of the advisors advising the assignment.",
+      readOnly = true)
   private final @NotNull Set<SpaceMemberSummaryDto> advisors;
 
   @Schema(description = "Progress of the assignment.")
@@ -61,7 +70,9 @@ public class AssignmentDto implements ApplicationDto {
   private final @NotNull Instant createdAt;
 
   private AssignmentDto(Builder builder) {
+    id = builder.id;
     taskId = builder.taskId;
+    taskTitle = builder.taskTitle;
     team = builder.team;
     advisors = Set.copyOf(builder.advisors);
     progress = builder.progress;
@@ -76,8 +87,48 @@ public class AssignmentDto implements ApplicationDto {
     return new Builder();
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof AssignmentDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(taskId, that.taskId)
+        && Objects.equals(taskTitle, that.taskTitle)
+        && Objects.equals(team, that.team)
+        && Objects.equals(advisors, that.advisors)
+        && Objects.equals(progress, that.progress)
+        && Objects.equals(endedAt, that.endedAt)
+        && Objects.equals(score, that.score)
+        && Objects.equals(published, that.published)
+        && Objects.equals(lastActiveAt, that.lastActiveAt)
+        && Objects.equals(createdAt, that.createdAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id,
+        taskId,
+        taskTitle,
+        team,
+        advisors,
+        progress,
+        endedAt,
+        score,
+        published,
+        lastActiveAt,
+        createdAt);
+  }
+
+  public @Nonnull String getId() {
+    return id;
+  }
+
   public @Nonnull String getTaskId() {
     return taskId;
+  }
+
+  public @Nonnull String getTaskTitle() {
+    return taskTitle;
   }
 
   public @Nonnull TeamDto getTeam() {
@@ -115,7 +166,9 @@ public class AssignmentDto implements ApplicationDto {
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
+    private String id;
     private String taskId;
+    private String taskTitle;
     private TeamDto team;
     private Set<SpaceMemberSummaryDto> advisors = new HashSet<>();
     private Byte progress;
@@ -127,8 +180,18 @@ public class AssignmentDto implements ApplicationDto {
 
     private Builder() {}
 
+    public Builder id(@Nonnull String id) {
+      this.id = id;
+      return this;
+    }
+
     public Builder taskId(@Nonnull String taskId) {
       this.taskId = taskId;
+      return this;
+    }
+
+    public Builder taskTitle(@Nonnull String taskTitle) {
+      this.taskTitle = taskTitle;
       return this;
     }
 

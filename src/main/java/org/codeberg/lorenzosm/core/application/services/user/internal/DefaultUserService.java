@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,8 +16,8 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
 import org.codeberg.lorenzosm.common.util.Update;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.SynchronizeUserReadModelCommand;
@@ -91,7 +91,7 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
   @Override
   public @Nonnull CursoredPageDto<UserSummaryDto> listUsers(@Nonnull Query<User> query) {
     final CursoredPage<UserEntityDto> users = userQueryRepository.findAll(query);
-    return mapper.toSummaryAppDto(users);
+    return mapper.toListableAppDto(users);
   }
 
   @Transactional

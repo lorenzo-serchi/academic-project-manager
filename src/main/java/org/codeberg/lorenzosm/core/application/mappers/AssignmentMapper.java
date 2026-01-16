@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,19 +9,19 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
+import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentScoreDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
-import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentDto;
-import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentScoreDto;
-import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
-import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
-import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamMember;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -29,7 +29,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Dependent
-public class AssignmentMapper {
+public class AssignmentMapper
+    extends AbstractMapperImpl<AssignmentEntityDto, AssignmentSummaryDto> {
 
   private static final Logger log = LoggerFactory.getLogger(AssignmentMapper.class);
   private final TeamMapper teamMapper;
@@ -37,41 +38,41 @@ public class AssignmentMapper {
 
   @Inject
   AssignmentMapper(
+      @Nonnull CursorMapper cursorMapper,
       @Nonnull TeamMapper teamMapper,
       @Nonnull SpaceMemberMapper spaceMemberMapper) {
+    super(cursorMapper);
     this.teamMapper = teamMapper;
     this.spaceMemberMapper = spaceMemberMapper;
   }
 
-  public @Nonnull AssignmentSummaryDto toSummaryAppDto(@Nonnull AssignmentEntityDto assignmentEntityDto){
+  public @Nonnull AssignmentSummaryDto toSummaryAppDto(
+      @Nonnull AssignmentEntityDto assignmentEntityDto) {
     return AssignmentSummaryDto.newBuilder()
-        .team(teamMapper.toSummaryAppDto(assignmentEntityDto.assignedTeam()))
+        .id(assignmentEntityDto.assignmentId().asString())
+        .team(teamMapper.toListableAppDto(assignmentEntityDto.assignedTeam()))
         .progress(assignmentEntityDto.progress().getPercentage())
-        .score(mapScore(assignmentEntityDto.score()))
+        .score(assignmentEntityDto.score() != null ? mapScore(assignmentEntityDto.score()) : null)
         .published(assignmentEntityDto.published())
         .lastActiveAt(assignmentEntityDto.lastActiveAt())
         .build();
   }
 
   public @Nonnull AssignmentSummaryDto toSummaryAppDto(
-      @Nonnull AssignmentProgress progress,
-      @Nullable AssignmentScore score,
-      boolean published,
-      @Nonnull Instant lastActiveAt,
-      @Nonnull Team team,
-      @Nullable User teamLeaderUser) {
+      @Nonnull Assignment assignment, @Nonnull Team team, @Nullable User teamLeaderUser) {
     return AssignmentSummaryDto.newBuilder()
+        .id(assignment.getAssignmentId().asString())
         .team(teamMapper.toSummaryAppDto(team, teamLeaderUser))
-        .progress(progress.getPercentage())
-        .score(score != null ? mapScore(score) : null)
-        .published(published)
-        .lastActiveAt(lastActiveAt)
+        .progress(assignment.getProgress().getPercentage())
+        .score(assignment.getScore() != null ? mapScore(assignment.getScore()) : null)
+        .published(assignment.isPublished())
+        .lastActiveAt(assignment.getLastActiveAt())
         .build();
   }
 
   public @Nonnull AssignmentDto toAppDto(
       @Nonnull Assignment assignment,
-      @Nonnull SpaceId spaceId,
+      @Nonnull Task task,
       @Nonnull Team assignedTeam,
       @Nonnull Set<SpaceMember> advisors,
       @Nonnull Set<User> advisorUsers,
@@ -98,7 +99,12 @@ public class AssignmentMapper {
 
     // map remaining parts
     return assignmentDto
-        .team(teamMapper.toAppDto(assignedTeam, spaceId, teamMembers, teamMemberUsers))
+        .id(assignment.getAssignmentId().asString())
+        .taskId(task.getTaskId().asString())
+        .taskTitle(task.getTitle().getText())
+        .team(
+            teamMapper.toAppDto(
+                assignedTeam, assignment.getSpaceId(), teamMembers, teamMemberUsers))
         .progress(assignment.getProgress().getPercentage())
         .endedAt(assignment.getEndedAt())
         .score(assignment.getScore() != null ? mapScore(assignment.getScore()) : null)
@@ -114,5 +120,16 @@ public class AssignmentMapper {
         .honors(score.getHonors())
         .build();
   }
-}
 
+  @Override
+  public @Nonnull AssignmentSummaryDto toListableAppDto(@Nonnull AssignmentEntityDto entityDto) {
+    return AssignmentSummaryDto.newBuilder()
+        .id(entityDto.assignmentId().asString())
+        .team(teamMapper.toListableAppDto(entityDto.assignedTeam()))
+        .progress(entityDto.progress().getPercentage())
+        .score(entityDto.score() != null ? mapScore(entityDto.score()) : null)
+        .published(entityDto.published())
+        .lastActiveAt(entityDto.lastActiveAt())
+        .build();
+  }
+}

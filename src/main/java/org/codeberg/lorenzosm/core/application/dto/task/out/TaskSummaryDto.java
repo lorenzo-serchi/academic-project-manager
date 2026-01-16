@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,8 +12,10 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -45,6 +47,12 @@ public class TaskSummaryDto implements ApplicationDto {
   @Schema(description = "Assignment summary information of the task.", readOnly = true)
   private final @NotNull AssignmentSummaryDto assignment;
 
+  @Schema(description = "Identifier of the space the task belongs to.", readOnly = true)
+  private final @NotNull String spaceId;
+
+  @Schema(description = "Name of the space the task belongs to.", readOnly = true)
+  private final @NotNull String spaceName;
+
   @Schema(description = "Labels added to the task.", readOnly = true)
   private final @NotNull Set<LabelSummaryDto> labels;
 
@@ -55,6 +63,8 @@ public class TaskSummaryDto implements ApplicationDto {
     drafted = builder.drafted;
     createdAt = builder.createdAt;
     assignment = builder.assignment;
+    spaceId = builder.spaceId;
+    spaceName = builder.spaceName;
     labels = builder.labels;
   }
 
@@ -86,8 +96,36 @@ public class TaskSummaryDto implements ApplicationDto {
     return assignment;
   }
 
+  public @Nonnull String getSpaceId() {
+    return spaceId;
+  }
+
+  public @Nonnull String getSpaceName() {
+    return spaceName;
+  }
+
   public @Nonnull Set<LabelSummaryDto> getLabels() {
     return labels;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof TaskSummaryDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(title, that.title)
+        && Objects.equals(statementSummary, that.statementSummary)
+        && Objects.equals(drafted, that.drafted)
+        && Objects.equals(createdAt, that.createdAt)
+        && Objects.equals(assignment, that.assignment)
+        && Objects.equals(spaceId, that.spaceId)
+        && Objects.equals(spaceName, that.spaceName)
+        && Objects.equals(labels, that.labels);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id, title, statementSummary, drafted, createdAt, assignment, spaceId, spaceName, labels);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -99,6 +137,8 @@ public class TaskSummaryDto implements ApplicationDto {
     private Boolean drafted;
     private Instant createdAt;
     private AssignmentSummaryDto assignment;
+    private String spaceId;
+    private String spaceName;
     private Set<LabelSummaryDto> labels = new HashSet<>();
 
     private Builder() {}
@@ -130,6 +170,16 @@ public class TaskSummaryDto implements ApplicationDto {
 
     public Builder assignment(@Nullable AssignmentSummaryDto assignment) {
       this.assignment = assignment;
+      return this;
+    }
+
+    public Builder spaceId(@Nullable String spaceId) {
+      this.spaceId = spaceId;
+      return this;
+    }
+
+    public Builder spaceName(@Nullable String spaceName) {
+      this.spaceName = spaceName;
       return this;
     }
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -28,7 +28,6 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
     this.userRoleMapper = userRoleMapper;
   }
 
-  // FIXME: [readability]
   public @Nonnull UserDto toAppDto(@Nonnull User user) {
     return UserDto.newBuilder()
         .id(user.getUserId().asString())
@@ -46,7 +45,8 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
             user.getProfilePicture() != null ? user.getProfilePicture().getUrl() : null)
         .contactEmail(
             user.getContactEmail() != null ? user.getContactEmail().getEmailAddress() : null)
-        .contactPhoneNumber(user.getContactPhone().getPhoneNumber())
+        .contactPhoneNumber(
+            user.getContactPhone() != null ? user.getContactPhone().getPhoneNumber() : null)
         .build();
   }
 
@@ -64,19 +64,15 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
   }
 
   @Override
-  public @Nonnull UserSummaryDto toSummaryAppDto(@Nonnull UserEntityDto entityDto) {
-    final var appDto = UserSummaryDto.newBuilder();
-
-    if (entityDto.userId() != null) {
-      appDto.id(entityDto.userId().asString());
-    }
+  public @Nonnull UserSummaryDto toListableAppDto(@Nonnull UserEntityDto entityDto) {
+    final var appDto = UserSummaryDto.newBuilder().id(entityDto.userId().asString());
     if (entityDto.firstName() != null) {
       appDto.firstName(entityDto.firstName());
     }
     if (entityDto.lastName() != null) {
       appDto.lastName(entityDto.lastName());
     }
-    if (entityDto.userId() != null) {
+    if (entityDto.username() != null) {
       appDto.username(entityDto.username());
     }
     if (entityDto.profilePicture() != null) {
@@ -87,7 +83,6 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
       final Email contactEmail = entityDto.contactEmail();
       appDto.contactEmail(contactEmail.getEmailAddress());
     }
-
     return appDto.build();
   }
 }

@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.application.dto.task.out;
+package org.codeberg.lorenzosm.core.application.dto.assignment.out;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
@@ -11,15 +11,17 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(
-    name = "AssignmentSummary",
-    description = "Essential information of a task assignment.")
+@Schema(name = "AssignmentSummary", description = "Essential information of a task assignment.")
 @JsonDeserialize(builder = AssignmentSummaryDto.Builder.class)
-public class AssignmentSummaryDto implements ApplicationDto  {
+public class AssignmentSummaryDto implements ApplicationDto {
+
+  @Schema(description = "Identifier of the assignment.", readOnly = true)
+  private final @NotNull String id;
 
   @Schema(description = "Summary information of the assigned team.", readOnly = true)
   private final @NotNull TeamSummaryDto team;
@@ -33,8 +35,25 @@ public class AssignmentSummaryDto implements ApplicationDto  {
   @Schema(description = "Published status of the assignment.", readOnly = true)
   private final @NotNull Boolean published;
 
-  @Schema(description = "Last active date of the task.", readOnly = true)
+  @Schema(description = "Last active date of the assignment.", readOnly = true)
   private final @NotNull Instant lastActiveAt;
+
+  private AssignmentSummaryDto(Builder builder) {
+    id = builder.id;
+    team = builder.team;
+    progress = builder.progress;
+    score = builder.score;
+    published = builder.published;
+    lastActiveAt = builder.lastActiveAt;
+  }
+
+  public static Builder newBuilder() {
+    return new Builder();
+  }
+
+  public @Nonnull String getId() {
+    return id;
+  }
 
   public @Nonnull TeamSummaryDto getTeam() {
     return team;
@@ -56,21 +75,26 @@ public class AssignmentSummaryDto implements ApplicationDto  {
     return lastActiveAt;
   }
 
-  private AssignmentSummaryDto(Builder builder) {
-    team = builder.team;
-    progress = builder.progress;
-    score = builder.score;
-    published = builder.published;
-    lastActiveAt = builder.lastActiveAt;
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof AssignmentSummaryDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(team, that.team)
+        && Objects.equals(progress, that.progress)
+        && Objects.equals(score, that.score)
+        && Objects.equals(published, that.published)
+        && Objects.equals(lastActiveAt, that.lastActiveAt);
   }
 
-  public static Builder newBuilder() {
-    return new Builder();
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, team, progress, score, published, lastActiveAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
+    private String id;
     private TeamSummaryDto team;
     private Byte progress;
     private AssignmentScoreDto score;
@@ -78,6 +102,11 @@ public class AssignmentSummaryDto implements ApplicationDto  {
     private Instant lastActiveAt;
 
     private Builder() {}
+
+    public Builder id(@Nonnull String id) {
+      this.id = id;
+      return this;
+    }
 
     public Builder team(@Nonnull TeamSummaryDto team) {
       this.team = team;

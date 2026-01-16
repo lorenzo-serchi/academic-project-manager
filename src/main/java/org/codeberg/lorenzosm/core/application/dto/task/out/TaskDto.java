@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,8 +14,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskStatement;
@@ -127,6 +129,38 @@ public class TaskDto implements ApplicationDto {
     return labels;
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof TaskDto taskDto)) return false;
+    return Objects.equals(id, taskDto.id)
+        && Objects.equals(spaceId, taskDto.spaceId)
+        && Objects.equals(spaceName, taskDto.spaceName)
+        && Objects.equals(title, taskDto.title)
+        && Objects.equals(statement, taskDto.statement)
+        && Objects.equals(drafted, taskDto.drafted)
+        && Objects.equals(createdAt, taskDto.createdAt)
+        && Objects.equals(modifiedAt, taskDto.modifiedAt)
+        && Objects.equals(creator, taskDto.creator)
+        && Objects.equals(assignment, taskDto.assignment)
+        && Objects.equals(labels, taskDto.labels);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id,
+        spaceId,
+        spaceName,
+        title,
+        statement,
+        drafted,
+        createdAt,
+        modifiedAt,
+        creator,
+        assignment,
+        labels);
+  }
+
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
@@ -142,8 +176,7 @@ public class TaskDto implements ApplicationDto {
     private AssignmentSummaryDto assignment;
     private Set<LabelSummaryDto> labels = new HashSet<>();
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder id(@Nonnull String id) {
       this.id = id;
@@ -156,7 +189,7 @@ public class TaskDto implements ApplicationDto {
     }
 
     public Builder spaceName(@Nonnull String spaceName) {
-      this.spaceName= spaceName;
+      this.spaceName = spaceName;
       return this;
     }
 

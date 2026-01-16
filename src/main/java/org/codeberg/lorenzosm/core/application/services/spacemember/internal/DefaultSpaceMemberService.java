@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,11 +14,10 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
-import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceMemberMapper;
 import org.codeberg.lorenzosm.core.application.services.spacemember.SpaceMemberService;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
@@ -98,11 +97,11 @@ class DefaultSpaceMemberService extends AbstractApplicationService<SpaceMember>
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<SpaceMemberSummaryDto> listSpaceMembers(
+  public @Nonnull CursoredPageDto<SpaceMemberDto> listSpaceMembers(
       @Nonnull Query<SpaceMember> query) {
     final CursoredPage<SpaceMemberEntityDto> spaceMembers =
         spaceMemberQueryRepository.findAll(query);
-    return spaceMemberMapper.toSummaryAppDto(spaceMembers);
+    return spaceMemberMapper.toListableAppDto(spaceMembers);
   }
 
   @Transactional

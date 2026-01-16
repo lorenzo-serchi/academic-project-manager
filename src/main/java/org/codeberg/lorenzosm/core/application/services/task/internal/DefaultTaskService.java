@@ -15,7 +15,7 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
@@ -129,7 +129,7 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
   public @Nonnull CursoredPageDto<TaskSummaryDto> listTasks(@Nonnull Query<Task> query) {
     final CursoredPage<TaskEntityDto> tasks =
         taskQueryRepository.findAll(query, TaskSummaryDto.STATEMENT_SUMMARY_CUTOFF);
-    return taskMapper.toSummaryAppDto(tasks);
+    return taskMapper.toListableAppDto(tasks);
   }
 
   @Transactional

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -98,10 +98,11 @@ public class SpaceMemberResource {
   @APIResponse(
       responseCode = "200",
       description = "The requested page of space members.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = SpaceMembersCursoredPageDto.class)))
-  public CursoredPageDto<SpaceMemberSummaryDto> listSpaceMembers(
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = SpaceMembersCursoredPageDto.class)))
+  public CursoredPageDto<SpaceMemberDto> listSpaceMembers(
       @Valid @BeanParam ListSpaceMembersRequest request) {
     final Query<SpaceMember> query = requestMapper.toQuery(request);
 

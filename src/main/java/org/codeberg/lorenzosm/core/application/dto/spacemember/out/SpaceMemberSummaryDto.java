@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -8,9 +8,10 @@ package org.codeberg.lorenzosm.core.application.dto.spacemember.out;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
-import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -27,7 +28,7 @@ public class SpaceMemberSummaryDto implements ApplicationDto {
   private final @NotNull SpaceRoleDto role;
 
   @Schema(description = "Summary user information of the space member.", readOnly = true)
-  private final @NotNull UserSummaryDto user;
+  private final UserSummaryDto user;
 
   private SpaceMemberSummaryDto(Builder builder) {
     id = builder.id;
@@ -47,8 +48,19 @@ public class SpaceMemberSummaryDto implements ApplicationDto {
     return role;
   }
 
-  public @Nonnull UserSummaryDto getUser() {
+  public @Nullable UserSummaryDto getUser() {
     return user;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof SpaceMemberSummaryDto that)) return false;
+    return Objects.equals(id, that.id) && role == that.role && Objects.equals(user, that.user);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, role, user);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -70,7 +82,7 @@ public class SpaceMemberSummaryDto implements ApplicationDto {
       return this;
     }
 
-    public Builder user(@Nonnull UserSummaryDto user) {
+    public Builder user(@Nullable UserSummaryDto user) {
       this.user = user;
       return this;
     }

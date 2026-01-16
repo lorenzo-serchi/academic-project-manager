@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,8 +13,8 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
-import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -34,7 +34,7 @@ public class SpaceMemberDto implements ApplicationDto {
   private final @NotNull SpaceRoleDto role;
 
   @Schema(description = "User information of the space member.", readOnly = true)
-  private final @NotNull UserSummaryDto user;
+  private final UserSummaryDto user;
 
   @Schema(description = "Maximum advisable tasks of the space member.")
   @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -75,7 +75,7 @@ public class SpaceMemberDto implements ApplicationDto {
     return role;
   }
 
-  public @Nonnull UserSummaryDto getUser() {
+  public @Nullable UserSummaryDto getUser() {
     return user;
   }
 
@@ -89,6 +89,24 @@ public class SpaceMemberDto implements ApplicationDto {
 
   public @Nonnull Instant getJoinedAt() {
     return joinedAt;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof SpaceMemberDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(spaceId, that.spaceId)
+        && role == that.role
+        && Objects.equals(user, that.user)
+        && Objects.equals(maxAdvisableTasks, that.maxAdvisableTasks)
+        && Objects.equals(activelyAdvisedTasksCount, that.activelyAdvisedTasksCount)
+        && Objects.equals(joinedAt, that.joinedAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id, spaceId, role, user, maxAdvisableTasks, activelyAdvisedTasksCount, joinedAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -119,7 +137,7 @@ public class SpaceMemberDto implements ApplicationDto {
       return this;
     }
 
-    public Builder user(@Nonnull UserSummaryDto user) {
+    public Builder user(@Nullable UserSummaryDto user) {
       this.user = user;
       return this;
     }

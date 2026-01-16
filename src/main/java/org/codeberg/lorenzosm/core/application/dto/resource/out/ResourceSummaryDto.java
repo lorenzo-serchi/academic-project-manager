@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,6 +14,7 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
@@ -21,15 +22,17 @@ import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryD
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "ResourceSummary", description = "Essential information of a resource.")
+@Schema(name = "ResourceSummary", description = "Essential information of a resource (read-only).")
 @JsonDeserialize(builder = Builder.class)
 public class ResourceSummaryDto implements ApplicationDto {
 
   @Schema(description = "Identifier of the resource.", readOnly = true)
   private final @NotNull String id;
 
-  @Schema(description = "Identifier of the task that the resource belongs to.", readOnly = true)
-  private final @NotNull String taskId;
+  @Schema(
+      description = "Identifier of the assignment that the resource belongs to.",
+      readOnly = true)
+  private final @NotNull String assignmentId;
 
   @Schema(description = "Flag that signals whether a resource is a folder or not.", readOnly = true)
   private final @NotNull Boolean folder;
@@ -60,7 +63,7 @@ public class ResourceSummaryDto implements ApplicationDto {
 
   private ResourceSummaryDto(Builder builder) {
     id = builder.id;
-    taskId = builder.taskId;
+    assignmentId = builder.assignmentId;
     folder = builder.folder;
     name = builder.name;
     path = builder.path;
@@ -75,12 +78,12 @@ public class ResourceSummaryDto implements ApplicationDto {
     return new Builder();
   }
 
-  public @Nonnull String getd() {
+  public @Nonnull String getId() {
     return id;
   }
 
-  public @Nonnull String getTaskId() {
-    return taskId;
+  public @Nonnull String getAssignmentId() {
+    return assignmentId;
   }
 
   public @Nonnull Boolean getFolder() {
@@ -115,11 +118,32 @@ public class ResourceSummaryDto implements ApplicationDto {
     return createdAt;
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof ResourceSummaryDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(assignmentId, that.assignmentId)
+        && Objects.equals(folder, that.folder)
+        && Objects.equals(name, that.name)
+        && Objects.equals(path, that.path)
+        && Objects.equals(mediaType, that.mediaType)
+        && Objects.equals(size, that.size)
+        && Objects.equals(labels, that.labels)
+        && Objects.equals(creator, that.creator)
+        && Objects.equals(createdAt, that.createdAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id, assignmentId, folder, name, path, mediaType, size, labels, creator, createdAt);
+  }
+
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
     private String id;
-    private String taskId;
+    private String assignmentId;
     private Boolean folder;
     private String name;
     private String path;
@@ -136,8 +160,8 @@ public class ResourceSummaryDto implements ApplicationDto {
       return this;
     }
 
-    public Builder taskId(@Nonnull String taskId) {
-      this.taskId = taskId;
+    public Builder assignmentId(@Nonnull String assignmentId) {
+      this.assignmentId = assignmentId;
       return this;
     }
 

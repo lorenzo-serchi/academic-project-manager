@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -17,6 +17,7 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+// TODO: add an 'assignment' field
 @Schema(name = "Team", description = "A team in a space.")
 @JsonDeserialize(builder = TeamDto.Builder.class)
 public class TeamDto implements ApplicationDto {

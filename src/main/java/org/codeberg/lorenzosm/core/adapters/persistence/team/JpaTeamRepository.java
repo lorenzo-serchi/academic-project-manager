@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -159,12 +159,12 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
    * @see TeamEntityDtoPartial
    */
   public record TeamEntityDtoPartial(
-      Long id,
-      TeamId teamId,
-      UserId leaderUserId,
-      Integer membersCount,
-      Boolean verified,
-      Boolean discoverable,
-      Instant createdAt)
+      @Nullable Long id,
+      @Nonnull TeamId teamId,
+      @Nonnull UserId leaderUserId,
+      @Nonnull Integer membersCount,
+      @Nonnull Boolean verified,
+      @Nonnull Boolean discoverable,
+      @Nonnull Instant createdAt)
       implements EntityDto {}
 }

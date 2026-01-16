@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -30,8 +30,7 @@ public class TeamMemberMapper {
   }
 
   public @Nonnull Set<TeamMemberSummaryDto> toAppDto(
-      @Nonnull Set<TeamMember> teamMembers,
-      @Nonnull Set<User> teamMemberUsers) {
+      @Nonnull Set<TeamMember> teamMembers, @Nonnull Set<User> teamMemberUsers) {
     final Set<TeamMemberSummaryDto> teamMemberSummaryDtos = new HashSet<>();
     for (TeamMember teamMember : teamMembers) {
       final User teamMemberUser =
@@ -51,13 +50,8 @@ public class TeamMemberMapper {
 
   public @Nonnull TeamMemberDto toAppDto(
       @Nonnull TeamId teamId, @Nonnull TeamMember teamMember, @Nullable User user) {
-    final var teamMemberDto = TeamMemberDto.newBuilder();
-
-    if (user != null) {
-      teamMemberDto.user(userMapper.toSummaryAppDto(user));
-    }
-
-    return teamMemberDto
+    return TeamMemberDto.newBuilder()
+        .user(userMapper != null ? userMapper.toSummaryAppDto(user) : null)
         .teamId(teamId.asString())
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
@@ -67,13 +61,8 @@ public class TeamMemberMapper {
 
   private @Nonnull TeamMemberSummaryDto toSummaryAppDto(
       @Nonnull TeamMember teamMember, @Nullable User user) {
-    final var teamMemberSummaryDto = TeamMemberSummaryDto.newBuilder();
-
-    if (user != null) {
-      teamMemberSummaryDto.user(userMapper.toSummaryAppDto(user));
-    }
-
-    return teamMemberSummaryDto
+    return TeamMemberSummaryDto.newBuilder()
+        .user(user != null ? userMapper.toSummaryAppDto(user) : null)
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
         .joinedAt(teamMember.getCreatedAt())

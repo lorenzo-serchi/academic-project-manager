@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -23,13 +23,13 @@ public class UserSummaryDto implements ApplicationDto {
   private final @NotNull String id;
 
   @Schema(description = "First name of the user.", readOnly = true)
-  private final @NotNull String firstName;
+  private final String firstName;
 
   @Schema(description = "Last name of the user.", readOnly = true)
-  private final @NotNull String lastName;
+  private final String lastName;
 
   @Schema(description = "Username of the user.", readOnly = true)
-  private final @NotNull String username;
+  private final String username;
 
   @Schema(description = "URL of the user's profile picture.", readOnly = true)
   private final URI profilePictureUrl;

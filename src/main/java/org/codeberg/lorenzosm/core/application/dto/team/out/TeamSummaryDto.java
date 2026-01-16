@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -26,20 +26,20 @@ public class TeamSummaryDto implements ApplicationDto {
   @Schema(description = "Summary user information of the leader of the team.", readOnly = true)
   private final UserSummaryDto leader;
 
-  @Schema(description = "Number of members of the team.", readOnly = true)
-  private final Integer membersCount;
+  @Schema(description = "Number of members in the team.", readOnly = true)
+  private final @NotNull Integer membersCount;
 
   @Schema(description = "The verified status of the team.", readOnly = true)
-  private final Boolean verified;
+  private final @NotNull Boolean verified;
 
   @Schema(description = "The discoverability status of the team.", readOnly = true)
-  private final Boolean discoverable;
+  private final @NotNull Boolean discoverable;
 
   @Schema(description = "Creation date of the team.", readOnly = true)
-  private final Instant createdAt;
+  private final @NotNull Instant createdAt;
 
   @Schema(description = "Last date the team performed some activity.", readOnly = true)
-  private final Instant lastActiveAt;
+  private final @NotNull Instant lastActiveAt;
 
   private TeamSummaryDto(Builder builder) {
     id = builder.id;
@@ -59,7 +59,7 @@ public class TeamSummaryDto implements ApplicationDto {
     return id;
   }
 
-  public @Nonnull UserSummaryDto getLeader() {
+  public @Nullable UserSummaryDto getLeader() {
     return leader;
   }
 

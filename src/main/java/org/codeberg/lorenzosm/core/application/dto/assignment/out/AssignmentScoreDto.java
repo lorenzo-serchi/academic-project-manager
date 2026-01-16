@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.application.dto.task.out;
+package org.codeberg.lorenzosm.core.application.dto.assignment.out;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.user.HalfStep;
@@ -46,6 +47,17 @@ public class AssignmentScoreDto implements ApplicationDto {
 
   public @Nonnull Boolean getHonors() {
     return honors;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof AssignmentScoreDto that)) return false;
+    return Objects.equals(value, that.value) && Objects.equals(honors, that.honors);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(value, honors);
   }
 
   @JsonPOJOBuilder(withPrefix = "")

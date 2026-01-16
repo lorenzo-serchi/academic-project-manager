@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,7 +12,6 @@ import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
-import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberException;
@@ -32,7 +31,7 @@ public interface SpaceMemberService extends ApplicationService<SpaceMember> {
 
   /** Lists space members by applying the supplied {@code query}. */
   @Nonnull
-  CursoredPageDto<SpaceMemberSummaryDto> listSpaceMembers(@Nonnull Query<SpaceMember> query);
+  CursoredPageDto<SpaceMemberDto> listSpaceMembers(@Nonnull Query<SpaceMember> query);
 
   @Nonnull
   SpaceMemberDto getSpaceMember(@Nonnull GetSpaceMemberQuery query);

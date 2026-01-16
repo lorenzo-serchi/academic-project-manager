@@ -117,7 +117,7 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
   @Override
   public @Nonnull CursoredPageDto<SpaceDto> listSpaces(@Nonnull Query<Space> query) {
     final CursoredPage<SpaceEntityDto> spaces = spaceQueryRepository.findAll(query);
-    return spaceMapper.toSummaryAppDto(spaces);
+    return spaceMapper.toListableAppDto(spaces);
   }
 
   /** {@inheritDoc} */

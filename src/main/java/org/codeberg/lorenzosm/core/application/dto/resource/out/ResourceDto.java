@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,6 +16,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
@@ -32,8 +33,10 @@ public class ResourceDto implements ApplicationDto {
   @Schema(description = "Identifier of the resource.", readOnly = true)
   private final @NotNull String id;
 
-  @Schema(description = "Identifier of the task that the resource belongs to.", readOnly = true)
-  private final @NotNull String taskId;
+  @Schema(
+      description = "Identifier of the assignment that the resource belongs to.",
+      readOnly = true)
+  private final @NotNull String assignmentId;
 
   @Schema(description = "Flag that signals whether a resource is a folder or not.", readOnly = true)
   private final @NotNull Boolean folder;
@@ -64,16 +67,16 @@ public class ResourceDto implements ApplicationDto {
   @Schema(description = "Creation date of the resource.", readOnly = true)
   private final @NotNull Instant createdAt;
 
-  @Schema(description = "Parent resource of the resource.", readOnly = true)
+  @Schema(description = "Parent folder of the resource.", readOnly = true)
   @JsonInclude(Include.NON_NULL)
-  private final ResourceSummaryDto parentResource;
+  private final ResourceSummaryDto parentFolder;
 
-  @Schema(description = "Child resources of the resource.", readOnly = true)
+  @Schema(description = "Child resources of the folder.", readOnly = true)
   private final @NotNull Set<ResourceSummaryDto> childResources;
 
   private ResourceDto(Builder builder) {
     id = builder.id;
-    taskId = builder.taskId;
+    assignmentId = builder.assignmentId;
     folder = builder.folder;
     name = builder.name;
     path = builder.path;
@@ -82,7 +85,7 @@ public class ResourceDto implements ApplicationDto {
     labels = builder.labels;
     creator = builder.creator;
     createdAt = builder.createdAt;
-    parentResource = builder.parentResource;
+    parentFolder = builder.parentFolder;
     childResources = builder.childResources;
   }
 
@@ -94,8 +97,8 @@ public class ResourceDto implements ApplicationDto {
     return id;
   }
 
-  public @Nonnull String getTaskId() {
-    return taskId;
+  public @Nonnull String getAssignmentId() {
+    return assignmentId;
   }
 
   public @Nonnull Boolean getFolder() {
@@ -130,19 +133,53 @@ public class ResourceDto implements ApplicationDto {
     return createdAt;
   }
 
-  public @Nullable ResourceSummaryDto getParentResource() {
-    return parentResource;
+  public @Nullable ResourceSummaryDto getParentFolder() {
+    return parentFolder;
   }
 
   public @Nullable Set<ResourceSummaryDto> getChildResources() {
     return childResources;
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof ResourceDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(assignmentId, that.assignmentId)
+        && Objects.equals(folder, that.folder)
+        && Objects.equals(name, that.name)
+        && Objects.equals(path, that.path)
+        && Objects.equals(mediaType, that.mediaType)
+        && Objects.equals(size, that.size)
+        && Objects.equals(labels, that.labels)
+        && Objects.equals(creator, that.creator)
+        && Objects.equals(createdAt, that.createdAt)
+        && Objects.equals(parentFolder, that.parentFolder)
+        && Objects.equals(childResources, that.childResources);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id,
+        assignmentId,
+        folder,
+        name,
+        path,
+        mediaType,
+        size,
+        labels,
+        creator,
+        createdAt,
+        parentFolder,
+        childResources);
+  }
+
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
     private String id;
-    private String taskId;
+    private String assignmentId;
     private Boolean folder;
     private String name;
     private String path;
@@ -151,7 +188,7 @@ public class ResourceDto implements ApplicationDto {
     private Set<LabelSummaryDto> labels = new HashSet<>();
     private SpaceMemberSummaryDto creator;
     private Instant createdAt;
-    private ResourceSummaryDto parentResource;
+    private ResourceSummaryDto parentFolder;
     private Set<ResourceSummaryDto> childResources = new HashSet<>();
 
     private Builder() {}
@@ -161,8 +198,8 @@ public class ResourceDto implements ApplicationDto {
       return this;
     }
 
-    public Builder taskId(@Nonnull String taskId) {
-      this.taskId = taskId;
+    public Builder assignmentId(@Nonnull String assignmentId) {
+      this.assignmentId = assignmentId;
       return this;
     }
 
@@ -206,8 +243,8 @@ public class ResourceDto implements ApplicationDto {
       return this;
     }
 
-    public Builder parentResource(@Nullable ResourceSummaryDto parentResource) {
-      this.parentResource = parentResource;
+    public Builder parentFolder(@Nullable ResourceSummaryDto parentFolder) {
+      this.parentFolder = parentFolder;
       return this;
     }
 

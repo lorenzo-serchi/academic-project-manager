@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,14 +12,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqAnswer;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqQuestion;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(
-    name = "FAQ",
-    description = "A FAQ in a space.")
+@Schema(name = "Faq", description = "A FAQ in a space.")
 @JsonDeserialize(builder = FaqDto.Builder.class)
 public class FaqDto implements ApplicationDto {
 
@@ -102,6 +101,23 @@ public class FaqDto implements ApplicationDto {
     return modifiedAt;
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof FaqDto faqDto)) return false;
+    return Objects.equals(id, faqDto.id)
+        && Objects.equals(spaceId, faqDto.spaceId)
+        && Objects.equals(question, faqDto.question)
+        && Objects.equals(answer, faqDto.answer)
+        && Objects.equals(drafted, faqDto.drafted)
+        && Objects.equals(createdAt, faqDto.createdAt)
+        && Objects.equals(modifiedAt, faqDto.modifiedAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, spaceId, question, answer, drafted, createdAt, modifiedAt);
+  }
+
   @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
@@ -113,8 +129,7 @@ public class FaqDto implements ApplicationDto {
     private Instant createdAt;
     private Instant modifiedAt;
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder id(@Nonnull String id) {
       this.id = id;

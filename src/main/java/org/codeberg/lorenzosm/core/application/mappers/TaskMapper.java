@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,8 +14,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
-import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskEntityDto;
@@ -70,7 +70,7 @@ public class TaskMapper extends AbstractMapperImpl<TaskEntityDto, TaskSummaryDto
     // map labels
     final Set<LabelSummaryDto> labelSummaryDtos = new HashSet<>();
     for (Label label : taskLabels) {
-      labelSummaryDtos.add(labelMapper.toSummaryAppDto(label, space.getSpaceId()));
+      labelSummaryDtos.add(labelMapper.toSummaryAppDto(label));
     }
     tasks.labels(labelSummaryDtos);
 
@@ -78,38 +78,27 @@ public class TaskMapper extends AbstractMapperImpl<TaskEntityDto, TaskSummaryDto
   }
 
   @Override
-  public @Nonnull TaskSummaryDto toSummaryAppDto(@Nonnull TaskEntityDto taskEntityDto) {
-    final var taskSummaryDto = TaskSummaryDto.newBuilder();
-
-    if (taskEntityDto.taskId() != null) {
-      taskSummaryDto.id(taskEntityDto.taskId().asString());
-    }
-    if (taskEntityDto.title() != null) {
-      taskSummaryDto.title(taskEntityDto.title().getText());
-    }
-    if (taskEntityDto.statementSummary() != null) {
-      taskSummaryDto.statementSummary(taskEntityDto.statementSummary());
-    }
-    if (taskEntityDto.drafted() != null) {
-      taskSummaryDto.drafted(taskEntityDto.drafted());
-    }
-    if (taskEntityDto.createdAt() != null) {
-      taskSummaryDto.createdAt(taskEntityDto.createdAt());
-    }
+  public @Nonnull TaskSummaryDto toListableAppDto(@Nonnull TaskEntityDto taskEntityDto) {
+    final var taskSummaryDto =
+        TaskSummaryDto.newBuilder()
+            .id(taskEntityDto.taskId().asString())
+            .title(taskEntityDto.title().getText())
+            .statementSummary(taskEntityDto.statementSummary())
+            .drafted(taskEntityDto.drafted())
+            .createdAt(taskEntityDto.createdAt())
+            .spaceId(taskEntityDto.spaceId().asString())
+            .spaceName(spaceMapper.toAppDto(taskEntityDto.spaceName()));
 
     if (taskEntityDto.assignment() != null) {
       final AssignmentSummaryDto assignmentSummaryDto =
           assignmentMapper.toSummaryAppDto(taskEntityDto.assignment());
       taskSummaryDto.assignment(assignmentSummaryDto);
     }
-
-    if (taskEntityDto.labels() != null) {
-      final Set<LabelSummaryDto> labels =
-          taskEntityDto.labels().stream()
-              .map(labelMapper::toSummaryAppDto)
-              .collect(Collectors.toSet());
-      taskSummaryDto.labels(labels);
-    }
+    final Set<LabelSummaryDto> labels =
+        taskEntityDto.labels().stream()
+            .map(labelMapper::toListableAppDto)
+            .collect(Collectors.toSet());
+    taskSummaryDto.labels(labels);
 
     return taskSummaryDto.build();
   }

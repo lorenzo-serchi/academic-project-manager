@@ -17,8 +17,8 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
 import org.codeberg.lorenzosm.common.util.Update;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
 import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
@@ -122,7 +122,7 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
   @Override
   public @Nonnull CursoredPageDto<TeamSummaryDto> listTeams(@Nonnull Query<Team> query) {
     final CursoredPage<TeamEntityDto> teams = teamQueryRepository.findAll(query);
-    return teamMapper.toSummaryAppDto(teams);
+    return teamMapper.toListableAppDto(teams);
   }
 
   @Transactional

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,10 +10,11 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "FAQSummary", description = "Essential information of a FAQ (read-only).")
+@Schema(name = "FaqSummary", description = "Essential information of a FAQ (read-only).")
 @JsonDeserialize(builder = FaqSummaryDto.Builder.class)
 public class FaqSummaryDto implements ApplicationDto {
 
@@ -67,6 +68,21 @@ public class FaqSummaryDto implements ApplicationDto {
 
   public @Nonnull Instant getModifiedAt() {
     return modifiedAt;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof FaqSummaryDto that)) return false;
+    return drafted == that.drafted
+        && Objects.equals(id, that.id)
+        && Objects.equals(question, that.question)
+        && Objects.equals(answerSummary, that.answerSummary)
+        && Objects.equals(modifiedAt, that.modifiedAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, question, answerSummary, drafted, modifiedAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")

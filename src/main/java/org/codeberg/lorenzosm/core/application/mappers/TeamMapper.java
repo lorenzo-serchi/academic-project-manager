@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -68,28 +68,14 @@ public class TeamMapper extends AbstractMapperImpl<TeamEntityDto, TeamSummaryDto
   }
 
   @Override
-  public @Nonnull TeamSummaryDto toSummaryAppDto(@Nonnull TeamEntityDto teamEntityDto){
-    final var teamSummaryAppDto = TeamSummaryDto.newBuilder();
-
-    if (teamEntityDto.teamId() != null) {
-      teamSummaryAppDto.id(teamEntityDto.teamId().asString());
-    }
-    if (teamEntityDto.leader() != null) {
-      teamSummaryAppDto.leader(userMapper.toSummaryAppDto(teamEntityDto.leader()));
-    }
-    if(teamEntityDto.membersCount() != null){
-      teamSummaryAppDto.membersCount(teamEntityDto.membersCount());
-    }
-    if (teamEntityDto.verified() != null) {
-      teamSummaryAppDto.verified(teamEntityDto.verified());
-    }
-    if (teamEntityDto.discoverable() != null) {
-      teamSummaryAppDto.discoverable(teamEntityDto.discoverable());
-    }
-    if (teamEntityDto.createdAt() != null) {
-      teamSummaryAppDto.createdAt(teamEntityDto.createdAt());
-    }
-
-    return teamSummaryAppDto.build();
+  public @Nonnull TeamSummaryDto toListableAppDto(@Nonnull TeamEntityDto teamEntityDto) {
+    return TeamSummaryDto.newBuilder()
+        .id(teamEntityDto.teamId().asString())
+        .leader(userMapper.toListableAppDto(teamEntityDto.leader()))
+        .membersCount(teamEntityDto.membersCount())
+        .verified(teamEntityDto.verified())
+        .discoverable(teamEntityDto.discoverable())
+        .createdAt(teamEntityDto.createdAt())
+        .build();
   }
 }

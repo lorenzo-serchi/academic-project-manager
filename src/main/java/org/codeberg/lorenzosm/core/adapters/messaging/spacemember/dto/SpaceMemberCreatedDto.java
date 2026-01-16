@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
-import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
 
 @JsonTypeName(SpaceMemberCreatedDto.TYPE)
 public final class SpaceMemberCreatedDto extends SpaceMemberEventDto {

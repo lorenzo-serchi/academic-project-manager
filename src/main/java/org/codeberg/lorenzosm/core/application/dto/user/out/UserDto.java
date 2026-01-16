@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -45,16 +45,16 @@ public class UserDto implements ApplicationDto {
   private final @NotNull String id;
 
   @Schema(description = "First name of the user.", readOnly = true)
-  private final @NotNull String firstName;
+  private final String firstName;
 
   @Schema(description = "Last name of the user.", readOnly = true)
-  private final @NotNull String lastName;
+  private final String lastName;
 
   @Schema(description = "Account email-address of the user.", readOnly = true)
-  private final @NotNull String email;
+  private final String email;
 
   @Schema(description = "Username of the user.", readOnly = true)
-  private final @NotNull String username;
+  private final String username;
 
   @Schema(description = "Verification status of the user's account email.", readOnly = true)
   private final boolean emailVerified;
@@ -64,7 +64,7 @@ public class UserDto implements ApplicationDto {
   private final Set<RoleDto> roles;
 
   @Schema(description = "Creation date of the user.", readOnly = true)
-  private final @NotNull Instant createdAt;
+  private final Instant createdAt;
 
   @Schema(description = "Short summary of the user.")
   @Size(max = UserAbout.MAX_TEXT_LENGTH, message = "{user.dto.about.too_long}")

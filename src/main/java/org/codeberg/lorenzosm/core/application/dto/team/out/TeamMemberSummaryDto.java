@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.core.application.dto.team.out;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Objects;
@@ -30,7 +31,7 @@ public class TeamMemberSummaryDto implements ApplicationDto {
   @Schema(
       description = "Defines whether the team member gives publishing consent.",
       readOnly = true)
-  private final Boolean publishingConsent;
+  private final @NotNull Boolean publishingConsent;
 
   @Schema(description = "Date the team member joined the team.", readOnly = true)
   private final @NotNull Instant joinedAt;
@@ -46,7 +47,7 @@ public class TeamMemberSummaryDto implements ApplicationDto {
     return new Builder();
   }
 
-  public @Nonnull UserSummaryDto getUser() {
+  public @Nullable UserSummaryDto getUser() {
     return user;
   }
 
@@ -86,7 +87,7 @@ public class TeamMemberSummaryDto implements ApplicationDto {
 
     private Builder() {}
 
-    public Builder user(@Nonnull UserSummaryDto user) {
+    public Builder user(@Nullable UserSummaryDto user) {
       this.user = user;
       return this;
     }

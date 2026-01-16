@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
+import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
@@ -32,6 +33,8 @@ import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEnti
 import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskQueryRepository;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
@@ -147,7 +150,9 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
               taskPartial.drafted,
               taskPartial.createdAt,
               assignment,
-              labels));
+              taskPartial.spaceId,
+              taskPartial.spaceName,
+              labels != null ? labels : emptySet()));
     }
 
     return CursoredPage.<TaskEntityDto>newBuilder()
@@ -159,12 +164,14 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
 
   /** A partial task projection with basic fields and including only the DB id of the assignment. */
   record TaskEntityDtoPartial(
-      Long id,
-      TaskId taskId,
-      TaskTitle title,
-      String statementSummary,
-      Boolean drafted,
-      Instant createdAt,
-      Long assignmentId)
-      implements BaseEntity {}
+      @Nullable Long id,
+      @Nonnull TaskId taskId,
+      @Nonnull TaskTitle title,
+      @Nonnull String statementSummary,
+      @Nonnull Boolean drafted,
+      @Nonnull Instant createdAt,
+      @Nullable Long assignmentId,
+      @Nonnull SpaceId spaceId,
+      @Nonnull SpaceName spaceName)
+      implements EntityDto {}
 }

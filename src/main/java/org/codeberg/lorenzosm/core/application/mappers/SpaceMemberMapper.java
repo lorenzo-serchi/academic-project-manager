@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,8 +19,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 
 @Dependent
-public class SpaceMemberMapper extends
-    AbstractMapperImpl<SpaceMemberEntityDto, SpaceMemberSummaryDto> {
+public class SpaceMemberMapper extends AbstractMapperImpl<SpaceMemberEntityDto, SpaceMemberDto> {
 
   private final SpaceRoleMapper spaceRoleMapper;
   private final UserMapper userMapper;
@@ -63,18 +62,25 @@ public class SpaceMemberMapper extends
   }
 
   @Override
-  public @Nonnull SpaceMemberSummaryDto toSummaryAppDto(@Nonnull SpaceMemberEntityDto entityDto) {
-    final var appDto = SpaceMemberSummaryDto.newBuilder();
+  public @Nonnull SpaceMemberDto toListableAppDto(
+      @Nonnull SpaceMemberEntityDto spaceMemberEntityDto) {
+    return SpaceMemberDto.newBuilder()
+        .id(spaceMemberEntityDto.spaceMemberId().asString())
+        .spaceId(spaceMemberEntityDto.spaceId().asString())
+        .role(spaceRoleMapper.toDto(spaceMemberEntityDto.role()))
+        .user(userMapper.toListableAppDto(spaceMemberEntityDto.user()))
+        .maxAdvisableTasks(spaceMemberEntityDto.maxAdvisableTasks())
+        .activelyAdvisedTasksCount(spaceMemberEntityDto.activelyAdvisableTasks())
+        .joinedAt(spaceMemberEntityDto.joinedAt())
+        .build();
+  }
 
-    if (entityDto.spaceMemberId() != null) {
-      appDto.id(entityDto.spaceMemberId().asString());
-    }
-    if (entityDto.role() != null) {
-      appDto.role(spaceRoleMapper.toDto(entityDto.role()));
-    }
-    if (entityDto.user() != null) {
-      appDto.user(userMapper.toSummaryAppDto(entityDto.user()));
-    }
-    return appDto.build();
+  public @Nonnull SpaceMemberSummaryDto toSummaryAppDto(
+      @Nonnull SpaceMemberEntityDto spaceMemberEntityDto) {
+    return SpaceMemberSummaryDto.newBuilder()
+        .id(spaceMemberEntityDto.spaceMemberId().asString())
+        .role(spaceRoleMapper.toDto(spaceMemberEntityDto.role()))
+        .user(userMapper.toListableAppDto(spaceMemberEntityDto.user()))
+        .build();
   }
 }

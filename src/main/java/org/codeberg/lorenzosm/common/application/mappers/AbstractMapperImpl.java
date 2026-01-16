@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -25,8 +25,8 @@ public abstract class AbstractMapperImpl<E extends EntityDto, A extends Applicat
   }
 
   @Override
-  public @Nonnull CursoredPageDto<A> toSummaryAppDto(@Nonnull CursoredPage<E> entityDtos) {
-    List<A> dtos = entityDtos.getData().stream().map(this::toSummaryAppDto).toList();
+  public @Nonnull CursoredPageDto<A> toListableAppDto(@Nonnull CursoredPage<E> entityDtos) {
+    List<A> dtos = entityDtos.getData().stream().map(this::toListableAppDto).toList();
 
     var cursoredPageDto = CursoredPageDto.<A>newBuilder().data(dtos);
 

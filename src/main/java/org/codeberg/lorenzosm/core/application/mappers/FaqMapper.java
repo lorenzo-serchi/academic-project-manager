@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -38,7 +38,7 @@ public class FaqMapper extends AbstractMapperImpl<FaqEntityDto, FaqSummaryDto> {
   }
 
   @Override
-  public @Nonnull FaqSummaryDto toSummaryAppDto(@Nonnull FaqEntityDto faqEntityDto) {
+  public @Nonnull FaqSummaryDto toListableAppDto(@Nonnull FaqEntityDto faqEntityDto) {
     return FaqSummaryDto.newBuilder()
         .id(faqEntityDto.faqId().asString())
         .question(faqEntityDto.question().getText())

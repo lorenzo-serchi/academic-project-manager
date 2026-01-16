@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -70,6 +70,21 @@ public class AnnouncementDto implements ApplicationDto {
     return createdAt;
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof AnnouncementDto that)) return false;
+    return Objects.equals(id, that.id)
+        && Objects.equals(spaceId, that.spaceId)
+        && Objects.equals(title, that.title)
+        && Objects.equals(message, that.message)
+        && Objects.equals(createdAt, that.createdAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, spaceId, title, message, createdAt);
+  }
+
   public static final class Builder {
 
     private String id;
@@ -78,8 +93,7 @@ public class AnnouncementDto implements ApplicationDto {
     private String message;
     private Long createdAt;
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder id(@Nonnull String id) {
       this.id = id;
