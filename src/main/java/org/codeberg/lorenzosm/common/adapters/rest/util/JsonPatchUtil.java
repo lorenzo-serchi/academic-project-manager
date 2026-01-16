@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -31,7 +31,7 @@ public class JsonPatchUtil {
       final JsonNode dtoJson = objectMapper.valueToTree(dto);
       final JsonNode updatedDtoJson = jsonMergePatch.apply(dtoJson);
       return objectMapper.convertValue(updatedDtoJson, dtoClass);
-    } catch (JsonPatchException | IllegalArgumentException e) {
+    } catch (JsonPatchException e) {
       throw new BadRequestException();
     }
   }
