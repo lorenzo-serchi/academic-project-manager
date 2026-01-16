@@ -67,6 +67,22 @@ services:
     networks:
       - backend-net
 
+  # uncomment this if you want to explore Kafka topics with a web ui
+  kafka-ui:
+    container_name: kafka-ui
+    restart: always
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - 8082:8080
+    environment:
+      KAFKA_CLUSTERS_0_NAME: kafka
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - backend-net
+
   # small initializer for Debezium's Kafka connector used for Quarkus' DB.
   debezium-quarkus-db-init:
     build:

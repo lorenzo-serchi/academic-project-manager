@@ -263,6 +263,22 @@ Make sure to use the admin user (charlie) to be able to view all the data added.
 > space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
 > if running Quarkus in dev mode with the drop-and-create strategy (will fix).
 
+## Observability
+
+The Compose file contains a service to start a [kafka-ui](https://github.com/provectus/kafka-ui)
+container that you may access at [localhost:8082](http://localhost:802) in a browser. The Web UI
+allows you to view summary information of the running Kafka cluster (inclusive of topics).
+
+For the time being, you may view logs of each service by using Docker Compose. For instance, to view
+logs of the Kafka connector:
+
+```shell
+docker compose logs -f kafka-connect
+```
+
+> 💡 A comprehensive observability infrastructure is planned in order to more easily track logs,
+> traces, and metrics.
+
 ## TODO
 
 Planned features, in order of priority:
@@ -276,6 +292,7 @@ Planned features, in order of priority:
 - [ ] Projects.
 - [ ] FAQs.
 - [ ] Announcements.
+- [ ] Observability infrastructure for logs, traces, and metrics of the system.
 
 Uncertain features (i.e., extent/goal/implementation are unclear):
 
