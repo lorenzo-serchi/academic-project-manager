@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,12 +7,13 @@ package org.codeberg.lorenzosm.core.domain.model.team.events;
 
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
-import org.codeberg.lorenzosm.common.domain.model.EventFactory;
+import org.codeberg.lorenzosm.common.domain.model.DomainEventFactory;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
-public final class TeamEventFactory extends EventFactory {
+public final class TeamEventFactory extends DomainEventFactory {
 
   private TeamEventFactory() {}
 
