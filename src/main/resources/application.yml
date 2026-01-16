@@ -70,7 +70,6 @@ quarkus:
       servers: localhost:9092
   app:
     allowed-roles:
-      guest: guest
       student: student
       professor: professor
       admin: admin
