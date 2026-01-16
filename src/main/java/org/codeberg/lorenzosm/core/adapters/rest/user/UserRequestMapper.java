@@ -21,7 +21,7 @@ import jakarta.inject.Inject;
 import java.net.URI;
 import java.util.Objects;
 import java.util.Set;
-import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
+import org.codeberg.lorenzosm.common.adapters.rest.exceptions.RestException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
@@ -81,25 +81,25 @@ class UserRequestMapper {
     final var update = UpdateUserCommand.newBuilder(UserId.of(existing.id()));
 
     if (!Objects.equals(desired.id(), existing.id())) {
-      throw new ImmutableFieldException("id");
+      throw RestException.ofImmutableField(UserDto.ID_KEY);
     }
     if (!Objects.equals(desired.firstName(), existing.firstName())) {
-      throw new ImmutableFieldException("firstName");
+      throw RestException.ofImmutableField(UserDto.FIRST_NAME_KEY);
     }
     if (!Objects.equals(desired.lastName(), existing.lastName())) {
-      throw new ImmutableFieldException("lastName");
+      throw RestException.ofImmutableField(UserDto.LAST_NAME_KEY);
     }
     if (!Objects.equals(desired.email(), existing.email())) {
-      throw new ImmutableFieldException("email");
+      throw RestException.ofImmutableField(UserDto.EMAIL_KEY);
     }
     if (!Objects.equals(desired.username(), existing.username())) {
-      throw new ImmutableFieldException("username");
+      throw RestException.ofImmutableField(UserDto.USERNAME_KEY);
     }
     if (!Objects.equals(desired.emailVerified(), existing.emailVerified())) {
-      throw new ImmutableFieldException("emailVerified");
+      throw RestException.ofImmutableField(UserDto.EMAIL_VERIFIED_KEY);
     }
     if (!Objects.equals(desired.createdAt(), existing.createdAt())) {
-      throw new ImmutableFieldException("createdAt");
+      throw RestException.ofImmutableField(UserDto.CREATED_AT_KEY);
     }
 
     if (!Objects.equals(desired.about(), existing.about())) {

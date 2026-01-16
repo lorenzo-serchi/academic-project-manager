@@ -17,7 +17,7 @@ import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import java.util.Objects;
 import java.util.Set;
-import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
+import org.codeberg.lorenzosm.common.adapters.rest.exceptions.RestException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
@@ -92,22 +92,22 @@ class TeamRequestMapper {
         UpdateTeamCommand.newBuilder().teamId(TeamId.of(existingTeam.getId()));
 
     if (!Objects.equals(desired.getId(), existingTeam.getId())) {
-      throw new ImmutableFieldException(TeamDto.ID_KEY);
+      throw RestException.ofImmutableField(TeamDto.ID_KEY);
     }
     if (!Objects.equals(desired.getSpaceId(), existingTeam.getSpaceId())) {
-      throw new ImmutableFieldException(TeamDto.SPACE_ID_KEY);
+      throw RestException.ofImmutableField(TeamDto.SPACE_ID_KEY);
     }
     if (!Objects.equals(desired.getMembers(), existingTeam.getMembers())) {
-      throw new ImmutableFieldException(TeamDto.MEMBERS_KEY);
+      throw RestException.ofImmutableField(TeamDto.MEMBERS_KEY);
     }
     if (!Objects.equals(desired.getMembersCount(), existingTeam.getMembersCount())) {
-      throw new ImmutableFieldException(TeamDto.MEMBERS_COUNT_KEY);
+      throw RestException.ofImmutableField(TeamDto.MEMBERS_COUNT_KEY);
     }
     if (!Objects.equals(desired.getCreatedAt(), existingTeam.getCreatedAt())) {
-      throw new ImmutableFieldException(TeamDto.CREATED_AT_KEY);
+      throw RestException.ofImmutableField(TeamDto.CREATED_AT_KEY);
     }
     if (!Objects.equals(desired.getLastActiveAt(), existingTeam.getLastActiveAt())) {
-      throw new ImmutableFieldException(TeamDto.LAST_ACTIVE_AT_KEY);
+      throw RestException.ofImmutableField(TeamDto.LAST_ACTIVE_AT_KEY);
     }
 
     if (!Objects.equals(desired.getVerified(), existingTeam.getVerified())) {

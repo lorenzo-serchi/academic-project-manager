@@ -20,7 +20,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Objects;
 import java.util.Set;
-import org.codeberg.lorenzosm.common.adapters.rest.exceptions.ImmutableFieldException;
+import org.codeberg.lorenzosm.common.adapters.rest.exceptions.RestException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
@@ -86,10 +86,10 @@ class SpaceRequestMapper {
    * {@code UpdateSpaceCommand}.
    *
    * @return an update command that is equivalent to applying the {@code jsonMergePath} to the
-   * {@code existingSpace}.
-   * @throws ImmutableFieldException      if the patch changes immutable fields.
-   * @throws ConstraintViolationException if the patch violates constraints defined on
-   *                                      {@code SpaceDto}.
+   *     {@code existingSpace}.
+   * @throws RestException if the patch changes immutable fields.
+   * @throws ConstraintViolationException if the patch violates constraints defined on {@code
+   *     SpaceDto}.
    */
   @Nonnull
   UpdateSpaceCommand toCommand(
@@ -101,13 +101,13 @@ class SpaceRequestMapper {
         UpdateSpaceCommand.newBuilder().spaceId(SpaceId.of(existingSpace.getId()));
 
     if (!Objects.equals(desired.getId(), existingSpace.getId())) {
-      throw new ImmutableFieldException("id");
+      throw RestException.ofImmutableField(SpaceDto.ID_KEY);
     }
     if (!Objects.equals(desired.getOrganizer(), existingSpace.getOrganizer())) {
-      throw new ImmutableFieldException("organizer");
+      throw RestException.ofImmutableField(SpaceDto.ORGANIZER_KEY);
     }
     if (!Objects.equals(desired.getCreatedAt(), existingSpace.getCreatedAt())) {
-      throw new ImmutableFieldException("createdAt");
+      throw RestException.ofImmutableField(SpaceDto.CREATED_AT_KEY);
     }
 
     if (!Objects.equals(desired.getName(), existingSpace.getName())) {
