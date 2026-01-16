@@ -136,19 +136,23 @@ Ensure you have:
 - A Docker engine installed and running.
 - Docker Compose (either plugin or standalone).
 
-Depending on how you intend to run the application, two possible options are: development and deployment.
+Depending on how you intend to run the application, two possible options are: development and
+deployment.
 
 ### Development Configuration
 
-From the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment), start the services in the Docker Compose file with:
+From
+the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment),
+start the services in the Docker Compose file with:
 
 ```shell
 docker compose up -d --build
 ```
 
 the --build flag is necessary only the first time (to build an optimized Keycloak image). The
-command will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for Quarkus.
-It will also start Kafka Connect, and an 
+command will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for
+Quarkus.
+It will also start Kafka Connect, and an
 [init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
 from the root directory, start Quarkus with:
@@ -186,7 +190,7 @@ You can create a native image with:
 
 this command will work so long as you're on a Linux system, have a working container runtime, and
 a working C development environment (you won't have to install [GraalVM](https://www.graalvm.org/)
-separately). For other scenarios, see 
+separately). For other scenarios, see
 [Building a Native Executable](https://quarkus.io/guides/building-native-image).
 
 Then, uncomment the quarkus service in the
@@ -204,11 +208,11 @@ The [Dev UI](http://localhost:8081/q/dev-ui) includes a
 test endpoints directly in the browser. If you prefer to use a standalone client, you can also
 download the OpenAPI schema and import it there.
 
-There are three users, alice (professor), bob (student), and charlie (admin), that you may use to
-try out the app's functionality. Each user has password equal to their username. To perform
-authenticated requests, you will need to fetch an access token from the running Keycloak container.
-However, for the time being (to support container deployment), you will have to add the following 
-local DNS entry in your host system (e.g., for a Unix system, under /etc/hosts):
+There are five users, alice, ethan (professors), bob, daisy (students), and charlie (admin), that
+you may use to try out the app's functionality. Each user has password equal to their username. To
+perform authenticated requests, you will need to fetch an access token from the running Keycloak
+container. However, for the time being (to support container deployment), you will have to add the
+following local DNS entry in your host system (e.g., for a Unix system, under /etc/hosts):
 
 ```text
 127.0.0.1 keycloak
@@ -252,7 +256,7 @@ There is no seeded data at startup. Quarkus runs Hibernate's
 schema in PostgreSQL when it starts up. There is a
 [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
 in the tests directory that you may run to generate some data once Quarkus is up and running (the
-seed is specified in 
+seed is specified in
 [instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)).
 Make sure to use the admin user (charlie) to be able to view all the data added.
 > ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
@@ -274,17 +278,20 @@ Planned features, in order of priority:
 - [ ] Announcements.
 
 Uncertain features (i.e., extent/goal/implementation are unclear):
+
 - [ ] Email domain restriction (e.g., "academic" emails only).
-- [ ] Messages tied to resources. Issues: if resource is deleted, discussion is lost; deletion of 
-  resource followed by new revision upload (e.g., statement-v2.txt) -> loses discussion thread. 
-  Alternatives: citing resources in topics/messages; or introduce versioning with a stable discussion 
+- [ ] Messages tied to resources. Issues: if resource is deleted, discussion is lost; deletion of
+  resource followed by new revision upload (e.g., statement-v2.txt) -> loses discussion thread.
+  Alternatives: citing resources in topics/messages; or introduce versioning with a stable
+  discussion
   across versions; or ...
-- [ ] Email integration (to what end? to what extent?). 
+- [ ] Email integration (to what end? to what extent?).
 - [ ] Integration of tasks with external repositories (e.g., Codeberg, GitHub, ...): just a link?
   or more...
 - [ ] Meetings and integration with third-party calendars.
 - [ ] Exams and integration with third-party software.
-- [ ] Migration of AuthZ to [SpiceDB](https://authzed.com/spicedb) (a Google Zanzibar-inspired database) for more maintainable 
+- [ ] Migration of AuthZ to [SpiceDB](https://authzed.com/spicedb) (a Google Zanzibar-inspired
+  database) for more maintainable
   and testable authorization.
 - [ ] Migration to event schema registries.
 
