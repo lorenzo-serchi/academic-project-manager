@@ -1,10 +1,12 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.common.adapters.rest.dto;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Max;
@@ -18,7 +20,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 // FIXME constraint violations appear as "field": "paginationRequest.cursor"
 // instead of "field": "cursor"
-@Schema(description = "Request to paginate results.")
+@Schema(name = "Pagination", description = "Parameters for paginating results.")
 public record PaginationRequest(
     /* The regexp ensures the cursor is base64url encoded (as per RFC 4648 "
      * Base 64 Encoding with URL and Filename Safe Alphabet").
@@ -42,16 +44,25 @@ public record PaginationRequest(
     @Max(value = Pagination.MAX_LIMIT, message = "{common.pagination.limit.too_big}")
     @Nonnull Long limit) {
 
-  //FIXME [before-git] check if case insensitive
   @Schema(
       name = "CursorDirection",
       description = """
-        Direction in which to fetch the next page. Values (case-sensitive):
-        \n• NEXT - Next page.
-        \n• PREV - Previous page.""")
+        Direction in which to fetch the next page. Values:
+        \n• next - Next page.
+        \n• prev - Previous page.""")
   public enum CursorDirectionDto {
     NEXT,
-    PREV
+    PREV;
+
+    @JsonCreator
+    public static CursorDirectionDto fromJson(String s) {
+      return s == null ? null : CursorDirectionDto.valueOf(s.toUpperCase());
+    }
+
+    @JsonValue
+    public String toJson() {
+      return name().toLowerCase();
+    }
   }
 
   public PaginationRequest {
