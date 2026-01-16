@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.QueryParam;
+import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
@@ -38,7 +39,7 @@ public record PaginationRequest(
     @Parameter(description = "Limit for the number of results.")
     @DefaultValue("20")
     @PositiveOrZero(message = "{common.pagination.limit.non_negative}")
-    @Max(value = 50, message = "{common.pagination.limit.too_big}")
+    @Max(value = Pagination.MAX_LIMIT, message = "{common.pagination.limit.too_big}")
     @Nonnull Long limit) {
 
   //FIXME [before-git] check if case insensitive
@@ -55,7 +56,7 @@ public record PaginationRequest(
 
   public PaginationRequest {
     if (limit == null) {
-      limit = 20L;
+      limit = Pagination.DEFAULT_LIMIT;
     }
     if(cursorDirection == null){
       cursorDirection = CursorDirectionDto.NEXT;

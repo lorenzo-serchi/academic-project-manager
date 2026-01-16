@@ -18,7 +18,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqEntityDto;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;

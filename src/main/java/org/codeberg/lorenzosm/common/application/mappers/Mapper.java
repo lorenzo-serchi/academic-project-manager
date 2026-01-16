@@ -9,7 +9,7 @@ import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 
 public interface Mapper<E extends EntityDto, A extends ApplicationDto> {
 

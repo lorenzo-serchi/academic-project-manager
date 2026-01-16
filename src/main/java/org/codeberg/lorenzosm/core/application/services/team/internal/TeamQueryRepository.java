@@ -7,7 +7,7 @@ package org.codeberg.lorenzosm.core.application.services.team.internal;
 
 import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 
 public interface TeamQueryRepository {

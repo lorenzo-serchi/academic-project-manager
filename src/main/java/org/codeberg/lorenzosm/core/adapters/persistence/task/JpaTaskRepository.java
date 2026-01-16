@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -27,7 +27,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskEntityDto;

@@ -8,7 +8,7 @@ package org.codeberg.lorenzosm.core.application.services.faq.internal;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
 
 public interface FaqQueryRepository {

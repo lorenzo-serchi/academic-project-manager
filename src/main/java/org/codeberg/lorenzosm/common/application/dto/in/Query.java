@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,7 +10,7 @@ import jakarta.annotation.Nullable;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination.CursorDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.TrueSpec;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
-import org.codeberg.lorenzosm.common.util.Cursor;
+import org.codeberg.lorenzosm.common.util.pagination.Cursor;
 
 public final class Query<E extends AbstractBaseEntity> {
 
@@ -50,7 +50,7 @@ public final class Query<E extends AbstractBaseEntity> {
     return new Builder<>();
   }
 
-  public @Nullable Cursor cursor() {
+  public @Nonnull Cursor cursor() {
     return pagination.cursor();
   }
 
@@ -58,7 +58,7 @@ public final class Query<E extends AbstractBaseEntity> {
     return pagination.cursorDirection();
   }
 
-  public @Nullable Long limit() {
+  public @Nonnull Long limit() {
     return pagination.limit();
   }
 
@@ -72,9 +72,9 @@ public final class Query<E extends AbstractBaseEntity> {
 
   public static class Builder<E extends AbstractBaseEntity> {
 
-    private Cursor cursor;
+    private Cursor cursor = Cursor.DEFAULT_CURSOR;
     private CursorDirection cursorDirection = CursorDirection.NEXT;
-    private Long limit;
+    private Long limit = Pagination.DEFAULT_LIMIT;
     private Specification<E> filters = TrueSpec.instance();
     private SortRule<E> sortRule;
 

@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.SpaceMemberProjector;
 import org.codeberg.lorenzosm.core.application.services.resource.internal.ResourceEntityDto;
 import org.codeberg.lorenzosm.core.application.services.resource.internal.ResourceQueryRepository;

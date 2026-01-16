@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,7 +14,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest.CursorD
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination.CursorDirection;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
-import org.codeberg.lorenzosm.common.util.Cursor;
+import org.codeberg.lorenzosm.common.util.pagination.Cursor;
 
 @Dependent
 public class PaginationRequestMapper {

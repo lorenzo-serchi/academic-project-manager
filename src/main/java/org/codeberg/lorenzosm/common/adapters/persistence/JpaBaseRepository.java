@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -27,15 +27,13 @@ import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.domain.model.repositories.NoLoadStrategyException;
-import org.codeberg.lorenzosm.common.util.Cursor;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.Cursor;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 
 /** Implementation note: this class is a Fragile Base Class. */
 public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
     implements BaseRepository<E>, QueryRepository<E> {
 
-  private static final long DEFAULT_START_ID = 1L;
-  private static final long DEFAULT_LIMIT = 20L;
   protected EntityManager em;
   private JpaBaseSpecificationMapper<E> specificationMapper;
   private Class<E> entityType;
@@ -119,22 +117,10 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
     }
 
     // create the cursor predicate and ordering
-    final Cursor queryCursor = query.cursor();
-    final long startId;
-    if (queryCursor != null) {
-      startId = Math.max(DEFAULT_START_ID, queryCursor.key());
-    } else {
-      startId = DEFAULT_START_ID;
-    }
-    final Long queryLimit = query.limit();
-    final long limit;
-    if (queryLimit != null) {
-      limit = Math.max(0L, queryLimit);
-      if(limit == 0L){
-        return CursoredPage.emptyPage();
-      }
-    } else {
-      limit = DEFAULT_LIMIT;
+    final long startId = query.cursor().key();
+    final long limit = Math.max(0L, query.limit());
+    if (limit == 0L) {
+      return CursoredPage.emptyPage();
     }
 
     final Predicate cursorPredicate =

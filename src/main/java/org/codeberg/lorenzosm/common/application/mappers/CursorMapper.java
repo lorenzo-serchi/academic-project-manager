@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,7 +9,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import java.nio.ByteBuffer;
 import java.util.Base64;
-import org.codeberg.lorenzosm.common.util.Cursor;
+import org.codeberg.lorenzosm.common.util.pagination.Cursor;
 
 @Dependent
 public class CursorMapper {

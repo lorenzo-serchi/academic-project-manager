@@ -1,32 +1,32 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.common.application.dto.in;
 
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import java.util.Objects;
-import org.codeberg.lorenzosm.common.util.Cursor;
+import org.codeberg.lorenzosm.common.util.pagination.Cursor;
 
 public class Pagination {
+
+  public static final long DEFAULT_LIMIT = 20L;
+  public static final long MAX_LIMIT = 50L;
 
   private final Cursor cursor;
   private final CursorDirection cursorDirection;
   private final Long limit;
 
-  public enum CursorDirection{
-    NEXT,
-    PREV
-  }
-
   private Pagination(@Nonnull Builder builder) {
-    cursor = builder.cursor;
+    cursor = Objects.requireNonNull(builder.cursor);
     cursorDirection = Objects.requireNonNull(builder.cursorDirection);
-    limit = builder.limit;
-    if (limit != null && limit < 0) {
+    limit = Objects.requireNonNull(builder.limit);
+    if (limit < 0) {
       throw new IllegalArgumentException("Limit must be greater than or equal to zero");
+    }
+    if (limit > MAX_LIMIT) {
+      throw new IllegalArgumentException("Limit cannot exceed: " + MAX_LIMIT);
     }
   }
 
@@ -34,7 +34,7 @@ public class Pagination {
     return new Builder(cursorDirection);
   }
 
-  public @Nullable Cursor cursor() {
+  public @Nonnull Cursor cursor() {
     return cursor;
   }
 
@@ -42,26 +42,31 @@ public class Pagination {
     return cursorDirection;
   }
 
-  public @Nullable Long limit() {
+  public @Nonnull Long limit() {
     return limit;
+  }
+
+  public enum CursorDirection {
+    NEXT,
+    PREV
   }
 
   public static final class Builder {
 
-    private Cursor cursor;
-    private CursorDirection cursorDirection;
-    private Long limit;
+    private final CursorDirection cursorDirection;
+    private Cursor cursor = Cursor.DEFAULT_CURSOR;
+    private Long limit = DEFAULT_LIMIT;
 
     private Builder(@Nonnull CursorDirection cursorDirection) {
       this.cursorDirection = cursorDirection;
     }
 
-    public Builder cursor(@Nullable Cursor cursor) {
+    public Builder cursor(@Nonnull Cursor cursor) {
       this.cursor = cursor;
       return this;
     }
 
-    public Builder limit(@Nullable Long limit) {
+    public Builder limit(@Nonnull Long limit) {
       this.limit = limit;
       return this;
     }
