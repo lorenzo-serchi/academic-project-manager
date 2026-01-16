@@ -1,59 +1,60 @@
- /*
-  * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
-  * SPDX-License-Identifier: MIT
-  */
+/*
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
 
- package org.codeberg.lorenzosm.common.adapters.rest.util;
+package org.codeberg.lorenzosm.common.adapters.rest.util;
 
- import jakarta.annotation.Nonnull;
- import jakarta.annotation.Nullable;
- import jakarta.ws.rs.ext.ParamConverter;
- import jakarta.ws.rs.ext.ParamConverterProvider;
- import jakarta.ws.rs.ext.Provider;
- import java.lang.annotation.Annotation;
- import java.lang.reflect.RecordComponent;
- import java.lang.reflect.Type;
- import java.util.Arrays;
- import org.codeberg.lorenzosm.common.adapters.rest.dto.SortFieldDto;
- import org.codeberg.lorenzosm.common.adapters.rest.dto.SortRuleDto;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.ws.rs.ext.ParamConverter;
+import jakarta.ws.rs.ext.ParamConverterProvider;
+import jakarta.ws.rs.ext.Provider;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
+import java.util.Arrays;
+import org.codeberg.lorenzosm.common.adapters.rest.dto.SortFieldDto;
+import org.codeberg.lorenzosm.common.adapters.rest.dto.SortRuleDto;
 
- @Provider
- public class SortRuleDtoConverterProvider implements ParamConverterProvider {
+@Provider
+public class SortRuleDtoConverterProvider implements ParamConverterProvider {
 
-   // Both casts are safe, since they are preceded by an assignment check.
-   @SuppressWarnings("unchecked")
-   @Override
-   public <T> ParamConverter<T> getConverter(
-       Class<T> rawType, Type genericType, Annotation[] annotations) {
-     if (SortRuleDto.class.isAssignableFrom(rawType)) {
-       final Class<? extends SortRuleDto> sortRuleClazz = (Class<? extends SortRuleDto>) rawType;
+  @Override
+  public <T> ParamConverter<T> getConverter(
+      Class<T> rawType, Type genericType, Annotation[] annotations) {
+    if (SortRuleDto.class.isAssignableFrom(rawType)) {
+      //noinspection unchecked
+      final Class<? extends SortRuleDto> sortRuleClazz = (Class<? extends SortRuleDto>) rawType;
 
-       // get components of the record
-       if (!rawType.isRecord()) {
-         return null;
-       }
-       final RecordComponent[] components = rawType.getRecordComponents();
+      // get components of the record
+      if (!rawType.isRecord()) {
+        return null;
+      }
+      final RecordComponent[] components = rawType.getRecordComponents();
 
-       // get the type of the record's 'sort field' component
-       final Class<? extends SortFieldDto> sortFieldClazz = getFirstSortFieldClazz(components);
-       if (sortFieldClazz == null) {
-         return null;
-       }
+      // get the type of the record's 'sort field' component
+      final Class<? extends SortFieldDto> sortFieldClazz = getFirstSortFieldClazz(components);
+      if (sortFieldClazz == null) {
+        return null;
+      }
 
-       return (ParamConverter<T>) new SortRuleDtoParamConverter(sortRuleClazz, sortFieldClazz);
-     }
-     return null;
-   }
+      //noinspection unchecked
+      return (ParamConverter<T>) new SortRuleDtoParamConverter(sortRuleClazz, sortFieldClazz);
+    }
+    return null;
+  }
 
-   // Safe: the types of the record components are filtered such that only those assignable from
-   // SortFieldDto (i.e., subclasses/subinterfaces) are kept
-   @SuppressWarnings("unchecked")
-   private @Nullable Class<? extends SortFieldDto> getFirstSortFieldClazz(
-       @Nonnull RecordComponent[] components) {
-     return (Class<? extends SortFieldDto>) Arrays.stream(components)
-         .map(RecordComponent::getType)
-         .filter(SortFieldDto.class::isAssignableFrom)
-         .findFirst()
-         .orElse(null);
-   }
- }
+  // Safe: the types of the record components are filtered such that only those assignable from
+  // SortFieldDto (i.e., subclasses/subinterfaces) are kept
+  @SuppressWarnings("unchecked")
+  private @Nullable Class<? extends SortFieldDto> getFirstSortFieldClazz(
+      @Nonnull RecordComponent[] components) {
+    return (Class<? extends SortFieldDto>)
+        Arrays.stream(components)
+            .map(RecordComponent::getType)
+            .filter(SortFieldDto.class::isAssignableFrom)
+            .findFirst()
+            .orElse(null);
+  }
+}
