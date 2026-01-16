@@ -1,15 +1,15 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.domain.model.topic;
 
 import jakarta.annotation.Nonnull;
-import org.codeberg.lorenzosm.common.domain.model.ModelFactory;
+import org.codeberg.lorenzosm.common.domain.model.DomainModelFactory;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 
-public final class TopicFactory extends ModelFactory {
+public final class TopicFactory extends DomainModelFactory {
 
   private TopicFactory() {}
 
