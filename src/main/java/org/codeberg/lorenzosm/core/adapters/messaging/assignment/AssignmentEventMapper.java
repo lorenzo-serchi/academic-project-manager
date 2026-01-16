@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.core.adapters.messaging.assignment;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import java.util.stream.Collectors;
+import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventMapper;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentCreatedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEndedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEventDto;
@@ -21,8 +22,10 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentPubl
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @Dependent
-public class AssignmentEventMapper {
+public class AssignmentEventMapper
+    implements DomainEventMapper<AssignmentId, AssignmentEvent, AssignmentEventDto> {
 
+  @Override
   public @Nonnull AssignmentEventDto toDto(@Nonnull AssignmentEvent event) {
     return switch (event) {
       case AssignmentCreated assignmentCreated -> toDto(assignmentCreated);

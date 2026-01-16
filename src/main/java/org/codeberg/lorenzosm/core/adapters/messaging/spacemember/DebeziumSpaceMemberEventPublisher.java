@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -26,6 +26,6 @@ class DebeziumSpaceMemberEventPublisher
   DebeziumSpaceMemberEventPublisher(
       @Nonnull Event<ExportedEvent<?, ?>> eventExporter,
       @Nonnull SpaceMemberEventMapper eventMapper) {
-    super(eventExporter, eventMapper::toDto);
+    super(eventExporter, eventMapper);
   }
 }

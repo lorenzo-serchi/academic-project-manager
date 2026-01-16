@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,14 +7,17 @@ package org.codeberg.lorenzosm.core.adapters.messaging.topic;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventMapper;
 import org.codeberg.lorenzosm.core.adapters.messaging.topic.dto.MessageCreatedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.topic.dto.TopicEventDto;
+import org.codeberg.lorenzosm.core.domain.model.topic.TopicId;
 import org.codeberg.lorenzosm.core.domain.model.topic.events.MessageCreated;
 import org.codeberg.lorenzosm.core.domain.model.topic.events.TopicEvent;
 
 @Dependent
-public class TopicEventMapper {
+public class TopicEventMapper implements DomainEventMapper<TopicId, TopicEvent, TopicEventDto> {
 
+  @Override
   public @Nonnull TopicEventDto toDto(@Nonnull TopicEvent topicEvent) {
     return switch (topicEvent) {
       case MessageCreated messageCreated -> toDto(messageCreated);

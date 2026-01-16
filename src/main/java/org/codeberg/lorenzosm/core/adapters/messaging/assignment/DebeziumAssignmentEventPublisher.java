@@ -24,6 +24,6 @@ class DebeziumAssignmentEventPublisher
   @Inject
   DebeziumAssignmentEventPublisher(
       @Nonnull Event<ExportedEvent<?, ?>> eventExporter, @Nonnull AssignmentEventMapper eventMapper) {
-    super(eventExporter, eventMapper::toDto);
+    super(eventExporter, eventMapper);
   }
 }
