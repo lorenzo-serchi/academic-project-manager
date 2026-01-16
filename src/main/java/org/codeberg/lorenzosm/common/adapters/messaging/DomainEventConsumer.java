@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,15 +19,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @ApplicationScoped
-public class EventConsumer {
+public class DomainEventConsumer {
 
-  private static final Logger log = LoggerFactory.getLogger(EventConsumer.class);
+  private static final Logger log = LoggerFactory.getLogger(DomainEventConsumer.class);
   private final ObjectMapper objectMapper;
-  private final EventDispatcher eventDispatcher;
+  private final DomainEventDispatcher eventDispatcher;
 
   @Inject
-  public EventConsumer(
-      @Nonnull ObjectMapper objectMapper, @Nonnull EventDispatcher eventDispatcher) {
+  public DomainEventConsumer(
+      @Nonnull ObjectMapper objectMapper, @Nonnull DomainEventDispatcher eventDispatcher) {
     this.objectMapper = objectMapper;
     this.eventDispatcher = eventDispatcher;
   }

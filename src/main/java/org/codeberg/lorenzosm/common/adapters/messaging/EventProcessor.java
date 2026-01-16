@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,7 +24,7 @@ public class EventProcessor {
 
   @Transactional
   public <T extends DomainEventDto> void process(
-      @Nonnull T event, @Nonnull EventHandler<?> handler) {
+      @Nonnull T event, @Nonnull DomainEventHandler<?> handler) {
     handler.handle(event);
     messageDeduplicationService.markProcessed(event.id(), handler.getSubscriberId());
   }

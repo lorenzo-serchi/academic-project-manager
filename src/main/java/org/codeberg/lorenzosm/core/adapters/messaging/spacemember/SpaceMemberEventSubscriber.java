@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,8 +11,8 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Produces;
-import org.codeberg.lorenzosm.common.adapters.messaging.EventHandlers;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
+import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventHandlers;
 import org.codeberg.lorenzosm.core.adapters.messaging.spacemember.dto.SpaceMemberCreatedDto;
 import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
@@ -32,8 +32,8 @@ class SpaceMemberEventSubscriber {
 
   @Produces
   @ApplicationScoped
-  EventHandlers eventHandlers() {
-    return EventHandlers.newBuilder()
+  DomainEventHandlers eventHandlers() {
+    return DomainEventHandlers.newBuilder()
         .forAggregateType(SPACE_MEMBER)
         .withSubscriberId("SpaceMemberDomainEventSubscriber")
         .onEvent(SpaceMemberCreatedDto.class, this::increaseSpaceMembersCount)

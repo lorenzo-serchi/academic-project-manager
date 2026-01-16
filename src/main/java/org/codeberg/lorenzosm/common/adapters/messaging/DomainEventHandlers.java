@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,11 +13,11 @@ import java.util.function.Consumer;
 import org.codeberg.lorenzosm.common.adapters.messaging.dto.DomainEventDto;
 
 /** Handlers for a subscriber id specific to an aggregate type. */
-public class EventHandlers {
+public class DomainEventHandlers {
 
-  private final List<EventHandler<?>> handlers;
+  private final List<DomainEventHandler<?>> handlers;
 
-  private EventHandlers(@Nonnull List<EventHandler<?>> handlers) {
+  private DomainEventHandlers(@Nonnull List<DomainEventHandler<?>> handlers) {
     this.handlers = List.copyOf(handlers);
   }
 
@@ -25,18 +25,17 @@ public class EventHandlers {
     return new Builder();
   }
 
-  public List<EventHandler<?>> getHandlers() {
+  public List<DomainEventHandler<?>> getHandlers() {
     return handlers;
   }
 
   public static class Builder {
 
-    private final List<EventHandler<?>> handlers = new ArrayList<>();
+    private final List<DomainEventHandler<?>> handlers = new ArrayList<>();
     private String aggregateType;
     private String subscriberId = UUID.randomUUID().toString();
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder forAggregateType(@Nonnull String aggregateType) {
       this.aggregateType = aggregateType;
@@ -51,11 +50,12 @@ public class EventHandlers {
     public <T extends DomainEventDto> Builder onEvent(
         @Nonnull Class<T> eventClass, @Nonnull Consumer<T> handler) {
       handlers.add(new EventHandler<>(aggregateType, eventClass, handler, subscriberId));
+      handlers.add(new DomainEventHandler<>(aggregateType, eventClass, handler, subscriberId));
       return this;
     }
 
-    public EventHandlers build() {
-      return new EventHandlers(handlers);
+    public DomainEventHandlers build() {
+      return new DomainEventHandlers(handlers);
     }
   }
 }

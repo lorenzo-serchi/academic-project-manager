@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,7 +11,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Produces;
-import org.codeberg.lorenzosm.common.adapters.messaging.EventHandlers;
+import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventHandlers;
 import org.codeberg.lorenzosm.core.adapters.messaging.user.dto.UserCreatedIntegrationEvent;
 import org.codeberg.lorenzosm.core.adapters.messaging.user.dto.UserDeletedIntegrationEvent;
 import org.codeberg.lorenzosm.core.adapters.messaging.user.dto.UserUpdatedIntegrationEvent;
@@ -33,8 +33,8 @@ class UserEventSubscriber {
 
   @Produces
   @ApplicationScoped
-  EventHandlers eventHandlers() {
-    return EventHandlers.newBuilder()
+  DomainEventHandlers eventHandlers() {
+    return DomainEventHandlers.newBuilder()
         .forAggregateType(USER)
         .withSubscriberId("UserDomainEventSubscriber")
         .onEvent(UserCreatedIntegrationEvent.class, this::syncUserReadModel)

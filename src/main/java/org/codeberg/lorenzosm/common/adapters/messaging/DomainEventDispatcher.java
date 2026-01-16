@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -25,16 +25,16 @@ import org.slf4j.LoggerFactory;
 /** Dispatcher for domain event DTOs to the registered event handlers. */
 @Startup
 @ApplicationScoped
-public class EventDispatcher {
+public class DomainEventDispatcher {
 
-  private static final Logger log = LoggerFactory.getLogger(EventDispatcher.class);
-  private final Instance<EventHandlers> eligibleHandlers;
+  private static final Logger log = LoggerFactory.getLogger(DomainEventDispatcher.class);
+  private final Instance<DomainEventHandlers> eligibleHandlers;
   private final EventProcessor eventProcessor;
-  private final Set<EventHandler<?>> handlers;
+  private final Set<DomainEventHandler<?>> handlers;
 
   @Inject
-  public EventDispatcher(
-      @Nonnull Instance<EventHandlers> eligibleHandlers,
+  public DomainEventDispatcher(
+      @Nonnull Instance<DomainEventHandlers> eligibleHandlers,
       @Nonnull EventProcessor eventProcessor) {
     this.eligibleHandlers = eligibleHandlers;
     this.eventProcessor = eventProcessor;
@@ -43,7 +43,7 @@ public class EventDispatcher {
 
   // FIXME [performance] can dispatch concurrently
   public <T extends DomainEventDto> void dispatch(@Nonnull T event) {
-    for (EventHandler<?> handler : handlers) {
+    for (DomainEventHandler<?> handler : handlers) {
       if (handler.handles(event)) {
         try {
           eventProcessor.process(event, handler);
@@ -60,10 +60,10 @@ public class EventDispatcher {
 
   @PostConstruct
   public void registerHandlers() {
-    final List<EventHandler<?>> eventHandlers = eligibleHandlers.stream()
+    final List<DomainEventHandler<?>> eventHandlers = eligibleHandlers.stream()
         .flatMap(h -> h.getHandlers().stream())
         .toList();
-    for (EventHandler<?> eventHandler : eventHandlers) {
+    for (DomainEventHandler<?> eventHandler : eventHandlers) {
       boolean exists = !handlers.add(eventHandler);
       if (exists) {
         throw new IllegalStateException(

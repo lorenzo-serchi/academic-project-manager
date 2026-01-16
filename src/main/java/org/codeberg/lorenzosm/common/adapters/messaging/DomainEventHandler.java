@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,14 +11,14 @@ import java.util.StringJoiner;
 import java.util.function.Consumer;
 import org.codeberg.lorenzosm.common.adapters.messaging.dto.DomainEventDto;
 
-public class EventHandler<T extends DomainEventDto> {
+public class DomainEventHandler<T extends DomainEventDto> {
 
   private final String aggregateType;
   private final Class<T> eventClass;
   private final Consumer<T> handler;
   private final String subscriberId;
 
-  public EventHandler(
+  public DomainEventHandler(
       @Nonnull String aggregateType,
       @Nonnull Class<T> eventClass,
       @Nonnull Consumer<T> handler,
@@ -57,7 +57,7 @@ public class EventHandler<T extends DomainEventDto> {
 
   @Override
   public String toString() {
-    return new StringJoiner(", ", EventHandler.class.getSimpleName() + "[", "]")
+    return new StringJoiner(", ", DomainEventHandler.class.getSimpleName() + "[", "]")
         .add("aggregateType='" + aggregateType + "'")
         .add("eventClass=" + eventClass)
         .add("subscriberId='" + subscriberId + "'")
