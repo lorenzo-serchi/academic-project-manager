@@ -65,7 +65,7 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
       problemDetail = null;
     }
 
-    return new Problem.ForbiddenProblem(problemDetail, problemType);
+    return Problem.ForbiddenProblem.of(problemDetail, problemType);
   }
 
   private URI toProblemType(@Nonnull DomainError error) {

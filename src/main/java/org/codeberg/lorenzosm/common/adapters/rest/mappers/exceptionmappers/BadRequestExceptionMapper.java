@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -27,6 +27,6 @@ public class BadRequestExceptionMapper implements ExceptionMapper<BadRequestExce
   public Response toResponse(BadRequestException exception) {
     final String localizedMessage =
         localizationService.getLocalizedMessage(BadRequestProblem.MESSAGE_ID);
-    return new Problem.BadRequestProblem(localizedMessage).toResponse();
+    return Problem.BadRequestProblem.of(localizedMessage).toResponse();
   }
 }

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -39,6 +39,6 @@ public class EntityNotFoundExceptionMapper implements ExceptionMapper<EntityNotF
       localizedMessage = localizationService.getLocalizedMessage(messageKey, entityId);
     }
 
-    return new Problem.NotFoundProblem(localizedMessage).toResponse();
+    return Problem.NotFoundProblem.of(localizedMessage).toResponse();
   }
 }

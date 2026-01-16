@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -38,14 +38,14 @@ public class ApplicationExceptionMapper implements ExceptionMapper<ApplicationEx
     if (e.appError() == ApplicationError.CONCURRENCY) {
       final String localizedMessage =
           localizationService.getLocalizedMessage(e.appError().errorId());
-      return new Problem.ConflictProblem(localizedMessage).toResponse();
+      return Problem.ConflictProblem.of(localizedMessage).toResponse();
     } else if (e.appError() == ApplicationError.PERSISTENCE
         && e.getCause() instanceof RollbackException rbe
         && rbe.getCause() instanceof ConstraintViolationException cve
         && cve.getKind() == ConstraintKind.UNIQUE) {
       final String localizedMessage =
           localizationService.getLocalizedMessage(ConflictProblem.MESSAGE_ID);
-      return new Problem.ConflictProblem(localizedMessage).toResponse();
+      return Problem.ConflictProblem.of(localizedMessage).toResponse();
     }
     log.error(
         "Application error of type '{}' occurred.",
@@ -53,6 +53,6 @@ public class ApplicationExceptionMapper implements ExceptionMapper<ApplicationEx
         e);
     final String localizedMessage =
         localizationService.getLocalizedMessage(InternalProblem.MESSAGE_ID);
-    return new Problem.InternalProblem(localizedMessage).toResponse();
+    return Problem.InternalProblem.of(localizedMessage).toResponse();
   }
 }

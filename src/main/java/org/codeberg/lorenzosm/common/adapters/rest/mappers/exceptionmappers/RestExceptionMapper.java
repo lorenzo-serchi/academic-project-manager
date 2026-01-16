@@ -26,6 +26,6 @@ public class RestExceptionMapper implements ExceptionMapper<RestException> {
   @Override
   public Response toResponse(RestException e) {
     final String localizedMessage = localizationService.getLocalizedMessage(e.errorId(), e.args());
-    return new Problem.BadRequestProblem(localizedMessage).toResponse();
+    return Problem.BadRequestProblem.of(localizedMessage).toResponse();
   }
 }

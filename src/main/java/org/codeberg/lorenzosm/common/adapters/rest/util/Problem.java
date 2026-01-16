@@ -1,11 +1,12 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.common.adapters.rest.util;
 
 import io.quarkiverse.resteasy.problem.HttpProblem;
+import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.ws.rs.core.Response;
 import java.net.URI;
@@ -26,18 +27,27 @@ public final class Problem {
 
     public static final String MESSAGE_ID = "rest.conflict.error";
 
-    private static final HttpProblem.Builder CONFLICT_PROBLEM =
-        builder()
-            .withType(URI.create(ROOT_DOCUMENTATION_URL + "conflict"))
-            .withTitle(Response.Status.CONFLICT.getReasonPhrase())
-            .withStatus(Response.Status.CONFLICT);
-
-    public ConflictProblem() {
-      super(CONFLICT_PROBLEM);
+    public ConflictProblem(@Nonnull HttpProblem.Builder httpProblemBuilder) {
+      super(httpProblemBuilder);
     }
 
-    public ConflictProblem(String detail) {
-      super(CONFLICT_PROBLEM.withDetail(detail));
+    private static HttpProblem.Builder conflictProblemBuilder() {
+      return builder()
+          .withType(URI.create(ROOT_DOCUMENTATION_URL + "conflict"))
+          .withTitle(Response.Status.CONFLICT.getReasonPhrase())
+          .withStatus(Response.Status.CONFLICT);
+    }
+
+    public static @Nonnull ConflictProblem of() {
+      return new ConflictProblem(conflictProblemBuilder());
+    }
+
+    public static @Nonnull ConflictProblem of(@Nullable String detail) {
+      final var conflictProblem = conflictProblemBuilder();
+      if (detail != null) {
+        conflictProblem.withDetail(detail);
+      }
+      return new ConflictProblem(conflictProblem);
     }
   }
 
@@ -45,13 +55,22 @@ public final class Problem {
 
     public static final String MESSAGE_ID = "rest.not_found.error";
 
-    private static final HttpProblem.Builder NOT_FOUND_PROBLEM =
-        builder()
-            .withType(URI.create(ROOT_DOCUMENTATION_URL + "not-found"))
-            .withStatus(Response.Status.NOT_FOUND);
+    private NotFoundProblem(@Nonnull HttpProblem.Builder httpProblemBuilder) {
+      super(httpProblemBuilder);
+    }
 
-    public NotFoundProblem(String detail) {
-      super(NOT_FOUND_PROBLEM.withDetail(detail));
+    private static HttpProblem.Builder notFoundProblemBuilder() {
+      return builder()
+          .withType(URI.create(ROOT_DOCUMENTATION_URL + "not-found"))
+          .withStatus(Response.Status.NOT_FOUND);
+    }
+
+    public static @Nonnull NotFoundProblem of(@Nullable String detail) {
+      final var notFoundProblem = notFoundProblemBuilder();
+      if (detail != null) {
+        notFoundProblem.withDetail(detail);
+      }
+      return new NotFoundProblem(notFoundProblem);
     }
   }
 
@@ -59,13 +78,22 @@ public final class Problem {
 
     public static final String MESSAGE_ID = "rest.bad_request.error";
 
-    private static final HttpProblem.Builder BAD_REQUEST_PROBLEM =
-        builder()
-            .withType(URI.create(ROOT_DOCUMENTATION_URL + "bad-request"))
-            .withStatus(Response.Status.BAD_REQUEST);
+    private BadRequestProblem(@Nonnull HttpProblem.Builder httpProblemBuilder) {
+      super(httpProblemBuilder);
+    }
 
-    public BadRequestProblem(String detail) {
-      super(BAD_REQUEST_PROBLEM.withDetail(detail));
+    private static @Nonnull HttpProblem.Builder badRequestProblemBuilder() {
+      return builder()
+          .withType(URI.create(ROOT_DOCUMENTATION_URL + "bad-request"))
+          .withStatus(Response.Status.BAD_REQUEST);
+    }
+
+    public static @Nonnull BadRequestProblem of(@Nullable String detail) {
+      final var badRequestProblem = badRequestProblemBuilder();
+      if (detail != null) {
+        badRequestProblem.withDetail(detail);
+      }
+      return new BadRequestProblem(badRequestProblem);
     }
   }
 
@@ -73,17 +101,33 @@ public final class Problem {
 
     public static final String MESSAGE_ID = "rest.forbidden.error";
 
-    private static final HttpProblem.Builder FORBIDDEN_PROBLEM =
-        builder()
-            .withType(URI.create(ROOT_DOCUMENTATION_URL + "forbidden"))
-            .withStatus(Response.Status.FORBIDDEN);
-
-    public ForbiddenProblem(@Nullable String detail, @Nullable URI type) {
-      super(FORBIDDEN_PROBLEM.withDetail(detail).withType(type));
+    private ForbiddenProblem(@Nonnull HttpProblem.Builder httpProblemBuilder) {
+      super(httpProblemBuilder);
     }
 
-    public ForbiddenProblem(@Nullable String detail) {
-      super(FORBIDDEN_PROBLEM.withDetail(detail));
+    private static @Nonnull HttpProblem.Builder forbiddenProblemBuilder() {
+      return builder()
+          .withType(URI.create(ROOT_DOCUMENTATION_URL + "forbidden"))
+          .withStatus(Response.Status.FORBIDDEN);
+    }
+
+    public static @Nonnull ForbiddenProblem of(@Nullable String detail, @Nullable URI type) {
+      final var forbiddenProblem = forbiddenProblemBuilder();
+      if (detail != null) {
+        forbiddenProblem.withDetail(detail);
+      }
+      if (type != null) {
+        forbiddenProblem.withType(type);
+      }
+      return new ForbiddenProblem(forbiddenProblem);
+    }
+
+    public static @Nonnull ForbiddenProblem of(@Nullable String detail) {
+      final var forbiddenProblem = forbiddenProblemBuilder();
+      if (detail != null) {
+        forbiddenProblem.withDetail(detail);
+      }
+      return new ForbiddenProblem(forbiddenProblem);
     }
   }
 
@@ -91,13 +135,22 @@ public final class Problem {
 
     public static final String MESSAGE_ID = "rest.internal.error";
 
-    private static final HttpProblem.Builder INTERNAL_PROBLEM =
-        builder()
-            .withType(URI.create(ROOT_DOCUMENTATION_URL + "internal"))
-            .withStatus(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
+    private InternalProblem(@Nonnull HttpProblem.Builder httpProblemBuilder) {
+      super(httpProblemBuilder);
+    }
 
-    public InternalProblem(String detail) {
-      super(INTERNAL_PROBLEM.withDetail(detail));
+    private static HttpProblem.Builder internalProblemBuilder() {
+      return builder()
+          .withType(URI.create(ROOT_DOCUMENTATION_URL + "internal"))
+          .withStatus(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
+    }
+
+    public static @Nonnull InternalProblem of(@Nullable String detail) {
+      final var internalProblem = internalProblemBuilder();
+      if (detail != null) {
+        internalProblem.withDetail(detail);
+      }
+      return new InternalProblem(internalProblem);
     }
   }
 }
