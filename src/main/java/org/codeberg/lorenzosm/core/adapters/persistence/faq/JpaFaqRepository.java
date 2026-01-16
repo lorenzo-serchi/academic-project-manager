@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -60,6 +60,6 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
             faq.get(Faq_.modifiedAt),
             faq.get(Faq_.space).get(Space_.spaceId)));
 
-    return super.findAll(faq, query, cq);
+    return super.findAll(faq, query, cq, FaqEntityDto::id);
   }
 }

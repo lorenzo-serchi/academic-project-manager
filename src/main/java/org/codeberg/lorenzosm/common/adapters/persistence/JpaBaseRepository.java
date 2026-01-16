@@ -17,13 +17,13 @@ import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.ToLongFunction;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
 import org.codeberg.lorenzosm.common.application.QueryRepository;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
-import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.domain.model.repositories.NoLoadStrategyException;
@@ -105,8 +105,11 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
     }
   }
 
-  protected final <D extends BaseEntity> CursoredPage<D> findAll(
-      @Nonnull Root<E> entity, @Nonnull Query<E> query, @Nonnull CriteriaQuery<D> cq) {
+  protected final <D> CursoredPage<D> findAll(
+      @Nonnull Root<E> entity,
+      @Nonnull Query<E> query,
+      @Nonnull CriteriaQuery<D> cq,
+      @Nonnull ToLongFunction<D> idFunction) {
     CriteriaBuilder cb = em.getCriteriaBuilder();
 
     // extract the filters predicate
@@ -140,7 +143,7 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
     // fetch results
     final List<D> entities =
         em.createQuery(cq.where(cb.and(filters, cursorPredicate)).orderBy(order))
-            .setMaxResults(Math.toIntExact(limit + 1))
+            .setMaxResults(Math.toIntExact(limit + 1)) // extra one is used for next page cursor
             .getResultList();
 
     // build page
@@ -148,8 +151,8 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
     if (!entities.isEmpty() && entities.size() > limit) {
       final Cursor nextCursor =
           switch (query.cursorDirection()) {
-            case NEXT -> new Cursor(entities.removeLast().id());
-            case PREV -> new Cursor(entities.removeFirst().id());
+            case NEXT -> new Cursor(idFunction.applyAsLong(entities.removeLast()));
+            case PREV -> new Cursor(idFunction.applyAsLong(entities.removeFirst()));
           };
       page.nextCursor(nextCursor);
     }

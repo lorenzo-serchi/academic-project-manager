@@ -117,6 +117,8 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
     final Root<Task> task = cq.from(Task.class);
     cq.select(taskProjector.project(task, statementSummaryCutoff, cb));
     final CursoredPage<TaskEntityDtoPartial> tasksPartial = super.findAll(task, query, cq);
+    final CursoredPage<TaskEntityDtoPartial> tasksPartial =
+        super.findAll(task, query, cq, TaskEntityDtoPartial::id);
 
     // fetch the labels
     final Set<Long> taskIds =

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -63,6 +63,6 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
             spaceMemberProjector.project(resource.join(Resource_.creator), cb),
             resource.get(Resource_.createdAt)));
 
-    return super.findAll(resource, query, cq);
+    return super.findAll(resource, query, cq, ResourceEntityDto::id);
   }
 }

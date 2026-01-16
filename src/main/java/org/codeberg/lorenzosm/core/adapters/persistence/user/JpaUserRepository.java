@@ -131,6 +131,6 @@ public class JpaUserRepository extends JpaBaseRepository<User>
     final Root<User> user = cq.from(User.class);
     cq.select(userProjector.project(user, cb));
 
-    return super.findAll(user, query, cq);
+    return super.findAll(user, query, cq, UserEntityDto::id);
   }
 }

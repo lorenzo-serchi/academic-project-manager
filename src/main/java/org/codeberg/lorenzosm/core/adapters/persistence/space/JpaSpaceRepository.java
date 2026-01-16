@@ -99,6 +99,6 @@ public class JpaSpaceRepository extends JpaBaseRepository<Space>
             space.get(Space_.createdAt),
             userProjector.project(space.join(Space_.organizer).join(SpaceMember_.user), cb)));
 
-    return super.findAll(space, query, cq);
+    return super.findAll(space, query, cq, SpaceEntityDto::id);
   }
 }

@@ -195,6 +195,6 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
     final Root<SpaceMember> spaceMember = cq.from(SpaceMember.class);
     cq.select(projector.project(spaceMember, cb));
 
-    return super.findAll(spaceMember, query, cq);
+    return super.findAll(spaceMember, query, cq, SpaceMemberEntityDto::id);
   }
 }
