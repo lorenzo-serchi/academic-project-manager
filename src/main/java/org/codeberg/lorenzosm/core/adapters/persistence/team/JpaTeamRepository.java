@@ -5,9 +5,8 @@
 
 package org.codeberg.lorenzosm.core.adapters.persistence.team;
 
-import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIdIsIn;
-
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -22,43 +21,41 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
-import org.codeberg.lorenzosm.core.application.services.user.internal.UserQueryRepository;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
-import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @TransactionScoped
 public class JpaTeamRepository extends JpaBaseRepository<Team>
     implements TeamRepository, TeamQueryRepository {
 
-  // FIXME: [Clean Architecture] does the user query repository belong here?
-  private final UserQueryRepository userQueryRepository;
   private final TeamProjector teamProjector;
+  private final JpaUserUtils userUtils;
 
   @Inject
   public JpaTeamRepository(
       @Nonnull JpaTeamSpecificationMapper specificationMapper,
       @Nonnull JpaTeamSortRuleMapper sortRuleMapper,
-      @Nonnull UserQueryRepository userQueryRepository,
       @Nonnull TeamProjector teamProjector,
       @Nonnull EntityManager em,
-      @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
-    this.userQueryRepository = userQueryRepository;
+      @Nonnull JpaRepositoryConfig repositoryConfig,
+      @Nonnull JpaUserUtils userUtils) {
+    super(specificationMapper, sortRuleMapper, Team.class, em, repositoryConfig);
     this.teamProjector = teamProjector;
+    this.userUtils = userUtils;
   }
 
   @Override
@@ -72,6 +69,27 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
                     """,
                 Team.class)
             .setParameter("teamId", teamId);
+    Team team = null;
+    try {
+      team = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
+    } catch (NoResultException ignored) {
+      // method returns a nullable Optional
+    }
+    return Optional.ofNullable(team);
+  }
+
+  @Override
+  public Optional<Team> findByAssignment(
+      @Nonnull AssignmentId assignmentId, @Nonnull EntityLoadStrategy<Team> loadStrategy) {
+    final TypedQuery<Team> q =
+        em.createQuery(
+                """
+                    SELECT t
+                    FROM Assignment a JOIN a.team t
+                    WHERE a.assignmentId = :assignmentId
+                    """,
+                Team.class)
+            .setParameter("", assignmentId);
     Team team = null;
     try {
       team = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
@@ -102,21 +120,16 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
     final CriteriaQuery<TeamEntityDtoPartial> cq = cb.createQuery(TeamEntityDtoPartial.class);
     final Root<Team> team = cq.from(Team.class);
     cq.select(teamProjector.project(team, cb));
-    final CursoredPage<TeamEntityDtoPartial> teamsPartial = super.findAll(team, query, cq);
+    final CursoredPage<TeamEntityDtoPartial> teamsPartial =
+        super.findAll(team, query, cq, TeamEntityDtoPartial::id);
 
     // fetch the user information separately
     final List<TeamEntityDtoPartial> teamsPartialData = teamsPartial.getData();
     final Set<UserId> leaderUserIds =
-        teamsPartialData.stream().map(TeamEntityDtoPartial::leaderUserId).collect(Collectors.toSet());
-    final Query<User> userQuery =
-        Query.<User>newBuilder()
-            .limit(teamsPartial.count())
-            .filter(userIdIsIn(leaderUserIds))
-            .build();
-    final Map<UserId, UserEntityDto> leaderUsers =
-        userQueryRepository.findAll(userQuery)
-            .getData().stream()
-            .collect(Collectors.toMap(UserEntityDto::userId, Function.identity()));
+        teamsPartialData.stream()
+            .map(TeamEntityDtoPartial::leaderUserId)
+            .collect(Collectors.toSet());
+    final Map<UserId, UserEntityDto> leaderUsers = userUtils.getUsers(leaderUserIds, em);
 
     // build the complete page
     final List<TeamEntityDto> teams = new ArrayList<>();

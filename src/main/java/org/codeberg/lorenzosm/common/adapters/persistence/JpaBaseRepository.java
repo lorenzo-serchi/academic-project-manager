@@ -18,7 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
+import org.codeberg.lorenzosm.common.application.QueryRepository;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
@@ -29,12 +31,14 @@ import org.codeberg.lorenzosm.common.util.Cursor;
 import org.codeberg.lorenzosm.common.util.CursoredPage;
 
 /** Implementation note: this class is a Fragile Base Class. */
-public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements BaseRepository<E> {
+public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
+    implements BaseRepository<E>, QueryRepository<E> {
 
   private static final long DEFAULT_START_ID = 1L;
   private static final long DEFAULT_LIMIT = 20L;
   protected EntityManager em;
   private JpaBaseSpecificationMapper<E> specificationMapper;
+  private Class<E> entityType;
   private JpaBaseSortRuleMapper<E> sortRuleMapper;
   private JpaRepositoryConfig config;
 
@@ -43,10 +47,12 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
   protected JpaBaseRepository(
       @Nullable JpaBaseSpecificationMapper<E> specificationMapper,
       @Nullable JpaBaseSortRuleMapper<E> sortRuleMapper,
+      @Nonnull Class<E> entityType,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
     this.specificationMapper = specificationMapper;
     this.sortRuleMapper = sortRuleMapper;
+    this.entityType = entityType;
     this.em = em;
     this.config = config;
   }
@@ -172,5 +178,15 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity> implements
     } catch (NoLoadStrategyException e) {
       return q;
     }
+  }
+
+  @Override
+  public boolean exists(@Nonnull Specification<E> specification) {
+    final CriteriaBuilder cb = em.getCriteriaBuilder();
+    final CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+    final Root<E> entity = cq.from(entityType);
+    final Predicate filters =
+        specificationMapper.toCriteriaPredicate(specification, entity, cq, cb);
+    return em.createQuery(cq.select(cb.count(entity)).where(filters)).getSingleResult() > 0;
   }
 }

@@ -44,7 +44,7 @@ public class JpaSpaceRepository extends JpaBaseRepository<Space>
       @Nonnull UserProjector userProjector,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
-    super(specificationMapper, sortRuleMapper, em, config);
+    super(specificationMapper, sortRuleMapper, Space.class, em, config);
     this.userProjector = userProjector;
   }
 

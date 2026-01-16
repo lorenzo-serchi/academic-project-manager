@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.Optional;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.IdpService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
@@ -34,7 +35,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundException;
 
 @Dependent
-class DefaultUserService implements UserService {
+class DefaultUserService extends AbstractApplicationService<User> implements UserService {
 
   private final UserRepository userRepository;
   private final UserQueryRepository userQueryRepository;
@@ -47,6 +48,7 @@ class DefaultUserService implements UserService {
       @Nonnull UserQueryRepository userQueryRepository,
       @Nonnull UserMapper mapper,
       @Nonnull IdpService idpService) {
+    super(userQueryRepository);
     this.userRepository = userRepository;
     this.userQueryRepository = userQueryRepository;
     this.mapper = mapper;

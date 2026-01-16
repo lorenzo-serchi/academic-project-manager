@@ -9,6 +9,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.transaction.Transactional;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
@@ -28,7 +29,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceRepository;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 
 @Dependent
-class DefaultFaqService implements FaqService {
+class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqService {
 
   private final SpaceRepository spaceRepository;
   private final LabelRepository labelRepository;
@@ -40,6 +41,7 @@ class DefaultFaqService implements FaqService {
       @Nonnull LabelRepository labelRepository,
       @Nonnull FaqQueryRepository faqQueryRepository,
       @Nonnull FaqMapper faqMapper) {
+    super(faqQueryRepository);
     this.spaceRepository = spaceRepository;
     this.labelRepository = labelRepository;
     this.faqQueryRepository = faqQueryRepository;

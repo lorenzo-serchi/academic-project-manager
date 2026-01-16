@@ -49,7 +49,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
       @Nonnull SpaceMemberProjector projector,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, SpaceMember.class, em, repositoryConfig);
     this.projector = projector;
   }
 

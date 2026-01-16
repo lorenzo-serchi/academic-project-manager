@@ -9,6 +9,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
@@ -33,7 +34,8 @@ import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundExce
 import org.codeberg.lorenzosm.core.domain.services.SpaceMembershipDomainService;
 
 @Dependent
-class DefaultSpaceMemberService implements SpaceMemberService {
+class DefaultSpaceMemberService extends AbstractApplicationService<SpaceMember>
+    implements SpaceMemberService {
 
   private final SpaceRepository spaceRepository;
   private final UserRepository userRepository;
@@ -52,6 +54,7 @@ class DefaultSpaceMemberService implements SpaceMemberService {
       @Nonnull SpaceMembershipDomainService spaceMembershipDomainService,
       @Nonnull SpaceMemberQueryRepository spaceMemberQueryRepository,
       @Nonnull SpaceMemberRepository spaceMemberRepository) {
+    super(spaceMemberQueryRepository);
     this.spaceRepository = spaceRepository;
     this.userRepository = userRepository;
     this.eventPublisher = eventPublisher;

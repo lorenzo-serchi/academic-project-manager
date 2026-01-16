@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.application.services.team;
 
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
+import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
@@ -17,7 +18,7 @@ import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 
-public interface TeamService {
+public interface TeamService extends ApplicationService<Team> {
 
   @Nonnull
   TeamDto createTeam(@Nonnull CreateTeamCommand createCommand);

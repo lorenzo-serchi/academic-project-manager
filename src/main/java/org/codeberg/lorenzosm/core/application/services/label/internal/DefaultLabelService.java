@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.core.application.services.label.internal;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.transaction.Transactional;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
@@ -23,7 +24,7 @@ import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
 
 @Dependent
-public class DefaultLabelService implements LabelService {
+public class DefaultLabelService extends AbstractApplicationService<Label> implements LabelService {
 
   private final LabelRepository labelRepository;
   private final LabelQueryRepository labelQueryRepository;
@@ -33,6 +34,7 @@ public class DefaultLabelService implements LabelService {
       @Nonnull LabelRepository labelRepository,
       @Nonnull LabelQueryRepository labelQueryRepository,
       @Nonnull LabelMapper labelMapper) {
+    super(labelQueryRepository);
     this.labelRepository = labelRepository;
     this.labelQueryRepository = labelQueryRepository;
     this.labelMapper = labelMapper;

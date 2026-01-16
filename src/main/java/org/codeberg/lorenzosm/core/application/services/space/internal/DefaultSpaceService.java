@@ -10,6 +10,7 @@ import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
@@ -42,7 +43,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Dependent
-class DefaultSpaceService implements SpaceService {
+class DefaultSpaceService extends AbstractApplicationService<Space> implements SpaceService {
 
   private static final Logger log = LoggerFactory.getLogger(DefaultSpaceService.class);
   private final UserRepository userRepository;
@@ -66,6 +67,7 @@ class DefaultSpaceService implements SpaceService {
       @Nonnull SpaceDomainService spaceDomainService,
       @Nonnull SpaceMapper spaceMapper,
       @Nonnull SpaceEventPublisher spaceEventPublisher) {
+    super(spaceQueryRepository);
     this.userRepository = userRepository;
     this.spaceMemberRepository = spaceMemberRepository;
     this.spaceMemberDomainService = spaceMemberDomainService;

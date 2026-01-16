@@ -1,11 +1,12 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.application.services.space;
 
 import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
@@ -18,7 +19,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceException;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundException;
 
-public interface SpaceService {
+public interface SpaceService extends ApplicationService<Space> {
 
   /**
    * Creates a space and a space member (the space organizer) based on the {@code createCommand}.

@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.core.application.services.spacemember;
 
 import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
@@ -17,7 +18,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberException;
 import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundException;
 
-public interface SpaceMemberService {
+public interface SpaceMemberService extends ApplicationService<SpaceMember> {
 
   /**
    * Creates a space member based on the {@code createCommand}.

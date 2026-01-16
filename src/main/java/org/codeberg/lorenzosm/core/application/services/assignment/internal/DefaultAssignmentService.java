@@ -11,6 +11,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AssignTaskCommand;
@@ -38,7 +39,8 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 import org.codeberg.lorenzosm.core.domain.services.AssignmentDomainService;
 
 @Dependent
-public class DefaultAssignmentService implements AssignmentService {
+public class DefaultAssignmentService extends AbstractApplicationService<Assignment>
+    implements AssignmentService {
 
   private final TeamRepository teamRepository;
   private final TaskRepository taskRepository;
@@ -56,11 +58,11 @@ public class DefaultAssignmentService implements AssignmentService {
       @Nonnull SpaceMemberRepository spaceMemberRepository,
       @Nonnull UserRepository userRepository,
       @Nonnull AssignmentRepository assignmentRepository,
+      @Nonnull AssignmentQueryRepository assignmentQueryRepository,
       @Nonnull AssignmentDomainService assignmentService,
       @Nonnull AssignmentEventPublisher eventPublisher,
       @Nonnull AssignmentMapper assignmentMapper) {
-    this.teamRepository = teamRepository;
-    this.taskRepository = taskRepository;
+    super(assignmentQueryRepository);
     this.spaceMemberRepository = spaceMemberRepository;
     this.userRepository = userRepository;
     this.assignmentRepository = assignmentRepository;

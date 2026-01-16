@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
@@ -41,7 +42,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 import org.codeberg.lorenzosm.core.domain.services.TaskDomainService;
 
 @Dependent
-public class DefaultTaskService implements TaskService {
+public class DefaultTaskService extends AbstractApplicationService<Task> implements TaskService {
 
   private final LabelRepository labelRepository;
   private final SpaceRepository spaceRepository;
@@ -64,6 +65,7 @@ public class DefaultTaskService implements TaskService {
       @Nonnull TaskQueryRepository taskQueryRepository,
       @Nonnull TaskMapper taskMapper,
       @Nonnull AssignmentMapper assignmentMapper) {
+    super(taskQueryRepository);
     this.labelRepository = labelRepository;
     this.spaceRepository = spaceRepository;
     this.spaceMemberRepository = spaceMemberRepository;

@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.core.application.services.label;
 
 import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
@@ -14,6 +15,7 @@ import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 
 public interface LabelService {
+public interface LabelService extends ApplicationService<Label> {
 
   @Nonnull
   LabelDto getLabel(@Nonnull GetLabelQuery query);

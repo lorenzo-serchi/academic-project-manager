@@ -43,7 +43,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
       @Nonnull UserProjector userProjector,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig) {
-    super(specificationMapper, sortRuleMapper, em, repositoryConfig);
+    super(specificationMapper, sortRuleMapper, User.class, em, repositoryConfig);
     this.userProjector = userProjector;
   }
 

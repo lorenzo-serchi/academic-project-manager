@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
@@ -44,7 +45,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 import org.codeberg.lorenzosm.core.domain.services.TeamDomainService;
 
 @Dependent
-public class DefaultTeamService implements TeamService {
+public class DefaultTeamService extends AbstractApplicationService<Team> implements TeamService {
 
   private final SpaceRepository spaceRepository;
   private final SpaceMemberRepository spaceMemberRepository;
@@ -63,6 +64,7 @@ public class DefaultTeamService implements TeamService {
       @Nonnull TeamQueryRepository teamQueryRepository,
       @Nonnull TeamMapper teamMapper,
       @Nonnull TeamDomainService teamDomainService) {
+    super(teamQueryRepository);
     this.spaceRepository = spaceRepository;
     this.spaceMemberRepository = spaceMemberRepository;
     this.userRepository = userRepository;

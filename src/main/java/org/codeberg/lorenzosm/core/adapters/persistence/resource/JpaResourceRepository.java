@@ -37,7 +37,7 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
       @Nonnull JpaResourceSortRuleMapper sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
-    super(specificationMapper, sortRuleMapper, em, config);
+    super(specificationMapper, sortRuleMapper, Resource.class, em, config);
     this.spaceMemberProjector = spaceMemberProjector;
   }
 
