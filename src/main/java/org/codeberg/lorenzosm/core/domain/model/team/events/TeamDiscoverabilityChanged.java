@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,7 +13,7 @@ public final class TeamDiscoverabilityChanged extends TeamEvent {
 
   private final boolean discoverable;
 
-  public TeamDiscoverabilityChanged(
+  TeamDiscoverabilityChanged(
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull TeamId aggregateId,
@@ -22,7 +22,7 @@ public final class TeamDiscoverabilityChanged extends TeamEvent {
     this.discoverable = discoverable;
   }
 
-  public boolean isDiscoverable() {
+  public boolean getDiscoverable() {
     return discoverable;
   }
 }

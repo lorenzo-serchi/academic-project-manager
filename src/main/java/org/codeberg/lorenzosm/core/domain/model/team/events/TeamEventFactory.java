@@ -16,6 +16,10 @@ public final class TeamEventFactory extends EventFactory {
 
   private TeamEventFactory() {}
 
+  public static @Nonnull TeamCreated teamCreated(@Nonnull TeamId teamId, @Nonnull SpaceId spaceId) {
+    return new TeamCreated(randomId(), Instant.now(), teamId, spaceId);
+  }
+
   public static @Nonnull TeamMemberCreated teamMemberCreated(
       @Nonnull TeamId teamId, @Nonnull UserId userId) {
     return new TeamMemberCreated(randomId(), Instant.now(), teamId, userId);
@@ -26,8 +30,9 @@ public final class TeamEventFactory extends EventFactory {
     return new TeamMemberDeleted(randomId(), Instant.now(), teamId, userId);
   }
 
-  public static @Nonnull TeamVerified teamVerified(@Nonnull TeamId teamId) {
-    return new TeamVerified(randomId(), Instant.now(), teamId);
+  public static @Nonnull TeamVerified teamVerified(
+      @Nonnull TeamId teamId, @Nonnull UserId teamLeaderUserId) {
+    return new TeamVerified(randomId(), Instant.now(), teamId, teamLeaderUserId);
   }
 
   public static @Nonnull TeamAssigned teamAssigned(@Nonnull TeamId teamId, @Nonnull TaskId taskId) {
@@ -36,7 +41,6 @@ public final class TeamEventFactory extends EventFactory {
 
   public static @Nonnull TeamDiscoverabilityChanged teamDiscoverabilityChanged(
       @Nonnull TeamId teamId, boolean discoverable) {
-    return new TeamDiscoverabilityChanged(
-        randomId(), Instant.now(), teamId, discoverable);
+    return new TeamDiscoverabilityChanged(randomId(), Instant.now(), teamId, discoverable);
   }
 }

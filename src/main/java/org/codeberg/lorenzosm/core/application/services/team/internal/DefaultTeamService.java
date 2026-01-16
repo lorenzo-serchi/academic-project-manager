@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -37,6 +37,7 @@ import org.codeberg.lorenzosm.core.domain.model.team.Team.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamMember;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
+import org.codeberg.lorenzosm.core.domain.model.team.events.TeamEventPublisher;
 import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamException;
 import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -54,6 +55,7 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
   private final TeamQueryRepository teamQueryRepository;
   private final TeamMapper teamMapper;
   private final TeamDomainService teamDomainService;
+  private final TeamEventPublisher eventPublisher;
 
   @Inject
   public DefaultTeamService(
@@ -63,7 +65,8 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
       @Nonnull TeamRepository teamRepository,
       @Nonnull TeamQueryRepository teamQueryRepository,
       @Nonnull TeamMapper teamMapper,
-      @Nonnull TeamDomainService teamDomainService) {
+      @Nonnull TeamDomainService teamDomainService,
+      @Nonnull TeamEventPublisher eventPublisher) {
     super(teamQueryRepository);
     this.spaceRepository = spaceRepository;
     this.spaceMemberRepository = spaceMemberRepository;
@@ -72,6 +75,7 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
     this.teamQueryRepository = teamQueryRepository;
     this.teamMapper = teamMapper;
     this.teamDomainService = teamDomainService;
+    this.eventPublisher = eventPublisher;
   }
 
   /**
@@ -106,7 +110,7 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
 
     teamRepository.add(team);
 
-    // TODO: publish events
+    eventPublisher.publish(team.extractDomainEvents());
 
     return teamMapper.toAppDto(
         team, space.getSpaceId(), team.getMembers(), Set.of(creator.getUser()));

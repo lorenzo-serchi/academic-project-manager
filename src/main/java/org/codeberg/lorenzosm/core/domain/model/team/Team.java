@@ -5,6 +5,7 @@
 
 package org.codeberg.lorenzosm.core.domain.model.team;
 
+import static org.codeberg.lorenzosm.core.domain.model.team.events.TeamEventFactory.teamCreated;
 import static org.codeberg.lorenzosm.core.domain.model.team.events.TeamEventFactory.teamDiscoverabilityChanged;
 import static org.codeberg.lorenzosm.core.domain.model.team.events.TeamEventFactory.teamMemberCreated;
 import static org.codeberg.lorenzosm.core.domain.model.team.events.TeamEventFactory.teamMemberDeleted;
@@ -63,8 +64,6 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
   private @NotNull Space space;
 
   private boolean verified;
-
-  // TODO: add a 'published' flag that gets set (with events) when the assignment is published
 
   private boolean discoverable;
 
@@ -134,7 +133,6 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
     members.put(userId, copy);
     lastActiveAt = Instant.now();
     membersCount++;
-    raiseEvent(teamMemberCreated(teamId, copy.getUserId()));
   }
 
   public void kickCollaborator(@Nonnull UserId userId) {
@@ -159,7 +157,7 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
   public void verify() {
     if (!isVerified()) {
       verified = true;
-      raiseEvent(teamVerified(teamId));
+      raiseEvent(teamVerified(teamId, leaderUserId));
     }
   }
 
@@ -303,6 +301,7 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
       final Team team = new Team(this);
       final TeamMember leader =
           TeamFactory.initializeLeader(team, creatorPublishingConsent, creator);
+      team.raiseEvent(teamCreated(teamId, space.getSpaceId()));
       team.setLeader(creator.getUserId(), leader);
       return team;
     }
