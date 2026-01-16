@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.common.application.mappers;
 
 import jakarta.annotation.Nonnull;
-import jakarta.inject.Inject;
 import java.util.List;
 import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
@@ -19,7 +18,6 @@ public abstract class AbstractMapperImpl<E extends EntityDto, A extends Applicat
 
   protected final CursorMapper cursorMapper;
 
-  @Inject
   protected AbstractMapperImpl(@Nonnull CursorMapper cursorMapper) {
     this.cursorMapper = cursorMapper;
   }
