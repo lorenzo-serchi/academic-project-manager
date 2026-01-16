@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,17 +16,21 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
+import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
 import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.AssignmentMapper;
+import org.codeberg.lorenzosm.core.application.mappers.LabelMapper;
 import org.codeberg.lorenzosm.core.application.mappers.TaskMapper;
 import org.codeberg.lorenzosm.core.application.services.task.TaskService;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
+import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceRepository;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
@@ -36,6 +40,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemb
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.Task.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
+import org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventPublisher;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
@@ -45,6 +50,7 @@ import org.codeberg.lorenzosm.core.domain.services.TaskDomainService;
 public class DefaultTaskService extends AbstractApplicationService<Task> implements TaskService {
 
   private final LabelRepository labelRepository;
+  private final LabelMapper labelMapper;
   private final SpaceRepository spaceRepository;
   private final SpaceMemberRepository spaceMemberRepository;
   private final UserRepository userRepository;
@@ -52,11 +58,13 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
   private final TaskRepository taskRepository;
   private final TaskQueryRepository taskQueryRepository;
   private final TaskMapper taskMapper;
+  private final TaskEventPublisher eventPublisher;
   private final AssignmentMapper assignmentMapper;
 
   @Inject
   public DefaultTaskService(
       @Nonnull LabelRepository labelRepository,
+      @Nonnull LabelMapper labelMapper,
       @Nonnull SpaceRepository spaceRepository,
       @Nonnull SpaceMemberRepository spaceMemberRepository,
       @Nonnull UserRepository userRepository,
@@ -64,9 +72,11 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
       @Nonnull TaskRepository taskRepository,
       @Nonnull TaskQueryRepository taskQueryRepository,
       @Nonnull TaskMapper taskMapper,
+      @Nonnull TaskEventPublisher eventPublisher,
       @Nonnull AssignmentMapper assignmentMapper) {
     super(taskQueryRepository);
     this.labelRepository = labelRepository;
+    this.labelMapper = labelMapper;
     this.spaceRepository = spaceRepository;
     this.spaceMemberRepository = spaceMemberRepository;
     this.userRepository = userRepository;
@@ -74,6 +84,7 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
     this.taskRepository = taskRepository;
     this.taskQueryRepository = taskQueryRepository;
     this.taskMapper = taskMapper;
+    this.eventPublisher = eventPublisher;
     this.assignmentMapper = assignmentMapper;
   }
 
@@ -159,5 +170,25 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
     final SpaceMember taskCreator = task.getCreator();
     return taskMapper.toAppDto(
         task, taskCreator, taskCreator.getUser(), task.getSpace(), labels, assignmentSummaryDto);
+  }
+
+  @Transactional
+  @MapPersistenceExceptions
+  @Override
+  public @Nonnull Set<LabelSummaryDto> addLabelToTask(@Nonnull AddLabelToTaskCommand command) {
+    final Task task =
+        taskRepository
+            .findById(command.taskId(), LoadStrategy.LOAD_WITH_SPACE_AND_LABELS)
+            .orElseThrow(() -> new TaskNotFoundException(command.taskId()));
+    final Label label =
+        labelRepository
+            .findById(command.labelId(), NoLoadStrategy.instance())
+            .orElseThrow(() -> new LabelNotFoundException(command.labelId()));
+
+    taskDomainService.addLabel(task, label);
+
+    eventPublisher.publish(task.extractDomainEvents());
+
+    return task.getLabels().stream().map(labelMapper::toSummaryAppDto).collect(Collectors.toSet());
   }
 }

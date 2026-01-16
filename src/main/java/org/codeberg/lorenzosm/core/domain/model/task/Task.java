@@ -1,9 +1,11 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.domain.model.task;
+
+import static org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventFactory.taskLabelAdded;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -28,6 +30,7 @@ import jakarta.validation.constraints.PastOrPresent;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
@@ -38,6 +41,7 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.Assignment
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.core.domain.model.task.events.TaskEvent;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskException;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
@@ -69,6 +73,7 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
   static final String WITH_SPACE = "graph.Task.withSpace";
   static final String WITH_SPACE_AND_LABELS = "graph.Task.withSpaceAndLabels";
   static final String PLAN_1 = "graph.Task.plan1";
+  private static final byte LABEL_COUNT_LIMIT = 10;
 
   @Embedded
   private @NotNull TaskId taskId;
@@ -100,6 +105,8 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
       inverseJoinColumns = @JoinColumn(name = "label_id", nullable = false))
   private @NotNull Set<Label> labels;
 
+  private int labelCount;
+
   @NotNull
   @PastOrPresent
   private Instant modifiedAt;
@@ -127,6 +134,7 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
     drafted = builder.drafted;
     assignment = builder.assignment;
     labels = new HashSet<>(builder.labels);
+    labelCount = builder.labelCount;
     modifiedAt = Objects.requireNonNull(builder.modifiedAt);
     createdAt = Objects.requireNonNull(builder.createdAt);
     creator = Objects.requireNonNull(builder.creator);
@@ -159,11 +167,27 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
   }
 
   public void addLabels(@Nonnull Set<Label> labels) {
+    if (labelCount + labels.size() > LABEL_COUNT_LIMIT) {
+      throw TaskException.ofLabelLimitReached(LABEL_COUNT_LIMIT);
+    }
+    final Optional<Label> existingLabel = this.labels.stream().filter(labels::contains).findFirst();
+    if (existingLabel.isPresent()) {
+      throw TaskException.ofLabelAlreadyAssigned(existingLabel.get().getLabelId());
+    }
     this.labels.addAll(labels);
+    labelCount += labels.size();
   }
 
   public void addLabel(@Nonnull Label label) {
+    if (labelCount == LABEL_COUNT_LIMIT) {
+      throw TaskException.ofLabelLimitReached(LABEL_COUNT_LIMIT);
+    }
+    if (labels.contains(label)) {
+      throw TaskException.ofLabelAlreadyAssigned(label.getLabelId());
+    }
     labels.add(label);
+    raiseEvent(taskLabelAdded(taskId, label.getLabelId()));
+    labelCount++;
   }
 
   public void removeLabel(@Nonnull Label label) {
@@ -288,6 +312,7 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
     private final Assignment assignment = null;
 
     private Set<Label> labels = new HashSet<>();
+    private int labelCount = 0;
     private boolean drafted = false;
 
     private Builder(
@@ -313,6 +338,7 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
 
     public Builder labels(@Nonnull Set<Label> labels) {
       this.labels = labels;
+      this.labelCount = labels.size();
       return this;
     }
 

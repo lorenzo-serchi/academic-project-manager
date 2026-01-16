@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,6 +9,8 @@ import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.EntityNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 
+// FIXME: [Clean Architecture] put in TaskException. This exists solely to aid the Rest layer
+// (maps to 404).
 public class TaskNotFoundException extends EntityNotFoundException {
 
   private static final String MESSAGE_ID = "task.not_found";

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -61,5 +61,12 @@ public class TaskDomainService {
         .drafted(drafted)
         .labels(labels)
         .build();
+  }
+
+  public void addLabel(@Nonnull Task task, @Nonnull Label label) {
+    if (task.getSpace().equals(label.getSpace())) {
+      throw TaskException.ofLabelAndTaskHaveDifferentSpace();
+    }
+    task.addLabel(label);
   }
 }

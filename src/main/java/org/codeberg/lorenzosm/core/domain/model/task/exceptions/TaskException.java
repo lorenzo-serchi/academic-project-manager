@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,6 +10,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.DomainException;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.DomainError;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceRole;
 
 public class TaskException extends DomainException {
@@ -40,6 +41,18 @@ public class TaskException extends DomainException {
     return new TaskException(TaskError.CREATOR_MUST_BELONG_TO_SPACE_OF_TASK);
   }
 
+  public static TaskException ofLabelAlreadyAssigned(@Nonnull LabelId labelId) {
+    return new TaskException(TaskError.LABEL_ALREADY_ASSIGNED, labelId.asString());
+  }
+
+  public static TaskException ofLabelLimitReached(int labelLimit) {
+    return new TaskException(TaskError.LABEL_LIMIT_REACHED, labelLimit);
+  }
+
+  public static TaskException ofLabelAndTaskHaveDifferentSpace() {
+    return new TaskException(TaskError.LABEL_AND_TASK_HAVE_DIFFERENT_SPACE);
+  }
+
   /** Errors that may occur in the context of a task. */
   public enum TaskError implements DomainError {
     /** Cannot modify a task that has been assigned. */
@@ -53,7 +66,16 @@ public class TaskException extends DomainException {
 
     /** The creator of a non-drafted task must be an organizer in the task's space. */
     NON_ORGANIZER_CANNOT_CREATE_NON_DRAFTED_TASK(
-        "task.creator_role.for_drafted_task.must_be_organizer");
+        "task.creator_role.for_drafted_task.must_be_organizer"),
+
+    /** A label has already been assigned to the task. */
+    LABEL_ALREADY_ASSIGNED("task.label_already_assigned"),
+
+    /** The limit for the number of assignable labels to a task has been reached. */
+    LABEL_LIMIT_REACHED("task.label_limit_reached"),
+
+    /** The label and task belong to different spaces. */
+    LABEL_AND_TASK_HAVE_DIFFERENT_SPACE("task.label_and_task_have_different_space");
 
     private final String errorId;
 

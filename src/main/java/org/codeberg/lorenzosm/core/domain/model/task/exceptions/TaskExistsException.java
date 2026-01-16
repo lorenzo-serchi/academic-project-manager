@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,6 +11,8 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.EntityExistsExcepti
 import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.EntityExistsError;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 
+// FIXME: [Clean Architecture] put in TaskException. This exists solely to aid the Rest layer
+// (maps to 409).
 public class TaskExistsException extends EntityExistsException {
 
   private TaskExistsException(@Nonnull TaskExistsError spaceExistsError, Serializable... args) {
