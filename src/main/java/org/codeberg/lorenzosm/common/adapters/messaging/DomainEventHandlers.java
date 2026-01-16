@@ -49,8 +49,8 @@ public class DomainEventHandlers {
 
     public <T extends DomainEventDto> Builder onEvent(
         @Nonnull Class<T> eventClass, @Nonnull Consumer<T> handler) {
-      handlers.add(new EventHandler<>(aggregateType, eventClass, handler, subscriberId));
-      handlers.add(new DomainEventHandler<>(aggregateType, eventClass, handler, subscriberId));
+      final String handlerId = subscriberId + "-" + UUID.randomUUID().toString().substring(0, 8);
+      handlers.add(new DomainEventHandler<>(aggregateType, eventClass, handler, handlerId));
       return this;
     }
 

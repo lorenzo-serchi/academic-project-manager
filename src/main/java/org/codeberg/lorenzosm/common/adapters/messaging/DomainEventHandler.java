@@ -43,16 +43,16 @@ public class DomainEventHandler<T extends DomainEventDto> {
 
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof EventHandler<?> that)) {
-      return false;
-    }
-    return Objects.equals(aggregateType, that.aggregateType) && Objects.equals(
-        eventClass, that.eventClass) && Objects.equals(subscriberId, that.subscriberId);
+    if (!(o instanceof DomainEventHandler<?> that)) return false;
+    return Objects.equals(aggregateType, that.aggregateType)
+        && Objects.equals(eventClass, that.eventClass)
+        && Objects.equals(handler, that.handler)
+        && Objects.equals(subscriberId, that.subscriberId);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(aggregateType, eventClass, subscriberId);
+    return Objects.hash(aggregateType, eventClass, handler, subscriberId);
   }
 
   @Override
