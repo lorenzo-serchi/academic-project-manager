@@ -1,11 +1,13 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.adapters.persistence.label;
 
 import static java.util.Collections.emptySet;
+import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelHasName;
+import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.spaceOfTheLabelHasId;
 
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
@@ -23,11 +25,12 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
@@ -85,24 +88,27 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
                 """, Label.class)
             .setParameter("labelIds", labelIds)
             .setParameter("spaceId", spaceId);
-    return super.applyLoadStrategy(q, loadStrategy)
-        .getResultStream()
-        .collect(Collectors.toSet());
+    return super.applyLoadStrategy(q, loadStrategy).getResultStream().collect(Collectors.toSet());
   }
 
   @Override
   public @Nonnull Set<Label> findOfTask(
       @Nonnull TaskId taskId, @Nonnull EntityLoadStrategy<Label> loadStrategy) {
     final TypedQuery<Label> q =
-        em.createQuery("""
+        em.createQuery(
+                """
                 SELECT l
-                FROM Task t LEFT JOIN t.labels l
+                FROM Task t JOIN t.labels l
                 WHERE t.taskId = :taskId
-                """, Label.class)
+                """,
+                Label.class)
             .setParameter("taskId", taskId);
-    return super.applyLoadStrategy(q, loadStrategy)
-        .getResultStream()
-        .collect(Collectors.toSet());
+    return super.applyLoadStrategy(q, loadStrategy).getResultStream().collect(Collectors.toSet());
+  }
+
+  @Override
+  public boolean existsByNameInSpace(@Nonnull SpaceId spaceId, @Nonnull LabelName name) {
+    return super.exists(labelHasName(name).and(spaceOfTheLabelHasId(spaceId)));
   }
 
   @Override
@@ -114,6 +120,6 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
     final Root<Label> label = cq.from(Label.class);
     cq.select(labelProjector.project(label, cb));
 
-    return super.findAll(label, query, cq);
+    return super.findAll(label, query, cq, LabelEntityDto::id);
   }
 }

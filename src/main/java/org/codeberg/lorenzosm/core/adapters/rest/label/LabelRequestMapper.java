@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,17 +19,21 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRu
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
-import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
+import org.codeberg.lorenzosm.core.adapters.rest.label.dto.CreateLabelRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.GetLabelRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelSortRuleDto.LabelSortFieldDto;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.ListLabelsRequest;
+import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSortRule;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSortRule.LabelSortField;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelDescription;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
+import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 
 @Dependent
 public class LabelRequestMapper {
@@ -48,14 +52,27 @@ public class LabelRequestMapper {
   }
 
   @Nonnull
-  GetLabelQuery toQuery(@Nonnull GetLabelRequest request) {
-    final LabelId labelId;
-    try {
-      labelId = LabelId.of(request.labelId());
-    } catch (InvalidEntityIdException e) {
-      throw new LabelNotFoundException(request.labelId());
-    }
+  CreateLabelCommand toCommand(@Nonnull CreateLabelRequest request) {
+    return CreateLabelCommand.newBuilder()
+        .spaceId(
+            idMapper.toDomainThrowingOnInvalid(
+                request.spaceId(), SpaceId::of, SpaceNotFoundException::new))
+        .name(LabelName.of(request.name()))
+        .description(
+            request.description() != null ? LabelDescription.of(request.description()) : null)
+        .parentLabelId(
+            request.parentLabelId() != null
+                ? idMapper.toDomainThrowingOnInvalid(
+                    request.parentLabelId(), LabelId::of, LabelNotFoundException::new)
+                : null)
+        .build();
+  }
 
+  @Nonnull
+  GetLabelQuery toQuery(@Nonnull GetLabelRequest request) {
+    final LabelId labelId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.labelId(), LabelId::of, LabelNotFoundException::new);
     return new GetLabelQuery(labelId);
   }
 

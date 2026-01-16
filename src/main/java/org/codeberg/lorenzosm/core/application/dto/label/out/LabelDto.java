@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,13 +13,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelDescription;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-//TODO: add usageCount
+// TODO: add usageCount
 @Schema(name = "Label", description = "A label in a space.")
 @JsonDeserialize(builder = LabelDto.Builder.class)
 public class LabelDto implements ApplicationDto {
@@ -42,6 +43,9 @@ public class LabelDto implements ApplicationDto {
   @Schema(description = "Creation date of the label.", readOnly = true)
   private final @NotNull Instant createdAt;
 
+  @Schema(description = "Color of the label in ARGB hexadecimal format.")
+  private final @NotNull String color;
+
   @Schema(description = "Summary information of the parent label.", readOnly = true)
   private final LabelSummaryDto parentLabel;
 
@@ -54,6 +58,7 @@ public class LabelDto implements ApplicationDto {
     name = builder.name;
     description = builder.description;
     createdAt = builder.createdAt;
+    color = builder.color;
     parentLabel = builder.parentLabel;
     childrenLabels = builder.childrenLabels;
   }
@@ -86,8 +91,31 @@ public class LabelDto implements ApplicationDto {
     return parentLabel;
   }
 
+  public @Nonnull String getColor() {
+    return color;
+  }
+
   public @Nonnull Set<LabelSummaryDto> getChildrenLabels() {
     return childrenLabels;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof LabelDto labelDto)) return false;
+    return Objects.equals(id, labelDto.id)
+        && Objects.equals(spaceId, labelDto.spaceId)
+        && Objects.equals(name, labelDto.name)
+        && Objects.equals(description, labelDto.description)
+        && Objects.equals(createdAt, labelDto.createdAt)
+        && Objects.equals(color, labelDto.color)
+        && Objects.equals(parentLabel, labelDto.parentLabel)
+        && Objects.equals(childrenLabels, labelDto.childrenLabels);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id, spaceId, name, description, createdAt, color, parentLabel, childrenLabels);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -98,6 +126,7 @@ public class LabelDto implements ApplicationDto {
     private String name;
     private String description;
     private Instant createdAt;
+    private String color;
     private LabelSummaryDto parentLabel;
     private Set<LabelSummaryDto> childrenLabels;
 
@@ -125,6 +154,11 @@ public class LabelDto implements ApplicationDto {
 
     public Builder createdAt(@Nonnull Instant createdAt) {
       this.createdAt = createdAt;
+      return this;
+    }
+
+    public Builder color(@Nonnull String color) {
+      this.color = color;
       return this;
     }
 

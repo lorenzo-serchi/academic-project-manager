@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -39,13 +39,13 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
 
     // map parent label
     if (parentLabel != null) {
-      labelDto.parentLabel(toSummaryAppDto(parentLabel, spaceId));
+      labelDto.parentLabel(toSummaryAppDto(parentLabel));
     }
 
     // map children labels
     final Set<LabelSummaryDto> childrenLabelSummaries = new HashSet<>();
     for (Label childLabel : childrenLabels) {
-      childrenLabelSummaries.add(toSummaryAppDto(childLabel, spaceId));
+      childrenLabelSummaries.add(toSummaryAppDto(childLabel));
     }
     labelDto.childrenLabels(childrenLabelSummaries);
 
@@ -55,21 +55,24 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
         .spaceId(spaceId.asString())
         .name(label.getName().getText())
         .createdAt(label.getCreatedAt())
+        .color(label.getColor().getArgbHex())
         .build();
   }
 
-  public @Nonnull LabelSummaryDto toSummaryAppDto(@Nonnull Label label, @Nonnull SpaceId spaceId) {
+  public @Nonnull LabelSummaryDto toSummaryAppDto(@Nonnull Label label) {
     return LabelSummaryDto.newBuilder()
         .id(label.getLabelId().asString())
         .name(label.getName().getText())
+        .color(label.getColor().getArgbHex())
         .build();
   }
 
   @Override
-  public @Nonnull LabelSummaryDto toSummaryAppDto(@Nonnull LabelEntityDto labelEntityDto) {
+  public @Nonnull LabelSummaryDto toListableAppDto(@Nonnull LabelEntityDto labelEntityDto) {
     return LabelSummaryDto.newBuilder()
         .id(labelEntityDto.labelId().asString())
         .name(labelEntityDto.name().getText())
+        .color(labelEntityDto.color().getArgbHex())
         .build();
   }
 }

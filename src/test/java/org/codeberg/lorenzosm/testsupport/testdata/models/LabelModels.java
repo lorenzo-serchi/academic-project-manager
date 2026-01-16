@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.testsupport.testdata.models;
 import static org.instancio.Select.field;
 
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelColor;
 import org.codeberg.lorenzosm.testsupport.testdata.FakerFactory;
 import org.codeberg.lorenzosm.testsupport.testdata.generators.LabelGenerator;
 import org.codeberg.lorenzosm.testsupport.testdata.generators.instancio.label.LabelDescriptionGenerator;
@@ -36,7 +37,17 @@ public final class LabelModels {
           .supply(
               field(Label::getCreatedAt),
               random -> FakerFactory.fromInstancio().timeAndDate().past())
-          .lenient() //FIXME: why does Instancio throw an error otherwise?
+          .supply(
+              field(Label::getColor),
+              random ->
+                  LabelColor.ofArgb(
+                      String.format(
+                          "#%02X%02X%02X%02X",
+                          random.intRange(0, 255),
+                          random.intRange(0, 255),
+                          random.intRange(0, 255),
+                          random.intRange(0, 255))))
+          .lenient() // FIXME: why does Instancio throw an error otherwise?
           .toModel();
 
   private LabelModels() {}

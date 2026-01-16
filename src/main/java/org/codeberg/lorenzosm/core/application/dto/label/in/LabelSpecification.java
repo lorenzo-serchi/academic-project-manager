@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,6 +10,7 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
@@ -27,6 +28,10 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
     return new ByLabelIdIn(labelIds);
   }
 
+  static @Nonnull ByName labelHasName(@Nonnull LabelName value) {
+    return new ByName(value);
+  }
+
   static @Nonnull ByNameContains labelNameContains(@Nonnull String substring) {
     return new ByNameContains(substring);
   }
@@ -38,6 +43,8 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
   record BySpaceIdIs(@Nonnull SpaceId spaceId) implements LabelSpecification {}
 
   record ByLabelIdIn(@Nonnull Set<LabelId> ids) implements LabelSpecification {}
+
+  record ByName(@Nonnull LabelName value) implements LabelSpecification {}
 
   record ByNameContains(@Nonnull String substring) implements LabelSpecification {}
 

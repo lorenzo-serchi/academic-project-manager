@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -28,13 +28,19 @@ public class LabelException extends DomainException {
     return new LabelException(LabelError.CANNOT_REMOVE_LABEL_FROM_ITSELF);
   }
 
+  public static @Nonnull LabelException ofInvalidLabelColorFormat() {
+    return new LabelException(LabelError.LABEL_COLOR_INVALID_FORMAT);
+  }
+
   public enum LabelError implements DomainError {
     CANNOT_ADD_CHILD_LABEL_TO_ITSELF("label.cannot_add_child_to_itself"),
 
     // FIXME: this could be mapped to a 409 (instead of a 403)
     LABEL_CANNOT_HAVE_MULTIPLE_PARENTS("label.cannot_have_multiple_parents"),
 
-    CANNOT_REMOVE_LABEL_FROM_ITSELF("label.cannot_remove_child_from_itself");
+    CANNOT_REMOVE_LABEL_FROM_ITSELF("label.cannot_remove_child_from_itself"),
+
+    LABEL_COLOR_INVALID_FORMAT("label.color.invalid_format");
 
     private final String errorId;
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -23,7 +23,7 @@ public class LabelName {
 
   protected LabelName() {}
 
-  public LabelName(@Nonnull String nameText) {
+  private LabelName(@Nonnull String nameText) {
     this.nameText = Objects.requireNonNull(nameText);
   }
 

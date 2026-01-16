@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,6 +7,8 @@ package org.codeberg.lorenzosm.core.adapters.rest.label;
 
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelIdIs;
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.userIsMemberOfTheSpaceOfTheLabel;
+import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceIdIs;
+import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceOrganizerHasUserId;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -18,37 +20,59 @@ import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.label.LabelService;
+import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
+import org.codeberg.lorenzosm.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
 public class LabelAuthorizationService extends BaseAuthorizationService {
 
   private final LabelService labelService;
+  private final SpaceService spaceService;
 
   @Inject
   LabelAuthorizationService(
       @Nonnull LabelService labelService,
-      @Nonnull LoggedUser subject) {
+      @Nonnull LoggedUser subject,
+      @Nonnull SpaceService spaceService) {
     super(subject);
     this.labelService = labelService;
+    this.spaceService = spaceService;
+  }
+
+  void authorizeCreate(@Nonnull CreateLabelCommand command) {
+    ensureAuthenticated();
+    final UserId subjectId = subject.getIdNonNull();
+    if (!subject.isProfessor()) {
+      throw new ForbiddenException();
+    }
+    final Specification<Space> spec =
+        SpecificationBuilder.<Space>newBuilder()
+            .and(spaceIdIs(command.spaceId()))
+            // creator must be the organizer of the space
+            .and(spaceOrganizerHasUserId(subjectId))
+            .build();
+    if (!spaceService.existsToSatisfy(spec)) {
+      throw new ForbiddenException();
+    }
   }
 
   @Nonnull
   GetLabelQuery authorizeGet(@Nonnull GetLabelQuery query) {
     // define policy
-    final Specification<Label> filters = addAuthorizationFilters(
-        SpecificationBuilder.newBuilder(labelIdIs(query.labelId())));
+    final Specification<Label> filters =
+        addAuthorizationFilters(SpecificationBuilder.newBuilder(labelIdIs(query.labelId())));
 
     // fetch the label to enforce the policy
     final Optional<LabelSummaryDto> label =
-        labelService
-            .listLabels(Query.with(filters))
-            .getData().stream().findFirst();
+        labelService.listLabels(Query.with(filters)).getData().stream().findFirst();
 
     // if query was successful then the client may fetch the full representation
     if (label.isPresent()) {
@@ -73,10 +97,12 @@ public class LabelAuthorizationService extends BaseAuthorizationService {
   }
 
   // read policy
-  private Specification<Label> addAuthorizationFilters(@Nonnull SpecificationBuilder<Label> filters) {
+  private Specification<Label> addAuthorizationFilters(
+      @Nonnull SpecificationBuilder<Label> filters) {
     ensureAuthenticated();
 
-    // if subject is a professor or student, they must be a member of the same space the label belongs to
+    // if subject is a professor or student, they must be a member of the same space the label
+    // belongs to
     if (subject.isProfessor() || subject.isStudent()) {
       filters.and(userIsMemberOfTheSpaceOfTheLabel(subject.getIdNonNull()));
     } else if (!subject.isAdmin()) {

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,8 +15,8 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 
 public interface LabelRepository extends BaseRepository<Label> {
 
-  Optional<Label> findById(@Nonnull LabelId labelId,
-      @Nonnull EntityLoadStrategy<Label> loadStrategy);
+  Optional<Label> findById(
+      @Nonnull LabelId labelId, @Nonnull EntityLoadStrategy<Label> loadStrategy);
 
   /** Returns all existing labels with ids from the set within the given space. */
   @Nonnull
@@ -27,7 +27,7 @@ public interface LabelRepository extends BaseRepository<Label> {
 
   /** Returns all labels applied to the given task. */
   @Nonnull
-  Set<Label> findOfTask(
-      @Nonnull TaskId taskId,
-      @Nonnull EntityLoadStrategy<Label> loadStrategy);
+  Set<Label> findOfTask(@Nonnull TaskId taskId, @Nonnull EntityLoadStrategy<Label> loadStrategy);
+
+  boolean existsByNameInSpace(@Nonnull SpaceId spaceId, @Nonnull LabelName name);
 }

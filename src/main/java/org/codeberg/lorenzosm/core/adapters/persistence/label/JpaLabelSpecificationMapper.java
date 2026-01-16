@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,6 +15,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecif
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByLabelIdIn;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByName;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByNameContains;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.BySpaceIdIs;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.BySpaceWhereUserIsMember;
@@ -28,14 +29,18 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
 
   private final JpaSpaceUtils spaceUtils;
 
-  public JpaLabelSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {this.spaceUtils = spaceUtils;}
+  public JpaLabelSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
+    this.spaceUtils = spaceUtils;
+  }
 
   @Override
-  protected @Nonnull JpaSpecification<Label> toJpaSpecification(@Nonnull LeafSpecification<Label> spec) {
+  protected @Nonnull JpaSpecification<Label> toJpaSpecification(
+      @Nonnull LeafSpecification<Label> spec) {
     if (spec instanceof LabelSpecification labelSpecification) {
       return switch (labelSpecification) {
         case BySpaceIdIs bySpaceIdIs -> toJpa(bySpaceIdIs);
         case ByNameContains byNameContains -> toJpa(byNameContains);
+        case ByName byName -> toJpa(byName);
         case BySpaceWhereUserIsMember bySpaceWhereUserIsMember -> toJpa(bySpaceWhereUserIsMember);
         case ByLabelIdIn byLabelIdIn -> toJpa(byLabelIdIn);
       };
@@ -44,17 +49,16 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
     }
   }
 
-
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull BySpaceIdIs s) {
-    return (label, cq, cb) ->
-        cb.equal(
-            label.join(Label_.space).get(Space_.spaceId),
-            s.spaceId());
+    return (label, cq, cb) -> cb.equal(label.join(Label_.space).get(Space_.spaceId), s.spaceId());
   }
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByLabelIdIn s) {
-    return (label, cq, cb) ->
-        label.get(Label_.labelId).in(s.ids());
+    return (label, cq, cb) -> label.get(Label_.labelId).in(s.ids());
+  }
+
+  private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByName s) {
+    return (label, cq, cb) -> cb.equal(label.get(Label_.name), s.value());
   }
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByNameContains s) {
@@ -70,8 +74,6 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
     return (label, cq, cb) ->
-        label.get(Label_.space)
-            .in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
+        label.get(Label_.space).in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
   }
 }
-
