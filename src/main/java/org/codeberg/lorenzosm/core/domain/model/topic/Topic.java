@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,6 +11,8 @@ import jakarta.annotation.Nonnull;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
@@ -53,6 +55,9 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
   @Embedded
   private @NotNull TopicBody body;
 
+  @Enumerated(value = EnumType.STRING)
+  private @NotNull TopicUrgency urgency;
+
   private boolean locked;
 
   // TODO: add a limit on the number of labels
@@ -84,11 +89,12 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
   protected Topic() {}
 
-  private Topic(Builder builder) {
+  private Topic(@Nonnull Builder builder) {
     topicId = Objects.requireNonNull(builder.topicId);
     assignment = Objects.requireNonNull(builder.assignment);
     title = Objects.requireNonNull(builder.title);
     body = Objects.requireNonNull(builder.body);
+    urgency = Objects.requireNonNull(builder.urgency);
     locked = builder.locked;
     labels = new HashSet<>(builder.labels);
     createdAt = Objects.requireNonNull(builder.createdAt);
@@ -163,6 +169,11 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
     message.clearText();
   }
 
+  // TODO: add timeout
+  public void changeUrgency(@Nonnull TopicUrgency urgency) {
+    this.urgency = urgency;
+  }
+
   public void addLabels(@Nonnull Set<Label> labels) {
     this.labels.addAll(labels);
   }
@@ -189,6 +200,10 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
   public @Nonnull TopicBody getBody() {
     return body;
+  }
+
+  public @Nonnull TopicUrgency getUrgency() {
+    return urgency;
   }
 
   public boolean isLocked() {
@@ -251,6 +266,7 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
     private boolean locked;
     private Set<Label> labels = new HashSet<>();
     private HashMap<MessageId, Message> messages = new HashMap<>();
+    private TopicUrgency urgency = TopicUrgency.LOW;
 
     private Builder(
         @Nonnull TopicId topicId,
@@ -274,6 +290,11 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
     public Builder labels(@Nonnull Set<Label> labels) {
       this.labels = labels;
+      return this;
+    }
+
+    public Builder urgency(@Nonnull TopicUrgency urgency) {
+      this.urgency = urgency;
       return this;
     }
 
