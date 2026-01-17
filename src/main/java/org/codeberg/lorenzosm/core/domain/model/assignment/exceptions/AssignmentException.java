@@ -10,6 +10,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.DomainException;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.DomainError;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public class AssignmentException extends DomainException {
 
@@ -58,6 +59,15 @@ public class AssignmentException extends DomainException {
     return new AssignmentException(AssignmentError.TASK_AND_ADVISORS_HAVE_DIFFERENT_SPACE);
   }
 
+  public static AssignmentException ofAdvisorAlreadyAdded(@Nonnull UserId userId) {
+    return new AssignmentException(AssignmentError.ADVISOR_ALREADY_ADDED, userId.asString());
+  }
+
+  public static AssignmentException ofAdvisorAssignmentsLimitReached(@Nonnull UserId userId) {
+    return new AssignmentException(
+        AssignmentError.ADVISOR_ASSIGNMENTS_LIMIT_REACHED, userId.asString());
+  }
+
   public @Nonnull AssignmentError assignmentError() {
     return assignmentError;
   }
@@ -89,7 +99,13 @@ public class AssignmentException extends DomainException {
     TASK_AND_TEAM_HAVE_DIFFERENT_SPACE("assignment.task_and_team_have_different_space"),
 
     /** The task and one or more advisors don't belong to the same space. */
-    TASK_AND_ADVISORS_HAVE_DIFFERENT_SPACE("assignment.task_and_advisors_have_different_space");
+    TASK_AND_ADVISORS_HAVE_DIFFERENT_SPACE("assignment.task_and_advisors_have_different_space"),
+
+    /** The advisor is already added to the assignment. */
+    ADVISOR_ALREADY_ADDED("assignment.advisor_already_added"),
+
+    /** The advisor cannot advise on anymore assignments, as their limit has been reached. */
+    ADVISOR_ASSIGNMENTS_LIMIT_REACHED("assignment.advisor_assignments_limit_reached");
 
     private final String errorId;
 

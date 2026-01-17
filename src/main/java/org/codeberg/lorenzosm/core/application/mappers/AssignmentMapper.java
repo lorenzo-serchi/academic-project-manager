@@ -17,7 +17,7 @@ import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentScoreDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
-import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
+import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;

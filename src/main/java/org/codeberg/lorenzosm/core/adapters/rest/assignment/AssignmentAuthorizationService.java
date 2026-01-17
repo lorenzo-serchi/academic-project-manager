@@ -1,0 +1,104 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.adapters.rest.assignment;
+
+import static org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder.either;
+import static org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder.whenever;
+import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.assignmentIdIs;
+import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.assignmentIsNotPublished;
+import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsAdvising;
+import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsAssignedCandidate;
+import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsMemberOfSpaceOfAssignment;
+import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsOrganizerOfSpaceOfAssignment;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.ForbiddenException;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.in.Specification;
+import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
+import org.codeberg.lorenzosm.core.application.services.assignment.AssignmentService;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentNotFoundException;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+
+// TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
+@Dependent
+class AssignmentAuthorizationService extends BaseAuthorizationService {
+
+  private final AssignmentService assignmentService;
+
+  @Inject
+  AssignmentAuthorizationService(
+      @Nonnull LoggedUser subject, @Nonnull AssignmentService assignmentService) {
+    super(subject);
+    this.assignmentService = assignmentService;
+  }
+
+  void authorizeAddAdvisorToAssignment(@Nonnull AddAdvisorToAssignmentCommand command) {
+    ensureAuthenticated();
+    final UserId subjectId = subject.getIdNonNull();
+    if (!subject.isProfessor()) {
+      throw new ForbiddenException();
+    }
+    final Specification<Assignment> spec =
+        SpecificationBuilder.<Assignment>newBuilder()
+            .and(assignmentIdIs(command.assignmentId()))
+            .and(userIsOrganizerOfSpaceOfAssignment(subjectId))
+            .build();
+    if (!assignmentService.existsToSatisfy(spec)) {
+      throw new ForbiddenException();
+    }
+  }
+
+  @Nonnull
+  GetAssignmentQuery authorizeGet(@Nonnull GetAssignmentQuery query) {
+    final Specification<Assignment> filters =
+        addAuthorizationFilters(
+            SpecificationBuilder.newBuilder(assignmentIdIs(query.assignmentId())));
+    if (!assignmentService.existsToSatisfy(filters)) {
+      throw new AssignmentNotFoundException(query.assignmentId());
+    }
+    return query;
+  }
+
+  @Nonnull
+  Query<Assignment> authorizeList(@Nonnull Query<Assignment> query) {
+    final Specification<Assignment> authorizationFilters =
+        addAuthorizationFilters(SpecificationBuilder.newBuilder());
+    return Query.<Assignment>newBuilder(query).filter(authorizationFilters).build();
+  }
+
+  // read policy
+  private @Nonnull Specification<Assignment> addAuthorizationFilters(
+      @Nonnull SpecificationBuilder<Assignment> filters) {
+    ensureAuthenticated();
+    if (subject.isStudent() || subject.isProfessor()) {
+      final UserId subjectId = subject.getIdNonNull();
+      if (subject.isStudent()) {
+        filters
+            .and(userIsMemberOfSpaceOfAssignment(subjectId))
+            .and(
+                whenever(
+                    assignmentIsNotPublished()
+                        .then(
+                            either(
+                                userIsAssignedCandidate(subjectId), userIsAdvising(subjectId)))));
+      }
+      if (subject.isProfessor()) {
+        filters.and(userIsOrganizerOfSpaceOfAssignment(subjectId));
+      }
+    } else if (!subject.isAdmin()) {
+      throw new ForbiddenException();
+    }
+    return filters.build();
+  }
+}

@@ -6,13 +6,31 @@
 package org.codeberg.lorenzosm.core.application.services.assignment;
 
 import jakarta.annotation.Nonnull;
-import org.codeberg.lorenzosm.core.application.dto.task.in.AssignTaskCommand;
-import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentDto;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.application.ApplicationService;
+import org.codeberg.lorenzosm.common.application.dto.in.Query;
+import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.request.RequestId;
 
 public interface AssignmentService extends ApplicationService<Assignment> {
 
   @Nonnull
-  AssignmentDto assignTask(@Nonnull AssignTaskCommand assignCommand);
+  AssignmentDto getAssignment(@Nonnull GetAssignmentQuery query);
+
+  @Nonnull
+  CursoredPageDto<AssignmentSummaryDto> listAssignments(@Nonnull Query<Assignment> query);
+
+  @Nonnull
+  Set<SpaceMemberDto> addAdvisorToAssignment(@Nonnull AddAdvisorToAssignmentCommand command);
+
+  void setPendingReview(@Nonnull AssignmentId assignmentId, @Nonnull RequestId requestId);
+
+  void removePendingReview(@Nonnull AssignmentId assignmentId);
 }

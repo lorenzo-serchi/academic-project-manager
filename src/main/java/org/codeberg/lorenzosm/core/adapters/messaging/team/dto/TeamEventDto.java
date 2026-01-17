@@ -15,8 +15,8 @@ import org.codeberg.lorenzosm.common.adapters.messaging.dto.AbstractDomainEventD
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 public sealed class TeamEventDto extends AbstractDomainEventDto
-    permits TeamAssignedDto,
-        TeamCreatedDto,
+    permits
+    TeamCreatedDto,
         TeamDiscoverabilityChangedDto,
         TeamMemberCreatedDto,
         TeamMemberDeletedDto,

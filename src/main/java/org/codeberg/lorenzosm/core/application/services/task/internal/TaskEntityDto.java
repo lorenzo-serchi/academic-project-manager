@@ -10,6 +10,7 @@ import jakarta.annotation.Nullable;
 import java.time.Instant;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.EntityDto;
+import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;

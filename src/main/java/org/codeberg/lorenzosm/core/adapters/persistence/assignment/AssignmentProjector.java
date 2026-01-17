@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.adapters.persistence.task;
+package org.codeberg.lorenzosm.core.adapters.persistence.assignment;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -11,7 +11,6 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.From;
 import jakarta.persistence.criteria.Selection;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
-import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils.AssignmentEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.TeamProjector;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
@@ -30,12 +29,12 @@ public class AssignmentProjector {
    *
    * @see TeamProjector#project(From, CriteriaBuilder)
    */
-  @Nonnull
-  Selection<AssignmentEntityDtoPartial> project(
+  public @Nonnull Selection<AssignmentEntityDtoPartial> project(
       @Nonnull From<?, Assignment> assignment, @Nonnull CriteriaBuilder cb) {
     return cb.construct(
         AssignmentEntityDtoPartial.class,
         assignment.get(AbstractBaseEntity_.id),
+        assignment.get(Assignment_.assignmentId),
         teamProjector.project(assignment.join(Assignment_.team), cb),
         assignment.get(Assignment_.progress),
         assignment.get(Assignment_.score),

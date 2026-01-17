@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
 import java.util.UUID;
 import org.codeberg.lorenzosm.common.domain.model.EntityId;
+import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 
 @Embeddable
 public class AssignmentId implements EntityId {
@@ -25,8 +26,14 @@ public class AssignmentId implements EntityId {
     this.id = Objects.requireNonNull(id);
   }
 
-  public static AssignmentId of(@Nonnull String id) {
-    return new AssignmentId(UUID.fromString(id));
+  public static AssignmentId of(@Nonnull String uuidString) {
+    final UUID uuid;
+    try {
+      uuid = UUID.fromString(uuidString);
+    } catch (IllegalArgumentException e) {
+      throw new InvalidEntityIdException();
+    }
+    return new AssignmentId(uuid);
   }
 
   @Override

@@ -9,11 +9,16 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventMapper;
+import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AdvisorAddedDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AdvisorRemovedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentCreatedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEndedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEventDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentProgressChangedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentPublishedDto;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.assignment.events.AdvisorAdded;
+import org.codeberg.lorenzosm.core.domain.model.assignment.events.AdvisorRemoved;
 import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentCreated;
 import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEnded;
 import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEvent;
@@ -28,16 +33,40 @@ public class AssignmentEventMapper
   @Override
   public @Nonnull AssignmentEventDto toDto(@Nonnull AssignmentEvent event) {
     return switch (event) {
-      case AssignmentCreated assignmentCreated -> toDto(assignmentCreated);
-      case AssignmentEnded assignmentEnded -> toDto(assignmentEnded);
-      case AssignmentProgressChanged assignmentProgressChanged -> toDto(assignmentProgressChanged);
-      case AssignmentPublished taskPublished -> toDto(taskPublished);
+      case AdvisorAdded advisorAdded -> serializeEvent(advisorAdded);
+      case AdvisorRemoved advisorRemoved -> serializeEvent(advisorRemoved);
+      case AssignmentCreated assignmentCreated -> serializeEvent(assignmentCreated);
+      case AssignmentEnded assignmentEnded -> serializeEvent(assignmentEnded);
+      case AssignmentProgressChanged assignmentProgressChanged ->
+          serializeEvent(assignmentProgressChanged);
+      case AssignmentPublished taskPublished -> serializeEvent(taskPublished);
     };
   }
 
-  private @Nonnull AssignmentCreatedDto toDto(@Nonnull AssignmentCreated assignmentCreated) {
+  private @Nonnull AdvisorAddedDto serializeEvent(@Nonnull AdvisorAdded advisorAdded) {
+    final var payload = new AdvisorAddedDto.Payload(advisorAdded.advisorUserId().asString());
+    return new AdvisorAddedDto(
+        advisorAdded.id(),
+        advisorAdded.timestamp(),
+        advisorAdded.aggregateId().asString(),
+        payload);
+  }
+
+  private @Nonnull AdvisorRemovedDto serializeEvent(@Nonnull AdvisorRemoved advisorRemoved) {
+    final var payload = new AdvisorRemovedDto.Payload(advisorRemoved.advisorUserId().asString());
+    return new AdvisorRemovedDto(
+        advisorRemoved.id(),
+        advisorRemoved.timestamp(),
+        advisorRemoved.aggregateId().asString(),
+        payload);
+  }
+
+  private @Nonnull AssignmentCreatedDto serializeEvent(
+      @Nonnull AssignmentCreated assignmentCreated) {
     final var payload =
         new AssignmentCreatedDto.Payload(
+            assignmentCreated.taskId().asString(),
+            assignmentCreated.taskTitle().getText(),
             assignmentCreated.teamId().asString(),
             assignmentCreated.advisorUserIds().stream()
                 .map(UserId::asString)
@@ -49,9 +78,10 @@ public class AssignmentEventMapper
         payload);
   }
 
-  private @Nonnull AssignmentEndedDto toDto(@Nonnull AssignmentEnded assignmentEnded) {
+  private @Nonnull AssignmentEndedDto serializeEvent(@Nonnull AssignmentEnded assignmentEnded) {
     final var payload =
-        new AssignmentEndedDto.Payload(assignmentEnded.score().getValue(), assignmentEnded.score().getHonors());
+        new AssignmentEndedDto.Payload(
+            assignmentEnded.score().getValue(), assignmentEnded.score().getHonors());
     return new AssignmentEndedDto(
         assignmentEnded.id(),
         assignmentEnded.timestamp(),
@@ -59,9 +89,11 @@ public class AssignmentEventMapper
         payload);
   }
 
-  private @Nonnull AssignmentProgressChangedDto toDto(@Nonnull AssignmentProgressChanged assignmentProgressChanged) {
+  private @Nonnull AssignmentProgressChangedDto serializeEvent(
+      @Nonnull AssignmentProgressChanged assignmentProgressChanged) {
     final var payload =
-        new AssignmentProgressChangedDto.Payload(assignmentProgressChanged.progress().getPercentage());
+        new AssignmentProgressChangedDto.Payload(
+            assignmentProgressChanged.progress().getPercentage());
     return new AssignmentProgressChangedDto(
         assignmentProgressChanged.id(),
         assignmentProgressChanged.timestamp(),
@@ -69,7 +101,8 @@ public class AssignmentEventMapper
         payload);
   }
 
-  private @Nonnull AssignmentPublishedDto toDto(@Nonnull AssignmentPublished taskPublished) {
+  private @Nonnull AssignmentPublishedDto serializeEvent(
+      @Nonnull AssignmentPublished taskPublished) {
     return new AssignmentPublishedDto(
         taskPublished.id(), taskPublished.timestamp(), taskPublished.aggregateId().asString());
   }

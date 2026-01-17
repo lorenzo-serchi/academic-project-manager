@@ -16,11 +16,11 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
-import org.codeberg.lorenzosm.core.application.dto.task.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.AssignmentMapper;
@@ -136,31 +136,35 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
   @MapPersistenceExceptions
   @Override
   public @Nonnull TaskDto getTask(@Nonnull GetTaskQuery query) {
-    // load the task with its space, creator (with user), and assignment (with assigned team and
-    // team leader).
+
+    final Task.LoadStrategy taskLoadStrategy;
+    if (query.includeAssignment()) {
+      // load the task with its space, creator (with user), and assignment (with assigned team and
+      // team leader).
+      taskLoadStrategy = LoadStrategy.LOAD_PLAN_1;
+    } else {
+      // load the task with its space, and creator (with user).
+      taskLoadStrategy = LoadStrategy.LOAD_WITH_SPACE_AND_CREATOR;
+    }
     final Task task =
         taskRepository
-            .findById(query.taskId(), LoadStrategy.LOAD_PLAN_1)
+            .findById(query.taskId(), taskLoadStrategy)
             .orElseThrow(() -> new TaskNotFoundException(query.taskId()));
 
     // add assignment information
     AssignmentSummaryDto assignmentSummaryDto = null;
-    final Assignment assignment = task.getAssignment();
-    if (assignment != null) {
-      // fetch user information of the team leader
-      final User teamLeaderUser =
-          userRepository
-              .findById(assignment.getTeam().getLeaderUserId(), NoLoadStrategy.instance())
-              .orElse(null);
+    if (query.includeAssignment()) {
+      final Assignment assignment = task.getAssignment();
+      if (assignment != null) {
+        // fetch user information of the team leader
+        final User teamLeaderUser =
+            userRepository
+                .findById(assignment.getTeam().getLeaderUserId(), NoLoadStrategy.instance())
+                .orElse(null);
 
-      assignmentSummaryDto =
-          assignmentMapper.toSummaryAppDto(
-              assignment.getProgress(),
-              assignment.getScore(),
-              assignment.isPublished(),
-              assignment.getLastActiveAt(),
-              assignment.getTeam(),
-              teamLeaderUser);
+        assignmentSummaryDto =
+            assignmentMapper.toSummaryAppDto(assignment, assignment.getTeam(), teamLeaderUser);
+      }
     }
 
     // fetch labels

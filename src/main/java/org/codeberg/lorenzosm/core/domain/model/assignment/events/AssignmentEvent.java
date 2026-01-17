@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,12 +11,15 @@ import org.codeberg.lorenzosm.common.domain.model.events.AbstractDomainEvent;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 
 public abstract sealed class AssignmentEvent extends AbstractDomainEvent<AssignmentId>
-    permits AssignmentCreated, AssignmentEnded, AssignmentProgressChanged, AssignmentPublished {
+    permits AdvisorAdded,
+        AdvisorRemoved,
+        AssignmentCreated,
+        AssignmentEnded,
+        AssignmentProgressChanged,
+        AssignmentPublished {
 
-  protected AssignmentEvent(
-      @Nonnull String id,
-      @Nonnull Instant timestamp,
-      @Nonnull AssignmentId aggregateId) {
+  AssignmentEvent(
+      @Nonnull String id, @Nonnull Instant timestamp, @Nonnull AssignmentId aggregateId) {
     super(id, timestamp, aggregateId);
   }
 }

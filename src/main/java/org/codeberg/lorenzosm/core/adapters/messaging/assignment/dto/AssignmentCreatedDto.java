@@ -33,5 +33,9 @@ public final class AssignmentCreatedDto extends AssignmentEventDto {
     return payload;
   }
 
-  public record Payload(@Nonnull String teamId, @Nonnull Set<String> advisorUserIds) {}
+  public record Payload(
+      @Nonnull String taskId,
+      @Nonnull String taskTitle,
+      @Nonnull String teamId,
+      @Nonnull Set<String> advisorUserIds) {}
 }

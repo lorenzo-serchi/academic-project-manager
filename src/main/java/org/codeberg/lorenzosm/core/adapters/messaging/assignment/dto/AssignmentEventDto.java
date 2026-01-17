@@ -15,8 +15,12 @@ import org.codeberg.lorenzosm.common.adapters.messaging.dto.AbstractDomainEventD
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 public abstract sealed class AssignmentEventDto extends AbstractDomainEventDto
-    permits AssignmentCreatedDto, AssignmentEndedDto, AssignmentProgressChangedDto,
-    AssignmentPublishedDto {
+    permits AdvisorAddedDto,
+        AdvisorRemovedDto,
+        AssignmentCreatedDto,
+        AssignmentEndedDto,
+        AssignmentProgressChangedDto,
+        AssignmentPublishedDto {
 
   private static final String AGGREGATE_TYPE = Aggregates.ASSIGNMENT;
 
