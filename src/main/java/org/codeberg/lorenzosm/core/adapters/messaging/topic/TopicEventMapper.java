@@ -20,11 +20,11 @@ public class TopicEventMapper implements DomainEventMapper<TopicId, TopicEvent, 
   @Override
   public @Nonnull TopicEventDto toDto(@Nonnull TopicEvent topicEvent) {
     return switch (topicEvent) {
-      case MessageCreated messageCreated -> toDto(messageCreated);
+      case MessageCreated messageCreated -> serializeEvent(messageCreated);
     };
   }
 
-  private @Nonnull MessageCreatedDto toDto(@Nonnull MessageCreated messageCreated) {
+  private @Nonnull MessageCreatedDto serializeEvent(@Nonnull MessageCreated messageCreated) {
     final String parentMessageId;
     if (messageCreated.parentMessageId() != null) {
       parentMessageId = messageCreated.parentMessageId().asString();

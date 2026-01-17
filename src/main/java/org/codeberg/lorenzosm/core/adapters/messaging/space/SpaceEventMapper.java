@@ -10,7 +10,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventMapper;
 import org.codeberg.lorenzosm.core.adapters.messaging.space.dto.SpaceCreatedDto;
-import org.codeberg.lorenzosm.core.adapters.messaging.space.dto.SpaceCreatedDto.Payload;
 import org.codeberg.lorenzosm.core.adapters.messaging.space.dto.SpaceEventDto;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceMapper;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
@@ -30,12 +29,12 @@ public class SpaceEventMapper implements DomainEventMapper<SpaceId, SpaceEvent, 
   @Override
   public @Nonnull SpaceEventDto toDto(@Nonnull SpaceEvent event) {
     return switch (event) {
-      case SpaceCreated spaceCreated -> toDto(spaceCreated);
+      case SpaceCreated spaceCreated -> serializeEvent(spaceCreated);
     };
   }
 
-  private @Nonnull SpaceCreatedDto toDto(@Nonnull SpaceCreated event) {
-    final SpaceCreatedDto.Payload payload = new Payload(spaceMapper.toAppDto(event.spaceName()));
+  private @Nonnull SpaceCreatedDto serializeEvent(@Nonnull SpaceCreated event) {
+    final var payload = new SpaceCreatedDto.Payload(spaceMapper.toAppDto(event.spaceName()));
 
     return new SpaceCreatedDto(
         event.id(), event.timestamp(), event.aggregateId().asString(), payload);

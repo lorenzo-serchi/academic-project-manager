@@ -31,11 +31,11 @@ public class SpaceMemberEventMapper
   @Override
   public @Nonnull SpaceMemberEventDto toDto(@Nonnull SpaceMemberEvent event) {
     return switch (event) {
-      case SpaceMemberCreated spaceMemberCreated -> toDto(spaceMemberCreated);
+      case SpaceMemberCreated spaceMemberCreated -> serializeEvent(spaceMemberCreated);
     };
   }
 
-  private @Nonnull SpaceMemberCreatedDto toDto(@Nonnull SpaceMemberCreated event) {
+  private @Nonnull SpaceMemberCreatedDto serializeEvent(@Nonnull SpaceMemberCreated event) {
     final SpaceMemberCreatedDto.Payload payload =
         new Payload(
             event.spaceId().asString(),
