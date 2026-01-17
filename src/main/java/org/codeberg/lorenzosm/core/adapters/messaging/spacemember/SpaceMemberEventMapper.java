@@ -38,7 +38,7 @@ public class SpaceMemberEventMapper
   private @Nonnull SpaceMemberCreatedDto toDto(@Nonnull SpaceMemberCreated event) {
     final SpaceMemberCreatedDto.Payload payload =
         new Payload(
-            event.spaceId().toString(),
+            event.spaceId().asString(),
             spaceRoleMapper.toDto(event.role()),
             event.userId().asString());
 
