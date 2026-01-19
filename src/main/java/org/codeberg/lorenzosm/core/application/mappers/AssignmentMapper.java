@@ -14,12 +14,10 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
-import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentScoreDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
-import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
@@ -35,15 +33,18 @@ public class AssignmentMapper
   private static final Logger log = LoggerFactory.getLogger(AssignmentMapper.class);
   private final TeamMapper teamMapper;
   private final SpaceMemberMapper spaceMemberMapper;
+  private final AssignmentScoreMapper assignmentScoreMapper;
 
   @Inject
   AssignmentMapper(
       @Nonnull CursorMapper cursorMapper,
       @Nonnull TeamMapper teamMapper,
-      @Nonnull SpaceMemberMapper spaceMemberMapper) {
+      @Nonnull SpaceMemberMapper spaceMemberMapper,
+      @Nonnull AssignmentScoreMapper assignmentScoreMapper) {
     super(cursorMapper);
     this.teamMapper = teamMapper;
     this.spaceMemberMapper = spaceMemberMapper;
+    this.assignmentScoreMapper = assignmentScoreMapper;
   }
 
   public @Nonnull AssignmentSummaryDto toSummaryAppDto(
@@ -52,7 +53,10 @@ public class AssignmentMapper
         .id(assignmentEntityDto.assignmentId().asString())
         .team(teamMapper.toListableAppDto(assignmentEntityDto.assignedTeam()))
         .progress(assignmentEntityDto.progress().getPercentage())
-        .score(assignmentEntityDto.score() != null ? mapScore(assignmentEntityDto.score()) : null)
+        .score(
+            assignmentEntityDto.score() != null
+                ? assignmentScoreMapper.toDto(assignmentEntityDto.score())
+                : null)
         .published(assignmentEntityDto.published())
         .lastActiveAt(assignmentEntityDto.lastActiveAt())
         .build();
@@ -64,7 +68,10 @@ public class AssignmentMapper
         .id(assignment.getAssignmentId().asString())
         .team(teamMapper.toSummaryAppDto(team, teamLeaderUser))
         .progress(assignment.getProgress().getPercentage())
-        .score(assignment.getScore() != null ? mapScore(assignment.getScore()) : null)
+        .score(
+            assignment.getScore() != null
+                ? assignmentScoreMapper.toDto(assignment.getScore())
+                : null)
         .published(assignment.isPublished())
         .lastActiveAt(assignment.getLastActiveAt())
         .build();
@@ -107,17 +114,13 @@ public class AssignmentMapper
                 assignedTeam, assignment.getSpaceId(), teamMembers, teamMemberUsers))
         .progress(assignment.getProgress().getPercentage())
         .endedAt(assignment.getEndedAt())
-        .score(assignment.getScore() != null ? mapScore(assignment.getScore()) : null)
+        .score(
+            assignment.getScore() != null
+                ? assignmentScoreMapper.toDto(assignment.getScore())
+                : null)
         .published(assignment.isPublished())
         .lastActiveAt(assignment.getLastActiveAt())
         .createdAt(assignment.getCreatedAt())
-        .build();
-  }
-
-  private @Nonnull AssignmentScoreDto mapScore(@Nonnull AssignmentScore score) {
-    return AssignmentScoreDto.newBuilder()
-        .value(score.getValue())
-        .honors(score.getHonors())
         .build();
   }
 
@@ -127,7 +130,7 @@ public class AssignmentMapper
         .id(entityDto.assignmentId().asString())
         .team(teamMapper.toListableAppDto(entityDto.assignedTeam()))
         .progress(entityDto.progress().getPercentage())
-        .score(entityDto.score() != null ? mapScore(entityDto.score()) : null)
+        .score(entityDto.score() != null ? assignmentScoreMapper.toDto(entityDto.score()) : null)
         .published(entityDto.published())
         .lastActiveAt(entityDto.lastActiveAt())
         .build();
