@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -79,10 +79,12 @@ class HexagonalTest {
                     "..domain..",
                     "org.eclipse.microprofile.openapi..", // FIXME: remove (rest adapter)
                     "com.fasterxml.jackson..", // FIXME: remove (rest adapter)
+                    "io.quarkus.arc..", // FIXME: [portability] remove
                     "jakarta.transaction..",
                     "jakarta.enterprise.context..",
                     "jakarta.interceptor..",
                     "jakarta.inject..",
+                    "jakarta.enterprise.inject..",
                     "jakarta.validation.constraints..")
                 .or(areCommonDependencies))
         .check(classes);
@@ -102,7 +104,7 @@ class HexagonalTest {
                     "jakarta.validation..",
                     "jakarta.persistence..",
                     "jakarta.enterprise.context..",
-                    "org.hibernate.annotations..",
+                    "org.hibernate.annotations..", // FIXME: [portability] remove
                     "jakarta.inject..")
                 .or(areCommonDependencies))
         .check(classes);
