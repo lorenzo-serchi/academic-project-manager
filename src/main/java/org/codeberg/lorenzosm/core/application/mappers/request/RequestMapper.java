@@ -80,11 +80,6 @@ public class RequestMapper {
     }
     appDtoPage.data(appDtos);
 
-    final Cursor prevCursor = entityDtos.prevCursor();
-    if (prevCursor != null) {
-      appDtoPage.prevCursor(cursorMapper.toBase64UrlString(prevCursor));
-    }
-
     final Cursor nextCursor = entityDtos.nextCursor();
     if (nextCursor != null) {
       appDtoPage.nextCursor(cursorMapper.toBase64UrlString(nextCursor));

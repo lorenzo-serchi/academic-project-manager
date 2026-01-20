@@ -180,7 +180,6 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
 
     return CursoredPage.<TaskEntityDto>newBuilder()
         .data(tasks)
-        .prevCursor(tasksPartial.prevCursor())
         .nextCursor(tasksPartial.nextCursor())
         .build();
   }

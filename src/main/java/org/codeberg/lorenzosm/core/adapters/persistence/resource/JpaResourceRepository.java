@@ -177,7 +177,6 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
 
     return CursoredPage.<ResourceEntityDto>newBuilder()
         .data(resources)
-        .prevCursor(resourcesPartial.prevCursor())
         .nextCursor(resourcesPartial.nextCursor())
         .build();
   }

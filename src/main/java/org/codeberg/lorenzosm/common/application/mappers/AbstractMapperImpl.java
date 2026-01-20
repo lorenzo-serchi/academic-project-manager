@@ -28,12 +28,7 @@ public abstract class AbstractMapperImpl<E extends EntityDto, A extends Applicat
 
     var cursoredPageDto = CursoredPageDto.<A>newBuilder().data(dtos);
 
-    Cursor prevCursor = entityDtos.prevCursor();
-    if (prevCursor != null) {
-      cursoredPageDto.prevCursor(cursorMapper.toBase64UrlString(prevCursor));
-    }
-
-    Cursor nextCursor = entityDtos.nextCursor();
+    final Cursor nextCursor = entityDtos.nextCursor();
     if (nextCursor != null) {
       cursoredPageDto.nextCursor(cursorMapper.toBase64UrlString(nextCursor));
     }

@@ -148,7 +148,6 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
 
     return CursoredPage.<TeamEntityDto>newBuilder()
         .data(teams)
-        .prevCursor(teamsPartial.prevCursor())
         .nextCursor(teamsPartial.nextCursor())
         .build();
   }

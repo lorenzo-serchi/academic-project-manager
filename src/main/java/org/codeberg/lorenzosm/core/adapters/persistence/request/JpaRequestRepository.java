@@ -163,7 +163,6 @@ public class JpaRequestRepository extends JpaBaseRepository<Request>
 
     return CursoredPage.<RequestEntityDto>newBuilder()
         .data(requests)
-        .prevCursor(page.prevCursor())
         .nextCursor(page.nextCursor())
         .build();
   }

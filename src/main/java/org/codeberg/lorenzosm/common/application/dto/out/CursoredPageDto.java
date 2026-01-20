@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -28,10 +28,6 @@ public class CursoredPageDto<D> implements ApplicationDto {
   @Schema(description = "Count of the number of elements in the page.", readOnly = true)
   private int count;
 
-  @Schema(description = "Cursor to fetch the previous page.", readOnly = true)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  private String prevCursor;
-
   @Schema(description = "Cursor to fetch the next page.", readOnly = true)
   @JsonInclude(JsonInclude.Include.NON_NULL)
   private String nextCursor;
@@ -39,7 +35,6 @@ public class CursoredPageDto<D> implements ApplicationDto {
   private CursoredPageDto(Builder<D> builder) {
     data = List.copyOf(builder.data);
     count = data.size();
-    prevCursor = builder.prevCursor;
     nextCursor = builder.nextCursor;
   }
 
@@ -62,10 +57,6 @@ public class CursoredPageDto<D> implements ApplicationDto {
     return count;
   }
 
-  public @Nullable String getPrevCursor() {
-    return prevCursor;
-  }
-
   public @Nullable String getNextCursor() {
     return nextCursor;
   }
@@ -74,18 +65,12 @@ public class CursoredPageDto<D> implements ApplicationDto {
   public static final class Builder<D1> {
 
     private List<D1> data = emptyList();
-    private String prevCursor;
     private String nextCursor;
 
     private Builder() {}
 
     public Builder<D1> data(@Nonnull List<D1> data) {
       this.data = data;
-      return this;
-    }
-
-    public Builder<D1> prevCursor(@Nullable String prevCursor) {
-      this.prevCursor = prevCursor;
       return this;
     }
 

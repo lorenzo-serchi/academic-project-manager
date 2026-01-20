@@ -151,7 +151,6 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment>
 
     return CursoredPage.<AssignmentEntityDto>newBuilder()
         .data(assignments)
-        .prevCursor(assignmentsPartial.prevCursor())
         .nextCursor(assignmentsPartial.nextCursor())
         .build();
   }
