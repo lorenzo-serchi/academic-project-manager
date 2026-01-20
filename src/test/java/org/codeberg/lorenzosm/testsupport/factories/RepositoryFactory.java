@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.testsupport.factories;
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.EntityManager;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
+import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSpecificationMapper;
@@ -20,7 +21,6 @@ import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemb
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.JpaSpaceMemberSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.SpaceMemberProjector;
-import org.codeberg.lorenzosm.core.adapters.persistence.task.AssignmentProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskSpecificationMapper;
@@ -98,9 +98,7 @@ public final class RepositoryFactory {
     return new JpaSpaceMemberRepository(
         new JpaSpaceMemberSpecificationMapper(
             new JpaSpaceUtils(new JpaSpaceSpecificationMapper()),
-            new JpaUserUtils(
-                new JpaUserSpecificationMapper(),
-                RepositoryFactory.userQueryRepository(em, repositoryConfig))),
+            new JpaUserUtils(new JpaUserSpecificationMapper(), new UserProjector())),
         new JpaSpaceMemberSortRuleMapper(),
         new SpaceMemberProjector(new UserProjector()),
         em,
@@ -126,10 +124,8 @@ public final class RepositoryFactory {
         new JpaTaskUtils(
             new AssignmentProjector(new TeamProjector()),
             new LabelProjector(),
-            new JpaUserUtils(
-                new JpaUserSpecificationMapper(),
-                RepositoryFactory.userQueryRepository(em, repositoryConfig)),
-        new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper()))),
+            new JpaUserUtils(new JpaUserSpecificationMapper(), new UserProjector()),
+            new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper()))),
         em,
         repositoryConfig);
   }
@@ -140,9 +136,9 @@ public final class RepositoryFactory {
         new JpaTeamSpecificationMapper(
             new JpaUserSpecificationMapper(), new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
         new JpaTeamSortRuleMapper(),
-        userQueryRepository(em, repositoryConfig),
         new TeamProjector(),
         em,
-        repositoryConfig);
+        repositoryConfig,
+        new JpaUserUtils(new JpaUserSpecificationMapper(), new UserProjector()));
   }
 }
