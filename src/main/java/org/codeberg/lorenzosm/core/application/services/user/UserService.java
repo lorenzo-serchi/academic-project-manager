@@ -28,6 +28,9 @@ public interface UserService extends ApplicationService<User> {
   UserDto getUser(@Nonnull GetUserQuery query);
 
   @Nonnull
+  UserSummaryDto getUserSummary(@Nonnull GetUserQuery query);
+
+  @Nonnull
   UserDto updateUser(@Nonnull UpdateUserCommand updateCommand);
 
   /** Signals to delete a user. No guarantees are made on whether the user is actually deleted. */

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,6 +14,10 @@ import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 public class TeamNotFoundException extends EntityNotFoundException {
 
   private static final String MESSAGE_ID = "team.not_found";
+
+  public TeamNotFoundException() {
+    super(MESSAGE_ID);
+  }
 
   public TeamNotFoundException(@Nonnull TeamId teamId) {
     super(MESSAGE_ID, teamId.asString());

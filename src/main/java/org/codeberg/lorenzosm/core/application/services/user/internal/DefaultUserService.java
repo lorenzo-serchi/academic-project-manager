@@ -114,6 +114,15 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
     return mapper.toAppDto(user);
   }
 
+  @Override
+  public @Nonnull UserSummaryDto getUserSummary(@Nonnull GetUserQuery query) {
+    final User user =
+        userRepository
+            .findById(query.userId(), NoLoadStrategy.instance())
+            .orElseThrow(() -> new UserNotFoundException(query.userId()));
+    return mapper.toSummaryAppDto(user);
+  }
+
   @Transactional
   @MapPersistenceExceptions
   @Override
