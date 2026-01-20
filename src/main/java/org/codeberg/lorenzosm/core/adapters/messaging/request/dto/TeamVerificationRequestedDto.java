@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.adapters.messaging.team.dto;
+package org.codeberg.lorenzosm.core.adapters.messaging.request.dto;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -11,14 +11,14 @@ import jakarta.annotation.Nonnull;
 import java.time.Instant;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
 
-@JsonTypeName(TeamAssignedDto.TYPE)
-public final class TeamAssignedDto extends TeamEventDto {
+@JsonTypeName(TeamVerificationRequestedDto.TYPE)
+public final class TeamVerificationRequestedDto extends RequestEventDto {
 
-  static final String TYPE = "TeamCreated";
+  static final String TYPE = "TeamVerificationRequested";
   private final Payload payload;
 
   @JsonCreator
-  public TeamAssignedDto(
+  public TeamVerificationRequestedDto(
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull String aggregateId,
@@ -32,5 +32,11 @@ public final class TeamAssignedDto extends TeamEventDto {
     return payload;
   }
 
-  public record Payload(@Nonnull String taskId) {}
+  public record Payload(
+      @Nonnull String teamId,
+      @Nonnull String spaceId,
+      @Nonnull String spaceName,
+      @Nonnull String message,
+      @Nonnull String requesterUserId)
+      implements RequestEventPayloadDto {}
 }

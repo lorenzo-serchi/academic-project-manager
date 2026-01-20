@@ -46,15 +46,15 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 
 @Entity
 @NamedEntityGraph(
-    name = Team.WITH_MEMBERS,
-    attributeNodes = @NamedAttributeNode(value = "members"))
-@NamedEntityGraph(
     name = Team.WITH_SPACE_AND_MEMBERS,
     attributeNodes = {@NamedAttributeNode(value = "space"), @NamedAttributeNode(value = "members")})
+@NamedEntityGraph(name = Team.WITH_MEMBERS, attributeNodes = @NamedAttributeNode(value = "members"))
+@NamedEntityGraph(name = Team.WITH_SPACE, attributeNodes = @NamedAttributeNode(value = "space"))
 public class Team extends AggregateRoot<TeamId, TeamEvent> {
 
   static final String WITH_SPACE_AND_MEMBERS = "graph.Team.withSpaceAndMembers";
   static final String WITH_MEMBERS = "graph.Team.withMembers";
+  static final String WITH_SPACE = "graph.Team.withSpace";
 
   @Embedded
   private @NotNull TeamId teamId;
@@ -110,12 +110,7 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
 
   public @Nonnull TeamMember addCollaborator(
       @Nonnull SpaceMember spaceMember, boolean publishingConsent) {
-    if (isVerified()) {
-      throw TeamException.ofCannotJoinVerifiedTeam();
-    }
-    if (members.get(spaceMember.getUserId()) != null) {
-      throw TeamMemberExistsException.ofGeneric();
-    }
+    assertJoinCondition(spaceMember, publishingConsent);
 
     final TeamMember collaborator =
         TeamFactory.initializeCollaborator(this, publishingConsent, spaceMember);
@@ -126,6 +121,19 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
     raiseEvent(teamMemberCreated(teamId, copy.getUserId()));
 
     return copy;
+  }
+
+  private void assertJoinCondition(@Nonnull SpaceMember spaceMember, boolean publishingConsent) {
+    if (isVerified()) {
+      throw TeamException.ofCannotJoinVerifiedTeam();
+    }
+    if (members.get(spaceMember.getUserId()) != null) {
+      throw TeamMemberExistsException.ofGeneric();
+    }
+  }
+
+  public void canJoin(@Nonnull SpaceMember spaceMember, boolean publishingConsent) {
+    assertJoinCondition(spaceMember, publishingConsent);
   }
 
   private void addMember(@Nonnull UserId userId, @Nonnull TeamMember teamMember) {
@@ -254,7 +262,10 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
     LOAD_WITH_SPACE_AND_MEMBERS(WITH_SPACE_AND_MEMBERS),
 
     /** Load the team alongside the team members. */
-    LOAD_WITH_MEMBERS(WITH_MEMBERS);
+    LOAD_WITH_MEMBERS(WITH_MEMBERS),
+
+    /** Load the team alongside the space. */
+    LOAD_WITH_SPACE(WITH_SPACE);
 
     private final String strategyId;
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -18,6 +18,7 @@ import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamException;
 @Dependent
 public class TeamDomainService {
 
+  // TODO: there should be a limit to the number of teams a candidate can create in a space
   public @Nonnull Team createTeam(
       @Nonnull Space space,
       boolean creatorPublishingConsent,
@@ -27,7 +28,7 @@ public class TeamDomainService {
       throw TeamException.ofCannotCreateTeamInLockedSpace();
     }
     if (creator.getRole() != SpaceRole.CANDIDATE) {
-      throw TeamException.ofForbiddenCreatorSpaceRole(creator.getRole(), SpaceRole.CANDIDATE);
+      throw TeamException.ofCreatorSpaceRoleForbidden(creator.getRole(), SpaceRole.CANDIDATE);
     }
 
     return TeamFactory.initializeTeam(space, creator)
@@ -36,11 +37,22 @@ public class TeamDomainService {
         .build();
   }
 
-  public TeamMember addCollaborator(
+  private void assertCanJoinTeamCondition(
       @Nonnull Team team, @Nonnull SpaceMember spaceMember, boolean publishingConsent) {
     if (spaceMember.getRole() != SpaceRole.CANDIDATE) {
-      throw TeamException.ofForbiddenCreatorSpaceRole(spaceMember.getRole(), SpaceRole.CANDIDATE);
+      throw TeamException.ofCreatorSpaceRoleForbidden(SpaceRole.CANDIDATE, spaceMember.getRole());
     }
+    team.canJoin(spaceMember, publishingConsent);
+  }
+
+  public void assertCanJoinTeam(
+      @Nonnull Team team, @Nonnull SpaceMember spaceMember, boolean publishingConsent) {
+    assertCanJoinTeamCondition(team, spaceMember, publishingConsent);
+  }
+
+  public TeamMember addCollaborator(
+      @Nonnull Team team, @Nonnull SpaceMember spaceMember, boolean publishingConsent) {
+    assertCanJoinTeamCondition(team, spaceMember, publishingConsent);
     return team.addCollaborator(spaceMember, publishingConsent);
   }
 }
