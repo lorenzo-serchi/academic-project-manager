@@ -12,7 +12,14 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import org.codeberg.lorenzosm.common.adapters.messaging.dto.DomainEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.progressreview.event.AssignmentProgressReviewEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.request.dto.RequestEventDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.space.dto.SpaceEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.spacemember.dto.SpaceMemberEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.task.dto.TaskEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.topic.dto.TopicEventDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.user.dto.UserEventDto;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.slf4j.Logger;
@@ -44,6 +51,48 @@ public class DomainEventConsumer {
   @Blocking
   public void onSpaceEvent(String payload) {
     onEvent(payload, SpaceEventDto.class);
+  }
+
+  @Incoming(Aggregates.SPACE_MEMBER)
+  @Blocking
+  public void onSpaceMemberEvent(String payload) {
+    onEvent(payload, SpaceMemberEventDto.class);
+  }
+
+  @Incoming(Aggregates.ASSIGNMENT)
+  @Blocking
+  public void onAssignmentEvent(String payload) {
+    onEvent(payload, AssignmentEventDto.class);
+  }
+
+  @Incoming(Aggregates.TASK)
+  @Blocking
+  public void onTaskEvent(String payload) {
+    onEvent(payload, TaskEventDto.class);
+  }
+
+  @Incoming(Aggregates.TEAM)
+  @Blocking
+  public void onTeamEvent(String payload) {
+    onEvent(payload, TeamEventDto.class);
+  }
+
+  @Incoming(Aggregates.TOPIC)
+  @Blocking
+  public void onTopicEvent(String payload) {
+    onEvent(payload, TopicEventDto.class);
+  }
+
+  @Incoming(Aggregates.REQUEST)
+  @Blocking
+  public void onRequestEvent(String payload) {
+    onEvent(payload, RequestEventDto.class);
+  }
+
+  @Incoming(Aggregates.ASSIGNMENT_PROGRESS_REVIEW)
+  @Blocking
+  public void onAssignmentProgressReviewEvent(String payload) {
+    onEvent(payload, AssignmentProgressReviewEventDto.class);
   }
 
   // FIXME: there is no version check on the event (check that it is version 1)
