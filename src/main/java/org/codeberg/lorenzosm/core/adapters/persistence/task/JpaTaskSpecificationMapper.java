@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,6 +9,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Path;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaSpecification;
@@ -43,10 +44,13 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
 
   private final JpaSpaceUtils spaceUtils;
 
-  public JpaTaskSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {this.spaceUtils = spaceUtils;}
+  public JpaTaskSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
+    this.spaceUtils = spaceUtils;
+  }
 
   @Override
-  protected @Nonnull JpaSpecification<Task> toJpaSpecification(@Nonnull LeafSpecification<Task> spec) {
+  protected @Nonnull JpaSpecification<Task> toJpaSpecification(
+      @Nonnull LeafSpecification<Task> spec) {
     if (spec instanceof TaskSpecification taskSpecification) {
       return switch (taskSpecification) {
         case BySpaceIdIn bySpaceIdIn -> toJpa(bySpaceIdIn);
@@ -109,8 +113,11 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByPublished s) {
-    return (task, cq, cb) ->
-        cb.equal(task.join(Task_.assignment, JoinType.LEFT).get(Assignment_.published), s.value());
+    return (task, cq, cb) -> {
+      final Path<Boolean> published =
+          task.join(Task_.assignment, JoinType.LEFT).get(Assignment_.published);
+      return s.value() ? cb.isTrue(published) : cb.or(cb.isFalse(published), published.isNull());
+    };
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByLabelIn s) {
@@ -121,9 +128,8 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   @Nonnull
   JpaSpecification<Task> toJpa(@Nonnull ByAdvisorIn s) {
     return (task, cq, cb) ->
-        task
-            .join(Task_.assignment, JoinType.LEFT)
-            .join(Assignment_.advisors)
+        task.join(Task_.assignment, JoinType.LEFT)
+            .join(Assignment_.advisors, JoinType.LEFT)
             .get(SpaceMember_.userId)
             .in(s.userIds());
   }
@@ -131,10 +137,9 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   @Nonnull
   JpaSpecification<Task> toJpa(@Nonnull ByAssignedCandidateIn s) {
     return (task, cq, cb) ->
-        task
-            .join(Task_.assignment, JoinType.LEFT)
-            .join(Assignment_.team)
-            .join(Team_.members)
+        task.join(Task_.assignment, JoinType.LEFT)
+            .join(Assignment_.team, JoinType.LEFT)
+            .join(Team_.members, JoinType.LEFT)
             .get(TeamMember_.userId)
             .in(s.userIds());
   }
