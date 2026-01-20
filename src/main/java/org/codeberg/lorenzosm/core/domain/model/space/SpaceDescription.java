@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,6 +19,7 @@ public class SpaceDescription {
 
   public static final int MAX_TEXT_LENGTH = 500;
 
+  // TODO: [performance] check that this is lazy loaded
   @Basic(fetch = FetchType.LAZY)
   @Size(max = MAX_TEXT_LENGTH)
   @Column(name = "description", length = MAX_TEXT_LENGTH)

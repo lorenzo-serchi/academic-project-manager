@@ -1,11 +1,12 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.domain.model.space;
 
 import static org.codeberg.lorenzosm.core.domain.model.space.SpaceDescription.emptyDescription;
+import static org.codeberg.lorenzosm.core.domain.model.space.events.SpaceEventFactory.spaceCreated;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -247,20 +248,6 @@ public class Space extends AggregateRoot<SpaceId, SpaceEvent> {
     return advisorPasswordHash;
   }
 
-  public enum LoadStrategy implements EntityLoadStrategy<Space> {
-    /** Load the space alongside the organizer and the associated user. */
-    LOAD_WITH_ORGANIZER_AND_USER(WITH_ORGANIZER_AND_USER);
-
-    private final String strategyId;
-
-    LoadStrategy(@Nonnull String strategyId) {this.strategyId = strategyId;}
-
-    @Override
-    public @Nonnull String strategyId() {
-      return strategyId;
-    }
-  }
-
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Space space)) {
@@ -282,6 +269,22 @@ public class Space extends AggregateRoot<SpaceId, SpaceEvent> {
     return new StringJoiner(", ", Space.class.getSimpleName() + "[", "]")
         .add("spaceId=" + spaceId)
         .toString();
+  }
+
+  public enum LoadStrategy implements EntityLoadStrategy<Space> {
+    /** Load the space alongside the organizer and the associated user. */
+    LOAD_WITH_ORGANIZER_AND_USER(WITH_ORGANIZER_AND_USER);
+
+    private final String strategyId;
+
+    LoadStrategy(@Nonnull String strategyId) {
+      this.strategyId = strategyId;
+    }
+
+    @Override
+    public @Nonnull String strategyId() {
+      return strategyId;
+    }
   }
 
   public static class Builder {
@@ -325,7 +328,9 @@ public class Space extends AggregateRoot<SpaceId, SpaceEvent> {
     }
 
     public Space build() {
-      return new Space(this);
+      final Space space = new Space(this);
+      space.raiseEvent(spaceCreated(spaceId, name));
+      return space;
     }
   }
 }

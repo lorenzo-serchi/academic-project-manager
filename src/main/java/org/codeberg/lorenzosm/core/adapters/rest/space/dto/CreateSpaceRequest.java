@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,7 +12,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceDescription;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(description = "Request to create a space.")
+@Schema(name = "SpaceCreation", description = "Payload to create a space.")
 public record CreateSpaceRequest(
 
     @Schema(description = "Name of the space.", required = true)

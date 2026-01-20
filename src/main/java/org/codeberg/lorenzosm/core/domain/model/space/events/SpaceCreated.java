@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,9 +12,9 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 
 public final class SpaceCreated extends SpaceEvent {
 
-  final SpaceName spaceName;
+  private final SpaceName spaceName;
 
-  public SpaceCreated(
+  SpaceCreated(
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull SpaceId aggregateId,

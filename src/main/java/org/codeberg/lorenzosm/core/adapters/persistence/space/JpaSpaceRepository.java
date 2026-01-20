@@ -5,6 +5,8 @@
 
 package org.codeberg.lorenzosm.core.adapters.persistence.space;
 
+import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceHasName;
+
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -69,14 +71,7 @@ public class JpaSpaceRepository extends JpaBaseRepository<Space>
 
   @Override
   public boolean existsByName(@Nonnull SpaceName name) {
-    return em.createQuery("""
-            SELECT COUNT(s)
-            FROM Space s
-            WHERE s.name = :name
-            """, Long.class)
-        .setParameter("name", name)
-        .getSingleResult()
-        > 0;
+    return super.exists(spaceHasName(name));
   }
 
   @Override

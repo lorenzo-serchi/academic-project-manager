@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -32,7 +32,6 @@ public class JpaSpaceUtils {
     final Root<Space> space = sq.from(Space.class);
     final Predicate userIsOrganizerOfSpace =
         spaceSpecificationMapper.toJpa(SpaceSpecification.spaceOrganizerHasUserId(userId)).toCriteriaPredicate(space, cq, cb);
-
     return sq.select(space).where(userIsOrganizerOfSpace);
   }
 
@@ -43,7 +42,6 @@ public class JpaSpaceUtils {
     final Root<Space> space = sq.from(Space.class);
     final Predicate userIsMemberOfSpace =
         spaceSpecificationMapper.toJpa(userIsMemberOfTheSpace(userId)).toCriteriaPredicate(space, cq, cb);
-
     return sq.select(space).where(userIsMemberOfSpace);
   }
 }

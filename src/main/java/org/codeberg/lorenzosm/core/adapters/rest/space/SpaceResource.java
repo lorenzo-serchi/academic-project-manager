@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -74,9 +74,10 @@ public class SpaceResource {
   @APIResponse(
       responseCode = "201",
       description = "The created space.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = SpaceDto.class)))
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = SpaceDto.class)))
   public Response createSpace(@Valid CreateSpaceRequest creationRequest) {
     final UserId subjectId = authorizationService.authorizeCreate();
 
@@ -100,9 +101,10 @@ public class SpaceResource {
   @APIResponse(
       responseCode = "200",
       description = "The requested page of spaces.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = SpacesCursoredPageDto.class)))
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = SpacesCursoredPageDto.class)))
   public CursoredPageDto<SpaceDto> listSpaces(@Valid @BeanParam ListSpacesRequest request) {
     final Query<Space> query = requestMapper.toQuery(request, subject.getId());
 
@@ -155,6 +157,7 @@ public class SpaceResource {
 
   @Schema(
       name = "SpacesPage",
-      description = "A cursored page of spaces. More spaces may be fetched via cursor-based pagination.")
+      description =
+          "A cursored page of spaces. More spaces may be fetched via cursor-based pagination.")
   abstract static class SpacesCursoredPageDto extends CursoredPageDto<SpaceDto> {}
 }

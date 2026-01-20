@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -31,7 +31,6 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRu
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
-import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.CreateSpaceRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.GetSpaceRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.ListSpacesRequest;
@@ -128,12 +127,9 @@ class SpaceRequestMapper {
 
   @Nonnull
   GetSpaceQuery toQuery(@Nonnull GetSpaceRequest request) {
-    final SpaceId spaceId;
-    try {
-      spaceId = SpaceId.of(request.spaceId());
-    } catch (InvalidEntityIdException e) {
-      throw new SpaceNotFoundException(request.spaceId());
-    }
+    final SpaceId spaceId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.spaceId(), SpaceId::of, SpaceNotFoundException::new);
 
     return new GetSpaceQuery(spaceId);
   }

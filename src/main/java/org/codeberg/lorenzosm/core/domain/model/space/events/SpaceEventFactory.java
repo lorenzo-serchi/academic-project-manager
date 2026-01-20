@@ -14,4 +14,9 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 public final class SpaceEventFactory extends DomainEventFactory {
 
   private SpaceEventFactory() {}
+
+  public static @Nonnull SpaceCreated spaceCreated(
+      @Nonnull SpaceId spaceId, @Nonnull SpaceName name) {
+    return new SpaceCreated(randomId(), Instant.now(), spaceId, name);
+  }
 }

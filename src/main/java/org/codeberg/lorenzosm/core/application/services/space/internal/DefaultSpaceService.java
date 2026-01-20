@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,8 +15,8 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
-import org.codeberg.lorenzosm.common.util.CursoredPage;
 import org.codeberg.lorenzosm.common.util.Update;
+import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
 import org.codeberg.lorenzosm.core.application.dto.space.in.UpdateSpaceCommand;
@@ -198,20 +198,17 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
   @MapPersistenceExceptions
   @Override
   public void synchronizeSpaceMembersCount(@Nonnull SpaceId spaceId) {
-    final long count = spaceMemberRepository.countSpaceMembers(spaceId);
+    final long count = spaceMemberRepository.getSpaceMembersCount(spaceId);
     final Space space =
         spaceRepository
             .findById(spaceId, NoLoadStrategy.instance())
             .orElseThrow(() -> new SpaceNotFoundException(spaceId));
-
     space.setSpaceMembersCount(count);
   }
 
   private @Nullable User attemptFindUserById(@Nonnull UserId userId) {
     final User organizerUser =
-        userRepository
-            .findById(userId, NoLoadStrategy.instance())
-            .orElse(null);
+        userRepository.findById(userId, NoLoadStrategy.instance()).orElse(null);
     if (organizerUser == null) {
       log.warn("User with id '{}' not found.", userId);
       return null;

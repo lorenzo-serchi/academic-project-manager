@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -21,6 +21,7 @@ import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.B
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByDiscoverable;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByLocked;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByMemberOfSpace;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByName;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByNameContains;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByOrganizerIn;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.BySpaceIdIn;
@@ -38,6 +39,7 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
     if (spec instanceof SpaceSpecification spaceSpecification) {
       return switch (spaceSpecification) {
         case BySpaceIdIn bySpaceIdIn -> toJpa(bySpaceIdIn);
+        case ByName byName -> toJpa(byName);
         case ByNameContains byNameContains -> toJpa(byNameContains);
         case ByCreatedBefore byCreatedBefore -> toJpa(byCreatedBefore);
         case ByCreatedAfterOrAt byCreatedAfterOrAt -> toJpa(byCreatedAfterOrAt);
@@ -52,8 +54,11 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
   }
 
   private @Nonnull JpaSpecification<Space> toJpa(@Nonnull BySpaceIdIn s) {
-    return (space, cq, cb) ->
-        space.get(Space_.spaceId).in(s.ids());
+    return (space, cq, cb) -> space.get(Space_.spaceId).in(s.ids());
+  }
+
+  private @Nonnull JpaSpecification<Space> toJpa(@Nonnull ByName s) {
+    return (space, cq, cb) -> cb.equal(space.get(Space_.name), s.value());
   }
 
   private @Nonnull JpaSpecification<Space> toJpa(@Nonnull ByNameContains s) {
@@ -68,32 +73,24 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
   }
 
   private @Nonnull JpaSpecification<Space> toJpa(@Nonnull ByCreatedBefore s) {
-    return (space, cq, cb) ->
-        cb.lessThan(space.get(Space_.createdAt), s.instant());
+    return (space, cq, cb) -> cb.lessThan(space.get(Space_.createdAt), s.instant());
   }
 
   private @Nonnull JpaSpecification<Space> toJpa(@Nonnull ByCreatedAfterOrAt s) {
-    return (space, cq, cb) ->
-        cb.greaterThanOrEqualTo(space.get(Space_.createdAt), s.instant());
+    return (space, cq, cb) -> cb.greaterThanOrEqualTo(space.get(Space_.createdAt), s.instant());
   }
 
   @Nonnull
   JpaSpecification<Space> toJpa(@Nonnull ByOrganizerIn s) {
-    return (space, cq, cb) ->
-        space
-            .join(Space_.organizer)
-            .get(SpaceMember_.userId)
-            .in(s.ids());
+    return (space, cq, cb) -> space.join(Space_.organizer).get(SpaceMember_.userId).in(s.ids());
   }
 
   private @Nonnull JpaSpecification<Space> toJpa(@Nonnull ByLocked s) {
-    return (space, cq, cb) ->
-        cb.equal(space.get(Space_.locked), s.value());
+    return (space, cq, cb) -> cb.equal(space.get(Space_.locked), s.value());
   }
 
   private @Nonnull JpaSpecification<Space> toJpa(@Nonnull ByDiscoverable s) {
-    return (space, cq, cb) ->
-        cb.equal(space.get(Space_.discoverable), s.value());
+    return (space, cq, cb) -> cb.equal(space.get(Space_.discoverable), s.value());
   }
 
   @Nonnull
@@ -104,11 +101,7 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
 
       final Join<SpaceMember, Space> spaces = spaceMember.join(SpaceMember_.space);
       return space.in(
-          sq.select(spaces)
-              .where(
-                  cb.equal(
-                      spaceMember.get(SpaceMember_.userId),
-                      s.userId())));
+          sq.select(spaces).where(cb.equal(spaceMember.get(SpaceMember_.userId), s.userId())));
     };
   }
 }
