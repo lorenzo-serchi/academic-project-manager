@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceMapper;
 import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.core.domain.model.space.Space.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceDescription;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
@@ -127,11 +128,10 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
   public @Nonnull SpaceDto getSpace(@Nonnull GetSpaceQuery getQuery) {
     final Space space =
         spaceRepository
-            .findById(getQuery.spaceId(), NoLoadStrategy.instance())
+            .findById(getQuery.spaceId(), LoadStrategy.LOAD_WITH_ORGANIZER_AND_USER)
             .orElseThrow(() -> new SpaceNotFoundException(getQuery.spaceId()));
 
-    final User organizerUser = attemptFindUserById(space.getOrganizerUserId());
-    return spaceMapper.toAppDto(space, organizerUser);
+    return spaceMapper.toAppDto(space, space.getOrganizer().getUser());
   }
 
   /** {@inheritDoc} */
@@ -141,7 +141,7 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
   public @Nonnull SpaceDto updateSpace(@Nonnull UpdateSpaceCommand updateCommand) {
     final Space space =
         spaceRepository
-            .findById(updateCommand.spaceId(), NoLoadStrategy.instance())
+            .findById(updateCommand.spaceId(), LoadStrategy.LOAD_WITH_ORGANIZER_AND_USER)
             .orElseThrow(() -> new SpaceNotFoundException(updateCommand.spaceId()));
 
     final Update<SpaceName> nameUpdate = updateCommand.name();
@@ -179,8 +179,7 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
 
     spaceEventPublisher.publish(space.extractDomainEvents());
 
-    final User organizerUser = attemptFindUserById(space.getOrganizerUserId());
-    return spaceMapper.toAppDto(space, organizerUser);
+    return spaceMapper.toAppDto(space, space.getOrganizer().getUser());
   }
 
   @Transactional

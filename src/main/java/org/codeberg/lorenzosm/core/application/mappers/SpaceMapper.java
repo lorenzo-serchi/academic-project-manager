@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.core.application.mappers;
 
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
@@ -42,9 +41,9 @@ public class SpaceMapper extends AbstractMapperImpl<SpaceEntityDto, SpaceDto> {
         .build();
   }
 
-  public @Nonnull SpaceDto toAppDto(@Nonnull Space space, @Nullable User organizer) {
+  public @Nonnull SpaceDto toAppDto(@Nonnull Space space, @Nonnull User organizer) {
     return SpaceDto.newBuilder()
-        .organizer(organizer != null ? userMapper.toSummaryAppDto(organizer) : null)
+        .organizer(userMapper.toSummaryAppDto(organizer))
         .id(space.getSpaceId().asString())
         .name(toAppDto(space.getName()))
         .description(space.getDescription().getText())

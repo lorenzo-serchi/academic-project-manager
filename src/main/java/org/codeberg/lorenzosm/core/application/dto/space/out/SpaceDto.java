@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -56,7 +55,7 @@ public class SpaceDto implements ApplicationDto {
   private final Boolean discoverable;
 
   @Schema(description = "Organizer of the space.", readOnly = true)
-  private final UserSummaryDto organizer;
+  private final @NotNull UserSummaryDto organizer;
 
   @Schema(
       description = "Number of members in the space (including the organizer).",
@@ -107,7 +106,7 @@ public class SpaceDto implements ApplicationDto {
   }
 
   @JsonProperty(ORGANIZER_KEY)
-  public @Nullable UserSummaryDto getOrganizer() {
+  public @Nonnull UserSummaryDto getOrganizer() {
     return organizer;
   }
 
@@ -185,7 +184,7 @@ public class SpaceDto implements ApplicationDto {
     }
 
     @JsonProperty(ORGANIZER_KEY)
-    public Builder organizer(@Nullable UserSummaryDto organizer) {
+    public Builder organizer(@Nonnull UserSummaryDto organizer) {
       this.organizer = organizer;
       return this;
     }
