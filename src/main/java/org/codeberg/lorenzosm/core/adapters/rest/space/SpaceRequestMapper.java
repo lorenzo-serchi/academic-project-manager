@@ -96,8 +96,7 @@ class SpaceRequestMapper {
     final SpaceDto desired =
         jsonPatchUtil.mergePatchDto(existingSpace, jsonMergePatch, SpaceDto.class);
 
-    var update =
-        UpdateSpaceCommand.newBuilder().spaceId(SpaceId.of(existingSpace.getId()));
+    var update = UpdateSpaceCommand.newBuilder().spaceId(SpaceId.of(existingSpace.getId()));
 
     if (!Objects.equals(desired.getId(), existingSpace.getId())) {
       throw RestException.ofImmutableField(SpaceDto.ID_KEY);
@@ -156,8 +155,12 @@ class SpaceRequestMapper {
       filters.and(spaceOrganizerHasUserIdIn(ids));
     }
     if (request.requesterIsMember() != null) {
+      final boolean requesterIsMember = request.requesterIsMember();
       if (userId != null) {
-        filters.and(userIsMemberOfTheSpace(userId));
+        filters.and(
+            requesterIsMember
+                ? userIsMemberOfTheSpace(userId)
+                : userIsMemberOfTheSpace(userId).negate());
       } else {
         return null;
       }
