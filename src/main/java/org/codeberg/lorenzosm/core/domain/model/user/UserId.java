@@ -1,11 +1,12 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.domain.model.user;
 
 import jakarta.annotation.Nonnull;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotBlank;
 import java.util.Objects;
@@ -24,6 +25,7 @@ public class UserId implements EntityId {
    * An small improvement here would result in a large overall application performance increase,
    * since a lot of use-cases rely on user identifiers (especially for denormalization).
    */
+  @Column(name = "user_id_ext")
   private @NotBlank String id;
 
   protected UserId() {}
