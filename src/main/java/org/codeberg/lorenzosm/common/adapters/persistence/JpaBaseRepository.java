@@ -160,8 +160,8 @@ public abstract class JpaBaseRepository<E extends AbstractBaseEntity>
     return page.data(entities).build();
   }
 
-  protected final @Nonnull TypedQuery<E> applyLoadStrategy(
-      @Nonnull TypedQuery<E> q, @Nonnull EntityLoadStrategy<E> loadStrategy) {
+  protected final <T extends E> @Nonnull TypedQuery<T> applyLoadStrategy(
+      @Nonnull TypedQuery<T> q, @Nonnull EntityLoadStrategy<T> loadStrategy) {
     try {
       return q.setHint("jakarta.persistence.loadgraph", loadStrategy.strategyId());
     } catch (NoLoadStrategyException e) {
