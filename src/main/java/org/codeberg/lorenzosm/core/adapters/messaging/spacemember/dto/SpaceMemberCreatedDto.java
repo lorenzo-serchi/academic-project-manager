@@ -39,5 +39,8 @@ public final class SpaceMemberCreatedDto extends SpaceMemberEventDto {
   }
 
   public record Payload(
-      @Nonnull String spaceId, @Nonnull SpaceRoleDto role, @Nonnull String userId) {}
+      @Nonnull String spaceId,
+      @Nonnull String spaceName,
+      @Nonnull SpaceRoleDto role,
+      @Nonnull String userId) {}
 }
