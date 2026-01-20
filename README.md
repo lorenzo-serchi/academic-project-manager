@@ -20,6 +20,12 @@ This is a proof-of-concept back-end application for managing academic assignment
 
 - labels may be used to filter through resources, tasks, topics and FAQs.
 
+- requests may be made by students to join each other's teams, to request their team to be assigned 
+  to a task, to request a review of their assignment, among others.
+
+- updates are persistent notifications used to keep users updated about requests and other noteworthy  
+  events that occur in the application.
+
 Not all features are completed. See [TODO](#todo).
 
 ## Architecture Overview
@@ -288,17 +294,15 @@ docker compose logs -f kafka-connect
 
 ## TODO
 
-Planned features, in order of priority:
+Missing features, in order of priority:
 
-- [x] Sorting in list APIs.
-- [x] Resource upload/download.
+- [ ] Setting update preferences.
+- [ ] Marking updates as read.
 - [ ] Topics and messages.
 - [ ] Milestones.
-- [x] Requests.
-- [x] Updates.
-- [ ] Projects.
-- [ ] FAQs.
 - [ ] Announcements.
+- [ ] FAQs.
+- [ ] Projects.
 - [ ] Allow clients to select which fields to include in representation
 - [ ] Observability infrastructure for logs, traces, and metrics of the system.
 
