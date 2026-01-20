@@ -221,8 +221,15 @@ Make sure to use the admin user (charlie) to be able to view all the data added.
 > space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
 > if running Quarkus in dev mode with the drop-and-create strategy (will fix).
 
-To be able to create new data, you will need an access token. First, create new users in Keycloak by
-running:
+To be able to create new data, you will need an access token. For the time being (to support
+container deployment), you will have to add the following local DNS entry in your host system
+(e.g., for a Unix system, under /etc/hosts):
+
+```text
+127.0.0.1 keycloak
+```
+
+then, create new users in Keycloak by running:
 
 ```shell
 python3 seed-users.py
@@ -231,21 +238,14 @@ python3 seed-users.py
 from the
 [init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init)
 directory for Keycloak. There are five users: alice, ethan (professors), bob, daisy (students), and
-charlie (admin), that you may use to try out the app's functionality. Each user has password equal
+charlie (admin), that will get created by the script. Each user has password equal
 to their username (see:
 [users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init/users.csv)).
-To perform authenticated requests, you will need to fetch an access token from the running Keycloak
-container. However, for the time being (to support container deployment), you will have to add the
-following local DNS entry in your host system (e.g., for a Unix system, under /etc/hosts):
-
-```text
-127.0.0.1 keycloak
-```
-
-then request the token from [keycloak:8080](http://keycloak:8080) using the
+To perform authenticated requests, you will need to fetch the corresponding access token from the
+running Keycloak container at [keycloak:8080](http://keycloak:8080) using the 
 [Resource  Owner Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
-grant in the "dev" realm, and using the "postman" client
-id. For instance, for charlie (admin), the following request will return an admin access token:
+grant in the "dev" realm, and using the "postman" client-id. For instance, for charlie (admin), the 
+following request will return an admin access token:
 
 ```shell
 curl -X POST "http://keycloak:8080/realms/dev/protocol/openid-connect/token" \
