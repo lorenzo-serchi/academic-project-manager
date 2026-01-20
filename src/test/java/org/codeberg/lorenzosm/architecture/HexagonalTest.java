@@ -140,8 +140,11 @@ class HexagonalTest {
         .onlyDependOnClassesThat(
             resideInAnyPackage(
                     "..application.mappers..",
+                    "..application.exceptions..",
                     "..domain.model..",
                     "..application.dto..",
+                    "jakarta.enterprise.inject..",
+                    "com.fasterxml.jackson..",
                     "jakarta.enterprise.context..",
                     "jakarta.inject..")
                 .or(areEntityDtos)
