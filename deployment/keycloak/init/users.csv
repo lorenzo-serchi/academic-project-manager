@@ -1,0 +1,6 @@
+username,password,email,first_name,last_name,role
+alice,alice,alice@example.com,Alice,Johnson,professor
+bob,bob,bob@example.com,Bob,Smith,student
+charlie,charlie,charlie@example.com,Charlie,Brown,admin
+daisy,daisy,daisy@example.com,Daisy,Harper,student
+ethan,ethan,ethan@example.com,Ethan,Davis,professor

@@ -404,133 +404,6 @@
   "webAuthnPolicyPasswordlessAcceptableAaguids" : [ ],
   "webAuthnPolicyPasswordlessExtraOrigins" : [ ],
   "users" : [ {
-    "id" : "b9c2371d-95bd-4c0b-bfba-7ae40a034301",
-    "username" : "alice",
-    "firstName" : "Alice",
-    "lastName" : "Johnson",
-    "email" : "alice@example.com",
-    "emailVerified" : false,
-    "enabled" : true,
-    "createdTimestamp" : 1760706724911,
-    "totp" : false,
-    "credentials" : [ {
-      "id" : "eb4f21e7-1569-4ab4-9b20-863e8b4ce1ac",
-      "type" : "password",
-      "userLabel" : "My password",
-      "createdDate" : 1765803764768,
-      "secretData" : "{\"value\":\"/aiiM6KA3NWJqHqSRi1x8dtBWaZ3hk6KXturqDt+W9M=\",\"salt\":\"B/Lq2q3pR392MEFHs/c6Lw==\",\"additionalParameters\":{}}",
-      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
-    } ],
-    "disableableCredentialTypes" : [ ],
-    "requiredActions" : [ ],
-    "realmRoles" : [ "professor", "default-roles-dev" ],
-    "notBefore" : 0,
-    "groups" : [ ]
-  }, {
-    "id" : "53b81c57-d171-4857-b61f-daa32e50e778",
-    "username" : "bob",
-    "firstName" : "Bob",
-    "lastName" : "Smith",
-    "email" : "bob@example.com",
-    "emailVerified" : false,
-    "enabled" : true,
-    "createdTimestamp" : 1760706859282,
-    "totp" : false,
-    "credentials" : [ {
-      "id" : "5d94e52e-e248-4fe5-9aac-dac1ff687a93",
-      "type" : "password",
-      "userLabel" : "My password",
-      "createdDate" : 1765803776920,
-      "secretData" : "{\"value\":\"hdkwc07QoZ/e5oLzlqXHvbH17tpJVT4IoPjW0kn5VAI=\",\"salt\":\"/zvSsuqbQPbIT7hwE+fbNA==\",\"additionalParameters\":{}}",
-      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
-    } ],
-    "disableableCredentialTypes" : [ ],
-    "requiredActions" : [ ],
-    "realmRoles" : [ "default-roles-dev", "student" ],
-    "notBefore" : 0,
-    "groups" : [ ]
-  }, {
-    "id" : "b36fe1a0-ba1d-4c14-84f6-1e27d6e83007",
-    "username" : "charlie",
-    "firstName" : "Charlie",
-    "lastName" : "Brown",
-    "email" : "charlie@example.com",
-    "emailVerified" : false,
-    "enabled" : true,
-    "createdTimestamp" : 1765802535051,
-    "totp" : false,
-    "credentials" : [ {
-      "id" : "5d53dcf5-d003-468b-b2db-43ac92c25080",
-      "type" : "password",
-      "userLabel" : "My password",
-      "createdDate" : 1765803393467,
-      "secretData" : "{\"value\":\"gHjDBgK3Iix1KK/7198mQ7lI+rBFr+sWDi2rTXi+qJ0=\",\"salt\":\"LjdDm6aERTsmxOUgQJmDMQ==\",\"additionalParameters\":{}}",
-      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
-    } ],
-    "disableableCredentialTypes" : [ ],
-    "requiredActions" : [ ],
-    "realmRoles" : [ "admin", "default-roles-dev" ],
-    "notBefore" : 0,
-    "groups" : [ ]
-  }, {
-    "id": "840d16d5-940d-4823-b336-ae02515540a9",
-    "username": "daisy",
-    "firstName": "Daisy",
-    "lastName": "Harper",
-    "email": "daisy@example.com",
-    "emailVerified": false,
-    "enabled": true,
-    "createdTimestamp": 1768311142196,
-    "totp": false,
-    "credentials": [
-      {
-        "id": "e3b3f307-afa2-42a7-b712-6b89e11ada1e",
-        "type": "password",
-        "userLabel": "My password",
-        "createdDate": 1768311152206,
-        "secretData": "{\"value\":\"GswNH++RzmUVOxpg0mVp5SqIS5+WfaDETa05mbp7fQ8=\",\"salt\":\"IPK8a8Y0BYfxfjXYpthZZA==\",\"additionalParameters\":{}}",
-        "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
-      }
-    ],
-    "disableableCredentialTypes": [],
-    "requiredActions": [],
-    "realmRoles": [
-      "default-roles-dev",
-      "student"
-    ],
-    "notBefore": 0,
-    "groups": []
-  },
-    {
-      "id": "8616ef58-7e38-40a8-aef4-f8390efe922e",
-      "username": "ethan",
-      "firstName": "Ethan",
-      "lastName": "Davis",
-      "email": "ethan@example.com",
-      "emailVerified": false,
-      "enabled": true,
-      "createdTimestamp": 1768312119079,
-      "totp": false,
-      "credentials": [
-        {
-          "id": "bddbafec-100d-4d56-ac11-482243dcc271",
-          "type": "password",
-          "userLabel": "My password",
-          "createdDate": 1768312149342,
-          "secretData": "{\"value\":\"qAqi39uuij496HBgh3H36xYTlhb0Z+IvDX2KJCNnW6o=\",\"salt\":\"aknDLpMXliYM4i9SaHVAqg==\",\"additionalParameters\":{}}",
-          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
-        }
-      ],
-      "disableableCredentialTypes": [],
-      "requiredActions": [],
-      "realmRoles": [
-        "professor",
-        "default-roles-dev"
-      ],
-      "notBefore": 0,
-      "groups": []
-    },
-    {
     "id" : "2898f4b0-1b2b-440a-b432-4e9ac404f6f9",
     "username" : "service-account-quarkus",
     "emailVerified" : false,
@@ -1547,16 +1420,7 @@
       "subType" : "authenticated",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types": [
-          "oidc-sha256-pairwise-sub-mapper",
-          "oidc-usermodel-property-mapper",
-          "saml-user-attribute-mapper",
-          "oidc-address-mapper",
-          "oidc-usermodel-attribute-mapper",
-          "oidc-full-name-mapper",
-          "saml-user-property-mapper",
-          "saml-role-list-mapper"
-        ]
+        "allowed-protocol-mapper-types" : [ "oidc-address-mapper", "oidc-usermodel-attribute-mapper", "saml-user-property-mapper", "saml-user-attribute-mapper", "saml-role-list-mapper", "oidc-sha256-pairwise-sub-mapper", "oidc-usermodel-property-mapper", "oidc-full-name-mapper" ]
       }
     }, {
       "id" : "3cca5ca5-5786-4667-bdb7-e5da5006cd8d",
@@ -1591,16 +1455,7 @@
       "subType" : "anonymous",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types": [
-          "saml-user-property-mapper",
-          "oidc-full-name-mapper",
-          "saml-user-attribute-mapper",
-          "oidc-usermodel-attribute-mapper",
-          "oidc-usermodel-property-mapper",
-          "oidc-address-mapper",
-          "saml-role-list-mapper",
-          "oidc-sha256-pairwise-sub-mapper"
-        ]
+        "allowed-protocol-mapper-types" : [ "oidc-full-name-mapper", "saml-role-list-mapper", "oidc-usermodel-attribute-mapper", "saml-user-property-mapper", "saml-user-attribute-mapper", "oidc-address-mapper", "oidc-usermodel-property-mapper", "oidc-sha256-pairwise-sub-mapper" ]
       }
     }, {
       "id" : "cc11b97c-4817-4198-b7d8-e288ccbe1d79",

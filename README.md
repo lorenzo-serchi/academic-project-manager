@@ -208,9 +208,33 @@ The [Dev UI](http://localhost:8081/q/dev-ui) includes a
 test endpoints directly in the browser. If you prefer to use a standalone client, you can also
 download the OpenAPI schema and import it there.
 
-There are five users, alice, ethan (professors), bob, daisy (students), and charlie (admin), that
-you may use to try out the app's functionality. Each user has password equal to their username. To
-perform authenticated requests, you will need to fetch an access token from the running Keycloak
+There is no seeded data at startup. Quarkus runs
+Hibernate's [hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to drop and create
+the schema in PostgreSQL when it starts up. There is
+an [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
+in the tests directory that you may run to generate some data once Quarkus is up and running (the
+seed is specified in
+[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)).
+Make sure to use the admin user (charlie) to be able to view all the data added.
+
+> ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
+> space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
+> if running Quarkus in dev mode with the drop-and-create strategy (will fix).
+
+To be able to create new data, you will need an access token. First, create new users in Keycloak by
+running:
+
+```shell
+python3 seed-users.py
+```
+
+from the
+[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init)
+directory for Keycloak. There are five users: alice, ethan (professors), bob, daisy (students), and
+charlie (admin), that you may use to try out the app's functionality. Each user has password equal
+to their username (see:
+[users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init/users.csv)).
+To perform authenticated requests, you will need to fetch an access token from the running Keycloak
 container. However, for the time being (to support container deployment), you will have to add the
 following local DNS entry in your host system (e.g., for a Unix system, under /etc/hosts):
 
@@ -236,32 +260,15 @@ curl -X POST "http://keycloak:8080/realms/dev/protocol/openid-connect/token" \
 the duration is set to 24 hours, such that you don't have to worry about refreshing it while you're
 trying out the application.
 
-> ⚠️ Due to the architecture of the system, the users don't actually exist in the Quarkus DB
-> yet. They are only set in Keycloak. You **need** to log in the Keycloak
-> [management interface](http://keycloak:8080) with "admin" username and "admin" password; then
-> Manage Realms > dev; then Users, and pick the user you wish to use, and click on "Save" (this
-> generates an event that Quarkus uses to create the user in its own DB).
+> ⚠️ When Quarkus reloads (in dev mode) it will drop the schema and data (unless you
+> change the schema-management strategy in application.yml - e.g., to `update`), so you will have
+> to repeat the procedure.
 >
->Also **note** that when Quarkus reloads (in dev mode) it will drop the schema and data (unless you
-> change the schema-management strategy in application.yml), so you will have to repeat the
-> procedure.
+> This is quite brittle for now, and you may have to clear all data to start over by running:
+> ```shell
+> docker compose down -v
+>```
 >
-> I will fix this at a later stage (low priority as it's only needed for manual testing or system
-> testing).
-
-### Trying requests
-
-There is no seeded data at startup. Quarkus runs Hibernate's
-[hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to generate drop and create the
-schema in PostgreSQL when it starts up. There is a
-[app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
-in the tests directory that you may run to generate some data once Quarkus is up and running (the
-seed is specified in
-[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)).
-Make sure to use the admin user (charlie) to be able to view all the data added.
-> ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
-> space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
-> if running Quarkus in dev mode with the drop-and-create strategy (will fix).
 
 ## Observability
 
