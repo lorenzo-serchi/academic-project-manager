@@ -291,14 +291,15 @@ docker compose logs -f kafka-connect
 Planned features, in order of priority:
 
 - [x] Sorting in list APIs.
-- [ ] Resource upload/download.
+- [x] Resource upload/download.
 - [ ] Topics and messages.
 - [ ] Milestones.
-- [ ] Requests.
-- [ ] Updates.
+- [x] Requests.
+- [x] Updates.
 - [ ] Projects.
 - [ ] FAQs.
 - [ ] Announcements.
+- [ ] Allow clients to select which fields to include in representation
 - [ ] Observability infrastructure for logs, traces, and metrics of the system.
 
 Uncertain features (i.e., extent/goal/implementation are unclear):
