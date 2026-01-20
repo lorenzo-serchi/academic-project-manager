@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,6 +12,7 @@ import static org.instancio.Select.field;
 
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AssignTaskCommand;
@@ -42,9 +43,13 @@ public final class TaskGenerator {
 
   public static @Nonnull Set<Task> generateTasks(
       @Nonnull Set<Space> spaces, @Nonnull SpaceMember creator, int taskCount) {
-    return spaces.stream()
-        .map(space -> generateTask(space, creator))
-        .collect(Collectors.toSet());
+    final Set<Task> tasks = new HashSet<>();
+    for(Space space : spaces){
+      for(int i=0; i<taskCount; i++){
+        tasks.add(generateTask(space, creator));
+      }
+    }
+    return tasks;
   }
 
 
