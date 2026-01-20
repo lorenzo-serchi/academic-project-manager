@@ -97,8 +97,8 @@ public class JpaTaskUtils {
                 cq.select(
                         cb.tuple(
                                 assignmentProjector.project(assignment, cb).alias(ASSIGNMENT_ALIAS),
-                                assignment.join(Assignment_.task).get(AbstractBaseEntity_.id))
-                            .alias(TASK_DB_ID_ALIAS))
+                                assignment.join(Assignment_.task).get(AbstractBaseEntity_.id)
+                            .alias(TASK_DB_ID_ALIAS)))
                     .where(assignment.get(AbstractBaseEntity_.id).in(assignmentIds)))
             .getResultList();
 
