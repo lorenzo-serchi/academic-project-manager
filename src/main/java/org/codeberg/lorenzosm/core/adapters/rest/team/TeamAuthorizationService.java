@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,7 +15,6 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import java.util.Optional;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
@@ -25,10 +24,8 @@ import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
 import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamMemberSummaryDto;
-import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.team.TeamService;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
-import org.codeberg.lorenzosm.core.domain.model.team.exceptions.TeamNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
@@ -54,26 +51,12 @@ class TeamAuthorizationService extends BaseAuthorizationService {
 
   @Nonnull
   GetTeamQuery authorizeGet(@Nonnull GetTeamQuery query) {
-    // define policy
     final Specification<Team> filters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder(teamIdIs(query.teamId())));
-
-    // fetch the team to enforce the policy
-    final Optional<TeamSummaryDto> team =
-        teamService.listTeams(Query.with(filters)).getData().stream().findFirst();
-
-    // if query was successful then the client may fetch the full representation
-    if (team.isPresent()) {
-      final TeamSummaryDto foundTeam = team.get();
-      final String requestedTeamId = query.teamId().asString();
-      if (requestedTeamId.equals(foundTeam.getId())) {
-        return query;
-      } else {
-        throw new TeamNotFoundException(query.teamId());
-      }
-    } else {
-      throw new TeamNotFoundException(query.teamId());
+    if (!teamService.existsToSatisfy(filters)) {
+      throw new ForbiddenException();
     }
+    return query;
   }
 
   @Nonnull
@@ -104,7 +87,7 @@ class TeamAuthorizationService extends BaseAuthorizationService {
               .filter(TeamMemberSummaryDto::getLeader)
               .findFirst()
               .orElseThrow(ForbiddenException::new);
-      if(!subject.hasId(leader.getUser().getId())){
+      if (!subject.hasId(leader.getUser().getId())) {
         throw new ForbiddenException();
       }
     }

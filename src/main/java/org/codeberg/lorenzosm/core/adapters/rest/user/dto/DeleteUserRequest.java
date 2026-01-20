@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,7 +11,7 @@ import jakarta.ws.rs.PathParam;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
-@Schema(description = "Request to delete a user.")
+@Schema(name = "UserDeletion", description = "Request to delete a user.")
 public record DeleteUserRequest(
 
     @Parameter(description = "Identifier of the user.", required = true)

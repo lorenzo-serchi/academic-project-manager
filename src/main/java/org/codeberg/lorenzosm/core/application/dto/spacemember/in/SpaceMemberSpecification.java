@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -37,7 +37,7 @@ public sealed interface SpaceMemberSpecification extends LeafSpecification<Space
     return new ByRole(role);
   }
 
-  static @Nonnull BySpaceIdIn spaceOfTheSpaceMemberHasId(@Nonnull Set<SpaceId> spaceIds) {
+  static @Nonnull BySpaceIdIn spaceOfTheSpaceMemberHasIdIn(@Nonnull Set<SpaceId> spaceIds) {
     return new BySpaceIdIn(spaceIds);
   }
 

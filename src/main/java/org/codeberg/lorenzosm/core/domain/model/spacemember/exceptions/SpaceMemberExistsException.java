@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,6 +11,8 @@ import java.io.Serializable;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.EntityExistsException;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.EntityExistsError;
 
+// FIXME: [Clean Architecture] put in SpaceMemberException. This exists solely to aid the Rest layer
+// (maps to 409).
 public class SpaceMemberExistsException extends EntityExistsException {
 
   @Serial

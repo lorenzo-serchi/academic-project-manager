@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -96,7 +96,7 @@ public class FaqResource {
   }
 
   @Schema(
-      name = "FAQsPage",
+      name = "FaqsPage",
       description = "A cursored page of FAQs. More FAQs may be fetched via cursor-based pagination.")
   abstract static class FaqsCursoredPageDto extends CursoredPageDto<FaqSummaryDto> {}
 }

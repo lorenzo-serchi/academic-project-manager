@@ -15,6 +15,10 @@ public class TaskNotFoundException extends EntityNotFoundException {
 
   private static final String MESSAGE_ID = "task.not_found";
 
+  public TaskNotFoundException() {
+    super(MESSAGE_ID);
+  }
+
   public TaskNotFoundException(@Nonnull String taskId) {
     super(MESSAGE_ID, taskId);
   }

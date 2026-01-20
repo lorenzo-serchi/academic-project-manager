@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
-@Schema(description = "Request to list tasks.")
+@Schema(name = "TasksQuery", description = "Query to list tasks.")
 public record ListTasksRequest(
 
     @QueryParam("space_id_in")

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -137,14 +137,13 @@ public class TeamResource {
   @Operation(operationId = "updateTeam", summary = "Update a team by id.")
   public TeamDto updateTeam(
       @PathParam("id")
-          @Parameter(description = "Identifier of the team.", required = true)
-          @NotBlank(message = "{team.update.team_id.blank}")
-          @Nonnull
-          String teamId,
+      @Parameter(description = "Identifier of the team.", required = true)
+      @NotBlank(message = "{team.update.team_id.blank}")
+      @Nonnull String teamId,
+
       @Schema(description = "Patch to apply.", required = true)
-          @NotNull(message = "{common.patch.body.required}")
-          @Nonnull
-          JsonMergePatch jsonMergePatch) {
+      @NotNull(message = "{common.patch.body.required}")
+      @Nonnull JsonMergePatch jsonMergePatch) {
     final TeamDto team = getTeam(new GetTeamRequest(teamId));
     final UpdateTeamCommand update = requestMapper.toCommand(team, jsonMergePatch);
 

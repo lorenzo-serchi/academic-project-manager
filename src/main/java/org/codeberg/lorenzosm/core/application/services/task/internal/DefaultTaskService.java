@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.AbstractApplicationService;
 import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExceptions;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;

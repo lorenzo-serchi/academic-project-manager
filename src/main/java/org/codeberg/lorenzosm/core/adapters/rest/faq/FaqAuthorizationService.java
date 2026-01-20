@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -42,7 +42,6 @@ class FaqAuthorizationService extends BaseAuthorizationService {
   Query<Faq> authorizeList(@Nonnull Query<Faq> query) {
     final Specification<Faq> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-
     return Query.<Faq>newBuilder(query).filter(authorizationFilters).build();
   }
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -38,7 +38,6 @@ class UserAuthorizationService extends BaseAuthorizationService {
 
   void authorizeGet(@Nonnull GetUserQuery query) {
     ensureAuthenticated();
-
     if (!subject.isAdmin() && !subject.hasId(query.userId())) {
       throw new ForbiddenException();
     }

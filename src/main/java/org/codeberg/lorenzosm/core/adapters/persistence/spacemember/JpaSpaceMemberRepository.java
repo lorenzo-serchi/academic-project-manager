@@ -177,7 +177,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
 
   // FIXME: remove (unused)
   @Override
-  public long countSpaceMembers(@Nonnull SpaceId spaceId) {
+  public long getSpaceMembersCount(@Nonnull SpaceId spaceId) {
     return em.createQuery("""
             SELECT COUNT(sm)
             FROM SpaceMember sm RIGHT JOIN Space s

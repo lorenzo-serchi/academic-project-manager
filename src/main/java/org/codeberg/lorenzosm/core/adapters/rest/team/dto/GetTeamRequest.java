@@ -12,7 +12,7 @@ import jakarta.ws.rs.PathParam;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
-@Schema(description = "Request to fetch a team.")
+@Schema(name = "TeamQuery", description = "Query to fetch a team.")
 public record GetTeamRequest(
 
     @PathParam("id")

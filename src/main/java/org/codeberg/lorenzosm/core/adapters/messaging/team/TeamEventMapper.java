@@ -8,8 +8,6 @@ package org.codeberg.lorenzosm.core.adapters.messaging.team;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import org.codeberg.lorenzosm.common.adapters.messaging.DomainEventMapper;
-import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamAssignedDto;
-import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamAssignedDto.Payload;
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamCreatedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamDiscoverabilityChangedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamEventDto;
@@ -17,7 +15,6 @@ import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamMemberCreated
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamMemberDeletedDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamVerifiedDto;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
-import org.codeberg.lorenzosm.core.domain.model.team.events.TeamAssigned;
 import org.codeberg.lorenzosm.core.domain.model.team.events.TeamCreated;
 import org.codeberg.lorenzosm.core.domain.model.team.events.TeamDiscoverabilityChanged;
 import org.codeberg.lorenzosm.core.domain.model.team.events.TeamEvent;
@@ -32,7 +29,6 @@ public class TeamEventMapper implements DomainEventMapper<TeamId, TeamEvent, Tea
   public @Nonnull TeamEventDto toDto(@Nonnull TeamEvent event) {
     return switch (event) {
       case TeamCreated teamCreated -> serializeEvent(teamCreated);
-      case TeamAssigned teamAssigned -> serializeEvent(teamAssigned);
       case TeamDiscoverabilityChanged teamDiscoverabilityChanged ->
           serializeEvent(teamDiscoverabilityChanged);
       case TeamMemberCreated teamMemberCreated -> serializeEvent(teamMemberCreated);
@@ -44,15 +40,6 @@ public class TeamEventMapper implements DomainEventMapper<TeamId, TeamEvent, Tea
   private @Nonnull TeamCreatedDto serializeEvent(@Nonnull TeamCreated teamAssigned) {
     final var payload = new TeamCreatedDto.Payload(teamAssigned.spaceId().asString());
     return new TeamCreatedDto(
-        teamAssigned.id(),
-        teamAssigned.timestamp(),
-        teamAssigned.aggregateId().asString(),
-        payload);
-  }
-
-  private @Nonnull TeamAssignedDto serializeEvent(@Nonnull TeamAssigned teamAssigned) {
-    final var payload = new Payload(teamAssigned.taskId().asString());
-    return new TeamAssignedDto(
         teamAssigned.id(),
         teamAssigned.timestamp(),
         teamAssigned.aggregateId().asString(),

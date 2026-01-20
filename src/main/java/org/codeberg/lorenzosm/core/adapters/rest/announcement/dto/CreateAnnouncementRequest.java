@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,7 +12,9 @@ import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementMessage
 import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementTitle;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(description = "Request to create an announcement in a space.")
+@Schema(
+    name = "AnnouncementCreation",
+    description = "Payload to create an announcement in a space.")
 public record CreateAnnouncementRequest(
 
     @Schema(description = "Identifier of the space to create the announcement in.", required = true)

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -50,6 +50,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.Role;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserAbout;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundException;
 
 @Dependent
 class UserRequestMapper {
@@ -140,7 +141,10 @@ class UserRequestMapper {
 
   @Nonnull
   GetUserQuery toQuery(@Nonnull GetUserRequest request) {
-    return new GetUserQuery(UserId.of(request.userId()));
+    final UserId userId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.userId(), UserId::of, UserNotFoundException::new);
+    return new GetUserQuery(userId);
   }
 
   @Nonnull
@@ -154,7 +158,7 @@ class UserRequestMapper {
       final Set<UserId> userIds = idMapper.toDomainSkippingInvalid(request.userIds(), UserId::of);
       filters.and(userIdIsIn(userIds));
     }
-    if(request.fullNameContains() != null){
+    if (request.fullNameContains() != null) {
       filters.and(userFullNameContains(request.fullNameContains()));
     }
     if (request.firstName() != null) {

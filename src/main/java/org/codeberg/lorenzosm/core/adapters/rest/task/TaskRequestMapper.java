@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -25,16 +25,18 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRu
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
-import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddTaskLabelToTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.CreateTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.GetTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.ListTasksRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.TaskSortRuleDto.TaskSortFieldDto;
+import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule.TaskSortField;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
@@ -62,12 +64,9 @@ class TaskRequestMapper {
 
   @Nonnull
   CreateTaskCommand toCommand(@Nonnull CreateTaskRequest request, @Nonnull UserId userId) {
-    final SpaceId spaceId;
-    try {
-      spaceId = SpaceId.of(request.spaceId());
-    } catch (InvalidEntityIdException e) {
-      throw new SpaceNotFoundException(request.spaceId());
-    }
+    final SpaceId spaceId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.spaceId(), SpaceId::of, SpaceNotFoundException::new);
 
     final Set<LabelId> labelIds = idMapper.toDomainSkippingInvalid(request.labelIds(), LabelId::of);
 
@@ -82,15 +81,22 @@ class TaskRequestMapper {
   }
 
   @Nonnull
-  GetTaskQuery toQuery(@Nonnull GetTaskRequest request) {
-    final TaskId taskId;
-    try {
-      taskId = TaskId.of(request.taskId());
-    } catch (InvalidEntityIdException e) {
-      throw new TaskNotFoundException(request.taskId());
-    }
+  AddLabelToTaskCommand toCommand(
+      @Nonnull AddTaskLabelToTaskRequest request, @Nonnull String taskIdString) {
+    final TaskId taskId =
+        idMapper.toDomainThrowingOnInvalid(taskIdString, TaskId::of, TaskNotFoundException::new);
+    final LabelId labelId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.labelId(), LabelId::of, LabelNotFoundException::new);
+    return new AddLabelToTaskCommand(taskId, labelId);
+  }
 
-    return new GetTaskQuery(taskId);
+  @Nonnull
+  GetTaskQuery toQuery(@Nonnull GetTaskRequest request) {
+    final TaskId taskId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.taskId(), TaskId::of, TaskNotFoundException::new);
+    return new GetTaskQuery(taskId, request.includeAssignment());
   }
 
   @Nonnull
@@ -149,9 +155,7 @@ class TaskRequestMapper {
       @Nonnull TaskSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final TaskSortField taskSortField =
         switch (sortFieldDto) {
-          case PROGRESS -> TaskSortField.PROGRESS;
           case MODIFIED_AT -> TaskSortField.MODIFIED_AT;
-          case ASSIGNED_AT -> TaskSortField.ASSIGNED_AT;
           case TITLE -> TaskSortField.TITLE;
         };
     return new TaskSortRule(taskSortField, sortDirection);

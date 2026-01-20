@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,7 +13,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskStatement;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(description = "Request to create a task.")
+@Schema(name = "TaskCreation", description = "Payload to create a task.")
 public record CreateTaskRequest(
 
     @Schema(description = "Identifier of the space the task is to be created in.", required = true)

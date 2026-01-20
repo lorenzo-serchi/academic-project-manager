@@ -5,6 +5,8 @@
 
 package org.codeberg.lorenzosm.core.adapters.persistence.task;
 
+import static java.util.Collections.emptySet;
+
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
@@ -19,6 +21,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,13 +29,13 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.domain.model.BaseEntity;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
-import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskQueryRepository;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
@@ -99,6 +102,26 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
   }
 
   @Override
+  public Optional<Task> findByAssignment(
+      @Nonnull AssignmentId assignmentId,
+      @Nonnull EntityLoadStrategy<Task> loadStrategy) {
+    final TypedQuery<Task> q =
+        em.createQuery("""
+                SELECT t
+                FROM Assignment a JOIN a.task
+                WHERE a.assignmentId = :assignmentId
+                """, Task.class)
+            .setParameter("assignmentId", assignmentId);
+    Task task = null;
+    try {
+      task = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
+    } catch (NoResultException ignored) {
+      // method returns a nullable Optional
+    }
+    return Optional.ofNullable(task);
+  }
+
+  @Override
   public boolean existsByTitle(@Nonnull TaskTitle title) {
     return em.createQuery("""
             SELECT COUNT(t)
@@ -119,7 +142,6 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
     final CriteriaQuery<TaskEntityDtoPartial> cq = cb.createQuery(TaskEntityDtoPartial.class);
     final Root<Task> task = cq.from(Task.class);
     cq.select(taskProjector.project(task, statementSummaryCutoff, cb));
-    final CursoredPage<TaskEntityDtoPartial> tasksPartial = super.findAll(task, query, cq);
     final CursoredPage<TaskEntityDtoPartial> tasksPartial =
         super.findAll(task, query, cq, TaskEntityDtoPartial::id);
 
@@ -132,6 +154,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
     final Set<Long> assignmentIds =
         tasksPartial.getData().stream()
             .map(TaskEntityDtoPartial::assignmentId)
+            .filter(Objects::nonNull)
             .collect(Collectors.toSet());
     final Map<Long, AssignmentEntityDto> taskAssignments =
         taskUtils.getTaskAssignments(assignmentIds, em);

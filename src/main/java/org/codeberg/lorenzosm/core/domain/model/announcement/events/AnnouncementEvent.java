@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,7 +12,7 @@ import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementId;
 public abstract sealed class AnnouncementEvent extends AbstractDomainEvent<AnnouncementId>
     permits AnnouncementCreated {
 
-  protected AnnouncementEvent(String id, Instant timestamp, AnnouncementId aggregateId) {
+  AnnouncementEvent(String id, Instant timestamp, AnnouncementId aggregateId) {
     super(id, timestamp, aggregateId);
   }
 }

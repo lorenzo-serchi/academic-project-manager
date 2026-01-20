@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -17,7 +17,6 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,16 +24,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
+import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentEntityDtoPartial;
+import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.LabelProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamRepository.TeamEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
+import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
-import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
-import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
-import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.Task_;
@@ -43,8 +42,8 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 @Dependent
 public class JpaTaskUtils {
 
-  private static final String ASSIGNMENT_ALIAS = "task-assignment";
-  private static final String TASK_DB_ID_ALIAS = "task-db-id";
+  private static final String ASSIGNMENT_ALIAS = "assignment";
+  private static final String TASK_DB_ID_ALIAS = "task-id";
   private final AssignmentProjector assignmentProjector;
   private final LabelProjector labelProjector;
   private final JpaUserUtils userUtils;
@@ -106,7 +105,6 @@ public class JpaTaskUtils {
     // collect the partial assignments in a map keyed by the task DB id
     final Map<Long, AssignmentEntityDtoPartial> assignmentsPartial = new HashMap<>();
     for (Tuple tuple : rows) {
-      // FIXME: this is not type-safe
       final Long taskId = tuple.get(TASK_DB_ID_ALIAS, Long.class);
       final AssignmentEntityDtoPartial a =
           tuple.get(ASSIGNMENT_ALIAS, AssignmentEntityDtoPartial.class);
@@ -119,16 +117,17 @@ public class JpaTaskUtils {
             .map(AssignmentEntityDtoPartial::assignedTeam)
             .map(TeamEntityDtoPartial::leaderUserId)
             .collect(Collectors.toSet());
-    final Map<Long, UserEntityDto> leaderUsers = userUtils.getUsers(leaderUserIds);
+    final Map<UserId, UserEntityDto> leaderUsers = userUtils.getUsers(leaderUserIds, em);
 
     // build the map with complete assignment information (includes leader user info)
     return assignmentsPartial.entrySet().stream()
         .collect(Collectors.toMap(Map.Entry::getKey, entry -> {
-          final Long leaderUserId = entry.getKey();
           final AssignmentEntityDtoPartial assignmentPartial = entry.getValue();
-          final TeamEntityDtoPartial teamEntityDtoPartial = assignmentPartial.assignedTeam;
+          final UserId leaderUserId = assignmentPartial.assignedTeam().leaderUserId();
+          final TeamEntityDtoPartial teamEntityDtoPartial = assignmentPartial.assignedTeam();
           return new AssignmentEntityDto(
-              assignmentPartial.id,
+              assignmentPartial.id(),
+              assignmentPartial.assignmentId(),
               new TeamEntityDto(
                   teamEntityDtoPartial.id(),
                   teamEntityDtoPartial.teamId(),
@@ -137,10 +136,10 @@ public class JpaTaskUtils {
                   teamEntityDtoPartial.verified(),
                   teamEntityDtoPartial.discoverable(),
                   teamEntityDtoPartial.createdAt()),
-              assignmentPartial.progress,
-              assignmentPartial.score,
-              assignmentPartial.published,
-              assignmentPartial.lastActiveAt);
+              assignmentPartial.progress(),
+              assignmentPartial.score(),
+              assignmentPartial.published(),
+              assignmentPartial.lastActiveAt());
         }));
   }
 
@@ -180,18 +179,4 @@ public class JpaTaskUtils {
     }
     return labels;
   }
-
-  /**
-   * A partial assignment projection with basic fields and a partial team projection.
-   *
-   * @see TeamEntityDtoPartial
-   */
-  record AssignmentEntityDtoPartial(
-      Long id,
-      TeamEntityDtoPartial assignedTeam,
-      AssignmentProgress progress,
-      AssignmentScore score,
-      Boolean published,
-      Instant lastActiveAt
-  ) {}
 }

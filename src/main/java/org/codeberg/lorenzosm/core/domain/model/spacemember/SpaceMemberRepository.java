@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -22,9 +22,9 @@ public interface SpaceMemberRepository extends BaseRepository<SpaceMember> {
       @Nonnull SpaceMemberId id, @Nonnull EntityLoadStrategy<SpaceMember> loadStrategy);
 
   /**
-   * Finds all space members in the given space from the given user ids.
+   * Finds all space members in the space of the given task from the given user ids.
    *
-   * @throws SpaceMemberNotFoundException if any of the users is not found in the space.
+   * @throws SpaceMemberNotFoundException if any of the user ids does not correspond to a space member.
    */
   @Nonnull
   Set<SpaceMember> findByUserIdsInSpaceOfTask(
@@ -48,5 +48,5 @@ public interface SpaceMemberRepository extends BaseRepository<SpaceMember> {
 
   boolean isMemberOfSpace(@Nonnull UserId userId, @Nonnull SpaceId spaceId);
 
-  long countSpaceMembers(@Nonnull SpaceId spaceId);
+  long getSpaceMembersCount(@Nonnull SpaceId spaceId);
 }

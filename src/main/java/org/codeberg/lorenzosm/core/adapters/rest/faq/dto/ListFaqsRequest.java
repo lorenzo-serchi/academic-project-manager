@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelSortRuleDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
-@Schema(description = "Request to list FAQs.")
+@Schema(name = "FaqsQuery", description = "Query to list FAQs.")
 public record ListFaqsRequest(
 
     @QueryParam("space_id")

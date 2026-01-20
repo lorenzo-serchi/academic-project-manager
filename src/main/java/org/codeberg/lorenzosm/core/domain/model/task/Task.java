@@ -30,13 +30,12 @@ import jakarta.validation.constraints.PastOrPresent;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
-import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
@@ -64,14 +63,22 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
       @NamedSubgraph(name = "creatorUser", attributeNodes = @NamedAttributeNode(value = "user")),
       @NamedSubgraph(
           name = "taskAssignment",
-          attributeNodes = {
-              @NamedAttributeNode(value = "team")
-          })
+          attributeNodes = @NamedAttributeNode(value = "team", subgraph = "teamMembers")),
+      @NamedSubgraph(name = "teamMembers", attributeNodes = @NamedAttributeNode(value = "members"))
     })
-public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
+@NamedEntityGraph(
+    name = Task.WITH_SPACE_AND_CREATOR,
+    attributeNodes = {
+      @NamedAttributeNode(value = "space"),
+      @NamedAttributeNode(value = "creator", subgraph = "creatorUser"),
+    },
+    subgraphs =
+        @NamedSubgraph(name = "creatorUser", attributeNodes = @NamedAttributeNode(value = "user")))
+public class Task extends AggregateRoot<TaskId, TaskEvent> {
 
   static final String WITH_SPACE = "graph.Task.withSpace";
   static final String WITH_SPACE_AND_LABELS = "graph.Task.withSpaceAndLabels";
+  static final String WITH_SPACE_AND_CREATOR = "graph.Task.withSpaceAndCreator";
   static final String PLAN_1 = "graph.Task.plan1";
   private static final byte LABEL_COUNT_LIMIT = 10;
 
@@ -90,10 +97,7 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
 
   private boolean drafted;
 
-  @OneToOne(
-      fetch = FetchType.LAZY,
-      cascade = CascadeType.ALL,
-      orphanRemoval = true)
+  @OneToOne(mappedBy = Assignment_.TASK, cascade = CascadeType.ALL, orphanRemoval = true)
   private Assignment assignment;
 
   // TODO: add a limit on the number of labels for a task
@@ -166,18 +170,6 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
     this.modifiedAt = Instant.now();
   }
 
-  public void addLabels(@Nonnull Set<Label> labels) {
-    if (labelCount + labels.size() > LABEL_COUNT_LIMIT) {
-      throw TaskException.ofLabelLimitReached(LABEL_COUNT_LIMIT);
-    }
-    final Optional<Label> existingLabel = this.labels.stream().filter(labels::contains).findFirst();
-    if (existingLabel.isPresent()) {
-      throw TaskException.ofLabelAlreadyAssigned(existingLabel.get().getLabelId());
-    }
-    this.labels.addAll(labels);
-    labelCount += labels.size();
-  }
-
   public void addLabel(@Nonnull Label label) {
     if (labelCount == LABEL_COUNT_LIMIT) {
       throw TaskException.ofLabelLimitReached(LABEL_COUNT_LIMIT);
@@ -219,16 +211,17 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
     return assignment != null;
   }
 
+  public @Nullable Assignment getAssignment() {
+    return assignment;
+  }
+
   public void setAssignment(@Nullable Assignment assignment) {
     if (isAssigned()) {
       throw AssignmentException.ofAssignedTaskUnassignable();
     } else {
       this.assignment = assignment;
+      this.drafted = false;
     }
-  }
-
-  public @Nullable Assignment getAssignment() {
-    return assignment;
   }
 
   public @Nonnull Set<Label> getLabels() {
@@ -282,10 +275,13 @@ public class Task extends AggregateRoot<TaskId, DomainEvent<TaskId>> {
     LOAD_WITH_SPACE_AND_LABELS(WITH_SPACE_AND_LABELS),
 
     /**
-     * Load the task alongside its space, creator (with user) and assignment (with assigned team
-     * and team leader).
+     * Load the task alongside its space, creator (with user) and assignment (with assigned team and
+     * members).
      */
-    LOAD_PLAN_1(PLAN_1);
+    LOAD_PLAN_1(PLAN_1),
+
+    /** Load the task alongside its space, creator (with user) and assignment. */
+    LOAD_WITH_SPACE_AND_CREATOR(PLAN_1);
 
     private final String strategyId;
 

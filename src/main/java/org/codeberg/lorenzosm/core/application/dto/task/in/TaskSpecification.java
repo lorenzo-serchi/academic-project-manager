@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -59,6 +59,7 @@ public sealed interface TaskSpecification extends LeafSpecification<Task> {
   static ByArchived taskArchivedStatusIs(boolean value) {
     return new ByArchived(value);
   }
+
   static ByArchived taskIsArchived() {
     return new ByArchived(true);
   }
@@ -108,13 +109,15 @@ public sealed interface TaskSpecification extends LeafSpecification<Task> {
     return new ByCreator(userId);
   }
 
-  /** The task must belong to a space where the user identified by {@code userId} is the organizer. */
-  static BySpaceWhereUserIsOrganizer userIsOrganizerOfSpace(@Nonnull UserId userId) {
+  /**
+   * The task must belong to a space where the user identified by {@code userId} is the organizer.
+   */
+  static BySpaceWhereUserIsOrganizer userIsOrganizerOfSpaceOfTask(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsOrganizer(userId);
   }
 
   /** The task must belong to a space where the user identified by {@code userId} is a member. */
-  static BySpaceWhereUserIsMember userIsMemberOfSpace(@Nonnull UserId userId) {
+  static BySpaceWhereUserIsMember userIsMemberOfSpaceOfTask(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
 

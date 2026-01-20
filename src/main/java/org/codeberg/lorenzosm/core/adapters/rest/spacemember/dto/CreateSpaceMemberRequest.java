@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(description = "Request to create a space member.")
+@Schema(name = "SpaceMemberCreation", description = "Payload to create a space member.")
 public record CreateSpaceMemberRequest(
 
     @Schema(description = "Identifier of the space to create the space member in.", required = true)

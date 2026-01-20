@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,23 +9,24 @@ import static org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuil
 import static org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder.whenever;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskIdIs;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskIsAssigned;
-import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskIsNotPublished;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskIsDrafted;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsAdvisor;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsAssignedCandidate;
-import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsMemberOfSpace;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsCreator;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsMemberOfSpaceOfTask;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.userIsOrganizerOfSpaceOfTask;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import java.util.Optional;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
-import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.task.TaskService;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskNotFoundException;
@@ -52,58 +53,63 @@ class TaskAuthorizationService extends BaseAuthorizationService {
     return subject.getIdNonNull();
   }
 
+  void authorizeAssignTaskLabel(@Nonnull AddLabelToTaskCommand command) {
+    ensureAuthenticated();
+    final UserId subjectId = subject.getIdNonNull();
+    if (!subject.isProfessor()) {
+      throw new ForbiddenException();
+    }
+    final Specification<Task> spec =
+        SpecificationBuilder.<Task>newBuilder()
+            .and(taskIdIs(command.taskId()))
+            // professor must be the organizer
+            .and(userIsOrganizerOfSpaceOfTask(subjectId))
+            // professor cannot add labels to drafted tasks they have not created
+            .and(whenever(taskIsDrafted()).then(userIsCreator(subjectId)))
+            .build();
+    if (!taskService.existsToSatisfy(spec)) {
+      throw new ForbiddenException();
+    }
+  }
+
   @Nonnull
   GetTaskQuery authorizeGet(@Nonnull GetTaskQuery query) {
-    // define policy
     final Specification<Task> filters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder(taskIdIs(query.taskId())));
-
-    // fetch the task to enforce the policy
-    final Optional<TaskSummaryDto> task =
-        taskService.listTasks(Query.with(filters)).getData().stream().findFirst();
-
-    // if query was successful then the client may fetch the full representation
-    if (task.isPresent()) {
-      final TaskSummaryDto foundTask = task.get();
-      final String requestedTaskId = query.taskId().asString();
-      if (requestedTaskId.equals(foundTask.getId())) {
-        return query;
-      } else {
-        throw new TaskNotFoundException(query.taskId());
-      }
-    } else {
+    if (!taskService.existsToSatisfy(filters)) {
       throw new TaskNotFoundException(query.taskId());
     }
+    return query;
   }
 
   @Nonnull
   Query<Task> authorizeList(@Nonnull Query<Task> query) {
     final Specification<Task> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-
     return Query.<Task>newBuilder(query).filter(authorizationFilters).build();
   }
 
   // read policy
   private @Nonnull Specification<Task> addAuthorizationFilters(
-      @Nonnull SpecificationBuilder<Task> filter) {
+      @Nonnull SpecificationBuilder<Task> filters) {
     ensureAuthenticated();
     if (subject.isStudent() || subject.isProfessor()) {
       final UserId subjectId = subject.getIdNonNull();
-
       // students and professors must be members of the task's space
-      filter.and(userIsMemberOfSpace(subjectId));
-
+      filters.and(userIsMemberOfSpaceOfTask(subjectId));
       // students may only view assigned/unpublished tasks when they are assigned to them
       if (!subject.isProfessor()) {
-        filter.and(
-            whenever(taskIsAssigned().or(taskIsNotPublished()))
-                .then(either(userIsAssignedCandidate(subjectId), userIsAdvisor(subjectId))));
+        filters
+            .and(
+                whenever(taskIsAssigned())
+                    .then(either(userIsAssignedCandidate(subjectId), userIsAdvisor(subjectId))))
+            // FIXME: members of the team should be able to view the drafted task that a team leader
+            // proposed to the space organizer
+            .and(whenever(taskIsDrafted()).then(userIsCreator(subjectId)));
       }
     } else if (!subject.isAdmin()) {
       throw new ForbiddenException();
     }
-
-    return filter.build();
+    return filters.build();
   }
 }

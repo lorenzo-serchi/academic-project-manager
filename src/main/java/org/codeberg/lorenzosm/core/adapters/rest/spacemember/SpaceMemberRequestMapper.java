@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,7 +10,7 @@ import static org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMe
 import static org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.spaceMemberHasRole;
 import static org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.spaceMemberJoinedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.spaceMemberJoinedBefore;
-import static org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.spaceOfTheSpaceMemberHasId;
+import static org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSpecification.spaceOfTheSpaceMemberHasIdIn;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -25,19 +25,17 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRu
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
-import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.CreateSpaceMemberRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.GetSpaceMemberRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.ListSpaceMembersRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.SpaceMemberSortRuleDto.SpaceMemberSortFieldDto;
-import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSortRule;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSortRule.SpaceMemberSortField;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceRoleMapper;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
-import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceRole;
@@ -67,17 +65,15 @@ class SpaceMemberRequestMapper {
   @Nonnull
   CreateSpaceMemberCommand toCommand(
       @Nonnull CreateSpaceMemberRequest request, @Nonnull UserId userId) {
-    final SpaceId spaceId;
-    try {
-      spaceId = SpaceId.of(request.spaceId());
-    } catch (InvalidEntityIdException e) {
-      throw new SpaceNotFoundException(request.spaceId());
-    }
+    final SpaceId spaceId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.spaceId(), SpaceId::of, SpaceMemberNotFoundException::new);
 
-    final SpaceRoleDto spaceRoleDto = switch (request.role()){
-      case ADVISOR -> SpaceRoleDto.ADVISOR;
-      case CANDIDATE -> SpaceRoleDto.CANDIDATE;
-    };
+    final SpaceRoleDto spaceRoleDto =
+        switch (request.role()) {
+          case ADVISOR -> SpaceRoleDto.ADVISOR;
+          case CANDIDATE -> SpaceRoleDto.CANDIDATE;
+        };
 
     return CreateSpaceMemberCommand.newBuilder()
         .spaceId(spaceId)
@@ -90,12 +86,9 @@ class SpaceMemberRequestMapper {
 
   @Nonnull
   GetSpaceMemberQuery toQuery(@Nonnull GetSpaceMemberRequest request) {
-    final SpaceMemberId spaceMemberId;
-    try {
-      spaceMemberId = SpaceMemberId.of(request.spaceMemberId());
-    } catch (InvalidEntityIdException e) {
-      throw new SpaceMemberNotFoundException(request.spaceMemberId());
-    }
+    final SpaceMemberId spaceMemberId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.spaceMemberId(), SpaceMemberId::of, SpaceMemberNotFoundException::new);
 
     return new GetSpaceMemberQuery(spaceMemberId);
   }
@@ -117,7 +110,7 @@ class SpaceMemberRequestMapper {
     if (!request.spaceIds().isEmpty()) {
       final Set<SpaceId> spaceIds =
           idMapper.toDomainSkippingInvalid(request.spaceIds(), SpaceId::of);
-      filters.and(spaceOfTheSpaceMemberHasId(spaceIds));
+      filters.and(spaceOfTheSpaceMemberHasIdIn(spaceIds));
     }
     if (request.availableAdvisableTasksCount() != null) {
       filters.and(spaceMemberHasAvailableAdvisableTasks(request.availableAdvisableTasksCount()));

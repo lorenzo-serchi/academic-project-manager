@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,7 +13,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;
 public abstract sealed class SpaceMemberEvent extends AbstractDomainEvent<SpaceMemberId>
     permits SpaceMemberCreated {
 
-  protected SpaceMemberEvent(
+  SpaceMemberEvent(
       @Nonnull String id, @Nonnull Instant timestamp, @Nonnull SpaceMemberId aggregateId) {
     super(id, timestamp, aggregateId);
   }

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,9 +15,7 @@ public record TaskSortRule(
 ) implements SingletonSortRule<Task> {
 
   public enum TaskSortField implements SortField {
-    PROGRESS,
     MODIFIED_AT,
-    ASSIGNED_AT,
     TITLE
   }
 }

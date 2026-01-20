@@ -36,7 +36,7 @@ public class TeamException extends DomainException {
     return new TeamException(TeamError.LEADER_CANNOT_LEAVE);
   }
 
-  public static @Nonnull TeamException ofForbiddenCreatorSpaceRole(
+  public static @Nonnull TeamException ofCreatorSpaceRoleForbidden(
       @Nonnull SpaceRole requiredRole, @Nonnull SpaceRole invalidRole) {
     return new TeamException(TeamError.CREATOR_SPACE_ROLE_FORBIDDEN, requiredRole, invalidRole);
   }

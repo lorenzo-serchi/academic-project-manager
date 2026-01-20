@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,6 +10,8 @@ import java.io.Serial;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.EntityNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;
 
+// FIXME: [Clean Architecture] put in SpaceMemberException. This exists solely to aid the Rest layer
+// (maps to 404).
 public class SpaceMemberNotFoundException extends EntityNotFoundException {
 
   @Serial

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -67,12 +67,9 @@ class TeamRequestMapper {
 
   @Nonnull
   CreateTeamCommand toCommand(@Nonnull CreateTeamRequest request, @Nonnull UserId userId) {
-    final SpaceId spaceId;
-    try {
-      spaceId = SpaceId.of(request.spaceId());
-    } catch (InvalidEntityIdException e) {
-      throw new SpaceNotFoundException(request.spaceId());
-    }
+    final SpaceId spaceId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.spaceId(), SpaceId::of, SpaceNotFoundException::new);
 
     return CreateTeamCommand.newBuilder()
         .spaceId(spaceId)

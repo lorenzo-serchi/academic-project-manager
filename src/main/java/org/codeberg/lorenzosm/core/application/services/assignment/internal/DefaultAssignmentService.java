@@ -27,7 +27,6 @@ import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDt
 import org.codeberg.lorenzosm.core.application.mappers.AssignmentMapper;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceMemberMapper;
 import org.codeberg.lorenzosm.core.application.services.assignment.AssignmentService;
-import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;

@@ -9,7 +9,6 @@ import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.application.QueryRepository;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
-import org.codeberg.lorenzosm.core.application.services.task.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 
 public interface AssignmentQueryRepository extends QueryRepository<Assignment> {

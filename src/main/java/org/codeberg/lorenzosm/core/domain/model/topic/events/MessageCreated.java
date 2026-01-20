@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,7 +19,7 @@ public final class MessageCreated extends TopicEvent {
   private final MessageText messageText;
   private final UserId userId;
 
-  public MessageCreated(
+  MessageCreated(
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull TopicId aggregateId,

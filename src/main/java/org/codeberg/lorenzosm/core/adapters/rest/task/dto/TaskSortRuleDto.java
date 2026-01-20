@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,7 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
     description = "Sorting rule to order tasks by.",
     type = SchemaType.STRING,
     format = "sort_field:sort_direction",
-    examples = {"progress:desc", "title:asc"},
+    examples = {"title:asc"},
     properties = {
         @SchemaProperty(name = "sort_field", implementation = TaskSortFieldDto.class),
         @SchemaProperty(name = "sort_direction", implementation = SortDirectionDto.class)})
@@ -31,15 +31,11 @@ public record TaskSortRuleDto(
         name = "TaskSortField",
         description = """
           Available fields to sort tasks by. Values (case-insensitive):
-          \n• progress - Progress of the task.
           \n• modified_at - Last modification date of the task.
           \n• assigned_at - Date the task was assigned.
           \n• title - Title of the task.""")
     public enum TaskSortFieldDto implements SortFieldDto {
-      // TODO: define semantics for unassigned tasks
-      PROGRESS,
       MODIFIED_AT,
-      ASSIGNED_AT,
       TITLE
     }
 }

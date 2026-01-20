@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,7 +13,7 @@ import org.codeberg.lorenzosm.core.domain.model.faq.FaqAnswer;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqQuestion;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(description = "Request to create a FAQ in a space.")
+@Schema(name = "FaqCreation", description = "Payload to create a FAQ in a space.")
 public record CreateFaqRequest(
 
     @Schema(description = "Identifier of the space to create the FAQ in.", required = true)

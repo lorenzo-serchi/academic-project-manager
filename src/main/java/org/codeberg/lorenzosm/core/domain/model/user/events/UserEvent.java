@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,7 +12,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public abstract class UserEvent extends AbstractDomainEvent<UserId> {
 
-  protected UserEvent(@Nonnull String id, @Nonnull Instant timestamp, @Nonnull UserId aggregateId) {
+  UserEvent(@Nonnull String id, @Nonnull Instant timestamp, @Nonnull UserId aggregateId) {
     super(id, timestamp, aggregateId);
   }
 }
