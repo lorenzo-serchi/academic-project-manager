@@ -7,6 +7,9 @@ quarkus:
   locales: en, it
   default-locale: en
   #  profile: prod
+  http:
+    limits:
+      max-body-size: 50M # MiB (for files)
   hibernate-orm:
     persistence-xml:
       ignore: true
@@ -29,6 +32,17 @@ quarkus:
           # fair use
           - permitted-uses: 100
             period: 5M
+      # for more network intensive endpoints (e.g., file upload)
+      group2:
+        identity-resolver: "io.quarkiverse.bucket4j.runtime.resolver.IpResolver"
+        limits:
+          # burst protection
+          - permitted-uses: 3
+            period: 1S
+          # fair use (5 r/s)
+          - permitted-uses: 60
+            period: 5M
+
 "%test":
   quarkus:
     datasource:

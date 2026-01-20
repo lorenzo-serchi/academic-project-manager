@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentScoreDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryDto.Builder;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
@@ -33,6 +34,16 @@ public class ResourceSummaryDto implements ApplicationDto {
       description = "Identifier of the assignment that the resource belongs to.",
       readOnly = true)
   private final @NotNull String assignmentId;
+
+  @Schema(
+      description = "Score given to the assignment that the resource belongs to.",
+      readOnly = true)
+  private final AssignmentScoreDto assignmentScore;
+
+  @Schema(
+      description = "Title of the task of the assignment that the resource belongs to.",
+      readOnly = true)
+  private final @NotNull String taskTitle;
 
   @Schema(description = "Flag that signals whether a resource is a folder or not.", readOnly = true)
   private final @NotNull Boolean folder;
@@ -64,6 +75,8 @@ public class ResourceSummaryDto implements ApplicationDto {
   private ResourceSummaryDto(Builder builder) {
     id = builder.id;
     assignmentId = builder.assignmentId;
+    assignmentScore = builder.assignmentScore;
+    taskTitle = builder.taskTitle;
     folder = builder.folder;
     name = builder.name;
     path = builder.path;
@@ -84,6 +97,14 @@ public class ResourceSummaryDto implements ApplicationDto {
 
   public @Nonnull String getAssignmentId() {
     return assignmentId;
+  }
+
+  public @Nullable AssignmentScoreDto getAssignmentScore() {
+    return assignmentScore;
+  }
+
+  public @Nonnull String getTaskTitle() {
+    return taskTitle;
   }
 
   public @Nonnull Boolean getFolder() {
@@ -123,6 +144,8 @@ public class ResourceSummaryDto implements ApplicationDto {
     if (!(o instanceof ResourceSummaryDto that)) return false;
     return Objects.equals(id, that.id)
         && Objects.equals(assignmentId, that.assignmentId)
+        && Objects.equals(assignmentScore, that.assignmentScore)
+        && Objects.equals(taskTitle, that.taskTitle)
         && Objects.equals(folder, that.folder)
         && Objects.equals(name, that.name)
         && Objects.equals(path, that.path)
@@ -136,7 +159,18 @@ public class ResourceSummaryDto implements ApplicationDto {
   @Override
   public int hashCode() {
     return Objects.hash(
-        id, assignmentId, folder, name, path, mediaType, size, labels, creator, createdAt);
+        id,
+        assignmentId,
+        assignmentScore,
+        taskTitle,
+        folder,
+        name,
+        path,
+        mediaType,
+        size,
+        labels,
+        creator,
+        createdAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -144,6 +178,8 @@ public class ResourceSummaryDto implements ApplicationDto {
 
     private String id;
     private String assignmentId;
+    private AssignmentScoreDto assignmentScore;
+    private String taskTitle;
     private Boolean folder;
     private String name;
     private String path;
@@ -162,6 +198,16 @@ public class ResourceSummaryDto implements ApplicationDto {
 
     public Builder assignmentId(@Nonnull String assignmentId) {
       this.assignmentId = assignmentId;
+      return this;
+    }
+
+    public Builder assignmentScore(@Nullable AssignmentScoreDto assignmentScore) {
+      this.assignmentScore = assignmentScore;
+      return this;
+    }
+
+    public Builder taskTitle(@Nonnull String taskTitle) {
+      this.taskTitle = taskTitle;
       return this;
     }
 

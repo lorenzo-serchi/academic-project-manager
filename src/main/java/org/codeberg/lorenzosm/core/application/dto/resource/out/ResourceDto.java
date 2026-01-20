@@ -19,6 +19,8 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentScoreDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceDto.Builder;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
@@ -30,6 +32,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @JsonDeserialize(builder = Builder.class)
 public class ResourceDto implements ApplicationDto {
 
+  public static final int CHILDREN_RESOURCES_LIMIT = 20;
+
   @Schema(description = "Identifier of the resource.", readOnly = true)
   private final @NotNull String id;
 
@@ -37,6 +41,16 @@ public class ResourceDto implements ApplicationDto {
       description = "Identifier of the assignment that the resource belongs to.",
       readOnly = true)
   private final @NotNull String assignmentId;
+
+  @Schema(
+      description = "Score given to the assignment that the resource belongs to.",
+      readOnly = true)
+  private final AssignmentScoreDto assignmentScore;
+
+  @Schema(
+      description = "Title of the task of the assignment that the resource belongs to.",
+      readOnly = true)
+  private final @NotNull String taskTitle;
 
   @Schema(description = "Flag that signals whether a resource is a folder or not.", readOnly = true)
   private final @NotNull Boolean folder;
@@ -71,12 +85,19 @@ public class ResourceDto implements ApplicationDto {
   @JsonInclude(Include.NON_NULL)
   private final ResourceSummaryDto parentFolder;
 
-  @Schema(description = "Child resources of the folder.", readOnly = true)
-  private final @NotNull Set<ResourceSummaryDto> childResources;
+  @Schema(
+      description =
+          "Children resources of the folder. Limit per page is set to "
+              + CHILDREN_RESOURCES_LIMIT
+              + ".",
+      readOnly = true)
+  private final @NotNull CursoredPageDto<ResourceSummaryDto> childrenResources;
 
   private ResourceDto(Builder builder) {
     id = builder.id;
     assignmentId = builder.assignmentId;
+    assignmentScore = builder.assignmentScore;
+    taskTitle = builder.taskTitle;
     folder = builder.folder;
     name = builder.name;
     path = builder.path;
@@ -86,7 +107,7 @@ public class ResourceDto implements ApplicationDto {
     creator = builder.creator;
     createdAt = builder.createdAt;
     parentFolder = builder.parentFolder;
-    childResources = builder.childResources;
+    childrenResources = builder.childResources;
   }
 
   public static Builder newBuilder() {
@@ -99,6 +120,14 @@ public class ResourceDto implements ApplicationDto {
 
   public @Nonnull String getAssignmentId() {
     return assignmentId;
+  }
+
+  public @Nullable AssignmentScoreDto getAssignmentScore() {
+    return assignmentScore;
+  }
+
+  public @Nonnull String getTaskTitle() {
+    return taskTitle;
   }
 
   public @Nonnull Boolean getFolder() {
@@ -137,15 +166,19 @@ public class ResourceDto implements ApplicationDto {
     return parentFolder;
   }
 
-  public @Nullable Set<ResourceSummaryDto> getChildResources() {
-    return childResources;
+  public @Nullable CursoredPageDto<ResourceSummaryDto> getChildrenResources() {
+    return childrenResources;
   }
 
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof ResourceDto that)) return false;
+    if (!(o instanceof ResourceDto that)) {
+      return false;
+    }
     return Objects.equals(id, that.id)
         && Objects.equals(assignmentId, that.assignmentId)
+        && Objects.equals(assignmentScore, that.assignmentScore)
+        && Objects.equals(taskTitle, that.taskTitle)
         && Objects.equals(folder, that.folder)
         && Objects.equals(name, that.name)
         && Objects.equals(path, that.path)
@@ -155,7 +188,7 @@ public class ResourceDto implements ApplicationDto {
         && Objects.equals(creator, that.creator)
         && Objects.equals(createdAt, that.createdAt)
         && Objects.equals(parentFolder, that.parentFolder)
-        && Objects.equals(childResources, that.childResources);
+        && Objects.equals(childrenResources, that.childrenResources);
   }
 
   @Override
@@ -163,6 +196,8 @@ public class ResourceDto implements ApplicationDto {
     return Objects.hash(
         id,
         assignmentId,
+        assignmentScore,
+        taskTitle,
         folder,
         name,
         path,
@@ -172,7 +207,7 @@ public class ResourceDto implements ApplicationDto {
         creator,
         createdAt,
         parentFolder,
-        childResources);
+        childrenResources);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -180,6 +215,8 @@ public class ResourceDto implements ApplicationDto {
 
     private String id;
     private String assignmentId;
+    private AssignmentScoreDto assignmentScore;
+    private String taskTitle;
     private Boolean folder;
     private String name;
     private String path;
@@ -189,7 +226,7 @@ public class ResourceDto implements ApplicationDto {
     private SpaceMemberSummaryDto creator;
     private Instant createdAt;
     private ResourceSummaryDto parentFolder;
-    private Set<ResourceSummaryDto> childResources = new HashSet<>();
+    private CursoredPageDto<ResourceSummaryDto> childResources = null;
 
     private Builder() {}
 
@@ -200,6 +237,16 @@ public class ResourceDto implements ApplicationDto {
 
     public Builder assignmentId(@Nonnull String assignmentId) {
       this.assignmentId = assignmentId;
+      return this;
+    }
+
+    public Builder assignmentScore(@Nullable AssignmentScoreDto assignmentScore) {
+      this.assignmentScore = assignmentScore;
+      return this;
+    }
+
+    public Builder taskTitle(@Nonnull String taskTitle) {
+      this.taskTitle = taskTitle;
       return this;
     }
 
@@ -248,8 +295,8 @@ public class ResourceDto implements ApplicationDto {
       return this;
     }
 
-    public Builder childResources(@Nonnull Set<ResourceSummaryDto> childResources) {
-      this.childResources = childResources;
+    public Builder childrenResources(@Nonnull CursoredPageDto<ResourceSummaryDto> childrenResources) {
+      this.childResources = childrenResources;
       return this;
     }
 

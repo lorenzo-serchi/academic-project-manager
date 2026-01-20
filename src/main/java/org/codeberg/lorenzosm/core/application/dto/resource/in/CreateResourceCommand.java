@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -8,23 +8,23 @@ package org.codeberg.lorenzosm.core.application.dto.resource.in;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.Objects;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceData;
+import org.codeberg.lorenzosm.core.domain.model.resource.ResourceId;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceName;
-import org.codeberg.lorenzosm.core.domain.model.resource.ResourcePath;
-import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public class CreateResourceCommand {
-  private final TaskId taskId;
+  private final AssignmentId assignmentId;
+  private final ResourceId parentFolderId;
   private final ResourceName name;
-  private final ResourcePath path;
   private final ResourceData data;
   private final UserId creatorId;
 
   private CreateResourceCommand(@Nonnull Builder builder) {
-    taskId = Objects.requireNonNull(builder.taskId);
+    assignmentId = Objects.requireNonNull(builder.assignmentId);
     name = Objects.requireNonNull(builder.name);
-    path = Objects.requireNonNull(builder.path);
+    parentFolderId = builder.parentFolderId;
     data = builder.data;
     creatorId = Objects.requireNonNull(builder.creatorId);
   }
@@ -33,16 +33,16 @@ public class CreateResourceCommand {
     return new Builder();
   }
 
-  public @Nonnull TaskId taskId() {
-    return taskId;
+  public @Nonnull AssignmentId assignmentId() {
+    return assignmentId;
   }
 
   public @Nonnull ResourceName name() {
     return name;
   }
 
-  public @Nonnull ResourcePath path() {
-    return path;
+  public @Nullable ResourceId parentFolderId() {
+    return parentFolderId;
   }
 
   public @Nullable ResourceData data() {
@@ -54,17 +54,16 @@ public class CreateResourceCommand {
   }
 
   public static final class Builder {
-
-    private TaskId taskId;
+    private AssignmentId assignmentId;
     private ResourceName name;
-    private ResourcePath path;
+    private ResourceId parentFolderId;
     private ResourceData data;
     private UserId creatorId;
 
     private Builder() {}
 
-    public Builder taskId(@Nonnull TaskId taskId) {
-      this.taskId = taskId;
+    public Builder assignmentId(@Nonnull AssignmentId assignmentId) {
+      this.assignmentId = assignmentId;
       return this;
     }
 
@@ -73,8 +72,8 @@ public class CreateResourceCommand {
       return this;
     }
 
-    public Builder path(@Nonnull ResourcePath path) {
-      this.path = path;
+    public Builder parentFolderId(@Nullable ResourceId parentFolderId) {
+      this.parentFolderId = parentFolderId;
       return this;
     }
 

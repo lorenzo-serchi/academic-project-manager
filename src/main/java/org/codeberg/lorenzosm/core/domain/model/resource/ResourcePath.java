@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,6 +16,7 @@ import java.util.Objects;
 public class ResourcePath {
 
   public static final int MAX_TEXT_LENGTH = 50;
+  public static final ResourcePath ROOT_PATH = new ResourcePath("/");
 
   @Size(max = MAX_TEXT_LENGTH)
   @Column(name = "path", length = MAX_TEXT_LENGTH)
@@ -23,12 +24,19 @@ public class ResourcePath {
 
   protected ResourcePath() {}
 
-  public ResourcePath(@Nonnull String pathText) {
+  private ResourcePath(@Nonnull String pathText) {
     this.pathText = Objects.requireNonNull(pathText);
   }
 
-  public static @Nonnull ResourcePath of(@Nonnull String pathText) {
-    return new ResourcePath(pathText);
+  public static @Nonnull ResourcePath from(@Nonnull Resource parentFolder, boolean folder) {
+    final StringBuilder pathBuilder =
+        new StringBuilder()
+            .append(parentFolder.getPathNonNull().pathText)
+            .append(parentFolder.getName().getText());
+    if(folder){
+      pathBuilder.append("/");
+    }
+    return new ResourcePath(pathBuilder.toString());
   }
 
   public @Nonnull String getText() {

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,7 +7,9 @@ package org.codeberg.lorenzosm.core.domain.model.resource;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -16,7 +18,12 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKey;
+import jakarta.persistence.NamedAttributeNode;
+import jakarta.persistence.NamedEntityGraph;
+import jakarta.persistence.NamedSubgraph;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 import java.time.Instant;
@@ -28,16 +35,41 @@ import java.util.Set;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
 import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
+import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
+import org.codeberg.lorenzosm.common.domain.model.repositories.NoLoadStrategyException;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceException;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceExistsException;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 
-// TODO: ensure uniqueness of "path/name" withing a task
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"path", "name", "assignment_id"}))
+@NamedEntityGraph(
+    name = Resource.WITH_CHILDREN_AND_CREATOR,
+    attributeNodes = {
+      @NamedAttributeNode(value = "childResources"),
+      @NamedAttributeNode(value = "creator", subgraph = "creatorUser"),
+    },
+    subgraphs =
+        @NamedSubgraph(name = "creatorUser", attributeNodes = @NamedAttributeNode(value = "user")))
+@NamedEntityGraph(
+    name = Resource.WITH_PARENT_AND_ASSIGNMENT_AND_CREATOR,
+    attributeNodes = {
+      @NamedAttributeNode(value = "parentFolder"),
+      @NamedAttributeNode(value = "assignment"),
+      @NamedAttributeNode(value = "creator", subgraph = "creatorUser")
+    },
+    subgraphs =
+        @NamedSubgraph(name = "creatorUser", attributeNodes = @NamedAttributeNode(value = "user")))
 public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>> {
+
+  static final String WITH_CHILDREN_AND_CREATOR = "graph.Resource.withChildrenAndCreator";
+  static final String WITH_PARENT_AND_ASSIGNMENT_AND_CREATOR =
+      "graph.Resource.withParentAndAssignmentAndCreator";
 
   @Embedded
   private @NotNull ResourceId resourceId;
@@ -57,7 +89,6 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
   private ResourceData data;
 
   // TODO: add a limit on the number of labels
-  // FIXME: [performance] unidirectional (separate join table)
   @ManyToMany
   @JoinTable(
       name = "resource_label",
@@ -68,18 +99,19 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   private @NotNull SpaceMember creator;
 
+  /* Duplicated here in order to reduce cartesian explosion when user identifier is required. */
+  @Embedded
+  @AttributeOverride(name = UserId_.ID, column = @Column(name = "creator_user_id_ext"))
+  private @NotNull UserId creatorUserId;
+
   @NotNull
   @PastOrPresent
   private Instant createdAt;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  private Resource parentResource;
+  private Resource parentFolder;
 
-  @OneToMany(
-      mappedBy = Resource_.PARENT_RESOURCE,
-      cascade = CascadeType.ALL,
-      orphanRemoval = true
-  )
+  @OneToMany(mappedBy = Resource_.PARENT_FOLDER, cascade = CascadeType.ALL, orphanRemoval = true)
   @MapKey(name = Resource_.RESOURCE_ID)
   private @NotNull Map<ResourceId, Resource> childResources;
 
@@ -94,8 +126,9 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     data = builder.data;
     labels = new HashSet<>(builder.labels);
     creator = Objects.requireNonNull(builder.creator);
+    creatorUserId = creator.getUserId();
     createdAt = Objects.requireNonNull(builder.createdAt);
-    parentResource = builder.parentResource;
+    parentFolder = builder.parentFolder;
     childResources = new HashMap<>(builder.childResources);
   }
 
@@ -103,9 +136,8 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
       @Nonnull ResourceId resourceId,
       @Nonnull Assignment assignment,
       @Nonnull ResourceName name,
-      @Nonnull ResourcePath path,
       @Nonnull SpaceMember creator) {
-    return new Builder(resourceId, assignment, name, path, creator);
+    return new Builder(resourceId, assignment, name, creator);
   }
 
   public void addLabels(@Nonnull Set<Label> labels) {
@@ -121,16 +153,20 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
   }
 
   public void addResource(@Nonnull Resource resource) {
+    if (!isFolder()) {
+      throw ResourceException.ofOnlyAFolderCanHaveChildren();
+    }
     if (this.equals(resource)) {
       throw ResourceException.ofCannotAddChildResourceToItself();
     }
-    if (resource.parentResource != null) {
+    if (resource.parentFolder != null) {
       throw ResourceException.ofCannotHaveMultipleParents();
     }
     if (childResources.get(resource.resourceId) != null) {
       throw ResourceExistsException.ofGeneric();
     }
-    resource.parentResource = this;
+    resource.parentFolder = this;
+    resource.path = ResourcePath.from(this, resource.isFolder());
     childResources.put(resource.resourceId, resource);
   }
 
@@ -142,12 +178,13 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     if (this.equals(resource)) {
       throw ResourceException.ofCannotRemoveResourceFromItself();
     }
-    resource.parentResource = null;
+    resource.parentFolder = null;
+    resource.path = null;
     childResources.remove(resourceId);
   }
 
   public boolean hasParent() {
-    return parentResource != null;
+    return parentFolder != null;
   }
 
   public @Nonnull ResourceId getResourceId() {
@@ -158,7 +195,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     return assignment;
   }
 
-  public boolean isFolder() {
+  public final boolean isFolder() {
     return folder;
   }
 
@@ -166,8 +203,13 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     return name;
   }
 
-  public @Nonnull ResourcePath getPath() {
+  /** This is null when the resource is not associated with any file-system. */
+  public @Nullable ResourcePath getPath() {
     return path;
+  }
+
+  public @Nonnull ResourcePath getPathNonNull() {
+    return Objects.requireNonNull(path);
   }
 
   public @Nullable byte[] getData() {
@@ -199,12 +241,16 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     return creator;
   }
 
+  public @Nonnull UserId getCreatorUserId() {
+    return creatorUserId;
+  }
+
   public @Nonnull Instant getCreatedAt() {
     return createdAt;
   }
 
-  public @Nullable Resource getParentResource() {
-    return parentResource;
+  public @Nullable Resource getParentFolder() {
+    return parentFolder;
   }
 
   public @Nonnull Set<Resource> getChildResources() {
@@ -231,42 +277,64 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
         .toString();
   }
 
+  public enum LoadStrategy implements EntityLoadStrategy<Resource> {
+    /** Load the resource alongside its children, and its creator (with user). */
+    LOAD_WITH_CHILDREN_RESOURCES_AND_CREATOR(WITH_CHILDREN_AND_CREATOR),
+
+    // FIXME: [performance] a lot of joins, a lot of likely unused columns
+    /**
+     * Load the resource alongside:
+     *
+     * <ul>
+     *   <li><strong>parent folder</strong>: with its creator (and user).
+     *   <li><strong>assignment</strong>: with task
+     *   <li><strong>creator</strong>: with user
+     * </ul>
+     */
+    LOAD_WITH_PARENT_AND_ASSIGNMENT_AND_CREATOR(WITH_PARENT_AND_ASSIGNMENT_AND_CREATOR);
+
+    private final String strategyId;
+
+    LoadStrategy(@Nonnull String strategyId) {
+      this.strategyId = strategyId;
+    }
+
+    @Override
+    public @Nonnull String strategyId() throws NoLoadStrategyException {
+      return strategyId;
+    }
+  }
+
   public static final class Builder {
 
     private final ResourceId resourceId;
     private final Assignment assignment;
     private final ResourceName name;
-    private final ResourcePath path;
     private final SpaceMember creator;
     private final Instant createdAt;
 
     private boolean folder = true;
+    private ResourcePath path = ResourcePath.ROOT_PATH;
     private ResourceData data = null;
     private Set<Label> labels = new HashSet<>();
-    private Resource parentResource = null;
+    private Resource parentFolder = null;
     private Map<ResourceId, Resource> childResources = new HashMap<>();
 
     private Builder(
         @Nonnull ResourceId resourceId,
         @Nonnull Assignment assignment,
         @Nonnull ResourceName name,
-        @Nonnull ResourcePath path,
         @Nonnull SpaceMember creator) {
       this.resourceId = resourceId;
       this.assignment = assignment;
       this.name = name;
-      this.path = path;
       this.creator = creator;
       this.createdAt = Instant.now();
     }
 
-    public Builder folder(boolean folder) {
-      this.folder = folder;
-      return this;
-    }
-
     public Builder data(@Nullable ResourceData data) {
       this.data = data;
+      this.folder = false;
       return this;
     }
 
@@ -275,8 +343,8 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
       return this;
     }
 
-    public Builder parentResource(Resource parentResource) {
-      this.parentResource = parentResource;
+    public Builder parentFolder(@Nonnull Resource parentFolder) {
+      this.parentFolder = parentFolder;
       return this;
     }
 
@@ -286,6 +354,9 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     }
 
     public Resource build() {
+      if (parentFolder != null) {
+        this.path = ResourcePath.from(parentFolder, folder);
+      }
       return new Resource(this);
       // TODO: raise event
     }

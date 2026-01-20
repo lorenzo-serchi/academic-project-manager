@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
   ~ SPDX-License-Identifier: MIT
   -->
 
@@ -53,6 +53,7 @@
 
     <!-- other -->
     <libphonenumber.version>9.0.21</libphonenumber.version>
+    <apache-tika.version>3.2.3</apache-tika.version>
     <!-- This is needed only until quarkus uses Jackson 3 -->
     <jackson-sealed-module.version>2.19.0.0</jackson-sealed-module.version>
     <spring-security-crypto.version>7.0.2</spring-security-crypto.version>
@@ -73,6 +74,13 @@
         <groupId>org.testcontainers</groupId>
         <artifactId>testcontainers-bom</artifactId>
         <version>${testcontainers.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tika</groupId>
+        <artifactId>tika-bom</artifactId>
+        <version>${apache-tika.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -168,6 +176,14 @@
       <groupId>com.googlecode.libphonenumber</groupId>
       <artifactId>libphonenumber</artifactId>
       <version>${libphonenumber.version}</version>
+    </dependency>
+    <dependency>
+    <groupId>org.apache.tika</groupId>
+    <artifactId>tika-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tika</groupId>
+      <artifactId>tika-parsers-standard-package</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
