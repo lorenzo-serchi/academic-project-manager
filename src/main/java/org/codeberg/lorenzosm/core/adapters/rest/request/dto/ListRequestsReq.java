@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
+import org.codeberg.lorenzosm.core.application.dto.request.RequestTypeDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestStatusDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;

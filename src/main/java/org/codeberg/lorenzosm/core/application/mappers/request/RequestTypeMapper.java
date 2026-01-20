@@ -7,7 +7,7 @@ package org.codeberg.lorenzosm.core.application.mappers.request;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
-import org.codeberg.lorenzosm.core.adapters.rest.request.dto.RequestTypeDto;
+import org.codeberg.lorenzosm.core.application.dto.request.RequestTypeDto;
 import org.codeberg.lorenzosm.core.domain.model.request.RequestType;
 
 @Dependent

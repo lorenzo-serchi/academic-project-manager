@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.adapters.rest.request.dto;
+package org.codeberg.lorenzosm.core.application.dto.request;
 
 public enum RequestTypeDto {
   ASSIGNMENT_PROGRESS_REVIEW,
