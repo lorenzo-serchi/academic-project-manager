@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,7 +9,6 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.From;
-import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Selection;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
@@ -29,7 +28,7 @@ public class UserProjector {
         user.get(User_.firstName),
         user.get(User_.lastName),
         user.get(User_.username),
-        user.join(User_.profile, JoinType.LEFT).get(UserProfile_.profilePicture),
-        user.join(User_.profile, JoinType.LEFT).get(UserProfile_.contactEmail));
+        user.get(User_.profile).get(UserProfile_.profilePicture),
+        user.get(User_.profile).get(UserProfile_.contactEmail));
   }
 }
