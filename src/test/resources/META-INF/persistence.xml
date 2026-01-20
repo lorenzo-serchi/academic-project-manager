@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-  ~ SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
   ~ SPDX-License-Identifier: MIT
   -->
 
@@ -25,7 +25,8 @@
     <class>org.codeberg.lorenzosm.core.domain.model.team.TeamMember</class>
     <class>org.codeberg.lorenzosm.core.domain.model.topic.Topic</class>
     <class>org.codeberg.lorenzosm.core.domain.model.topic.Message</class>
-    <class>org.codeberg.lorenzosm.core.domain.model.update.Update</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.inbox.Update</class>
+    <class>org.codeberg.lorenzosm.core.domain.model.inbox.Inbox</class>
     <class>org.codeberg.lorenzosm.core.domain.model.user.User</class>
   </persistence-unit>
 </persistence>

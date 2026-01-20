@@ -26,6 +26,9 @@ import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.UserMapper;
 import org.codeberg.lorenzosm.core.application.services.user.UserService;
+import org.codeberg.lorenzosm.core.domain.model.inbox.Inbox;
+import org.codeberg.lorenzosm.core.domain.model.inbox.InboxFactory;
+import org.codeberg.lorenzosm.core.domain.model.inbox.InboxRepository;
 import org.codeberg.lorenzosm.core.domain.model.user.Email;
 import org.codeberg.lorenzosm.core.domain.model.user.Phone;
 import org.codeberg.lorenzosm.core.domain.model.user.Picture;
@@ -41,18 +44,21 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
   private final UserQueryRepository userQueryRepository;
   private final UserMapper mapper;
   private final IdpService idpService;
+  private final InboxRepository inboxRepository;
 
   @Inject
   DefaultUserService(
       @Nonnull UserRepository userRepository,
       @Nonnull UserQueryRepository userQueryRepository,
       @Nonnull UserMapper mapper,
-      @Nonnull IdpService idpService) {
+      @Nonnull IdpService idpService,
+      @Nonnull InboxRepository inboxRepository) {
     super(userQueryRepository);
     this.userRepository = userRepository;
     this.userQueryRepository = userQueryRepository;
     this.mapper = mapper;
     this.idpService = idpService;
+    this.inboxRepository = inboxRepository;
   }
 
   @Transactional
@@ -83,6 +89,9 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
               syncCommand.roles(),
               syncCommand.createdAt());
       userRepository.add(user);
+
+      final Inbox inbox = InboxFactory.initializeInbox(user);
+      inboxRepository.add(inbox);
     }
   }
 
@@ -102,7 +111,6 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
         userRepository
             .findById(query.userId(), NoLoadStrategy.instance())
             .orElseThrow(() -> new UserNotFoundException(query.userId()));
-
     return mapper.toAppDto(user);
   }
 

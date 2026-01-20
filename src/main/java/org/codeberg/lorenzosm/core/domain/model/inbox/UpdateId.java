@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.domain.model.update;
+package org.codeberg.lorenzosm.core.domain.model.inbox;
 
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.Column;
@@ -15,29 +15,25 @@ import org.codeberg.lorenzosm.common.domain.model.EntityId;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
 
 @Embeddable
-public class InboxId implements EntityId {
+public class UpdateId implements EntityId {
 
-  @Column(name = "inbox_id_ext", unique = true, nullable = false, updatable = false)
+  @Column(name = "update_id_ext", unique = true, nullable = false, updatable = false)
   private @NotNull UUID id;
 
-  protected InboxId() {}
+  protected UpdateId() {}
 
-  private InboxId(@Nonnull UUID id) {
-    this.id = Objects.requireNonNull(id);
+  private UpdateId(@Nonnull UUID id) {
+    this.id = id;
   }
 
-  /**
-   * @param uuidString string representation of a UUID.
-   * @throws InvalidEntityIdException if the {@code uuidString} is not a valid UUID.
-   */
-  public static @Nonnull InboxId of(@Nonnull String uuidString) {
+  public static @Nonnull UpdateId of(@Nonnull String uuidString) {
     final UUID uuid;
     try {
       uuid = UUID.fromString(uuidString);
     } catch (IllegalArgumentException e) {
       throw new InvalidEntityIdException();
     }
-    return new InboxId(uuid);
+    return new UpdateId(uuid);
   }
 
   @Override
@@ -47,10 +43,8 @@ public class InboxId implements EntityId {
 
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof InboxId inboxId)) {
-      return false;
-    }
-    return Objects.equals(id, inboxId.id);
+    if (!(o instanceof UpdateId updateId)) return false;
+    return Objects.equals(id, updateId.id);
   }
 
   @Override

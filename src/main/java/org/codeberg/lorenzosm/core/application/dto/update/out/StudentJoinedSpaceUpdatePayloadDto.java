@@ -1,0 +1,95 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.core.application.dto.update.out;
+
+import com.fasterxml.jackson.annotation.JsonTypeName;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
+import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+@Schema(
+    name = "StudentJoinedSpaceUpdatePayload",
+    description = "Contains information about a student joining a space. Data may be stale.")
+@JsonTypeName(StudentJoinedSpaceUpdatePayloadDto.TYPE)
+@JsonDeserialize(builder = StudentJoinedSpaceUpdatePayloadDto.Builder.class)
+public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDto {
+
+  static final String TYPE = "student_joined_space_payload";
+  private final UserSummaryDto student;
+  private final String spaceMemberId;
+  private final SpaceRoleDto role;
+  private final String spaceName;
+
+  private StudentJoinedSpaceUpdatePayloadDto(Builder builder) {
+    student = builder.student;
+    spaceMemberId = builder.spaceMemberId;
+    role = builder.role;
+    spaceName = builder.spaceName;
+  }
+
+  public static Builder newBuilder() {
+    return new Builder();
+  }
+
+  public UserSummaryDto getStudent() {
+    return student;
+  }
+
+  public String getSpaceMemberId() {
+    return spaceMemberId;
+  }
+
+  public SpaceRoleDto getRole() {
+    return role;
+  }
+
+  public String getSpaceName() {
+    return spaceName;
+  }
+
+  @Override
+  public @Nonnull String getType() {
+    return TYPE;
+  }
+
+  @JsonPOJOBuilder(withPrefix = "")
+  public static final class Builder {
+
+    private UserSummaryDto student;
+    private String spaceMemberId;
+    private SpaceRoleDto role;
+    private String spaceName;
+
+    private Builder() {}
+
+    public Builder student(UserSummaryDto student) {
+      this.student = student;
+      return this;
+    }
+
+    public Builder spaceMemberId(String spaceMemberId) {
+      this.spaceMemberId = spaceMemberId;
+      return this;
+    }
+
+    public Builder role(SpaceRoleDto role) {
+      this.role = role;
+      return this;
+    }
+
+    public Builder spaceName(String spaceName) {
+      this.spaceName = spaceName;
+      return this;
+    }
+
+    public StudentJoinedSpaceUpdatePayloadDto build() {
+      return new StudentJoinedSpaceUpdatePayloadDto(this);
+    }
+  }
+}
