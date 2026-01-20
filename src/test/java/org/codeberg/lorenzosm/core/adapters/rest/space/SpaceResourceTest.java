@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -97,18 +97,6 @@ class SpaceResourceTest extends RestResourceIT {
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
 
-  private void assertEqualSpaces(
-      @Nonnull Set<Space> targetSpaces, @Nonnull List<SpaceDto> retrievedSpaces) {
-    final List<String> targetIds =
-        targetSpaces.stream().map(Space::getSpaceId).map(SpaceId::asString).toList();
-
-    final List<String> retrievedIds = retrievedSpaces.stream().map(SpaceDto::getId).toList();
-
-    assertThat(retrievedIds)
-        .hasSize(targetIds.size())
-        .containsExactlyInAnyOrderElementsOf(targetIds);
-  }
-
   @Test
   void students_not_members_of_a_hidden_space_cannot_view_it() throws Exception {
     final String studentToken = getProfessorAccessToken();
@@ -127,5 +115,38 @@ class SpaceResourceTest extends RestResourceIT {
             .extract().body().jsonPath().getList(DATA_FIELD_NAME, SpaceDto.class);
 
     assertThat(retrievedSpaces).isEmpty();
+  }
+
+  @Test
+  void students_not_members_of_a_discoverable_space_can_list_them_with_not_member_filter()
+      throws Exception {
+    final String studentToken = getProfessorAccessToken();
+
+    transaction.begin();
+    final Set<Space> targetSpaces = spaceSeeder.createSpaces(DISCOVERABLE_SPACE_MODEL);
+    transaction.commit();
+
+    final List<SpaceDto> retrievedSpaces =
+        given()
+            .auth().oauth2(studentToken)
+            .queryParam("member", false)
+            .queryParam("limit", spaceSeeder.getSpaceCount() * 2)
+            .when().get("/spaces")
+            .then().statusCode(200)
+            .extract().body().jsonPath().getList(DATA_FIELD_NAME, SpaceDto.class);
+
+    assertEqualSpaces(targetSpaces, retrievedSpaces);
+  }
+
+  private void assertEqualSpaces(
+      @Nonnull Set<Space> targetSpaces, @Nonnull List<SpaceDto> retrievedSpaces) {
+    final List<String> targetIds =
+        targetSpaces.stream().map(Space::getSpaceId).map(SpaceId::asString).toList();
+
+    final List<String> retrievedIds = retrievedSpaces.stream().map(SpaceDto::getId).toList();
+
+    assertThat(retrievedIds)
+        .hasSize(targetIds.size())
+        .containsExactlyInAnyOrderElementsOf(targetIds);
   }
 }
