@@ -5,7 +5,9 @@
 
 package org.codeberg.lorenzosm.core.application.dto.request;
 
-public enum RequestTypeDto {
+import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+
+public enum RequestTypeDto implements ApplicationDto {
   ASSIGNMENT_PROGRESS_REVIEW,
   TEAM_JOIN,
   TASK_ASSIGNMENT,

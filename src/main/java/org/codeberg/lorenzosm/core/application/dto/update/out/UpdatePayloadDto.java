@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeInfo.As;
 import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.DiscriminatorMapping;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -50,7 +51,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
       TeamActionRequestedUpdatePayloadDto.class,
       TeamAssignedUpdatePayloadDto.class
     })
-public sealed interface UpdatePayloadDto
+public sealed interface UpdatePayloadDto extends ApplicationDto
     permits AssignmentProgressReviewedUpdatePayloadDto,
         RequestResolvedUpdatePayloadDto,
         StatusUpdatePayload,

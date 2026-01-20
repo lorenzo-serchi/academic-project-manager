@@ -5,4 +5,7 @@
 
 package org.codeberg.lorenzosm.core.application.dto.resource.out;
 
-public record FileDto(String name, byte[] data, Integer size, String mediaType) {}
+import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+
+public record FileDto(String name, byte[] data, Integer size, String mediaType) implements
+    ApplicationDto  {}
