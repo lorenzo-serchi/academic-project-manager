@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -42,19 +42,20 @@ public class User extends AggregateRoot<UserId, UserEvent> {
       column = @Column(name = "user_id_ext", unique = true, nullable = false, updatable = false))
   private @NotNull UserId userId;
 
-  private @NotNull String firstName;
+  private String firstName;
 
-  private @NotNull String lastName;
+  private String lastName;
 
-  private @NotNull String email;
+  private String email;
 
   private boolean emailVerified;
 
-  private @NotNull String username;
+  private String username;
 
+  // TODO: use this flag during all other business logic (?)
   private boolean enabled;
 
-  private @NotNull Instant createdAt;
+  private Instant createdAt;
 
   @ElementCollection
   @Enumerated(EnumType.STRING)
@@ -68,23 +69,23 @@ public class User extends AggregateRoot<UserId, UserEvent> {
 
   public User(
       @Nonnull UserId userId,
-      @Nonnull String firstName,
-      @Nonnull String lastName,
-      @Nonnull String email,
+      @Nullable String firstName,
+      @Nullable String lastName,
+      @Nullable String email,
       boolean emailVerified,
-      @Nonnull String username,
+      @Nullable String username,
       boolean enabled,
       @Nonnull Set<Role> roles,
-      @Nonnull Instant createdAt) {
+      @Nullable Instant createdAt) {
     this.userId = Objects.requireNonNull(userId);
-    this.firstName = Objects.requireNonNull(firstName);
-    this.lastName = Objects.requireNonNull(lastName);
-    this.email = Objects.requireNonNull(email);
+    this.firstName = firstName;
+    this.lastName = lastName;
+    this.email = email;
     this.emailVerified = emailVerified;
-    this.username = Objects.requireNonNull(username);
+    this.username = username;
     this.enabled = enabled;
     this.roles = new HashSet<>(roles);
-    this.createdAt = Objects.requireNonNull(createdAt);
+    this.createdAt = createdAt;
     this.profile = emptyProfile();
   }
 
