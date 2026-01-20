@@ -166,6 +166,8 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
       }
     }
 
+    eventPublisher.publish(team.extractDomainEvents());
+
     return toDto(team, team.getMembers());
   }
 
