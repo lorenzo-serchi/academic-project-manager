@@ -31,7 +31,7 @@ import org.codeberg.lorenzosm.core.application.dto.resource.in.GetResourceQuery;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.FileDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryDto;
-import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourcesCursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourcesCursoredPageDto;
 import org.codeberg.lorenzosm.core.application.services.resource.ResourceService;
 import org.codeberg.lorenzosm.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
@@ -131,7 +131,7 @@ public class ResourceResource {
       content =
           @Content(
               mediaType = MediaType.APPLICATION_JSON,
-              schema = @Schema(implementation = ResourcesCursoredPage.class)))
+              schema = @Schema(implementation = ResourcesCursoredPageDto.class)))
   // FIXME: [portability] use a framework-independent solution
   @RateLimited(bucket = "group1")
   public CursoredPageDto<ResourceSummaryDto> listResources(

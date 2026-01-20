@@ -12,4 +12,4 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     name = "ResourcesPage",
     description =
         "A cursored page of resources. More spaces may be fetched via cursor-based pagination.")
-public class ResourcesCursoredPage extends CursoredPageDto<ResourceSummaryDto> {}
+public class ResourcesCursoredPageDto extends CursoredPageDto<ResourceSummaryDto> {}
