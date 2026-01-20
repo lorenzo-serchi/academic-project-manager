@@ -9,12 +9,9 @@ import jakarta.annotation.Nonnull;
 import java.util.Optional;
 import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
-import org.codeberg.lorenzosm.core.application.dto.resource.out.FileDto;
 
 public interface ResourceRepository extends BaseRepository<Resource> {
 
   Optional<Resource> findById(
       @Nonnull ResourceId resourceId, @Nonnull EntityLoadStrategy<Resource> loadStrategy);
-
-  Optional<FileDto> downloadById(@Nonnull ResourceId resourceId);
 }

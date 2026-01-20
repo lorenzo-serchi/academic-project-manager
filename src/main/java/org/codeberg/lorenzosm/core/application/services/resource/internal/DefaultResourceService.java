@@ -180,7 +180,7 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
   @MapPersistenceExceptions
   @Override
   public @Nonnull FileDto downloadFile(@Nonnull DownloadFileQuery query) {
-    return resourceRepository
+    return resourceQueryRepository
         .downloadById(query.resourceId())
         .orElseThrow(() -> new ResourceNotFoundException(query.resourceId()));
   }
