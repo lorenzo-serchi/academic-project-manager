@@ -23,13 +23,13 @@ public class UserSummaryDto implements ApplicationDto {
   private final @NotNull String id;
 
   @Schema(description = "First name of the user.", readOnly = true)
-  private final String firstName;
+  private final @NotNull String firstName;
 
   @Schema(description = "Last name of the user.", readOnly = true)
-  private final String lastName;
+  private final @NotNull String lastName;
 
   @Schema(description = "Username of the user.", readOnly = true)
-  private final String username;
+  private final @NotNull String username;
 
   @Schema(description = "URL of the user's profile picture.", readOnly = true)
   private final URI profilePictureUrl;

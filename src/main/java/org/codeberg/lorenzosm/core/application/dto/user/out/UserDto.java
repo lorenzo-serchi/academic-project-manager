@@ -45,26 +45,26 @@ public class UserDto implements ApplicationDto {
   private final @NotNull String id;
 
   @Schema(description = "First name of the user.", readOnly = true)
-  private final String firstName;
+  private final @NotNull String firstName;
 
   @Schema(description = "Last name of the user.", readOnly = true)
-  private final String lastName;
+  private final @NotNull String lastName;
 
   @Schema(description = "Account email-address of the user.", readOnly = true)
-  private final String email;
+  private final @NotNull String email;
 
   @Schema(description = "Username of the user.", readOnly = true)
-  private final String username;
+  private final @NotNull String username;
 
   @Schema(description = "Verification status of the user's account email.", readOnly = true)
-  private final boolean emailVerified;
+  private final @NotNull Boolean emailVerified;
 
   @Schema(description = "Roles of the user.", readOnly = true)
   @NotEmpty(message = "{user.dto.roles.empty}")
   private final Set<RoleDto> roles;
 
   @Schema(description = "Creation date of the user.", readOnly = true)
-  private final Instant createdAt;
+  private final @NotNull Instant createdAt;
 
   @Schema(description = "Short summary of the user.")
   @Size(max = UserAbout.MAX_TEXT_LENGTH, message = "{user.dto.about.too_long}")
@@ -128,7 +128,7 @@ public class UserDto implements ApplicationDto {
   }
 
   @JsonProperty(EMAIL_VERIFIED_KEY)
-  public boolean emailVerified() {
+  public @NotNull Boolean emailVerified() {
     return emailVerified;
   }
 

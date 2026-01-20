@@ -18,6 +18,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Objects;
@@ -31,6 +32,9 @@ import org.codeberg.lorenzosm.core.domain.model.user.events.UserEvent;
 /**
  * This entity includes both read-model related fields (which have a corresponding setter) and
  * write-model related fields.
+ *
+ * <Strong>Note</Strong>: firstName, lastName, email, and username are marked as @NotNull because
+ * Keycloak is set up to guarantee it.
  */
 @Entity
 @Table(name = "users") // DB doesn't allow 'user' table
@@ -42,20 +46,21 @@ public class User extends AggregateRoot<UserId, UserEvent> {
       column = @Column(name = "user_id_ext", unique = true, nullable = false, updatable = false))
   private @NotNull UserId userId;
 
-  private String firstName;
+  private @NotNull String firstName;
 
-  private String lastName;
+  private @NotNull String lastName;
 
-  private String email;
+  private @NotNull String email;
 
   private boolean emailVerified;
 
-  private String username;
+  private @NotNull String username;
 
   // TODO: use this flag during all other business logic (?)
   private boolean enabled;
 
-  private Instant createdAt;
+  @PastOrPresent
+  private @NotNull Instant createdAt;
 
   @ElementCollection
   @Enumerated(EnumType.STRING)
@@ -69,23 +74,23 @@ public class User extends AggregateRoot<UserId, UserEvent> {
 
   public User(
       @Nonnull UserId userId,
-      @Nullable String firstName,
-      @Nullable String lastName,
-      @Nullable String email,
+      @Nonnull String firstName,
+      @Nonnull String lastName,
+      @Nonnull String email,
       boolean emailVerified,
-      @Nullable String username,
+      @Nonnull String username,
       boolean enabled,
       @Nonnull Set<Role> roles,
-      @Nullable Instant createdAt) {
+      @Nonnull Instant createdAt) {
     this.userId = Objects.requireNonNull(userId);
-    this.firstName = firstName;
-    this.lastName = lastName;
-    this.email = email;
+    this.firstName = Objects.requireNonNull(firstName);
+    this.lastName = Objects.requireNonNull(lastName);
+    this.email = Objects.requireNonNull(email);
     this.emailVerified = emailVerified;
-    this.username = username;
+    this.username = Objects.requireNonNull(username);
     this.enabled = enabled;
     this.roles = new HashSet<>(roles);
-    this.createdAt = createdAt;
+    this.createdAt = Objects.requireNonNull(createdAt);
     this.profile = emptyProfile();
   }
 
