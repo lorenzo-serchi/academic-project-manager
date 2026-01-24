@@ -21,7 +21,7 @@ ENV KC_DB=postgres
 # Add the event listener SPI provider JAR file to the providers directory
 COPY --chown=keycloak:keycloak \
 --chmod=644 \
-spi/keycloak-user-event-listener-spi-0.1.0-SNAPSHOT.jar \
+spi/keycloak-user-event-listener-spi-0.2.0-SNAPSHOT.jar \
 /opt/keycloak/providers/user-event-listener.jar
 
 WORKDIR /opt/keycloak
