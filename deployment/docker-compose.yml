@@ -73,7 +73,7 @@ services:
     restart: always
     image: provectuslabs/kafka-ui:latest
     ports:
-      - 8083:8080
+      - 8084:8080
     environment:
       KAFKA_CLUSTERS_0_NAME: kafka
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092

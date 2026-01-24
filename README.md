@@ -279,7 +279,7 @@ trying out the application.
 ## Observability
 
 The Compose file contains a service to start a [kafka-ui](https://github.com/provectus/kafka-ui)
-container that you may access at [localhost:8083](http://localhost:802) in a browser. The Web UI
+container that you may access at [localhost:8084](http://localhost:802) in a browser. The Web UI
 allows you to view summary information of the running Kafka cluster (inclusive of topics).
 
 For the time being, you may view logs of each service by using Docker Compose. For instance, to view
