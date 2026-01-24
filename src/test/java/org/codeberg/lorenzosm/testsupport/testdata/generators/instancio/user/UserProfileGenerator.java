@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -23,7 +23,8 @@ public class UserProfileGenerator implements Generator<UserProfile> {
     final Faker faker = FakerFactory.fromInstancio(random);
     final UserProfile userProfile = UserProfile.emptyProfile();
     userProfile.changeAbout(new UserAboutGenerator().generate(random));
-    userProfile.changeProfilePicture(Picture.of(URI.create(faker.internet().url())));
+    final String roboHashUrl = "https://robohash.org/" + faker.internet().uuid() + ".png";
+    userProfile.changeProfilePicture(Picture.of(URI.create(roboHashUrl)));
     userProfile.changeContactPhone(Phone.of(faker.phoneNumber().phoneNumberNational()));
     userProfile.changeContactEmail(Email.of(faker.internet().emailAddress()));
     return userProfile;
