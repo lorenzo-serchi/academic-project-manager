@@ -161,7 +161,8 @@ class SpaceRequestMapper {
             requesterIsMember
                 ? userIsMemberOfTheSpace(userId)
                 : userIsMemberOfTheSpace(userId).negate());
-      } else {
+      } else if (requesterIsMember) {
+        // anonymous user couldn't have joined any space
         return null;
       }
     }
