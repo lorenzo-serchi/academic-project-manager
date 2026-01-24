@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -85,9 +85,9 @@ public class UserResource {
   public UserDto getUser(@Valid @BeanParam GetUserRequest request) {
     final GetUserQuery query = requestMapper.toQuery(request);
 
-    authorizationService.authorizeGet(query);
+    final GetUserQuery authorizedQuery = authorizationService.authorizeGet(query);
 
-    return userService.getUser(query);
+    return userService.getUser(authorizedQuery);
   }
 
   // TODO: use JSON-P instead of com.github.fge.jsonpatch.JsonMergePatch

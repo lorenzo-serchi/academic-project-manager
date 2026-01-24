@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -17,6 +17,10 @@ public sealed interface UserSpecification extends LeafSpecification<User> {
 
   static @Nonnull ByUserIdIn userIdIsIn(@Nonnull Set<UserId> ids) {
     return new ByUserIdIn(ids);
+  }
+
+  static @Nonnull ByUserIdIn userHasId(@Nonnull UserId id) {
+    return new ByUserIdIn(Set.of(id));
   }
 
   static @Nonnull ByFullNameContains userFullNameContains(@Nonnull String substring) {
@@ -49,7 +53,7 @@ public sealed interface UserSpecification extends LeafSpecification<User> {
     return new ByCreatedAfterOrAt(instant);
   }
 
-  static @Nonnull ByRole role(@Nonnull Role role) {
+  static @Nonnull ByRole userRoleIs(@Nonnull Role role) {
     return new ByRole(role);
   }
 

@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.core.adapters.rest.user;
 
-import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.role;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userEmailVerificationStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userFirstNameIs;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userFullNameContains;
@@ -13,6 +12,7 @@ import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecificat
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIsCreatedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userIsCreatedBefore;
 import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userLastNameIs;
+import static org.codeberg.lorenzosm.core.application.dto.user.in.UserSpecification.userRoleIs;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import jakarta.annotation.Nonnull;
@@ -178,7 +178,7 @@ class UserRequestMapper {
     }
     if (request.role() != null) {
       final Role role = userRoleMapper.toDomain(request.role());
-      filters.and(role(role));
+      filters.and(userRoleIs(role));
     }
 
     query.filter(filters.build());
