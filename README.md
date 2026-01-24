@@ -20,10 +20,11 @@ This is a proof-of-concept back-end application for managing academic assignment
 
 - labels may be used to filter through resources, tasks, topics and FAQs.
 
-- requests may be made by students to join each other's teams, to request their team to be assigned 
+- requests may be made by students to join each other's teams, to request their team to be assigned
   to a task, to request a review of their assignment, among others.
 
-- updates are persistent notifications used to keep users updated about requests and other noteworthy  
+- updates are persistent notifications used to keep users updated about requests and other
+  noteworthy  
   events that occur in the application.
 
 Not all features are completed. See [TODO](#todo).
@@ -119,6 +120,16 @@ which in turn publishes the events to Kafka (through CDC).
 Configurations and details for the Debezium Connector for the PostgreSQL database used by Quarkus
 can be
 found [here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db).
+
+### Notes on Keycloak
+
+Users register and handle their account details through the Keycloak interface. However, to support
+the main application, some of these details are duplicated in a partial read model in the Quarkus 
+app. This is kept aligned thanks to events published to the "User" kafka topic by a Keycloak event 
+listener SPI ([implemented here](https://codeberg.org/lorenzosm/keycloak-user-event-listener-spi)).
+
+> ⚠️ Due to the nature of the Keycloak SPIs, events are **non-atomic** with the underlying changes
+> that triggered them.
 
 ### Notes on testing
 
@@ -248,9 +259,9 @@ charlie (admin), that will get created by the script. Each user has password equ
 to their username (see:
 [users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init/users.csv)).
 To perform authenticated requests, you will need to fetch the corresponding access token from the
-running Keycloak container at [keycloak:8080](http://keycloak:8080) using the 
+running Keycloak container at [keycloak:8080](http://keycloak:8080) using the
 [Resource  Owner Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
-grant in the "dev" realm, and using the "postman" client-id. For instance, for charlie (admin), the 
+grant in the "dev" realm, and using the "postman" client-id. For instance, for charlie (admin), the
 following request will return an admin access token:
 
 ```shell
