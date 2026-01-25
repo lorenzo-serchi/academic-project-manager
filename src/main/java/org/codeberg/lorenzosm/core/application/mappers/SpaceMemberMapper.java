@@ -49,15 +49,10 @@ public class SpaceMemberMapper extends AbstractMapperImpl<SpaceMemberEntityDto, 
 
   public @Nonnull SpaceMemberSummaryDto toSummaryAppDto(
       @Nonnull SpaceMember spaceMember, @Nullable User user) {
-    final var spaceMemberSummaryDto = SpaceMemberSummaryDto.newBuilder();
-
-    if (user != null) {
-      spaceMemberSummaryDto.user(userMapper.toSummaryAppDto(user));
-    }
-
-    return spaceMemberSummaryDto
+    return SpaceMemberSummaryDto.newBuilder()
         .id(spaceMember.getSpaceMemberId().asString())
         .role(spaceRoleMapper.toDto(spaceMember.getRole()))
+        .user(user != null ? userMapper.toSummaryAppDto(user) : null)
         .build();
   }
 

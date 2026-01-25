@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
-import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.ByScoreGreaterThanOrEqualTo;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceId;

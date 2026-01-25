@@ -9,7 +9,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotBlank;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "AddAdvisorToAssignmentPayload")
+@Schema(name = "AddAdvisorToAssignment")
 public record AddAdvisorToAssignmentRequest(
 
   @Schema(description = "User identifier of the advisor to add to the assignment.")

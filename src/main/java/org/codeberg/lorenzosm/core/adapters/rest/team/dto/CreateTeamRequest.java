@@ -9,7 +9,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotBlank;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "TeamRequestCreation", description = "Payload to create a team.")
+@Schema(name = "TeamCreation", description = "Payload to create a team.")
 public record CreateTeamRequest(
 
     @Schema(description = "Identifier of the space to create the team in.", required = true)

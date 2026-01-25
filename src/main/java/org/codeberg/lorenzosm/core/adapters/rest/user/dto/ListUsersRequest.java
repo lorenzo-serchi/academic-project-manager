@@ -20,6 +20,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 @Schema(name = "UsersQuery", description = "Query to list users.")
 public record ListUsersRequest(
+
     @QueryParam("ids")
     @Parameter(description = "Identifiers of the users.")
     @Nonnull Set<String> userIds,

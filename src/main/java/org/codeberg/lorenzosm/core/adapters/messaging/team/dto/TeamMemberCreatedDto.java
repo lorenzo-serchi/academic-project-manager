@@ -10,7 +10,6 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
-import org.codeberg.lorenzosm.core.adapters.messaging.task.dto.TaskLabelAddedDto.Payload;
 
 @JsonTypeName(TeamMemberCreatedDto.TYPE)
 public final class TeamMemberCreatedDto extends TeamEventDto {

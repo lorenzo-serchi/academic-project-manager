@@ -10,7 +10,6 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
-import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEndedDto.Payload;
 
 @JsonTypeName(TaskAssignmentRequestedDto.TYPE)
 public final class TaskAssignmentRequestedDto extends RequestEventDto {

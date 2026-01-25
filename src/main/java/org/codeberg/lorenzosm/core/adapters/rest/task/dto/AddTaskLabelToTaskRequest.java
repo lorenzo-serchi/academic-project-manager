@@ -9,9 +9,9 @@ import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotBlank;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-@Schema(name = "AssignTaskLabelPayload")
+@Schema(name = "AssignTaskLabel")
 public record AddTaskLabelToTaskRequest(
+
     @Schema(description = "Identifier of the label to assign to the task.")
-        @NotBlank(message = "{task.add_label.label_id.blank}")
-        @Nonnull
-        String labelId) {}
+    @NotBlank(message = "{task.add_label.label_id.blank}")
+    @Nonnull String labelId) {}
