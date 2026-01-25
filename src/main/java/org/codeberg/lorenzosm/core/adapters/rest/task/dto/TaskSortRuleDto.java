@@ -9,20 +9,15 @@ import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.SortDirectionDto;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.SortFieldDto;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.SortRuleDto;
-import org.codeberg.lorenzosm.core.adapters.rest.task.dto.TaskSortRuleDto.TaskSortFieldDto;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
 
 @Schema(
     name = "TaskSortRule",
     description = "Sorting rule to order tasks by.",
     type = SchemaType.STRING,
     format = "sort_field:sort_direction",
-    examples = {"title:asc"},
-    properties = {
-        @SchemaProperty(name = "sort_field", implementation = TaskSortFieldDto.class),
-        @SchemaProperty(name = "sort_direction", implementation = SortDirectionDto.class)})
+    examples = {"title:asc"})
 public record TaskSortRuleDto(
   @Nonnull TaskSortFieldDto sortField,
   @Nonnull SortDirectionDto sortDirection
