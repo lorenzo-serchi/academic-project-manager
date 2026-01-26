@@ -12,7 +12,7 @@ import java.time.Instant;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
 
 @JsonTypeName(AssignmentProgressReviewCreatedDto.TYPE)
-public class AssignmentProgressReviewCreatedDto extends AssignmentProgressReviewEventDto {
+public final class AssignmentProgressReviewCreatedDto extends AssignmentProgressReviewEventDto {
 
   static final String TYPE = "AssignmentProgressReviewCreated";
   private final Payload payload;

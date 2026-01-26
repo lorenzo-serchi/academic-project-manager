@@ -14,7 +14,8 @@ import org.codeberg.lorenzosm.common.adapters.messaging.Aggregates;
 import org.codeberg.lorenzosm.common.adapters.messaging.dto.AbstractDomainEventDto;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
-public abstract class AssignmentProgressReviewEventDto extends AbstractDomainEventDto {
+public abstract sealed class AssignmentProgressReviewEventDto extends AbstractDomainEventDto
+    permits AssignmentProgressReviewCreatedDto {
 
   private static final String AGGREGATE_TYPE = Aggregates.ASSIGNMENT_PROGRESS_REVIEW;
 
