@@ -33,6 +33,7 @@ public class UserDto implements ApplicationDto {
   public static final String LAST_NAME_KEY = "lastName";
   public static final String EMAIL_KEY = "email";
   public static final String USERNAME_KEY = "username";
+  public static final String SUMMARY_KEY = "summary";
   public static final String EMAIL_VERIFIED_KEY = "emailVerified";
   public static final String ROLES_KEY = "roles";
   public static final String CREATED_AT_KEY = "createdAt";
@@ -55,6 +56,9 @@ public class UserDto implements ApplicationDto {
 
   @Schema(description = "Username of the user.", readOnly = true)
   private final @NotNull String username;
+
+  @Schema(description = "Summary information of the user.", readOnly = true)
+  private final String summary;
 
   @Schema(description = "Verification status of the user's account email.", readOnly = true)
   private final @NotNull Boolean emailVerified;
@@ -89,6 +93,7 @@ public class UserDto implements ApplicationDto {
     lastName = builder.lastName;
     email = builder.email;
     username = builder.username;
+    summary = builder.summary;
     emailVerified = builder.emailVerified;
     roles = builder.roles;
     createdAt = builder.createdAt;
@@ -125,6 +130,11 @@ public class UserDto implements ApplicationDto {
   @JsonProperty(USERNAME_KEY)
   public @Nonnull String username() {
     return username;
+  }
+
+  @JsonProperty(SUMMARY_KEY)
+  public @Nullable String summary() {
+    return summary;
   }
 
   @JsonProperty(EMAIL_VERIFIED_KEY)
@@ -165,12 +175,13 @@ public class UserDto implements ApplicationDto {
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof UserDto userDto)) return false;
-    return emailVerified == userDto.emailVerified
-        && Objects.equals(id, userDto.id)
+    return Objects.equals(id, userDto.id)
         && Objects.equals(firstName, userDto.firstName)
         && Objects.equals(lastName, userDto.lastName)
         && Objects.equals(email, userDto.email)
         && Objects.equals(username, userDto.username)
+        && Objects.equals(summary, userDto.summary)
+        && Objects.equals(emailVerified, userDto.emailVerified)
         && Objects.equals(roles, userDto.roles)
         && Objects.equals(createdAt, userDto.createdAt)
         && Objects.equals(about, userDto.about)
@@ -187,6 +198,7 @@ public class UserDto implements ApplicationDto {
         lastName,
         email,
         username,
+        summary,
         emailVerified,
         roles,
         createdAt,
@@ -204,6 +216,7 @@ public class UserDto implements ApplicationDto {
     private String lastName;
     private String email;
     private String username;
+    private String summary;
     private boolean emailVerified;
     private Set<RoleDto> roles;
     private Instant createdAt;
@@ -241,6 +254,12 @@ public class UserDto implements ApplicationDto {
     @JsonProperty(USERNAME_KEY)
     public Builder username(@Nonnull String username) {
       this.username = username;
+      return this;
+    }
+
+    @JsonProperty(SUMMARY_KEY)
+    public Builder summary(@Nullable String summary) {
+      this.summary = summary;
       return this;
     }
 

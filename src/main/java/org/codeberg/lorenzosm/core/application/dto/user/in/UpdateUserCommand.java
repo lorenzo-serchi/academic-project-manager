@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,10 +14,12 @@ import org.codeberg.lorenzosm.core.domain.model.user.Phone;
 import org.codeberg.lorenzosm.core.domain.model.user.Picture;
 import org.codeberg.lorenzosm.core.domain.model.user.UserAbout;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+import org.codeberg.lorenzosm.core.domain.model.user.UserSummary;
 
 public class UpdateUserCommand {
 
   private final UserId userId;
+  private final Update<UserSummary> userSummary;
   private final Update<UserAbout> userAbout;
   private final Update<Picture> profilePicture;
   private final Update<Phone> contactPhone;
@@ -25,6 +27,7 @@ public class UpdateUserCommand {
 
   private UpdateUserCommand(@Nonnull Builder builder) {
     userId = Objects.requireNonNull(builder.userId);
+    userSummary = builder.userSummary;
     userAbout = builder.userAbout;
     profilePicture = builder.profilePicture;
     contactPhone = builder.contactPhone;
@@ -37,6 +40,10 @@ public class UpdateUserCommand {
 
   public @Nonnull UserId userId() {
     return userId;
+  }
+
+  public @Nullable Update<UserSummary> summary() {
+    return userSummary;
   }
 
   public @Nullable Update<UserAbout> about() {
@@ -58,6 +65,7 @@ public class UpdateUserCommand {
   public static final class Builder {
 
     private UserId userId;
+    private Update<UserSummary> userSummary;
     private Update<UserAbout> userAbout;
     private Update<Picture> profilePicture;
     private Update<Phone> contactPhone;
@@ -69,6 +77,11 @@ public class UpdateUserCommand {
 
     public Builder userId(@Nonnull UserId userId) {
       this.userId = userId;
+      return this;
+    }
+
+    public Builder summary(@Nullable UserSummary userSummary) {
+      this.userSummary = Update.ofNullable(userSummary);
       return this;
     }
 

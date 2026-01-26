@@ -22,6 +22,7 @@ public class UserProfileGenerator implements Generator<UserProfile> {
   public UserProfile generate(Random random) {
     final Faker faker = FakerFactory.fromInstancio(random);
     final UserProfile userProfile = UserProfile.emptyProfile();
+    userProfile.changeSummary(new UserSummaryGenerator().generate(random));
     userProfile.changeAbout(new UserAboutGenerator().generate(random));
     final String roboHashUrl = "https://robohash.org/" + faker.internet().uuid() + ".png";
     userProfile.changeProfilePicture(Picture.of(URI.create(roboHashUrl)));

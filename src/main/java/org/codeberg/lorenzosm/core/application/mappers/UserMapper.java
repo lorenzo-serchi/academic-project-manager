@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntity
 import org.codeberg.lorenzosm.core.domain.model.user.Email;
 import org.codeberg.lorenzosm.core.domain.model.user.Picture;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
+import org.codeberg.lorenzosm.core.domain.model.user.UserSummary;
 
 @Dependent
 public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto> {
@@ -37,6 +38,8 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
             user.getContactPhone() != null ? user.getContactPhone().getPhoneNumber() : null)
         .email(user.getEmail())
         .username(user.getUsername())
+        .summary(
+            user.getSummary() != null ? user.getSummary().getText() : null)
         .emailVerified(user.isEmailVerified())
         .roles(userRoleMapper.toDto(user.getRoles()))
         // FIXME: [performance] N+1 is hidden here (about is lazy loaded)
@@ -56,6 +59,7 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
         .firstName(user.getFirstName())
         .lastName(user.getLastName())
         .username(user.getUsername())
+        .summary(user.getSummary() != null ? user.getSummary().getText() : null)
         .profilePictureUrl(
             user.getProfilePicture() != null ? user.getProfilePicture().getUrl() : null)
         .contactEmail(
@@ -65,15 +69,15 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
 
   @Override
   public @Nonnull UserSummaryDto toListableAppDto(@Nonnull UserEntityDto entityDto) {
-    final var appDto = UserSummaryDto.newBuilder().id(entityDto.userId().asString());
-    if (entityDto.firstName() != null) {
-      appDto.firstName(entityDto.firstName());
-    }
-    if (entityDto.lastName() != null) {
-      appDto.lastName(entityDto.lastName());
-    }
-    if (entityDto.username() != null) {
-      appDto.username(entityDto.username());
+    final var appDto =
+        UserSummaryDto.newBuilder()
+            .id(entityDto.userId().asString())
+            .firstName(entityDto.firstName())
+            .lastName(entityDto.lastName())
+            .username(entityDto.username());
+    if (entityDto.summary() != null) {
+      final UserSummary summary = entityDto.summary();
+      appDto.summary(summary.getText());
     }
     if (entityDto.profilePicture() != null) {
       final Picture profilePicture = entityDto.profilePicture();

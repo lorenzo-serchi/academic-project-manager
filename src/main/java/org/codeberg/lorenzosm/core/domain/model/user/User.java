@@ -94,6 +94,10 @@ public class User extends AggregateRoot<UserId, UserEvent> {
     this.profile = emptyProfile();
   }
 
+  public void changeSummary(@Nullable UserSummary userSummary) {
+    profile.changeSummary(userSummary);
+  }
+
   public void changeAbout(@Nullable UserAbout userAbout) {
     profile.changeAbout(userAbout);
   }
@@ -164,6 +168,10 @@ public class User extends AggregateRoot<UserId, UserEvent> {
 
   public void setFirstName(String firstName) {
     this.firstName = firstName;
+  }
+
+  public @Nullable UserSummary getSummary() {
+    return profile.getSummary();
   }
 
   public @Nullable UserAbout getAbout() {

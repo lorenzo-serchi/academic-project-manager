@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -51,6 +51,7 @@ public class UserGenerator implements Generator<User> {
 
     final UserProfile userProfile = new UserProfileGenerator().generate(random);
     user.changeAbout(userProfile.getAbout());
+    user.changeSummary(userProfile.getSummary());
     user.changeProfilePicture(userProfile.getProfilePicture());
     user.changeContactPhone(userProfile.getContactPhone());
     user.changeContactEmail(userProfile.getContactEmail());

@@ -35,6 +35,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.Picture;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserAbout;
 import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
+import org.codeberg.lorenzosm.core.domain.model.user.UserSummary;
 import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundException;
 
 @Dependent
@@ -132,27 +133,33 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
             .findById(updateCommand.userId(), NoLoadStrategy.instance())
             .orElseThrow(() -> new UserNotFoundException(updateCommand.userId()));
 
+    final Update<UserSummary> userSummaryUpdate = updateCommand.summary();
+    if (userSummaryUpdate != null) {
+      final UserSummary updatedSummary = userSummaryUpdate.get();
+      user.changeSummary(updatedSummary);
+    }
+
     final Update<UserAbout> userAboutUpdate = updateCommand.about();
     if (userAboutUpdate != null) {
-      UserAbout updatedAbout = userAboutUpdate.get();
+      final UserAbout updatedAbout = userAboutUpdate.get();
       user.changeAbout(updatedAbout);
     }
 
     final Update<Picture> profilePictureUpdate = updateCommand.profilePicture();
     if (profilePictureUpdate != null) {
-      Picture updatedProfilePicture = profilePictureUpdate.get();
+      final Picture updatedProfilePicture = profilePictureUpdate.get();
       user.changeProfilePicture(updatedProfilePicture);
     }
 
     final Update<Phone> contactPhoneUpdate = updateCommand.contactPhone();
     if (contactPhoneUpdate != null) {
-      Phone updatedContactPhone = contactPhoneUpdate.get();
+      final Phone updatedContactPhone = contactPhoneUpdate.get();
       user.changeContactPhone(updatedContactPhone);
     }
 
     final Update<Email> contactEmailUpdate = updateCommand.contactEmail();
     if (contactEmailUpdate != null) {
-      Email updatedContactEmail = contactEmailUpdate.get();
+      final Email updatedContactEmail = contactEmailUpdate.get();
       user.changeContactEmail(updatedContactEmail);
     }
 

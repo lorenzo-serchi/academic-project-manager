@@ -31,6 +31,9 @@ public class UserSummaryDto implements ApplicationDto {
   @Schema(description = "Username of the user.", readOnly = true)
   private final @NotNull String username;
 
+  @Schema(description = "Summary information of the user.", readOnly = true)
+  private final String summary;
+
   @Schema(description = "URL of the user's profile picture.", readOnly = true)
   private final URI profilePictureUrl;
 
@@ -42,6 +45,7 @@ public class UserSummaryDto implements ApplicationDto {
     firstName = builder.firstName;
     lastName = builder.lastName;
     username = builder.username;
+    summary = builder.summary;
     profilePictureUrl = builder.profilePictureUrl;
     contactEmail = builder.contactEmail;
   }
@@ -66,17 +70,16 @@ public class UserSummaryDto implements ApplicationDto {
     return username;
   }
 
+  public @Nullable String getSummary() {
+    return summary;
+  }
+
   public @Nullable URI getProfilePictureUrl() {
     return profilePictureUrl;
   }
 
   public @Nullable String getContactEmail() {
     return contactEmail;
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(id, firstName, lastName, username, profilePictureUrl, contactEmail);
   }
 
   @Override
@@ -88,8 +91,15 @@ public class UserSummaryDto implements ApplicationDto {
         && Objects.equals(firstName, that.firstName)
         && Objects.equals(lastName, that.lastName)
         && Objects.equals(username, that.username)
+        && Objects.equals(summary, that.summary)
         && Objects.equals(profilePictureUrl, that.profilePictureUrl)
         && Objects.equals(contactEmail, that.contactEmail);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(
+        id, firstName, lastName, username, summary, profilePictureUrl, contactEmail);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -99,11 +109,11 @@ public class UserSummaryDto implements ApplicationDto {
     private String firstName;
     private String lastName;
     private String username;
+    private String summary;
     private URI profilePictureUrl;
     private String contactEmail;
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder id(@Nonnull String id) {
       this.id = id;
@@ -125,6 +135,11 @@ public class UserSummaryDto implements ApplicationDto {
       return this;
     }
 
+    public Builder summary(@Nullable String summary) {
+      this.summary = summary;
+      return this;
+    }
+
     public Builder profilePictureUrl(@Nullable URI profilePictureUrl) {
       this.profilePictureUrl = profilePictureUrl;
       return this;
@@ -134,6 +149,7 @@ public class UserSummaryDto implements ApplicationDto {
       this.contactEmail = contactEmail;
       return this;
     }
+
     public UserSummaryDto build() {
       return new UserSummaryDto(this);
     }

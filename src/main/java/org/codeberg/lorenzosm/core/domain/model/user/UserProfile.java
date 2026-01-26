@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,6 +12,9 @@ import org.hibernate.annotations.Formula;
 
 @Embeddable
 public class UserProfile {
+
+  @Embedded
+  private UserSummary summary;
 
   @Embedded
   private UserAbout about;
@@ -36,6 +39,10 @@ public class UserProfile {
     return new UserProfile();
   }
 
+  public void changeSummary(@Nullable UserSummary userSummary) {
+    this.summary = userSummary;
+  }
+
   public void changeAbout(@Nullable UserAbout userAbout) {
     this.about = userAbout;
   }
@@ -50,6 +57,10 @@ public class UserProfile {
 
   public void changeContactEmail(@Nullable Email email) {
     this.contactEmail = email;
+  }
+
+  public @Nullable UserSummary getSummary() {
+    return summary;
   }
 
   public @Nullable UserAbout getAbout() {

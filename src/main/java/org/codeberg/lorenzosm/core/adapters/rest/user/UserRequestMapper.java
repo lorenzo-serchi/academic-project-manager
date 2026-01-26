@@ -50,6 +50,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.Role;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserAbout;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
+import org.codeberg.lorenzosm.core.domain.model.user.UserSummary;
 import org.codeberg.lorenzosm.core.domain.model.user.exceptions.UserNotFoundException;
 
 @Dependent
@@ -109,6 +110,14 @@ class UserRequestMapper {
         update.about(UserAbout.of(desiredAbout));
       } else {
         update.about(null);
+      }
+    }
+    if (!Objects.equals(desired.summary(), existing.summary())) {
+      final String desiredSummary = desired.summary();
+      if (desiredSummary != null) {
+        update.summary(UserSummary.of(desiredSummary));
+      } else {
+        update.summary(null);
       }
     }
     if (!Objects.equals(desired.profilePictureUrl(), existing.profilePictureUrl())) {
