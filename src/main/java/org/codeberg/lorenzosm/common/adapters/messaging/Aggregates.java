@@ -20,6 +20,7 @@ public class Aggregates {
   public static final String TOPIC = "Topic";
   public static final String REQUEST = "Request";
   public static final String ASSIGNMENT_PROGRESS_REVIEW = "AssignmentProgressReview";
+  public static final String ANNOUNCEMENT = "Announcement";
 
   private Aggregates() {}
 }

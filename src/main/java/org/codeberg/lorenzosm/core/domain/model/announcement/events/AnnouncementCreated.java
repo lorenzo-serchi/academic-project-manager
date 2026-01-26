@@ -9,21 +9,37 @@ import jakarta.annotation.Nonnull;
 import java.time.Instant;
 import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementId;
 import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementTitle;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 
 public final class AnnouncementCreated extends AnnouncementEvent {
 
   private final AnnouncementTitle title;
+  private final SpaceId spaceId;
+  private final SpaceName spaceName;
 
   AnnouncementCreated(
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull AnnouncementId aggregateId,
-      @Nonnull AnnouncementTitle title) {
+      @Nonnull AnnouncementTitle title,
+      @Nonnull SpaceId spaceId,
+      @Nonnull SpaceName spaceName) {
     super(id, timestamp, aggregateId);
     this.title = title;
+    this.spaceId = spaceId;
+    this.spaceName = spaceName;
   }
 
   public @Nonnull AnnouncementTitle title() {
     return title;
+  }
+
+  public @Nonnull SpaceId spaceId() {
+    return spaceId;
+  }
+
+  public @Nonnull SpaceName spaceName() {
+    return spaceName;
   }
 }

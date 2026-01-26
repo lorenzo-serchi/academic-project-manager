@@ -311,7 +311,6 @@ Missing features, in order of priority:
 - [ ] Marking updates as read.
 - [ ] Topics and messages.
 - [ ] Milestones.
-- [ ] Announcements.
 - [ ] FAQs.
 - [ ] Projects.
 - [ ] Allow clients to select which fields to include in representation

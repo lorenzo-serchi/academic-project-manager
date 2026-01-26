@@ -19,7 +19,7 @@ import org.instancio.Model;
 
 /**
  * Instancio models break encapsulation. As such, calling code should avoid using them directly to
- * instantiate an object. Instaed, a call to the
+ * instantiate an object.
  */
 public final class LabelModels {
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -49,6 +49,7 @@ public class SpaceSeeder {
   private final TeamSeeder teamSeeder;
   private final TaskSeeder taskSeeder;
   private final LabelSeeder labelSeeder;
+  private final AnnouncementSeeder announcementSeeder;
   private final SpaceRepository spaceRepository;
   private final SpaceMemberSeeder spaceMemberSeeder;
   private int spaceCount;
@@ -63,6 +64,7 @@ public class SpaceSeeder {
     this.teamSeeder = builder.teamSeeder;
     this.taskSeeder = builder.taskSeeder;
     this.labelSeeder = builder.labelSeeder;
+    this.announcementSeeder = builder.announcementSeeder;
     this.spaceMemberSeeder = builder.spaceMemberSeeder;
     this.spaceRepository = builder.spaceRepository;
     this.spaceCount = builder.spaceCount;
@@ -126,6 +128,9 @@ public class SpaceSeeder {
 
     // add some labels
     final Set<Label> labels = labelSeeder.createLabels(spaces);
+
+    // add some announcements
+    announcementSeeder.createAnnouncements(spaces);
 
     // add some teams
     final Set<Space> unlockedSpaces =
@@ -273,6 +278,7 @@ public class SpaceSeeder {
     private final TeamSeeder teamSeeder;
     private final TaskSeeder taskSeeder;
     private final LabelSeeder labelSeeder;
+    private final AnnouncementSeeder announcementSeeder;
     private final SpaceRepository spaceRepository;
     private final SpaceMemberSeeder spaceMemberSeeder;
     private int spaceCount = DEFAULT_SPACE_COUNT;
@@ -282,6 +288,7 @@ public class SpaceSeeder {
       teamSeeder = TeamSeeder.newBuilder(em, repositoryConfig).build();
       taskSeeder = TaskSeeder.newBuilder(em, repositoryConfig).build();
       labelSeeder = LabelSeeder.newBuilder(em, repositoryConfig).build();
+      announcementSeeder = AnnouncementSeeder.newBuilder(em, repositoryConfig).build();
       spaceRepository = RepositoryFactory.spaceRepository(em, repositoryConfig);
       spaceMemberSeeder = SpaceMemberSeeder.newBuilder(em, repositoryConfig).build();
     }

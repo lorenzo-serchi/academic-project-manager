@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,7 +15,7 @@ import java.util.Objects;
 @Embeddable
 public class AnnouncementTitle {
 
-  public static final int MAX_TEXT_LENGTH = 25;
+  public static final int MAX_TEXT_LENGTH = 30;
 
   @Size(max = MAX_TEXT_LENGTH)
   @Column(name = "title", length = MAX_TEXT_LENGTH)

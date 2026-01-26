@@ -12,6 +12,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import org.codeberg.lorenzosm.common.adapters.messaging.dto.DomainEventDto;
+import org.codeberg.lorenzosm.core.adapters.messaging.announcement.event.AnnouncementEventDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.assignment.dto.AssignmentEventDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.progressreview.event.AssignmentProgressReviewEventDto;
 import org.codeberg.lorenzosm.core.adapters.messaging.request.dto.RequestEventDto;
@@ -93,6 +94,12 @@ public class DomainEventConsumer {
   @Blocking
   public void onAssignmentProgressReviewEvent(String payload) {
     onEvent(payload, AssignmentProgressReviewEventDto.class);
+  }
+
+  @Incoming(Aggregates.ANNOUNCEMENT)
+  @Blocking
+  public void onAnnouncementEvent(String payload) {
+    onEvent(payload, AnnouncementEventDto.class);
   }
 
   // FIXME: there is no version check on the event (check that it is version 1)

@@ -8,6 +8,9 @@ package org.codeberg.lorenzosm.testsupport.factories;
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.EntityManager;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
+import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementSortRuleMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSortRuleMapper;
@@ -37,6 +40,7 @@ import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.UserProjector;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserQueryRepository;
+import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementRepository;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceRepository;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberRepository;
@@ -66,6 +70,16 @@ public final class RepositoryFactory {
   public static @Nonnull UserQueryRepository userQueryRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return jpaUserRepository(em, repositoryConfig);
+  }
+
+  public static @Nonnull AnnouncementRepository announcementRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaAnnouncementRepository(
+        new JpaAnnouncementSpecificationMapper(
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaAnnouncementSortRuleMapper(),
+        em,
+        repositoryConfig);
   }
 
   public static @Nonnull LabelRepository labelRepository(

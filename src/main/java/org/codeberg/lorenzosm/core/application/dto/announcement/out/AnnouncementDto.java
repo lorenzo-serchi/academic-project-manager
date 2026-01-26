@@ -10,6 +10,7 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementMessage;
@@ -36,7 +37,10 @@ public class AnnouncementDto implements ApplicationDto {
   private final String message;
 
   @Schema(description = "Creation date of the announcement.", readOnly = true)
-  private final @NotNull Long createdAt;
+  private final @NotNull Instant createdAt;
+
+  @Schema(description = "Last modified date of the announcement.", readOnly = true)
+  private final @NotNull Instant modifiedAt;
 
   private AnnouncementDto(Builder builder) {
     id = Objects.requireNonNull(builder.id);
@@ -44,6 +48,7 @@ public class AnnouncementDto implements ApplicationDto {
     title = Objects.requireNonNull(builder.title);
     message = Objects.requireNonNull(builder.message);
     createdAt = Objects.requireNonNull(builder.createdAt);
+    modifiedAt = Objects.requireNonNull(builder.modifiedAt);
   }
 
   public static Builder newBuilder() {
@@ -66,8 +71,12 @@ public class AnnouncementDto implements ApplicationDto {
     return message;
   }
 
-  public @Nonnull Long getCreatedAt() {
+  public @Nonnull Instant getCreatedAt() {
     return createdAt;
+  }
+
+  public @Nonnull Instant getModifiedAt() {
+    return modifiedAt;
   }
 
   @Override
@@ -77,12 +86,13 @@ public class AnnouncementDto implements ApplicationDto {
         && Objects.equals(spaceId, that.spaceId)
         && Objects.equals(title, that.title)
         && Objects.equals(message, that.message)
-        && Objects.equals(createdAt, that.createdAt);
+        && Objects.equals(createdAt, that.createdAt)
+        && Objects.equals(modifiedAt, that.modifiedAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, spaceId, title, message, createdAt);
+    return Objects.hash(id, spaceId, title, message, createdAt, modifiedAt);
   }
 
   public static final class Builder {
@@ -91,7 +101,8 @@ public class AnnouncementDto implements ApplicationDto {
     private String spaceId;
     private String title;
     private String message;
-    private Long createdAt;
+    private Instant createdAt;
+    private Instant modifiedAt;
 
     private Builder() {}
 
@@ -115,8 +126,13 @@ public class AnnouncementDto implements ApplicationDto {
       return this;
     }
 
-    public Builder createdAt(@Nonnull Long creationDate) {
-      this.createdAt = creationDate;
+    public Builder createdAt(@Nonnull Instant createdAt) {
+      this.createdAt = createdAt;
+      return this;
+    }
+
+    public Builder modifiedAt(@Nonnull Instant modifiedAt) {
+      this.modifiedAt = modifiedAt;
       return this;
     }
 
