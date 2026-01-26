@@ -7,8 +7,6 @@ package org.codeberg.lorenzosm.core.adapters.rest.label;
 
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelIdIs;
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.userIsMemberOfTheSpaceOfTheLabel;
-import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceIdIs;
-import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceOrganizerHasUserId;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -24,18 +22,14 @@ import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.label.LabelService;
-import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
-import org.codeberg.lorenzosm.core.domain.model.space.Space;
-import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
 public class LabelAuthorizationService {
 
   private final LabelService labelService;
-  private final SpaceService spaceService;
   private final LoggedUser subject;
   private final AuthzUtils authzUtils;
 
@@ -43,29 +37,14 @@ public class LabelAuthorizationService {
   LabelAuthorizationService(
       @Nonnull LabelService labelService,
       @Nonnull LoggedUser subject,
-      @Nonnull SpaceService spaceService,
       @Nonnull AuthzUtils authzUtils) {
     this.labelService = labelService;
     this.subject = subject;
-    this.spaceService = spaceService;
     this.authzUtils = authzUtils;
   }
 
   void authorizeCreate(@Nonnull CreateLabelCommand command) {
-    authzUtils.ensureAuthenticated();
-    final UserId subjectId = subject.getIdNonNull();
-    if (!subject.isProfessor()) {
-      throw new ForbiddenException();
-    }
-    final Specification<Space> spec =
-        SpecificationBuilder.<Space>newBuilder()
-            .and(spaceIdIs(command.spaceId()))
-            // creator must be the organizer of the space
-            .and(spaceOrganizerHasUserId(subjectId))
-            .build();
-    if (!spaceService.existsToSatisfy(spec)) {
-      throw new ForbiddenException();
-    }
+    authzUtils.ensureOrganizerOfSpace(command.spaceId());
   }
 
   @Nonnull
