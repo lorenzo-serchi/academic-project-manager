@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.adapters.persistence.label;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 import jakarta.persistence.criteria.Expression;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
@@ -29,6 +30,7 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
 
   private final JpaSpaceUtils spaceUtils;
 
+  @Inject
   public JpaLabelSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
     this.spaceUtils = spaceUtils;
   }
