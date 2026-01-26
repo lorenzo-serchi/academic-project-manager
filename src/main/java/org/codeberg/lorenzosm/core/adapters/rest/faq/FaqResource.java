@@ -63,9 +63,9 @@ public class FaqResource {
           mediaType = MediaType.APPLICATION_JSON,
           schema = @Schema(implementation = FaqDto.class)))
   public Response createFaq(@Valid CreateFaqRequest creationRequest) {
-    authorizationService.authorizeCreate();
-
     final CreateFaqCommand createCommand = requestMapper.toCommand(creationRequest);
+
+    authorizationService.authorizeCreate(createCommand);
 
     final FaqDto faq = faqService.createFaq(createCommand);
 
