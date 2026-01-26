@@ -13,7 +13,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -28,14 +28,20 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class UserAuthorizationService extends BaseAuthorizationService {
+class UserAuthorizationService {
 
   private final UserService userService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  UserAuthorizationService(@Nonnull LoggedUser subject, @Nonnull UserService userService) {
-    super(subject);
+  UserAuthorizationService(
+      @Nonnull LoggedUser subject,
+      @Nonnull UserService userService,
+      @Nonnull AuthzUtils authzUtils) {
     this.userService = userService;
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
@@ -79,7 +85,7 @@ class UserAuthorizationService extends BaseAuthorizationService {
 
   // policy for writing
   private void authorizeModify(@Nonnull UserId userId) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isAdmin() && !subject.hasId(userId)) {
       throw new ForbiddenException();
     }

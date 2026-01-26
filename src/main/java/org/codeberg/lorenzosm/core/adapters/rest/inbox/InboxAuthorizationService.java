@@ -8,22 +8,26 @@ package org.codeberg.lorenzosm.core.adapters.rest.inbox;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class InboxAuthorizationService extends BaseAuthorizationService {
+class InboxAuthorizationService {
+
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  InboxAuthorizationService(@Nonnull LoggedUser subject) {
-    super(subject);
+  InboxAuthorizationService(@Nonnull LoggedUser subject, @Nonnull AuthzUtils authzUtils) {
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
   UserId authorizeGetUpdates() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     return subject.getIdNonNull();
   }
 }

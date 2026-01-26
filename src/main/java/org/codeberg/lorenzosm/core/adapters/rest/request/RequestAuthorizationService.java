@@ -15,7 +15,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -28,19 +28,25 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class RequestAuthorizationService extends BaseAuthorizationService {
+class RequestAuthorizationService {
 
   private final RequestService requestService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  RequestAuthorizationService(@Nonnull LoggedUser subject, @Nonnull RequestService requestService) {
-    super(subject);
+  RequestAuthorizationService(
+      @Nonnull LoggedUser subject,
+      @Nonnull RequestService requestService,
+      @Nonnull AuthzUtils authzUtils) {
     this.requestService = requestService;
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
   UserId authorizeCreate() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isStudent()) {
       throw new ForbiddenException();
     }
@@ -66,7 +72,7 @@ class RequestAuthorizationService extends BaseAuthorizationService {
 
   @Nonnull
   UserId authorizeRequestReview() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isProfessor() && !subject.isStudent()) {
       throw new ForbiddenException();
     }
@@ -76,7 +82,7 @@ class RequestAuthorizationService extends BaseAuthorizationService {
   // policy for reading
   private @Nonnull Specification<Request> addAuthorizationFilters(
       @Nonnull SpecificationBuilder<Request> filters) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
 
     final UserId subjectId = subject.getIdNonNull();
     if (!subject.isAdmin()) {

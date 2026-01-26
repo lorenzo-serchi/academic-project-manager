@@ -12,7 +12,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -25,21 +25,25 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class SpaceMemberAuthorizationService extends BaseAuthorizationService {
+class SpaceMemberAuthorizationService {
 
   private final SpaceMemberService spaceMemberService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
   SpaceMemberAuthorizationService(
       @Nonnull LoggedUser subject,
-      @Nonnull SpaceMemberService spaceMemberService) {
-    super(subject);
+      @Nonnull SpaceMemberService spaceMemberService,
+      @Nonnull AuthzUtils authzUtils) {
     this.spaceMemberService = spaceMemberService;
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
   UserId authorizeCreate() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isStudent()) {
       throw new ForbiddenException();
     }
@@ -67,7 +71,7 @@ class SpaceMemberAuthorizationService extends BaseAuthorizationService {
   // read policy
   private @Nonnull Specification<SpaceMember> addAuthorizationFilters(
       @Nonnull SpecificationBuilder<SpaceMember> filters) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (subject.isProfessor() || subject.isStudent()) {
       filters.and(userIsMemberOfTheSpaceOfTheSpaceMember(subject.getIdNonNull()));
     } else if (!subject.isAdmin()) {

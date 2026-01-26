@@ -14,7 +14,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -27,19 +27,25 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class SpaceAuthorizationService extends BaseAuthorizationService {
+class SpaceAuthorizationService {
 
   private final SpaceService spaceService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  SpaceAuthorizationService(@Nonnull SpaceService spaceService, @Nonnull LoggedUser subject) {
-    super(subject);
+  SpaceAuthorizationService(
+      @Nonnull SpaceService spaceService,
+      @Nonnull LoggedUser subject,
+      @Nonnull AuthzUtils authzUtils) {
     this.spaceService = spaceService;
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
   UserId authorizeCreate() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isProfessor()) {
       throw new ForbiddenException();
     }
@@ -64,7 +70,7 @@ class SpaceAuthorizationService extends BaseAuthorizationService {
   }
 
   void authorizeUpdate(@Nonnull SpaceDto space) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.hasId(space.getOrganizer().getId())) {
       throw new ForbiddenException();
     }

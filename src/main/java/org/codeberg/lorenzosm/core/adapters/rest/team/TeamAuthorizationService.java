@@ -15,7 +15,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -30,19 +30,25 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class TeamAuthorizationService extends BaseAuthorizationService {
+class TeamAuthorizationService {
 
   private final TeamService teamService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  TeamAuthorizationService(@Nonnull LoggedUser subject, @Nonnull TeamService teamService) {
-    super(subject);
+  TeamAuthorizationService(
+      @Nonnull LoggedUser subject,
+      @Nonnull TeamService teamService,
+      @Nonnull AuthzUtils authzUtils) {
     this.teamService = teamService;
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
   UserId authorizeCreate() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isStudent()) {
       throw new ForbiddenException();
     }
@@ -68,7 +74,7 @@ class TeamAuthorizationService extends BaseAuthorizationService {
   }
 
   void authorizeUpdate(@Nonnull TeamDto team, @Nonnull UpdateTeamCommand update) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
 
     if (!subject.isStudent() && !subject.isProfessor()) {
       throw new ForbiddenException();
@@ -96,7 +102,7 @@ class TeamAuthorizationService extends BaseAuthorizationService {
   // policy for reading
   private @Nonnull Specification<Team> addAuthorizationFilters(
       @Nonnull SpecificationBuilder<Team> filter) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
 
     // only admins, students and professors may view teams
     if (!subject.isAdmin() && !subject.isStudent() && !subject.isProfessor()) {

@@ -20,7 +20,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -34,19 +34,25 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class TaskAuthorizationService extends BaseAuthorizationService {
+class TaskAuthorizationService {
 
   private final TaskService taskService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  TaskAuthorizationService(@Nonnull LoggedUser subject, @Nonnull TaskService taskService) {
-    super(subject);
+  TaskAuthorizationService(
+      @Nonnull LoggedUser subject,
+      @Nonnull TaskService taskService,
+      @Nonnull AuthzUtils authzUtils) {
     this.taskService = taskService;
+    this.subject = subject;
+    this.authzUtils = authzUtils;
   }
 
   @Nonnull
   UserId authorizeCreate() {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (!subject.isProfessor() && !subject.isStudent()) {
       throw new ForbiddenException();
     }
@@ -54,7 +60,7 @@ class TaskAuthorizationService extends BaseAuthorizationService {
   }
 
   void authorizeAssignTaskLabel(@Nonnull AddLabelToTaskCommand command) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     final UserId subjectId = subject.getIdNonNull();
     if (!subject.isProfessor()) {
       throw new ForbiddenException();
@@ -92,7 +98,7 @@ class TaskAuthorizationService extends BaseAuthorizationService {
   // read policy
   private @Nonnull Specification<Task> addAuthorizationFilters(
       @Nonnull SpecificationBuilder<Task> filters) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     if (subject.isStudent() || subject.isProfessor()) {
       final UserId subjectId = subject.getIdNonNull();
       // students and professors must be members of the task's space

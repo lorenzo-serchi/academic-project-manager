@@ -14,7 +14,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -27,18 +27,24 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-class FaqAuthorizationService extends BaseAuthorizationService {
+class FaqAuthorizationService {
 
+  private final LoggedUser subject;
   private final SpaceService spaceService;
+  private final AuthzUtils authzUtils;
 
   @Inject
-  FaqAuthorizationService(@Nonnull LoggedUser subject, @Nonnull SpaceService spaceService) {
-    super(subject);
+  FaqAuthorizationService(
+      @Nonnull LoggedUser subject,
+      @Nonnull SpaceService spaceService,
+      @Nonnull AuthzUtils authzUtils) {
+    this.subject = subject;
     this.spaceService = spaceService;
+    this.authzUtils = authzUtils;
   }
 
   void authorizeCreate(@Nonnull CreateFaqCommand command) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     final UserId subjectId = subject.getIdNonNull();
     if (!subject.isProfessor()) {
       throw new ForbiddenException();
@@ -64,7 +70,7 @@ class FaqAuthorizationService extends BaseAuthorizationService {
   // policy for reading
   private @Nonnull Specification<Faq> addAuthorizationFilters(
       @Nonnull SpecificationBuilder<Faq> filters) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
 
     if (subject.isStudent()) {
       filters.and(faqIsNotDrafted());

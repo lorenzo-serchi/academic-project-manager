@@ -15,7 +15,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
 import java.util.Optional;
-import org.codeberg.lorenzosm.common.adapters.rest.auth.BaseAuthorizationService;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
@@ -32,23 +32,27 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
-public class LabelAuthorizationService extends BaseAuthorizationService {
+public class LabelAuthorizationService {
 
   private final LabelService labelService;
   private final SpaceService spaceService;
+  private final LoggedUser subject;
+  private final AuthzUtils authzUtils;
 
   @Inject
   LabelAuthorizationService(
       @Nonnull LabelService labelService,
       @Nonnull LoggedUser subject,
-      @Nonnull SpaceService spaceService) {
-    super(subject);
+      @Nonnull SpaceService spaceService,
+      @Nonnull AuthzUtils authzUtils) {
     this.labelService = labelService;
+    this.subject = subject;
     this.spaceService = spaceService;
+    this.authzUtils = authzUtils;
   }
 
   void authorizeCreate(@Nonnull CreateLabelCommand command) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
     final UserId subjectId = subject.getIdNonNull();
     if (!subject.isProfessor()) {
       throw new ForbiddenException();
@@ -99,7 +103,7 @@ public class LabelAuthorizationService extends BaseAuthorizationService {
   // read policy
   private Specification<Label> addAuthorizationFilters(
       @Nonnull SpecificationBuilder<Label> filters) {
-    ensureAuthenticated();
+    authzUtils.ensureAuthenticated();
 
     // if subject is a professor or student, they must be a member of the same space the label
     // belongs to
