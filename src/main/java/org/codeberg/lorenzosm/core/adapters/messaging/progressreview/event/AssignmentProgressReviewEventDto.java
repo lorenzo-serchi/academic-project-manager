@@ -22,9 +22,9 @@ public abstract sealed class AssignmentProgressReviewEventDto extends AbstractDo
   protected AssignmentProgressReviewEventDto(
       @Nonnull String id,
       @Nonnull Instant timestamp,
+      @Nonnull String type,
       @Nonnull String aggregateId,
-      @Nonnull String aggregateType,
       @Nullable JsonNode payloadJson) {
-    super(id, timestamp, AGGREGATE_TYPE, aggregateId, aggregateType, payloadJson);
+    super(id, timestamp, type, aggregateId, AGGREGATE_TYPE, payloadJson);
   }
 }
