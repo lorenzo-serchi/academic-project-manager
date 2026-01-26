@@ -65,6 +65,6 @@ public class DefaultInboxService implements InboxService {
   @Override
   public @Nonnull CursoredPageDto<UpdateDto> listUpdates(@Nonnull Query<Update> query) {
     final CursoredPage<UpdateEntityDto> updates = updateQueryRepository.findAll(query);
-    return updateMapper.toListableAppDto(updates);
+    return updateMapper.toListableAppDtos(updates);
   }
 }

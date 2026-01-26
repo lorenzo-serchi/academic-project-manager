@@ -101,7 +101,7 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
   @Override
   public @Nonnull CursoredPageDto<UserSummaryDto> listUsers(@Nonnull Query<User> query) {
     final CursoredPage<UserEntityDto> users = userQueryRepository.findAll(query);
-    return mapper.toListableAppDto(users);
+    return mapper.toListableAppDtos(users);
   }
 
   @Transactional

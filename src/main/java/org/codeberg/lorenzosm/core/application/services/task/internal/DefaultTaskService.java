@@ -130,7 +130,7 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
   public @Nonnull CursoredPageDto<TaskSummaryDto> listTasks(@Nonnull Query<Task> query) {
     final CursoredPage<TaskEntityDto> tasks =
         taskQueryRepository.findAll(query, TaskSummaryDto.STATEMENT_SUMMARY_CUTOFF);
-    return taskMapper.toListableAppDto(tasks);
+    return taskMapper.toListableAppDtos(tasks);
   }
 
   @Transactional

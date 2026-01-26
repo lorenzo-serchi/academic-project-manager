@@ -75,6 +75,6 @@ class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqSe
   public @Nonnull CursoredPageDto<FaqSummaryDto> listFaqs(@Nonnull Query<Faq> query) {
     final CursoredPage<FaqEntityDto> faqs =
         faqQueryRepository.findAll(query, FaqSummaryDto.ANSWER_SUMMARY_CUTOFF);
-    return faqMapper.toListableAppDto(faqs);
+    return faqMapper.toListableAppDtos(faqs);
   }
 }

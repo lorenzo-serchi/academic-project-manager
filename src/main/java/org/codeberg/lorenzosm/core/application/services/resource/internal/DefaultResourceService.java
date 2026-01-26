@@ -195,6 +195,6 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
   public @Nonnull CursoredPageDto<ResourceSummaryDto> listResources(
       @Nonnull Query<Resource> query) {
     final CursoredPage<ResourceEntityDto> resources = resourceQueryRepository.findAll(query);
-    return resourceMapper.toListableAppDto(resources);
+    return resourceMapper.toListableAppDtos(resources);
   }
 }

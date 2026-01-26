@@ -101,7 +101,7 @@ class DefaultSpaceMemberService extends AbstractApplicationService<SpaceMember>
       @Nonnull Query<SpaceMember> query) {
     final CursoredPage<SpaceMemberEntityDto> spaceMembers =
         spaceMemberQueryRepository.findAll(query);
-    return spaceMemberMapper.toListableAppDto(spaceMembers);
+    return spaceMemberMapper.toListableAppDtos(spaceMembers);
   }
 
   @Transactional

@@ -122,7 +122,7 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
   @Override
   public @Nonnull CursoredPageDto<TeamSummaryDto> listTeams(@Nonnull Query<Team> query) {
     final CursoredPage<TeamEntityDto> teams = teamQueryRepository.findAll(query);
-    return teamMapper.toListableAppDto(teams);
+    return teamMapper.toListableAppDtos(teams);
   }
 
   @Transactional

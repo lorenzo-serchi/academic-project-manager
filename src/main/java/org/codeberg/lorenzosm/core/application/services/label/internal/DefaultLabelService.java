@@ -110,6 +110,6 @@ public class DefaultLabelService extends AbstractApplicationService<Label> imple
   @Override
   public @Nonnull CursoredPageDto<LabelSummaryDto> listLabels(@Nonnull Query<Label> query) {
     final CursoredPage<LabelEntityDto> labels = labelQueryRepository.findAll(query);
-    return labelMapper.toListableAppDto(labels);
+    return labelMapper.toListableAppDtos(labels);
   }
 }

@@ -23,7 +23,7 @@ public abstract class AbstractMapperImpl<E extends EntityDto, A extends Applicat
   }
 
   @Override
-  public @Nonnull CursoredPageDto<A> toListableAppDto(@Nonnull CursoredPage<E> entityDtos) {
+  public @Nonnull CursoredPageDto<A> toListableAppDtos(@Nonnull CursoredPage<E> entityDtos) {
     List<A> dtos = entityDtos.getData().stream().map(this::toListableAppDto).toList();
 
     var cursoredPageDto = CursoredPageDto.<A>newBuilder().data(dtos);

@@ -21,5 +21,5 @@ public interface Mapper<E extends EntityDto, A extends ApplicationDto> {
    * {@link Mapper#toListableAppDto(E)}.
    */
   @Nonnull
-  CursoredPageDto<A> toListableAppDto(@Nonnull CursoredPage<E> entityDtos);
+  CursoredPageDto<A> toListableAppDtos(@Nonnull CursoredPage<E> entityDtos);
 }

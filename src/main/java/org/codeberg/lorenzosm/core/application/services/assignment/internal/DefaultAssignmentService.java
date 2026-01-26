@@ -118,7 +118,7 @@ public class DefaultAssignmentService extends AbstractApplicationService<Assignm
       @Nonnull Query<Assignment> query) {
     final CursoredPage<AssignmentEntityDto> assignments =
         assignmentQueryRepository.listAssignments(query);
-    return assignmentMapper.toListableAppDto(assignments);
+    return assignmentMapper.toListableAppDtos(assignments);
   }
 
   @Transactional
