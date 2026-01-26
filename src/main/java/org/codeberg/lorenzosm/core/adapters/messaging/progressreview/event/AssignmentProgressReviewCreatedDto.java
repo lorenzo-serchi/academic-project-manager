@@ -5,9 +5,9 @@
 
 package org.codeberg.lorenzosm.core.adapters.messaging.progressreview.event;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.annotation.Nonnull;
-import jakarta.inject.Inject;
 import java.time.Instant;
 import org.codeberg.lorenzosm.common.adapters.messaging.JsonEventSerialization;
 
@@ -17,7 +17,7 @@ public final class AssignmentProgressReviewCreatedDto extends AssignmentProgress
   static final String TYPE = "AssignmentProgressReviewCreated";
   private final Payload payload;
 
-  @Inject
+  @JsonCreator
   public AssignmentProgressReviewCreatedDto(
       @Nonnull String id,
       @Nonnull Instant timestamp,
