@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,7 +15,7 @@ import java.util.Objects;
 @Embeddable
 public class UserAbout {
 
-  public static final int MAX_TEXT_LENGTH = 500;
+  public static final int MAX_TEXT_LENGTH = 2500;
 
   // TODO: [performance] lazy-load this
   @Size(max = MAX_TEXT_LENGTH)
