@@ -12,7 +12,6 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
-import java.util.Optional;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.AuthzUtils;
 import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
@@ -20,10 +19,8 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
-import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.label.LabelService;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
-import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
 @Dependent
@@ -49,26 +46,12 @@ public class LabelAuthorizationService {
 
   @Nonnull
   GetLabelQuery authorizeGet(@Nonnull GetLabelQuery query) {
-    // define policy
     final Specification<Label> filters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder(labelIdIs(query.labelId())));
-
-    // fetch the label to enforce the policy
-    final Optional<LabelSummaryDto> label =
-        labelService.listLabels(Query.with(filters)).getData().stream().findFirst();
-
-    // if query was successful then the client may fetch the full representation
-    if (label.isPresent()) {
-      final LabelSummaryDto foundLabel = label.get();
-      final String requestedLabelId = query.labelId().asString();
-      if (requestedLabelId.equals(foundLabel.getId())) {
-        return query;
-      } else {
-        throw new LabelNotFoundException(query.labelId());
-      }
-    } else {
-      throw new LabelNotFoundException(query.labelId());
+    if (!labelService.existsToSatisfy(filters)) {
+      throw new ForbiddenException();
     }
+    return query;
   }
 
   @Nonnull
