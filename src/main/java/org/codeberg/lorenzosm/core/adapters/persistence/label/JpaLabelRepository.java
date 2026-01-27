@@ -10,6 +10,7 @@ import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecific
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.spaceOfTheLabelHasId;
 
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -18,6 +19,9 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import jakarta.transaction.TransactionScoped;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -40,6 +44,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
     implements LabelRepository, LabelQueryRepository {
 
   private final LabelProjector labelProjector;
+  private final JpaLabelUtils labelUtils;
 
   @Inject
   public JpaLabelRepository(
@@ -47,9 +52,11 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
       @Nonnull JpaLabelSortRuleMapper sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig,
-      @Nonnull LabelProjector labelProjector) {
+      @Nonnull LabelProjector labelProjector,
+      @Nonnull JpaLabelUtils labelUtils) {
     super(specificationMapper, sortRuleMapper, Label.class, em, repositoryConfig);
     this.labelProjector = labelProjector;
+    this.labelUtils = labelUtils;
   }
 
   @Override
@@ -115,11 +122,63 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
   public @Nonnull CursoredPage<LabelEntityDto> findAll(@Nonnull Query<Label> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
-    final CriteriaQuery<LabelEntityDto> cq = cb.createQuery(LabelEntityDto.class);
+    final CriteriaQuery<LabelEntityDtoPartial> cq = cb.createQuery(LabelEntityDtoPartial.class);
 
     final Root<Label> label = cq.from(Label.class);
     cq.select(labelProjector.project(label, cb));
+    final CursoredPage<LabelEntityDtoPartial> labelsPartial =
+        super.findAll(label, query, cq, LabelEntityDtoPartial::id);
 
-    return super.findAll(label, query, cq, LabelEntityDto::id);
+    if (query.fieldInclusions().includes(Label.Field.CHILDREN_LABELS)) {
+      final Set<Long> parentLabelIds =
+          labelsPartial.getData().stream()
+              .map(LabelEntityDtoPartial::id)
+              .collect(Collectors.toSet());
+      final Map<Long, Set<LabelEntityDtoPartial>> childrenLabelsMap =
+          labelUtils.getChildrenLabels(parentLabelIds, em);
+      final List<LabelEntityDto> labels = new ArrayList<>();
+      for (LabelEntityDtoPartial labelPartial : labelsPartial.getData()) {
+        final Set<LabelEntityDtoPartial> childrenLabels = childrenLabelsMap.get(labelPartial.id());
+        labels.add(toCompleteEntityDto(labelPartial, childrenLabels));
+      }
+      return CursoredPage.<LabelEntityDto>newBuilder()
+          .data(labels)
+          .nextCursor(labelsPartial.nextCursor())
+          .build();
+    } else {
+      return CursoredPage.<LabelEntityDto>newBuilder()
+          .data(
+              labelsPartial.getData().stream()
+                  .map(labelPartial -> toCompleteEntityDto(labelPartial, null))
+                  .collect(Collectors.toList()))
+          .nextCursor(labelsPartial.nextCursor())
+          .build();
+    }
+  }
+
+  private @Nonnull LabelEntityDto toCompleteEntityDto(
+      @Nonnull LabelEntityDtoPartial labelPartial,
+      @Nullable Set<LabelEntityDtoPartial> childrenLabels) {
+    return new LabelEntityDto(
+        labelPartial.id(),
+        labelPartial.labelId(),
+        labelPartial.name(),
+        labelPartial.description(),
+        labelPartial.color(),
+        labelPartial.childrenCount(),
+        childrenLabels != null
+            ? childrenLabels.stream()
+                .map(
+                    childLabelPartial ->
+                        new LabelEntityDto(
+                            childLabelPartial.id(),
+                            childLabelPartial.labelId(),
+                            childLabelPartial.name(),
+                            childLabelPartial.description(),
+                            childLabelPartial.color(),
+                            childLabelPartial.childrenCount(),
+                            null))
+                .collect(Collectors.toSet())
+            : null);
   }
 }

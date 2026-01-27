@@ -29,6 +29,7 @@ import java.util.StringJoiner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
+import org.codeberg.lorenzosm.common.domain.model.EntityField;
 import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException;
@@ -85,6 +86,8 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
   @MapKey(name = Label_.LABEL_ID)
   private @NotNull Map<LabelId, Label> childrenLabels;
 
+  private int childrenCount;
+
   protected Label() {}
 
   private Label(Builder builder) {
@@ -99,6 +102,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     childrenLabels =
         builder.childrenLabels.stream()
             .collect(Collectors.toMap(Label::getLabelId, Function.identity()));
+    childrenCount = builder.childrenCount;
   }
 
   static Builder newBuilder(
@@ -118,6 +122,8 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     }
     label.parentLabel = this;
     childrenLabels.put(label.labelId, label);
+    childrenCount++;
+  }
   }
 
   public void removeChild(@Nonnull Label label) {
@@ -126,6 +132,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     }
     label.parentLabel = null;
     childrenLabels.remove(label.getLabelId());
+    childrenCount--;
   }
 
   public void changeDescription(@Nullable LabelDescription description) {
@@ -173,6 +180,10 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     return Set.copyOf(childrenLabels.values());
   }
 
+  public int getChildrenCount() {
+    return childrenCount;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Label label)) {
@@ -194,6 +205,10 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     return new StringJoiner(", ", Label.class.getSimpleName() + "[", "]")
         .add("labelId=" + labelId)
         .toString();
+  }
+
+  public enum Field implements EntityField<Label> {
+    CHILDREN_LABELS
   }
 
   public enum LoadStrategy implements EntityLoadStrategy<Label> {
@@ -226,6 +241,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     private LabelDescription description = null;
     private Label parentLabel = null;
     private Set<Label> childrenLabels = new HashSet<>();
+    private int childrenCount = 0;
     private LabelColor color;
 
     private Builder(@Nonnull LabelId labelId, @Nonnull Space space, @Nonnull LabelName name) {

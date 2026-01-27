@@ -17,6 +17,7 @@ public final class Query<E extends AbstractBaseEntity> {
   private final Pagination pagination;
   private final Specification<E> filters;
   private final SortRule<E> sortRule;
+  private final FieldInclusions<E> fieldInclusions;
 
   private Query(@Nonnull Builder<E> builder) {
     pagination =
@@ -26,6 +27,7 @@ public final class Query<E extends AbstractBaseEntity> {
             .build();
     filters = builder.filters;
     sortRule = builder.sortRule;
+    fieldInclusions = builder.fieldInclusions;
   }
 
   public static <E extends AbstractBaseEntity> Builder<E> newBuilder(@Nonnull Query<E> other) {
@@ -35,6 +37,7 @@ public final class Query<E extends AbstractBaseEntity> {
     builder.limit = other.limit();
     builder.filters = other.filters();
     builder.sortRule = other.sortRule();
+    builder.fieldInclusions = other.fieldInclusions();
     return builder;
   }
 
@@ -70,6 +73,10 @@ public final class Query<E extends AbstractBaseEntity> {
     return sortRule;
   }
 
+  public @Nonnull FieldInclusions<E> fieldInclusions() {
+    return fieldInclusions;
+  }
+
   public static class Builder<E extends AbstractBaseEntity> {
 
     private Cursor cursor = Cursor.DEFAULT_CURSOR;
@@ -77,6 +84,7 @@ public final class Query<E extends AbstractBaseEntity> {
     private Long limit = Pagination.DEFAULT_LIMIT;
     private Specification<E> filters = TrueSpec.instance();
     private SortRule<E> sortRule;
+    private FieldInclusions<E> fieldInclusions = FieldInclusions.emptyInclusions();
 
     private Builder() {}
 
@@ -122,6 +130,11 @@ public final class Query<E extends AbstractBaseEntity> {
       } else {
         this.sortRule.then(sortRule);
       }
+      return this;
+    }
+
+    public Builder<E> fieldInclusions(@Nonnull FieldInclusions<E> fieldInclusions) {
+      this.fieldInclusions = fieldInclusions;
       return this;
     }
 

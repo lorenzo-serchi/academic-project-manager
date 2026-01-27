@@ -15,6 +15,7 @@ import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentPro
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.LabelProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceSortRuleMapper;
@@ -89,7 +90,8 @@ public final class RepositoryFactory {
         new JpaLabelSortRuleMapper(),
         em,
         repositoryConfig,
-        new LabelProjector());
+        new LabelProjector(),
+        new JpaLabelUtils(new LabelProjector()));
   }
 
   public static @Nonnull SpaceRepository spaceRepository(

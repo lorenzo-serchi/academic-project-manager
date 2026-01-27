@@ -12,9 +12,9 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.From;
 import jakarta.persistence.criteria.Selection;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
-import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelColor;
+import org.codeberg.lorenzosm.core.domain.model.label.LabelDescription;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.codeberg.lorenzosm.core.domain.model.label.Label_;
@@ -25,25 +25,31 @@ public class LabelProjector {
   private static final String LABEL_DB_ID_ALIAS = "label-id";
   private static final String LABEL_ID_ALIAS = "label-label_id";
   private static final String LABEL_NAME_ALIAS = "label-name";
+  private static final String LABEL_DESCRIPTION_ALIAS = "label-description";
   private static final String LABEL_COLOR_ALIAS = "label-color";
+  private static final String LABEL_CHILDREN_COUNT_ALIAS = "label-children_count";
 
   /** Selects basic fields of a label. */
-  public @Nonnull Selection<LabelEntityDto> project(
+  public @Nonnull Selection<LabelEntityDtoPartial> project(
       @Nonnull From<?, Label> label, @Nonnull CriteriaBuilder cb) {
     return cb.construct(
-        LabelEntityDto.class,
+        LabelEntityDtoPartial.class,
         label.get(AbstractBaseEntity_.id).alias(LABEL_DB_ID_ALIAS),
         label.get(Label_.labelId).alias(LABEL_ID_ALIAS),
         label.get(Label_.name).alias(LABEL_NAME_ALIAS),
-        label.get(Label_.color).alias(LABEL_COLOR_ALIAS));
+        label.get(Label_.description).alias(LABEL_DESCRIPTION_ALIAS),
+        label.get(Label_.color).alias(LABEL_COLOR_ALIAS),
+        label.get(Label_.childrenCount).alias(LABEL_CHILDREN_COUNT_ALIAS));
   }
 
   @Nonnull
-  public LabelEntityDto fromTuple(@Nonnull Tuple tuple) {
-    return new LabelEntityDto(
-        tuple.get(LABEL_ID_ALIAS, Long.class),
+  public LabelEntityDtoPartial fromTuple(@Nonnull Tuple tuple) {
+    return new LabelEntityDtoPartial(
+        tuple.get(LABEL_DB_ID_ALIAS, Long.class),
         tuple.get(LABEL_ID_ALIAS, LabelId.class),
         tuple.get(LABEL_NAME_ALIAS, LabelName.class),
-        tuple.get(LABEL_COLOR_ALIAS, LabelColor.class));
+        tuple.get(LABEL_DESCRIPTION_ALIAS, LabelDescription.class),
+        tuple.get(LABEL_COLOR_ALIAS, LabelColor.class),
+        tuple.get(LABEL_CHILDREN_COUNT_ALIAS, Integer.class));
   }
 }

@@ -10,8 +10,11 @@ import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecific
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
+import org.codeberg.lorenzosm.common.application.dto.in.FieldInclusions;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
@@ -21,6 +24,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.CreateLabelRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.GetLabelRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelFieldDto;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelSortRuleDto.LabelSortFieldDto;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.ListLabelsRequest;
 import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
@@ -104,6 +108,14 @@ public class LabelRequestMapper {
       }
     }
 
+    // map field inclusions
+    if(!request.fieldInclusions().isEmpty()){
+      final Set<Label.Field> fieldInclusions = request.fieldInclusions().stream()
+          .map(this::mapField)
+          .collect(Collectors.toSet());
+      query.fieldInclusions(FieldInclusions.of(fieldInclusions));
+    }
+
     // map pagination
     final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
     query.pagination(pagination);
@@ -119,5 +131,11 @@ public class LabelRequestMapper {
           case CREATED_AT -> LabelSortField.CREATED_AT;
         };
     return new LabelSortRule(labelSortField, sortDirection);
+  }
+  
+  private @Nonnull Label.Field mapField(@Nonnull LabelFieldDto fieldDto){
+    return switch (fieldDto){
+      case CHILDREN_LABELS -> Label.Field.CHILDREN_LABELS;
+    };
   }
 }

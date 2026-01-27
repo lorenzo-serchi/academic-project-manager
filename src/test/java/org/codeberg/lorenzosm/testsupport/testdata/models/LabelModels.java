@@ -46,6 +46,7 @@ public final class LabelModels {
                           random.intRange(0, 255),
                           random.intRange(0, 255),
                           random.intRange(0, 255))))
+          .set(field(Label::getChildrenCount), 0)
           .lenient() // FIXME: why does Instancio throw an error otherwise?
           .toModel();
 

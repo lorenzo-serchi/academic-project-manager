@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.label.LabelEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.LabelProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamRepository.TeamEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
@@ -43,6 +44,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 public class JpaTaskUtils {
 
   private static final String ASSIGNMENT_ALIAS = "assignment";
+  private static final String LABEL_ALIAS = "label";
   private static final String TASK_DB_ID_ALIAS = "task-id";
   private final AssignmentProjector assignmentProjector;
   private final LabelProjector labelProjector;
@@ -75,7 +77,9 @@ public class JpaTaskUtils {
     final Subquery<Task> sq = cq.subquery(Task.class);
     final Root<Task> task = sq.from(Task.class);
     final Predicate userIsTeamMember =
-        taskSpecificationMapper.toJpa(userIsAssignedCandidate(userId)).toCriteriaPredicate(task, cq, cb);
+        taskSpecificationMapper
+            .toJpa(userIsAssignedCandidate(userId))
+            .toCriteriaPredicate(task, cq, cb);
 
     return sq.select(task).where(userIsTeamMember);
   }
@@ -88,7 +92,8 @@ public class JpaTaskUtils {
    */
   public @Nonnull Map<Long, AssignmentEntityDto> getTaskAssignments(
       @Nonnull Set<Long> assignmentIds, @Nonnull EntityManager em) {
-    // fetch the (assignment, task-db-id) tuples using a partial projection (don't fetch team leader info)
+    // fetch the (assignment, task-db-id) tuples using a partial projection (don't fetch team leader
+    // info)
     final CriteriaBuilder cb = em.getCriteriaBuilder();
     final CriteriaQuery<Tuple> cq = cb.createTupleQuery();
     final Root<Assignment> assignment = cq.from(Assignment.class);
@@ -96,9 +101,11 @@ public class JpaTaskUtils {
         em.createQuery(
                 cq.select(
                         cb.tuple(
-                                assignmentProjector.project(assignment, cb).alias(ASSIGNMENT_ALIAS),
-                                assignment.join(Assignment_.task).get(AbstractBaseEntity_.id)
-                            .alias(TASK_DB_ID_ALIAS)))
+                            assignmentProjector.project(assignment, cb).alias(ASSIGNMENT_ALIAS),
+                            assignment
+                                .join(Assignment_.task)
+                                .get(AbstractBaseEntity_.id)
+                                .alias(TASK_DB_ID_ALIAS)))
                     .where(assignment.get(AbstractBaseEntity_.id).in(assignmentIds)))
             .getResultList();
 
@@ -121,26 +128,30 @@ public class JpaTaskUtils {
 
     // build the map with complete assignment information (includes leader user info)
     return assignmentsPartial.entrySet().stream()
-        .collect(Collectors.toMap(Map.Entry::getKey, entry -> {
-          final AssignmentEntityDtoPartial assignmentPartial = entry.getValue();
-          final UserId leaderUserId = assignmentPartial.assignedTeam().leaderUserId();
-          final TeamEntityDtoPartial teamEntityDtoPartial = assignmentPartial.assignedTeam();
-          return new AssignmentEntityDto(
-              assignmentPartial.id(),
-              assignmentPartial.assignmentId(),
-              new TeamEntityDto(
-                  teamEntityDtoPartial.id(),
-                  teamEntityDtoPartial.teamId(),
-                  leaderUsers.get(leaderUserId),
-                  teamEntityDtoPartial.membersCount(),
-                  teamEntityDtoPartial.verified(),
-                  teamEntityDtoPartial.discoverable(),
-                  teamEntityDtoPartial.createdAt()),
-              assignmentPartial.progress(),
-              assignmentPartial.score(),
-              assignmentPartial.published(),
-              assignmentPartial.lastActiveAt());
-        }));
+        .collect(
+            Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> {
+                  final AssignmentEntityDtoPartial assignmentPartial = entry.getValue();
+                  final UserId leaderUserId = assignmentPartial.assignedTeam().leaderUserId();
+                  final TeamEntityDtoPartial teamEntityDtoPartial =
+                      assignmentPartial.assignedTeam();
+                  return new AssignmentEntityDto(
+                      assignmentPartial.id(),
+                      assignmentPartial.assignmentId(),
+                      new TeamEntityDto(
+                          teamEntityDtoPartial.id(),
+                          teamEntityDtoPartial.teamId(),
+                          leaderUsers.get(leaderUserId),
+                          teamEntityDtoPartial.membersCount(),
+                          teamEntityDtoPartial.verified(),
+                          teamEntityDtoPartial.discoverable(),
+                          teamEntityDtoPartial.createdAt()),
+                      assignmentPartial.progress(),
+                      assignmentPartial.score(),
+                      assignmentPartial.published(),
+                      assignmentPartial.lastActiveAt());
+                }));
   }
 
   /** Finds all the labels for the given task ids. */
@@ -155,8 +166,8 @@ public class JpaTaskUtils {
         em.createQuery(
                 cq.select(
                         cb.tuple(
-                            labelProjector.project(task.join(Task_.labels), cb).alias("label"),
-                            task.get(AbstractBaseEntity_.id).alias("taskId")))
+                            labelProjector.project(task.join(Task_.labels), cb).alias(LABEL_ALIAS),
+                            task.get(AbstractBaseEntity_.id).alias(TASK_DB_ID_ALIAS)))
                     .distinct(true)
                     .where(task.get(AbstractBaseEntity_.id).in(taskIds)))
             .getResultList();
@@ -164,8 +175,17 @@ public class JpaTaskUtils {
     // collect the labels in a map keyed by the task DB id
     final Map<Long, Set<LabelEntityDto>> labels = new HashMap<>();
     for (Tuple tuple : rows) {
-      final Long taskId = tuple.get("taskId", Long.class);
-      final LabelEntityDto label = tuple.get("label", LabelEntityDto.class);
+      final Long taskId = tuple.get(TASK_DB_ID_ALIAS, Long.class);
+      final LabelEntityDtoPartial labelPartial = tuple.get(LABEL_ALIAS, LabelEntityDtoPartial.class);
+      final LabelEntityDto label =
+          new LabelEntityDto(
+              labelPartial.id(),
+              labelPartial.labelId(),
+              labelPartial.name(),
+              labelPartial.description(),
+              labelPartial.color(),
+              labelPartial.childrenCount(),
+              null);
       labels.compute(
           taskId,
           (ignored, labelSet) -> {

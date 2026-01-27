@@ -10,6 +10,7 @@ import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelDto;
@@ -64,7 +65,9 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
     return LabelSummaryDto.newBuilder()
         .id(label.getLabelId().asString())
         .name(label.getName().getText())
+        .description(label.getDescription().getText())
         .color(label.getColor().getRgbHex())
+        .childrenCount(label.getChildrenCount())
         .build();
   }
 
@@ -73,7 +76,15 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
     return LabelSummaryDto.newBuilder()
         .id(labelEntityDto.labelId().asString())
         .name(labelEntityDto.name().getText())
+        .description(labelEntityDto.description().getText())
         .color(labelEntityDto.color().getRgbHex())
+        .childrenCount(labelEntityDto.childrenCount())
+        .childrenLabels(
+            labelEntityDto.childrenLabels() != null
+                ? labelEntityDto.childrenLabels().stream()
+                    .map(this::toListableAppDto)
+                    .collect(Collectors.toSet())
+                : null)
         .build();
   }
 }

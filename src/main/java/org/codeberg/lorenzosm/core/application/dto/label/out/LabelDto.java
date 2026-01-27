@@ -52,7 +52,7 @@ public class LabelDto implements ApplicationDto {
   @Schema(description = "Summary information of the parent label.", readOnly = true)
   private final LabelSummaryDto parentLabel;
 
-  @Schema(description = "Summary information of the child labels.", readOnly = true)
+  @Schema(description = "Summary information of the children labels.", readOnly = true)
   private final @NotNull Set<LabelSummaryDto> childrenLabels;
 
   private LabelDto(Builder builder) {
