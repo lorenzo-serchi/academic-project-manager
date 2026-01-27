@@ -34,7 +34,7 @@ public class SpaceMemberDto implements ApplicationDto {
   private final @NotNull SpaceRoleDto role;
 
   @Schema(description = "User information of the space member.", readOnly = true)
-  private final UserSummaryDto user;
+  private final @NotNull UserSummaryDto user;
 
   @Schema(description = "Maximum advisable tasks of the space member.")
   @JsonInclude(JsonInclude.Include.NON_NULL)

@@ -45,7 +45,7 @@ public class TaskSummaryDto implements ApplicationDto {
   private final @NotNull Instant createdAt;
 
   @Schema(description = "Assignment summary information of the task.", readOnly = true)
-  private final @NotNull AssignmentSummaryDto assignment;
+  private final AssignmentSummaryDto assignment;
 
   @Schema(description = "Identifier of the space the task belongs to.", readOnly = true)
   private final @NotNull String spaceId;
@@ -92,7 +92,7 @@ public class TaskSummaryDto implements ApplicationDto {
     return createdAt;
   }
 
-  public @Nonnull AssignmentSummaryDto getAssignment() {
+  public @Nullable AssignmentSummaryDto getAssignment() {
     return assignment;
   }
 
