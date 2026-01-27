@@ -29,6 +29,10 @@ public record ListLabelsRequest(
             "Name of the labels must contain the given substring. Filtering is case-insensitive.")
     @Nullable String nameContains,
 
+    @QueryParam("has_parent")
+    @Parameter(description = "Labels must be root-level labels with no parent.")
+    @Nullable Boolean hasParent,
+
     @QueryParam("sort")
     @Parameter(
         description =

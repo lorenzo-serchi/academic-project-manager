@@ -5,6 +5,7 @@
 
 package org.codeberg.lorenzosm.core.adapters.rest.label;
 
+import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelHasParentStatus;
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelNameContains;
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.spaceOfTheLabelHasId;
 
@@ -95,6 +96,9 @@ public class LabelRequestMapper {
     }
     if (request.nameContains() != null) {
       filters.and(labelNameContains(request.nameContains()));
+    }
+    if(request.hasParent() != null){
+      filters.and(labelHasParentStatus(request.hasParent()));
     }
 
     query.filter(filters.build());

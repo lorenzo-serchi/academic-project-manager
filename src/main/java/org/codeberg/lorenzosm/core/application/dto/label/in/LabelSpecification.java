@@ -32,6 +32,11 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
     return new ByName(value);
   }
 
+
+  static @Nonnull ByHasParent labelHasParentStatus(boolean value) {
+    return new ByHasParent(value);
+  }
+
   static @Nonnull ByNameContains labelNameContains(@Nonnull String substring) {
     return new ByNameContains(substring);
   }
@@ -45,6 +50,8 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
   record ByLabelIdIn(@Nonnull Set<LabelId> ids) implements LabelSpecification {}
 
   record ByName(@Nonnull LabelName value) implements LabelSpecification {}
+
+  record ByHasParent(boolean value) implements LabelSpecification {}
 
   record ByNameContains(@Nonnull String substring) implements LabelSpecification {}
 

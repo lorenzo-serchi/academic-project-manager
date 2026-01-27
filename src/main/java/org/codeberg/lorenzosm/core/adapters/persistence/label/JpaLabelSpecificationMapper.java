@@ -15,6 +15,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaSpeci
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByHasParent;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByLabelIdIn;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByName;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.ByNameContains;
@@ -45,6 +46,7 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
         case ByName byName -> toJpa(byName);
         case BySpaceWhereUserIsMember bySpaceWhereUserIsMember -> toJpa(bySpaceWhereUserIsMember);
         case ByLabelIdIn byLabelIdIn -> toJpa(byLabelIdIn);
+        case ByHasParent byHasParent -> toJpa(byHasParent);
       };
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
@@ -77,5 +79,13 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
     return (label, cq, cb) ->
         label.get(Label_.space).in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
+  }
+
+  private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByHasParent s) {
+    return (label, cq, cb) ->
+        s.value()
+            ? label.get(Label_.parentLabel).isNotNull()
+            : label.get(Label_.parentLabel).isNull();
+
   }
 }
