@@ -50,9 +50,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
 
   static final String WITH_SPACE_AND_LABELS = "graph.Label.withSpaceAndLabels";
   static final String WITH_SPACE = "graph.Label.withSpace";
-
-  @Embedded
-  private @NotNull LabelId labelId;
+  @Embedded private @NotNull LabelId labelId;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   private Space space;
@@ -61,9 +59,10 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
   private @NotNull LabelName name;
 
   @Embedded
-  private LabelDescription description;
+  private @NotNull LabelDescription description;
 
-  @Embedded private @NotNull LabelColor color;
+  @Embedded
+  private @NotNull LabelColor color;
 
   @NotNull
   @PastOrPresent
@@ -94,7 +93,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     labelId = Objects.requireNonNull(builder.labelId);
     space = Objects.requireNonNull(builder.space);
     name = Objects.requireNonNull(builder.name);
-    description = builder.description;
+    description = Objects.requireNonNull(builder.description);
     color = builder.color;
     createdAt = Objects.requireNonNull(builder.createdAt);
     modifiedAt = Objects.requireNonNull(builder.modifiedAt);
@@ -106,8 +105,11 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
   }
 
   static Builder newBuilder(
-      @Nonnull LabelId labelId, @Nonnull Space space, @Nonnull LabelName name) {
-    return new Builder(labelId, space, name);
+      @Nonnull LabelId labelId,
+      @Nonnull Space space,
+      @Nonnull LabelName name,
+      @Nonnull LabelDescription description) {
+    return new Builder(labelId, space, name, description);
   }
 
   public void addChild(@Nonnull Label label) {
@@ -135,7 +137,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     childrenCount--;
   }
 
-  public void changeDescription(@Nullable LabelDescription description) {
+  public void changeDescription(@Nonnull LabelDescription description) {
     this.description = description;
     this.modifiedAt = Instant.now();
   }
@@ -160,7 +162,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     return name;
   }
 
-  public @Nullable LabelDescription getDescription() {
+  public @Nonnull LabelDescription getDescription() {
     return description;
   }
 
@@ -235,26 +237,22 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     private final LabelId labelId;
     private final Space space;
     private final LabelName name;
+    private final LabelDescription description;
     private final Instant createdAt;
     private final Instant modifiedAt;
 
-    private LabelDescription description = null;
     private Label parentLabel = null;
     private Set<Label> childrenLabels = new HashSet<>();
     private int childrenCount = 0;
     private LabelColor color;
 
-    private Builder(@Nonnull LabelId labelId, @Nonnull Space space, @Nonnull LabelName name) {
+    private Builder(@Nonnull LabelId labelId, @Nonnull Space space, @Nonnull LabelName name, @Nonnull LabelDescription description) {
       this.labelId = labelId;
       this.space = space;
       this.name = name;
+      this.description = description;
       this.createdAt = Instant.now();
       this.modifiedAt = createdAt;
-    }
-
-    public Builder description(@Nullable LabelDescription description) {
-      this.description = description;
-      return this;
     }
 
     public Builder color(@Nullable LabelColor color) {

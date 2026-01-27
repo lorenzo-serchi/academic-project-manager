@@ -25,7 +25,7 @@ public final class CreateLabelCommand {
   private CreateLabelCommand(@Nonnull Builder builder) {
     spaceId = Objects.requireNonNull(builder.spaceId);
     name = Objects.requireNonNull(builder.name);
-    description = builder.description;
+    description = Objects.requireNonNull(builder.description);
     color = builder.color;
     parentLabelId = builder.parentLabelId;
   }
@@ -42,7 +42,7 @@ public final class CreateLabelCommand {
     return name;
   }
 
-  public @Nullable LabelDescription description() {
+  public @Nonnull LabelDescription description() {
     return description;
   }
 
@@ -74,7 +74,7 @@ public final class CreateLabelCommand {
       return this;
     }
 
-    public Builder description(@Nullable LabelDescription description) {
+    public Builder description(@Nonnull LabelDescription description) {
       this.description = description;
       return this;
     }

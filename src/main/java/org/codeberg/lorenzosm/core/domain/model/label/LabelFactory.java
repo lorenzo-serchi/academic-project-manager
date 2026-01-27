@@ -14,7 +14,7 @@ public final class LabelFactory extends DomainModelFactory {
   private LabelFactory() {}
 
   public static @Nonnull Label.Builder initializeLabel(
-      @Nonnull Space space, @Nonnull LabelName name) {
-    return Label.newBuilder(LabelId.of(randomId()), space, name);
+      @Nonnull Space space, @Nonnull LabelName name, @Nonnull LabelDescription description) {
+    return Label.newBuilder(LabelId.of(randomId()), space, name, description);
   }
 }

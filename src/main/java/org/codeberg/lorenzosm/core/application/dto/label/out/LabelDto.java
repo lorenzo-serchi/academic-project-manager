@@ -38,7 +38,7 @@ public class LabelDto implements ApplicationDto {
 
   @Schema(description = "Description of the label.")
   @Size(max = LabelDescription.MAX_TEXT_LENGTH, message = "{label.dto.description.too_long}")
-  private final String description;
+  private final @NotNull String description;
 
   @Schema(description = "Creation date of the label.", readOnly = true)
   private final @NotNull Instant createdAt;
@@ -83,7 +83,7 @@ public class LabelDto implements ApplicationDto {
     return name;
   }
 
-  public @Nullable String getDescription() {
+  public @Nonnull String getDescription() {
     return description;
   }
 
@@ -157,7 +157,7 @@ public class LabelDto implements ApplicationDto {
       return this;
     }
 
-    public Builder description(@Nullable String description) {
+    public Builder description(@Nonnull String description) {
       this.description = description;
       return this;
     }

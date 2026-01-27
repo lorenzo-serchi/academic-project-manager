@@ -29,7 +29,8 @@ public record CreateLabelRequest(
     @Size(
         max = LabelDescription.MAX_TEXT_LENGTH,
         message = "{label.create.description.too_long}")
-    @Nullable String description,
+    @NotBlank(message = "{label.create.description.blank}")
+    @Nonnull String description,
 
     @Schema(description = "Color of the label in RGB format (e.g., #879072). Case insensitive.")
     @Nullable String colorRgb,

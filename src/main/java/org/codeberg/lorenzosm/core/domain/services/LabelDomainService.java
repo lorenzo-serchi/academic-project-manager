@@ -31,14 +31,14 @@ public class LabelDomainService {
   public @Nonnull Label createLabel(
       @Nonnull Space space,
       @Nonnull LabelName name,
-      @Nullable LabelDescription description,
+      @Nonnull LabelDescription description,
       @Nullable LabelColor color,
       @Nullable Label parentLabel) {
     if (labelRepository.existsByNameInSpace(space.getSpaceId(), name)) {
       throw LabelExistsException.ofLabelName(name);
     }
     final Label label =
-        LabelFactory.initializeLabel(space, name).description(description).color(color).build();
+        LabelFactory.initializeLabel(space, name, description).color(color).build();
     if (parentLabel != null) {
       parentLabel.addChild(label);
     }
