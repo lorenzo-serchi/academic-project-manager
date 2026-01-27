@@ -55,7 +55,7 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
         .spaceId(spaceId.asString())
         .name(label.getName().getText())
         .createdAt(label.getCreatedAt())
-        .color(label.getColor().getArgbHex())
+        .color(label.getColor().getRgbHex())
         .build();
   }
 
@@ -63,7 +63,7 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
     return LabelSummaryDto.newBuilder()
         .id(label.getLabelId().asString())
         .name(label.getName().getText())
-        .color(label.getColor().getArgbHex())
+        .color(label.getColor().getRgbHex())
         .build();
   }
 
@@ -72,7 +72,7 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
     return LabelSummaryDto.newBuilder()
         .id(labelEntityDto.labelId().asString())
         .name(labelEntityDto.name().getText())
-        .color(labelEntityDto.color().getArgbHex())
+        .color(labelEntityDto.color().getRgbHex())
         .build();
   }
 }

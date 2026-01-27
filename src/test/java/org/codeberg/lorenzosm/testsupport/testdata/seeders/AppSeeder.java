@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 public class AppSeeder {
 
   private static final JpaRepositoryConfig repositoryConfig = new JpaRepositoryConfig(50);
-  private static final int SPACE_COUNT = 50;
+  private static final int SPACE_COUNT = 500;
   private static SpaceSeeder spaceSeeder;
 
   private static EntityManagerFactory emf;

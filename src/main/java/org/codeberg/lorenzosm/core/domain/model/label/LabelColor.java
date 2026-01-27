@@ -19,35 +19,35 @@ public class LabelColor {
 
   private static final int SIZE_LIMIT = 9;
   private static final Random RNG = new Random();
-  private static final Pattern argbHexPattern = Pattern.compile("^#[0-9A-F]{8}$");
+  private static final Pattern rgbHexPattern = Pattern.compile("^#[0-9A-F]{6}$");
 
   @Column(name = "color", length = SIZE_LIMIT)
   @Size(max = SIZE_LIMIT)
-  private @NotEmpty String colorArgbHex;
+  private @NotEmpty String colorRgbHex;
 
   protected LabelColor() {}
 
-  private LabelColor(@Nonnull String argbHex) {
-    final String normalizedColorHex = argbHex.toUpperCase();
-    if (!argbHexPattern.matcher(normalizedColorHex).find()) {
+  private LabelColor(@Nonnull String rgbHex) {
+    final String normalizedColorHex = rgbHex.toUpperCase();
+    if (!rgbHexPattern.matcher(normalizedColorHex).find()) {
       throw LabelException.ofInvalidLabelColorFormat();
     }
-    this.colorArgbHex = normalizedColorHex;
+    this.colorRgbHex = normalizedColorHex;
   }
 
-  public static @Nonnull LabelColor ofArgb(@Nonnull String argbHex) {
-    return new LabelColor(argbHex);
+  public static @Nonnull LabelColor ofRgb(@Nonnull String rgbHex) {
+    return new LabelColor(rgbHex);
   }
 
   public static @Nonnull LabelColor ofRandom() {
-    final String argbColor =
+    final String rgbColor =
         String.format(
-            "#%02X%02X%02X%02X",
-            RNG.nextInt(0, 256), RNG.nextInt(0, 256), RNG.nextInt(0, 256), RNG.nextInt(0, 256));
-    return new LabelColor(argbColor);
+            "#%02X%02X%02X",
+            RNG.nextInt(0, 256), RNG.nextInt(0, 256), RNG.nextInt(0, 256));
+    return new LabelColor(rgbColor);
   }
 
-  public @Nonnull String getArgbHex() {
-    return colorArgbHex;
+  public @Nonnull String getRgbHex() {
+    return colorRgbHex;
   }
 }

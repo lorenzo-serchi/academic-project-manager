@@ -31,8 +31,8 @@ public record CreateLabelRequest(
         message = "{label.create.description.too_long}")
     @Nullable String description,
 
-    @Schema(description = "Color of the label in ARGB format (e.g., #879072A8). Case insensitive.")
-    @Nullable String colorArgb,
+    @Schema(description = "Color of the label in RGB format (e.g., #879072). Case insensitive.")
+    @Nullable String colorRgb,
 
     @Schema(description = "Identifier of the parent label.")
     @Nullable String parentLabelId) {}

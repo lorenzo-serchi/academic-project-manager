@@ -40,10 +40,9 @@ public final class LabelModels {
           .supply(
               field(Label::getColor),
               random ->
-                  LabelColor.ofArgb(
+                  LabelColor.ofRgb(
                       String.format(
-                          "#%02X%02X%02X%02X",
-                          random.intRange(0, 255),
+                          "#%02X%02X%02X",
                           random.intRange(0, 255),
                           random.intRange(0, 255),
                           random.intRange(0, 255))))

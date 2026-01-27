@@ -43,7 +43,7 @@ public class LabelDto implements ApplicationDto {
   @Schema(description = "Creation date of the label.", readOnly = true)
   private final @NotNull Instant createdAt;
 
-  @Schema(description = "Color of the label in ARGB hexadecimal format.")
+  @Schema(description = "Color of the label in RGB hexadecimal format.")
   private final @NotNull String color;
 
   @Schema(description = "Summary information of the parent label.", readOnly = true)

@@ -23,7 +23,7 @@ public class LabelSummaryDto implements ApplicationDto {
   @Schema(description = "Name of the label.", readOnly = true)
   private final @NotNull String name;
 
-  @Schema(description = "Color of the label in ARGB hexadecimal format.", readOnly = true)
+  @Schema(description = "Color of the label in RGB hexadecimal format.", readOnly = true)
   private final @NotNull String color;
 
   private LabelSummaryDto(Builder builder) {
