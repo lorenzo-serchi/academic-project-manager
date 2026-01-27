@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -34,7 +34,7 @@ import org.instancio.junit.InstancioExtension;
 @Dependent
 public class LabelSeeder {
 
-  private static final int DEFAULT_LABEL_COUNT = 5;
+  private static final int DEFAULT_LABEL_COUNT = 15;
   private final LabelRepository labelRepository;
   private int labelCount;
 

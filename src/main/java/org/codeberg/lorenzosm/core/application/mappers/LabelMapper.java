@@ -55,6 +55,7 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
         .spaceId(spaceId.asString())
         .name(label.getName().getText())
         .createdAt(label.getCreatedAt())
+        .modifiedAt(label.getModifiedAt())
         .color(label.getColor().getRgbHex())
         .build();
   }

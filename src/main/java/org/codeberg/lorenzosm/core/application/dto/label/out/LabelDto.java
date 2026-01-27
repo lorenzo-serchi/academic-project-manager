@@ -43,6 +43,9 @@ public class LabelDto implements ApplicationDto {
   @Schema(description = "Creation date of the label.", readOnly = true)
   private final @NotNull Instant createdAt;
 
+  @Schema(description = "Last modified date of the label.", readOnly = true)
+  private final @NotNull Instant modifiedAt;
+
   @Schema(description = "Color of the label in RGB hexadecimal format.")
   private final @NotNull String color;
 
@@ -58,6 +61,7 @@ public class LabelDto implements ApplicationDto {
     name = builder.name;
     description = builder.description;
     createdAt = builder.createdAt;
+    modifiedAt = builder.modifiedAt;
     color = builder.color;
     parentLabel = builder.parentLabel;
     childrenLabels = builder.childrenLabels;
@@ -87,6 +91,10 @@ public class LabelDto implements ApplicationDto {
     return createdAt;
   }
 
+  public @Nonnull Instant getModifiedAt() {
+    return modifiedAt;
+  }
+
   public @Nullable LabelSummaryDto getParentLabel() {
     return parentLabel;
   }
@@ -107,6 +115,7 @@ public class LabelDto implements ApplicationDto {
         && Objects.equals(name, labelDto.name)
         && Objects.equals(description, labelDto.description)
         && Objects.equals(createdAt, labelDto.createdAt)
+        && Objects.equals(modifiedAt, labelDto.modifiedAt)
         && Objects.equals(color, labelDto.color)
         && Objects.equals(parentLabel, labelDto.parentLabel)
         && Objects.equals(childrenLabels, labelDto.childrenLabels);
@@ -115,7 +124,7 @@ public class LabelDto implements ApplicationDto {
   @Override
   public int hashCode() {
     return Objects.hash(
-        id, spaceId, name, description, createdAt, color, parentLabel, childrenLabels);
+        id, spaceId, name, description, createdAt, modifiedAt, color, parentLabel, childrenLabels);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -126,6 +135,7 @@ public class LabelDto implements ApplicationDto {
     private String name;
     private String description;
     private Instant createdAt;
+    private Instant modifiedAt;
     private String color;
     private LabelSummaryDto parentLabel;
     private Set<LabelSummaryDto> childrenLabels;
@@ -154,6 +164,11 @@ public class LabelDto implements ApplicationDto {
 
     public Builder createdAt(@Nonnull Instant createdAt) {
       this.createdAt = createdAt;
+      return this;
+    }
+
+    public Builder modifiedAt(@Nonnull Instant modifiedAt) {
+      this.modifiedAt = modifiedAt;
       return this;
     }
 

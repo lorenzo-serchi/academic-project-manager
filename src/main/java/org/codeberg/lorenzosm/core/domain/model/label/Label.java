@@ -68,6 +68,10 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
   @PastOrPresent
   private Instant createdAt;
 
+  @NotNull
+  @PastOrPresent
+  private Instant modifiedAt;
+
   // TODO: usageCount
 
   @ManyToOne(fetch = FetchType.LAZY)
@@ -90,6 +94,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     description = builder.description;
     color = builder.color;
     createdAt = Objects.requireNonNull(builder.createdAt);
+    modifiedAt = Objects.requireNonNull(builder.modifiedAt);
     parentLabel = builder.parentLabel;
     childrenLabels =
         builder.childrenLabels.stream()
@@ -125,6 +130,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
 
   public void changeDescription(@Nullable LabelDescription description) {
     this.description = description;
+    this.modifiedAt = Instant.now();
   }
 
   public @Nonnull Space getSpace() {
@@ -157,6 +163,10 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
 
   public @Nonnull Instant getCreatedAt() {
     return createdAt;
+  }
+
+  public @Nonnull Instant getModifiedAt() {
+    return modifiedAt;
   }
 
   public @Nonnull Set<Label> getChildrenLabels() {
@@ -211,6 +221,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     private final Space space;
     private final LabelName name;
     private final Instant createdAt;
+    private final Instant modifiedAt;
 
     private LabelDescription description = null;
     private Label parentLabel = null;
@@ -222,6 +233,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
       this.space = space;
       this.name = name;
       this.createdAt = Instant.now();
+      this.modifiedAt = createdAt;
     }
 
     public Builder description(@Nullable LabelDescription description) {
