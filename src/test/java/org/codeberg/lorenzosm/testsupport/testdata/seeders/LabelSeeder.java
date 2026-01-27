@@ -18,6 +18,8 @@ import net.datafaker.Faker;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
+import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException;
+import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException.LabelError;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.testsupport.factories.RepositoryFactory;
 import org.codeberg.lorenzosm.testsupport.testdata.FakerFactory;
@@ -74,7 +76,14 @@ public class LabelSeeder {
                 .toList();
         for (Label otherLabel : otherLabels) {
           if (faker.bool().bool()) {
-            spaceLabel.addChild(otherLabel);
+            // attempt to add other label as child, skip if it would cause a cycle
+            try {
+              spaceLabel.addChild(otherLabel);
+            } catch (LabelException e) {
+              if (e.domainError() != LabelError.LABEL_HIERARCHY_CYCLE_DETECTED) {
+                throw e;
+              }
+            }
           }
         }
       }

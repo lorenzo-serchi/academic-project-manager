@@ -113,6 +113,7 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
   }
 
   public void addChild(@Nonnull Label label) {
+    ensureNoCycle(label);
     if (this.equals(label)) {
       throw LabelException.ofCannotAddChildLabelToItself();
     }
@@ -126,6 +127,15 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     childrenLabels.put(label.labelId, label);
     childrenCount++;
   }
+
+  private void ensureNoCycle(@Nonnull Label label) {
+    Label parent = this.parentLabel;
+    while (parent != null) {
+      if (parent.equals(label)) {
+        throw LabelException.ofLabelHierarchyCycleDetected();
+      }
+      parent = parent.parentLabel;
+    }
   }
 
   public void removeChild(@Nonnull Label label) {

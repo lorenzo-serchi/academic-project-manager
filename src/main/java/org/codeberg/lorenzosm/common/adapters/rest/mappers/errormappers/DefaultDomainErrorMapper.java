@@ -75,6 +75,9 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
               AssignmentError.ADVISOR_ASSIGNMENTS_LIMIT_REACHED,
               "assignments/advisor-assignments-limit-reached"),
           Map.entry(
+              LabelError.LABEL_HIERARCHY_CYCLE_DETECTED,
+              "labels/label-hierarchy-cycle-detected"),
+          Map.entry(
               LabelError.CANNOT_ADD_CHILD_LABEL_TO_ITSELF,
               "labels/cannot-add-child-label-to-itself"),
           Map.entry(

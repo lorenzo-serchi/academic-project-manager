@@ -12,8 +12,20 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.DomainError;
 
 public class LabelException extends DomainException {
 
+  private final LabelError labelError;
+
   private LabelException(@Nonnull LabelError labelError, Serializable... args) {
     super(labelError, args);
+    this.labelError = labelError;
+  }
+
+  @Override
+  public @Nonnull LabelError domainError() {
+    return labelError;
+  }
+
+  public static @Nonnull LabelException ofLabelHierarchyCycleDetected(){
+    return new LabelException(LabelError.LABEL_HIERARCHY_CYCLE_DETECTED);
   }
 
   public static @Nonnull LabelException ofCannotAddChildLabelToItself(){
@@ -37,6 +49,8 @@ public class LabelException extends DomainException {
   }
 
   public enum LabelError implements DomainError {
+    LABEL_HIERARCHY_CYCLE_DETECTED("label.hierarchy_cycle_detected"),
+
     CANNOT_ADD_CHILD_LABEL_TO_ITSELF("label.cannot_add_child_to_itself"),
 
     // FIXME: this could be mapped to a 409 (instead of a 403)
