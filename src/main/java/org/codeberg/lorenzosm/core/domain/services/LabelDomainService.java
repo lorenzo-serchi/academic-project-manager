@@ -15,6 +15,7 @@ import org.codeberg.lorenzosm.core.domain.model.label.LabelDescription;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelFactory;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
+import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelExistsException;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 
@@ -36,6 +37,11 @@ public class LabelDomainService {
       @Nullable Label parentLabel) {
     if (labelRepository.existsByNameInSpace(space.getSpaceId(), name)) {
       throw LabelExistsException.ofLabelName(name);
+    }
+    // FIXME: [concurrency] the "max labels" invariant may be violated. One way would be to store it
+    // on the Space aggregate (but that would violate the 'update one aggregate per transaction' rule)
+    if (labelRepository.labelsCountInSpace(space.getSpaceId()) >= Space.MAX_LABELS) {
+      throw LabelException.ofTooManyLabelsInSpace(Space.MAX_LABELS);
     }
     final Label label =
         LabelFactory.initializeLabel(space, name, description).color(color).build();

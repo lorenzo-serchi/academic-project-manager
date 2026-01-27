@@ -114,6 +114,19 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
   }
 
   @Override
+  public long labelsCountInSpace(@Nonnull SpaceId spaceId) {
+    return em.createQuery(
+            """
+            SELECT COUNT(l)
+            FROM Label l JOIN l.space s
+            WHERE s.spaceId = :spaceId
+            """,
+            Long.class)
+        .setParameter("spaceId", spaceId)
+        .getSingleResult();
+  }
+
+  @Override
   public boolean existsByNameInSpace(@Nonnull SpaceId spaceId, @Nonnull LabelName name) {
     return super.exists(labelHasName(name).and(spaceOfTheLabelHasId(spaceId)));
   }

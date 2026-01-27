@@ -32,6 +32,10 @@ public class LabelException extends DomainException {
     return new LabelException(LabelError.LABEL_COLOR_INVALID_FORMAT);
   }
 
+  public static @Nonnull LabelException ofTooManyLabelsInSpace(long maxLabels) {
+    return new LabelException(LabelError.TOO_MANY_LABELS_IN_SPACE, maxLabels);
+  }
+
   public enum LabelError implements DomainError {
     CANNOT_ADD_CHILD_LABEL_TO_ITSELF("label.cannot_add_child_to_itself"),
 
@@ -40,7 +44,9 @@ public class LabelException extends DomainException {
 
     CANNOT_REMOVE_LABEL_FROM_ITSELF("label.cannot_remove_child_from_itself"),
 
-    LABEL_COLOR_INVALID_FORMAT("label.color.invalid_format");
+    LABEL_COLOR_INVALID_FORMAT("label.color.invalid_format"),
+
+    TOO_MANY_LABELS_IN_SPACE("label.too_many_labels_in_space");
 
     private final String errorId;
 

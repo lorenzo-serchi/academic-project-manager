@@ -81,6 +81,7 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
               LabelError.LABEL_CANNOT_HAVE_MULTIPLE_PARENTS,
               "labels/label-cannot-have-multiple-parents"),
           Map.entry(LabelError.LABEL_COLOR_INVALID_FORMAT, "labels/invalid-color-format"),
+          Map.entry(LabelError.TOO_MANY_LABELS_IN_SPACE, "labels/too-many-labels-in-space"),
           Map.entry(ResourceError.CANNOT_ADD_CHILD_RESOURCE_TO_ITSELF, "resources/cannot-add-child-to-itself"),
           Map.entry(ResourceError.RESOURCE_CANNOT_HAVE_MULTIPLE_PARENTS, "resources/multiple-parents"),
           Map.entry(ResourceError.FOLDER_CANNOT_HAVE_DATA, "resources/folder-cannot-have-data"),

@@ -52,7 +52,10 @@ public class Space extends AggregateRoot<SpaceId, SpaceEvent> {
 
   static final String WITH_ORGANIZER_AND_USER = "graph.Space.withOrganizerAndUser";
 
-  @Embedded private @NotNull SpaceId spaceId;
+  public static final long MAX_LABELS = 20;
+
+  @Embedded
+  private @NotNull SpaceId spaceId;
 
   @Embedded
   private @NotNull SpaceName name;
