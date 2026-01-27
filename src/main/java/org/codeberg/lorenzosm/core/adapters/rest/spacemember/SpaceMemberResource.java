@@ -32,7 +32,6 @@ import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.ListSpaceMember
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
-import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.spacemember.SpaceMemberService;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
@@ -147,5 +146,5 @@ public class SpaceMemberResource {
   @Schema(
       name = "SpaceMembersPage",
       description = "A cursored page of space members. More space members may be fetched via cursor-based pagination.")
-  abstract static class SpaceMembersCursoredPageDto extends CursoredPageDto<SpaceMemberSummaryDto> {}
+  abstract static class SpaceMembersCursoredPageDto extends CursoredPageDto<SpaceMemberDto> {}
 }
