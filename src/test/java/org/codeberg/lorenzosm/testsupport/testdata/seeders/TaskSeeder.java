@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -22,6 +22,8 @@ import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
+import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskException;
+import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskException.TaskError;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.services.AssignmentDomainService;
 import org.codeberg.lorenzosm.testsupport.factories.DomainServiceFactory;
@@ -40,7 +42,7 @@ import org.instancio.junit.InstancioExtension;
 @Dependent
 public class TaskSeeder {
 
-  private static final int DEFAULT_TASK_COUNT = 5;
+  private static final int DEFAULT_TASK_COUNT = 10;
   private final AssignmentDomainService assignmentDomainService;
   private final TaskRepository taskRepository;
   private int taskCount;
@@ -93,11 +95,23 @@ public class TaskSeeder {
           TaskGenerator.generateTasks(
               Collections.singleton(space),
               space.getOrganizer(),
-              faker.number().numberBetween(0, taskCount));
+              faker.number().numberBetween(taskCount / 2, taskCount));
 
       for (Task spaceTask : spaceTasks) {
         // add some labels to each task
-        spaceLabels.stream().filter(l -> faker.bool().bool()).forEach(spaceTask::addLabel);
+        for (Label label : spaceLabels) {
+          if (faker.bool().bool()) {
+            try {
+              spaceTask.addLabel(label);
+            } catch (TaskException e) {
+              if (e.domainError() == TaskError.LABEL_LIMIT_REACHED) {
+                break;
+              } else {
+                throw e;
+              }
+            }
+          }
+        }
         if (!spaceTask.isDrafted() && !spaceTeams.isEmpty()) {
           // assign unassigned tasks to a random team and advisors
           final Team assignedTeam = spaceTeams.removeFirst();
