@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
-@Schema(name = "AnnouncementsQuery", description = "Query to list annoucements.")
+@Schema(name = "AnnouncementsQuery", description = "Query to list announcements.")
 public record ListAnnouncementsRequest(
 
     @QueryParam("space_id")

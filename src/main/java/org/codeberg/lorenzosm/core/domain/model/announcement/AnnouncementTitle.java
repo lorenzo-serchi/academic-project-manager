@@ -15,7 +15,7 @@ import java.util.Objects;
 @Embeddable
 public class AnnouncementTitle {
 
-  public static final int MAX_TEXT_LENGTH = 30;
+  public static final int MAX_TEXT_LENGTH = 90;
 
   @Size(max = MAX_TEXT_LENGTH)
   @Column(name = "title", length = MAX_TEXT_LENGTH)
