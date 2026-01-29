@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.core.adapters.rest.label;
 
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelHasParentStatus;
+import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelIdIsIn;
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.labelNameContains;
 import static org.codeberg.lorenzosm.core.application.dto.label.in.LabelSpecification.spaceOfTheLabelHasId;
 
@@ -88,6 +89,11 @@ public class LabelRequestMapper {
     // map filters
     final SpecificationBuilder<Label> filters = SpecificationBuilder.newBuilder();
 
+    if (!request.labelIds().isEmpty()) {
+      final Set<LabelId> labelIds =
+          idMapper.toDomainSkippingInvalid(request.labelIds(), LabelId::of);
+      filters.and(labelIdIsIn(labelIds));
+    }
     if (request.spaceId() != null) {
       final SpaceId spaceId = idMapper.toDomainOrNull(request.spaceId(), SpaceId::of);
       if (spaceId != null) {
@@ -97,7 +103,7 @@ public class LabelRequestMapper {
     if (request.nameContains() != null) {
       filters.and(labelNameContains(request.nameContains()));
     }
-    if(request.hasParent() != null){
+    if (request.hasParent() != null) {
       filters.and(labelHasParentStatus(request.hasParent()));
     }
 
@@ -113,10 +119,9 @@ public class LabelRequestMapper {
     }
 
     // map field inclusions
-    if(!request.fieldInclusions().isEmpty()){
-      final Set<Label.Field> fieldInclusions = request.fieldInclusions().stream()
-          .map(this::mapField)
-          .collect(Collectors.toSet());
+    if (!request.fieldInclusions().isEmpty()) {
+      final Set<Label.Field> fieldInclusions =
+          request.fieldInclusions().stream().map(this::mapField).collect(Collectors.toSet());
       query.fieldInclusions(FieldInclusions.of(fieldInclusions));
     }
 
@@ -136,9 +141,9 @@ public class LabelRequestMapper {
         };
     return new LabelSortRule(labelSortField, sortDirection);
   }
-  
-  private @Nonnull Label.Field mapField(@Nonnull LabelFieldDto fieldDto){
-    return switch (fieldDto){
+
+  private @Nonnull Label.Field mapField(@Nonnull LabelFieldDto fieldDto) {
+    return switch (fieldDto) {
       case CHILDREN_LABELS -> Label.Field.CHILDREN_LABELS;
     };
   }

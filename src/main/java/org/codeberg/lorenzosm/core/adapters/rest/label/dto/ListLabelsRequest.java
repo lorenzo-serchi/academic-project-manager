@@ -19,6 +19,10 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 @Schema(name = "LabelsQuery", description = "Query to list labels.")
 public record ListLabelsRequest(
 
+    @QueryParam("id_in")
+    @Parameter(description = "Identifiers of the labels to inslude.")
+    @Nonnull Set<String> labelIds,
+
     @QueryParam("space_id")
     @Parameter(description = "Identifier of the space that the FAQs must belong to.")
     @Nullable String spaceId,
