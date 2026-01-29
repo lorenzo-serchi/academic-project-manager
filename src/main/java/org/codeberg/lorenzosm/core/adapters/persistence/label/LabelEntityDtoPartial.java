@@ -19,5 +19,6 @@ public record LabelEntityDtoPartial(
     @Nonnull LabelName name,
     @Nonnull LabelDescription description,
     @Nonnull LabelColor color,
+    @Nullable LabelId parentLabelId,
     @Nonnull Integer childrenCount)
     implements EntityDto {}

@@ -179,6 +179,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
         labelPartial.description(),
         labelPartial.color(),
         labelPartial.childrenCount(),
+        labelPartial.parentLabelId(),
         childrenLabels != null
             ? childrenLabels.stream()
                 .map(
@@ -190,6 +191,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
                             childLabelPartial.description(),
                             childLabelPartial.color(),
                             childLabelPartial.childrenCount(),
+                            childLabelPartial.parentLabelId(),
                             null))
                 .collect(Collectors.toSet())
             : null);

@@ -34,6 +34,9 @@ public class LabelSummaryDto implements ApplicationDto {
   @Schema(description = "Number of children of the label.", readOnly = true)
   private final @NotNull Integer childrenCount;
 
+  @Schema(description = "Identifier of the parent label.", readOnly = true)
+  private final String parentLabelId;
+
   @Schema(
       description = "Summary information of the children labels. (Optional field)",
       readOnly = true)
@@ -45,6 +48,7 @@ public class LabelSummaryDto implements ApplicationDto {
     description = builder.description;
     color = builder.color;
     childrenCount = builder.childrenCount;
+    parentLabelId = builder.parentLabelId;
     childrenLabels = builder.childrenLabels;
   }
 
@@ -72,26 +76,29 @@ public class LabelSummaryDto implements ApplicationDto {
     return childrenCount;
   }
 
+  public @Nullable String getParentLabelId() {
+    return parentLabelId;
+  }
+
   public @Nullable Set<LabelSummaryDto> getChildrenLabels() {
     return childrenLabels;
   }
 
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof LabelSummaryDto that)) {
-      return false;
-    }
+    if (!(o instanceof LabelSummaryDto that)) return false;
     return Objects.equals(id, that.id)
         && Objects.equals(name, that.name)
         && Objects.equals(description, that.description)
         && Objects.equals(color, that.color)
         && Objects.equals(childrenCount, that.childrenCount)
+        && Objects.equals(parentLabelId, that.parentLabelId)
         && Objects.equals(childrenLabels, that.childrenLabels);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, description, color, childrenCount, childrenLabels);
+    return Objects.hash(id, name, description, color, childrenCount, parentLabelId, childrenLabels);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -102,6 +109,7 @@ public class LabelSummaryDto implements ApplicationDto {
     private String description;
     private String color;
     private Integer childrenCount;
+    private String parentLabelId;
     private Set<LabelSummaryDto> childrenLabels;
 
     private Builder() {}
@@ -128,6 +136,11 @@ public class LabelSummaryDto implements ApplicationDto {
 
     public Builder childrenCount(@Nonnull Integer childrenCount) {
       this.childrenCount = childrenCount;
+      return this;
+    }
+
+    public Builder parentLabelId(@Nullable String parentLabelId) {
+      this.parentLabelId = parentLabelId;
       return this;
     }
 

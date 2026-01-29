@@ -185,6 +185,7 @@ public class JpaTaskUtils {
               labelPartial.description(),
               labelPartial.color(),
               labelPartial.childrenCount(),
+              labelPartial.parentLabelId(),
               null);
       labels.compute(
           taskId,

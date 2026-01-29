@@ -79,6 +79,10 @@ public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummary
         .description(labelEntityDto.description().getText())
         .color(labelEntityDto.color().getRgbHex())
         .childrenCount(labelEntityDto.childrenCount())
+        .parentLabelId(
+            labelEntityDto.parentLabelId() != null
+                ? labelEntityDto.parentLabelId().asString()
+                : null)
         .childrenLabels(
             labelEntityDto.childrenLabels() != null
                 ? labelEntityDto.childrenLabels().stream()

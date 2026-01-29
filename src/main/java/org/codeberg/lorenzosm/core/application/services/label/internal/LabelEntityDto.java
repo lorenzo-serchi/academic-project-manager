@@ -21,5 +21,6 @@ public record LabelEntityDto(
     @Nonnull LabelDescription description,
     @Nonnull LabelColor color,
     @Nonnull Integer childrenCount,
+    @Nullable LabelId parentLabelId,
     @Nullable Set<LabelEntityDto> childrenLabels)
     implements EntityDto {}
