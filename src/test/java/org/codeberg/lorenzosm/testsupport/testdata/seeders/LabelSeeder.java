@@ -12,14 +12,13 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.datafaker.Faker;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException;
-import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException.LabelError;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.testsupport.factories.RepositoryFactory;
 import org.codeberg.lorenzosm.testsupport.testdata.FakerFactory;
@@ -64,25 +63,33 @@ public class LabelSeeder {
     final Set<Label> labels = new HashSet<>();
     for (Space space : spaces) {
       // create labels
-      final int count = FakerFactory.fromInstancio().number().numberBetween(0, labelCount);
+      final int count =
+          FakerFactory.fromInstancio().number().numberBetween(labelCount / 2, labelCount);
       final Set<Label> spaceLabels = LabelGenerator.generateLabels(space, LABEL_MODEL, count);
 
-      // associate labels in random hierarchies
-      for (Label spaceLabel : spaceLabels) {
-        final List<Label> otherLabels =
-            spaceLabels.stream()
-                .filter(l -> !l.equals(spaceLabel))
-                .filter(l -> !l.hasParent())
-                .toList();
-        for (Label otherLabel : otherLabels) {
+      final Set<Label> rootSpaceLabels =
+          spaceLabels.stream().filter(l -> faker.bool().bool()).collect(Collectors.toSet());
+      final Set<Label> otherSpaceLabels =
+          spaceLabels.stream()
+              .filter(l -> !rootSpaceLabels.contains(l))
+              .collect(Collectors.toSet());
+      for (Label rootSpaceLabel : rootSpaceLabels) {
+        for (Label childLabel : otherSpaceLabels) {
           if (faker.bool().bool()) {
-            // attempt to add other label as child, skip if it would cause a cycle
-            try {
-              spaceLabel.addChild(otherLabel);
-            } catch (LabelException e) {
-              if (e.domainError() != LabelError.LABEL_HIERARCHY_CYCLE_DETECTED) {
-                throw e;
+            for (Label grandChildLabel : otherSpaceLabels) {
+              if (faker.bool().bool()) {
+                // attempt to add other label as child, skip if it would cause a cycle
+                try {
+                  childLabel.addChild(grandChildLabel);
+                } catch (LabelException e) {
+                  // skip if error occurs
+                }
               }
+            }
+            try {
+              rootSpaceLabel.addChild(childLabel);
+            } catch (LabelException e) {
+              // skip if error occurs
             }
           }
         }

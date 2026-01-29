@@ -124,8 +124,8 @@ found [here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/depl
 ### Notes on Keycloak
 
 Users register and handle their account details through the Keycloak interface. However, to support
-the main application, some of these details are duplicated in a partial read model in the Quarkus 
-app. This is kept aligned thanks to events published to the "User" kafka topic by a Keycloak event 
+the main application, some of these details are duplicated in a partial read model in the Quarkus
+app. This is kept aligned thanks to events published to the "User" kafka topic by a Keycloak event
 listener SPI ([implemented here](https://codeberg.org/lorenzosm/keycloak-user-event-listener-spi)).
 
 > ⚠️ Due to the nature of the Keycloak SPIs, events are **non-atomic** with the underlying changes
@@ -235,8 +235,8 @@ seed is specified in
 Make sure to use the admin user (charlie) to be able to view all the data added.
 
 > ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
-> space members, users, labels, teams and tasks. Additionally, by default it needs to be run twice
-> if running Quarkus in dev mode with the drop-and-create strategy (will fix).
+> space members, announcements, users, labels, teams and tasks. Additionally, by default it needs to
+> be run twice if running Quarkus in dev mode with the drop-and-create strategy (will fix).
 
 To be able to create new data, you will need an access token. For the time being (to support
 container deployment), you will have to add the following local DNS entry in your host system
@@ -309,10 +309,12 @@ Missing features, in order of priority:
 
 - [ ] Setting update preferences.
 - [ ] Marking updates as read.
+- [ ] Efficient keyword based search.
 - [ ] Topics and messages.
 - [ ] Milestones.
 - [ ] FAQs.
 - [ ] Projects.
+- [ ] Model seen status of announcements for each user
 - [ ] Allow clients to select which fields to include in representation
 - [ ] Observability infrastructure for logs, traces, and metrics of the system.
 
