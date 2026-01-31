@@ -8,7 +8,6 @@ package org.codeberg.lorenzosm.core.application.dto.team.out;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Objects;
@@ -23,7 +22,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public class TeamMemberSummaryDto implements ApplicationDto {
 
   @Schema(description = "User summary of the team member.", readOnly = true)
-  private final UserSummaryDto user;
+  private final @NotNull UserSummaryDto user;
 
   @Schema(description = "Defines whether the team member is a leader in the team.", readOnly = true)
   private final @NotNull Boolean leader;
@@ -47,7 +46,7 @@ public class TeamMemberSummaryDto implements ApplicationDto {
     return new Builder();
   }
 
-  public @Nullable UserSummaryDto getUser() {
+  public @Nonnull UserSummaryDto getUser() {
     return user;
   }
 
@@ -87,7 +86,7 @@ public class TeamMemberSummaryDto implements ApplicationDto {
 
     private Builder() {}
 
-    public Builder user(@Nullable UserSummaryDto user) {
+    public Builder user(@Nonnull UserSummaryDto user) {
       this.user = user;
       return this;
     }

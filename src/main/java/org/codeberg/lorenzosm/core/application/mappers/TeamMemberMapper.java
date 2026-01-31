@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.core.application.mappers;
 
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import java.util.HashSet;
 import java.util.Set;
@@ -38,20 +37,21 @@ public class TeamMemberMapper {
               .filter(u -> u.getUserId().equals(teamMember.getUserId()))
               .findFirst()
               .orElse(null);
-      if (teamMemberUser == null) {
+      if (teamMemberUser != null) {
+        teamMemberSummaryDtos.add(toSummaryAppDto(teamMember, teamMemberUser));
+      } else {
         log.warn(
             "No user found for team member from the given users and team members. "
-                + "Not adding user information.");
+                + "Not adding team member.");
       }
-      teamMemberSummaryDtos.add(toSummaryAppDto(teamMember, teamMemberUser));
     }
     return teamMemberSummaryDtos;
   }
 
   public @Nonnull TeamMemberDto toAppDto(
-      @Nonnull TeamId teamId, @Nonnull TeamMember teamMember, @Nullable User user) {
+      @Nonnull TeamId teamId, @Nonnull TeamMember teamMember, @Nonnull User user) {
     return TeamMemberDto.newBuilder()
-        .user(user != null ? userMapper.toSummaryAppDto(user) : null)
+        .user(userMapper.toSummaryAppDto(user))
         .teamId(teamId.asString())
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
@@ -60,9 +60,9 @@ public class TeamMemberMapper {
   }
 
   private @Nonnull TeamMemberSummaryDto toSummaryAppDto(
-      @Nonnull TeamMember teamMember, @Nullable User user) {
+      @Nonnull TeamMember teamMember, @Nonnull User user) {
     return TeamMemberSummaryDto.newBuilder()
-        .user(user != null ? userMapper.toSummaryAppDto(user) : null)
+        .user(userMapper.toSummaryAppDto(user))
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
         .joinedAt(teamMember.getCreatedAt())
