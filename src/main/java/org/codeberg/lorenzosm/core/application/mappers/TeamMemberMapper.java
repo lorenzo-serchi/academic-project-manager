@@ -51,7 +51,7 @@ public class TeamMemberMapper {
   public @Nonnull TeamMemberDto toAppDto(
       @Nonnull TeamId teamId, @Nonnull TeamMember teamMember, @Nullable User user) {
     return TeamMemberDto.newBuilder()
-        .user(userMapper != null ? userMapper.toSummaryAppDto(user) : null)
+        .user(user != null ? userMapper.toSummaryAppDto(user) : null)
         .teamId(teamId.asString())
         .leader(teamMember.isLeader())
         .publishingConsent(teamMember.getPublishingConsent())
