@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -30,6 +30,7 @@ public class TeamProjector {
         team.get(Team_.membersCount),
         team.get(Team_.verified),
         team.get(Team_.discoverable),
-        team.get(Team_.createdAt));
+        team.get(Team_.createdAt),
+        team.get(Team_.lastActiveAt));
   }
 }

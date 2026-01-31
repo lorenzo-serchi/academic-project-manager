@@ -19,5 +19,6 @@ public record TeamEntityDto(
     @Nonnull Integer membersCount,
     @Nonnull Boolean verified,
     @Nonnull Boolean discoverable,
-    @Nonnull Instant createdAt)
+    @Nonnull Instant createdAt,
+    @Nonnull Instant lastActiveAt)
     implements EntityDto {}

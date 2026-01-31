@@ -143,7 +143,8 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
               teamPartial.membersCount,
               teamPartial.verified,
               teamPartial.discoverable,
-              teamPartial.createdAt));
+              teamPartial.createdAt,
+              teamPartial.lastActiveAt));
     }
 
     return CursoredPage.<TeamEntityDto>newBuilder()
@@ -164,6 +165,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
       @Nonnull Integer membersCount,
       @Nonnull Boolean verified,
       @Nonnull Boolean discoverable,
-      @Nonnull Instant createdAt)
+      @Nonnull Instant createdAt,
+      @Nonnull Instant lastActiveAt)
       implements EntityDto {}
 }

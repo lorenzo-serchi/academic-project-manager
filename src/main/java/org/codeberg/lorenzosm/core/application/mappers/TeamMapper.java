@@ -76,6 +76,7 @@ public class TeamMapper extends AbstractMapperImpl<TeamEntityDto, TeamSummaryDto
         .verified(teamEntityDto.verified())
         .discoverable(teamEntityDto.discoverable())
         .createdAt(teamEntityDto.createdAt())
+        .lastActiveAt(teamEntityDto.lastActiveAt())
         .build();
   }
 }
