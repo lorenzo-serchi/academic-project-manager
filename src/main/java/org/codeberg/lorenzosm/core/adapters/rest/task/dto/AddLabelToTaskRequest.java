@@ -10,7 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(name = "AssignTaskLabel")
-public record AddTaskLabelToTaskRequest(
+public record AddLabelToTaskRequest(
 
     @Schema(description = "Identifier of the label to assign to the task.")
     @NotBlank(message = "{task.add_label.label_id.blank}")

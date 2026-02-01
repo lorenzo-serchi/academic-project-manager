@@ -24,7 +24,7 @@ import java.net.URI;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
-import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddTaskLabelToTaskRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddLabelToTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.CreateTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.GetTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.ListTasksRequest;
@@ -135,7 +135,7 @@ public class TaskResource {
       @NotBlank(message = "{task.add_label.task_id.blank}")
       String taskId,
 
-      @Valid AddTaskLabelToTaskRequest request) {
+      @Valid AddLabelToTaskRequest request) {
     final AddLabelToTaskCommand command = requestMapper.toCommand(request, taskId);
 
     authorizationService.authorizeAssignTaskLabel(command);

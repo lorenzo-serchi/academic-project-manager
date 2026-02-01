@@ -25,7 +25,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRu
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
-import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddTaskLabelToTaskRequest;
+import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddLabelToTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.CreateTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.GetTaskRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.ListTasksRequest;
@@ -82,7 +82,7 @@ class TaskRequestMapper {
 
   @Nonnull
   AddLabelToTaskCommand toCommand(
-      @Nonnull AddTaskLabelToTaskRequest request, @Nonnull String taskIdString) {
+      @Nonnull AddLabelToTaskRequest request, @Nonnull String taskIdString) {
     final TaskId taskId =
         idMapper.toDomainThrowingOnInvalid(taskIdString, TaskId::of, TaskNotFoundException::new);
     final LabelId labelId =
