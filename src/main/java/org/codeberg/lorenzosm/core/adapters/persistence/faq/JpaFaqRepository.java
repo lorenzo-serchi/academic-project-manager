@@ -5,6 +5,8 @@
 
 package org.codeberg.lorenzosm.core.adapters.persistence.faq;
 
+import static java.util.Collections.emptySet;
+
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
@@ -13,31 +15,46 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import jakarta.transaction.TransactionScoped;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
+import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqEntityDto;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqQueryRepository;
+import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqAnswer_;
+import org.codeberg.lorenzosm.core.domain.model.faq.FaqId;
+import org.codeberg.lorenzosm.core.domain.model.faq.FaqQuestion;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqRepository;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq_;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 
 @TransactionScoped
 public class JpaFaqRepository extends JpaBaseRepository<Faq>
     implements FaqRepository, FaqQueryRepository {
 
+  private final JpaFaqUtils faqUtils;
+
   @Inject
   public JpaFaqRepository(
       @Nonnull JpaFaqSpecificationMapper specificationMapper,
       @Nonnull JpaFaqSortRuleMapper sortRuleMapper,
       @Nonnull EntityManager em,
-      @Nonnull JpaRepositoryConfig repositoryConfig) {
+      @Nonnull JpaRepositoryConfig repositoryConfig,
+      @Nonnull JpaFaqUtils faqUtils) {
     super(specificationMapper, sortRuleMapper, Faq.class, em, repositoryConfig);
+    this.faqUtils = faqUtils;
   }
 
   @Override
@@ -45,12 +62,12 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
       @Nonnull Query<Faq> query, @Nullable Integer answerSummaryCutoff) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
-    final CriteriaQuery<FaqEntityDto> cq = cb.createQuery(FaqEntityDto.class);
+    final CriteriaQuery<FaqEntityDtoPartial> cq = cb.createQuery(FaqEntityDtoPartial.class);
 
     final Root<Faq> faq = cq.from(Faq.class);
     cq.select(
         cb.construct(
-            FaqEntityDto.class,
+            FaqEntityDtoPartial.class,
             faq.get(AbstractBaseEntity_.id),
             faq.get(Faq_.faqId),
             faq.get(Faq_.question),
@@ -61,6 +78,45 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
             faq.get(Faq_.modifiedAt),
             faq.get(Faq_.space).get(Space_.spaceId)));
 
-    return super.findAll(faq, query, cq, FaqEntityDto::id);
+    final CursoredPage<FaqEntityDtoPartial> faqsPartial =
+        super.findAll(faq, query, cq, FaqEntityDtoPartial::id);
+
+    // fetch the labels
+    final Set<Long> faqIds =
+        faqsPartial.getData().stream().map(FaqEntityDtoPartial::id).collect(Collectors.toSet());
+    final Map<Long, Set<LabelEntityDto>> faqLabels = faqUtils.getFaqLabels(faqIds, em);
+
+    // build the complete page
+    final List<FaqEntityDto> faqs = new ArrayList<>();
+    for (FaqEntityDtoPartial faqPartial : faqsPartial.getData()) {
+      final Set<LabelEntityDto> labels = faqLabels.get(faqPartial.id);
+      faqs.add(
+          new FaqEntityDto(
+              faqPartial.id,
+              faqPartial.faqId,
+              faqPartial.question,
+              faqPartial.answerSummary,
+              faqPartial.drafted,
+              faqPartial.createdAt,
+              faqPartial.modifiedAt,
+              faqPartial.spaceId,
+              labels != null ? labels : emptySet()));
+    }
+
+    return CursoredPage.<FaqEntityDto>newBuilder()
+        .data(faqs)
+        .nextCursor(faqsPartial.nextCursor())
+        .build();
   }
+
+  public record FaqEntityDtoPartial(
+      @Nullable Long id,
+      @Nonnull FaqId faqId,
+      @Nonnull FaqQuestion question,
+      @Nonnull String answerSummary,
+      @Nonnull Boolean drafted,
+      @Nonnull Instant createdAt,
+      @Nonnull Instant modifiedAt,
+      @Nonnull SpaceId spaceId)
+      implements EntityDto {}
 }

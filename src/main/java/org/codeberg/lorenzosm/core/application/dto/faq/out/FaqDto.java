@@ -13,7 +13,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqAnswer;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqQuestion;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -47,6 +49,9 @@ public class FaqDto implements ApplicationDto {
   @Schema(description = "Last modification date of the FAQ.", readOnly = true)
   private final @NotNull Instant modifiedAt;
 
+  @Schema(description = "Labels added to the FAQ.", readOnly = true)
+  private final @NotNull Set<LabelSummaryDto> labels;
+
   private FaqDto(Builder builder) {
     id = builder.id;
     spaceId = builder.spaceId;
@@ -55,6 +60,7 @@ public class FaqDto implements ApplicationDto {
     drafted = builder.drafted;
     createdAt = builder.createdAt;
     modifiedAt = builder.modifiedAt;
+    labels = builder.labels;
   }
 
   public static Builder newBuilder() {
@@ -70,6 +76,7 @@ public class FaqDto implements ApplicationDto {
     builder.drafted = copy.getDrafted();
     builder.createdAt = copy.getCreatedAt();
     builder.modifiedAt = copy.getModifiedAt();
+    builder.labels = Set.copyOf(copy.getLabels());
     return builder;
   }
 
@@ -101,6 +108,10 @@ public class FaqDto implements ApplicationDto {
     return modifiedAt;
   }
 
+  public @Nonnull Set<LabelSummaryDto> getLabels() {
+    return labels;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof FaqDto faqDto)) return false;
@@ -110,12 +121,13 @@ public class FaqDto implements ApplicationDto {
         && Objects.equals(answer, faqDto.answer)
         && Objects.equals(drafted, faqDto.drafted)
         && Objects.equals(createdAt, faqDto.createdAt)
-        && Objects.equals(modifiedAt, faqDto.modifiedAt);
+        && Objects.equals(modifiedAt, faqDto.modifiedAt)
+        && Objects.equals(labels, faqDto.labels);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, spaceId, question, answer, drafted, createdAt, modifiedAt);
+    return Objects.hash(id, spaceId, question, answer, drafted, createdAt, modifiedAt, labels);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -128,6 +140,7 @@ public class FaqDto implements ApplicationDto {
     private Boolean drafted;
     private Instant createdAt;
     private Instant modifiedAt;
+    private Set<LabelSummaryDto> labels;
 
     private Builder() {}
 
@@ -163,6 +176,11 @@ public class FaqDto implements ApplicationDto {
 
     public Builder modifiedAt(@Nonnull Instant modifiedAt) {
       this.modifiedAt = modifiedAt;
+      return this;
+    }
+
+    public Builder labels(@Nonnull Set<LabelSummaryDto> labels) {
+      this.labels = labels;
       return this;
     }
 

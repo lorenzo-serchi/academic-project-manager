@@ -58,7 +58,8 @@ class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqSe
             .orElseThrow(() -> new SpaceNotFoundException(createCommand.spaceId()));
 
     final Set<Label> labels =
-        labelRepository.findByIdsInSpace(createCommand.labelIds(), space.getSpaceId(), NoLoadStrategy.instance());
+        labelRepository.findByIdsInSpace(
+            createCommand.labelIds(), space.getSpaceId(), NoLoadStrategy.instance());
 
     final Faq faq =
         FaqFactory.initializeFaq(createCommand.question(), createCommand.answer(), space)
@@ -66,7 +67,7 @@ class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqSe
             .labels(labels)
             .build();
 
-    return faqMapper.toAppDto(faq, space.getSpaceId());
+    return faqMapper.toAppDto(faq, space.getSpaceId(), labels);
   }
 
   @Transactional

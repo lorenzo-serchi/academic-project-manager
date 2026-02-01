@@ -11,7 +11,9 @@ import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(name = "FaqSummary", description = "Essential information of a FAQ (read-only).")
@@ -38,12 +40,16 @@ public class FaqSummaryDto implements ApplicationDto {
   @Schema(description = "Last modification date of the FAQ.", readOnly = true)
   private final @NotNull Instant modifiedAt;
 
+  @Schema(description = "Labels added to the FAQ.", readOnly = true)
+  private final @NotNull Set<LabelSummaryDto> labels;
+
   private FaqSummaryDto(Builder builder) {
     id = builder.id;
     question = builder.question;
     answerSummary = builder.answerSummary;
     drafted = builder.drafted;
     modifiedAt = builder.modifiedAt;
+    labels = builder.labels;
   }
 
   public static Builder newBuilder() {
@@ -70,6 +76,10 @@ public class FaqSummaryDto implements ApplicationDto {
     return modifiedAt;
   }
 
+  public @Nonnull Set<LabelSummaryDto> getLabels() {
+    return labels;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof FaqSummaryDto that)) return false;
@@ -77,12 +87,13 @@ public class FaqSummaryDto implements ApplicationDto {
         && Objects.equals(id, that.id)
         && Objects.equals(question, that.question)
         && Objects.equals(answerSummary, that.answerSummary)
-        && Objects.equals(modifiedAt, that.modifiedAt);
+        && Objects.equals(modifiedAt, that.modifiedAt)
+        && Objects.equals(labels, that.labels);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, question, answerSummary, drafted, modifiedAt);
+    return Objects.hash(id, question, answerSummary, drafted, modifiedAt, labels);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -93,6 +104,7 @@ public class FaqSummaryDto implements ApplicationDto {
     private String answerSummary;
     private Boolean drafted;
     private Instant modifiedAt;
+    private Set<LabelSummaryDto> labels;
 
     private Builder() {}
 
@@ -116,8 +128,13 @@ public class FaqSummaryDto implements ApplicationDto {
       return this;
     }
 
-    public Builder modifiedAt(Instant modifiedAt) {
+    public Builder modifiedAt(@Nonnull Instant modifiedAt) {
       this.modifiedAt = modifiedAt;
+      return this;
+    }
+
+    public Builder labels(@Nonnull Set<LabelSummaryDto> labels) {
+      this.labels = labels;
       return this;
     }
 
