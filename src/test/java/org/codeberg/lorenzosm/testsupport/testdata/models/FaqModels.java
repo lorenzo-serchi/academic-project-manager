@@ -25,5 +25,6 @@ public final class FaqModels {
           .supply(field(Faq::getAnswer), new FaqAnswerGenerator())
           .supply(field(Faq::isDrafted), random -> FakerFactory.fromInstancio(random).bool().bool())
           .supply(field(Faq::getLabels), () -> new HashSet<>())
+          .set(field("labelCount"), 0)
           .toModel();
 }

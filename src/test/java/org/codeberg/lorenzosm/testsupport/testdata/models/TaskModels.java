@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -49,6 +49,7 @@ public final class TaskModels {
               random -> FakerFactory.fromInstancio(random).bool().bool())
           .supply(field("assignment"), () -> null)
           .supply(field(Task::getLabels), () -> new HashSet<>())
+          .set(field("labelCount"), 0)
           .lenient() //FIXME why does Instancio throw an error otherwise?
           .toModel();
 
