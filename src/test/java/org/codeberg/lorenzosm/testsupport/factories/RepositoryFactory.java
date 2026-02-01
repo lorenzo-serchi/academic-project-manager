@@ -12,6 +12,10 @@ import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnounce
 import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementSpecificationMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.assignment.AssignmentProjector;
+import org.codeberg.lorenzosm.core.adapters.persistence.faq.JpaFaqRepository;
+import org.codeberg.lorenzosm.core.adapters.persistence.faq.JpaFaqSortRuleMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.faq.JpaFaqSpecificationMapper;
+import org.codeberg.lorenzosm.core.adapters.persistence.faq.JpaFaqUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.label.JpaLabelSpecificationMapper;
@@ -42,6 +46,7 @@ import org.codeberg.lorenzosm.core.adapters.persistence.user.UserProjector;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.announcement.AnnouncementRepository;
+import org.codeberg.lorenzosm.core.domain.model.faq.FaqRepository;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceRepository;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberRepository;
@@ -81,6 +86,16 @@ public final class RepositoryFactory {
         new JpaAnnouncementSortRuleMapper(),
         em,
         repositoryConfig);
+  }
+
+  public static @Nonnull FaqRepository faqRepository(
+      @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
+    return new JpaFaqRepository(
+        new JpaFaqSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaFaqSortRuleMapper(),
+        em,
+        repositoryConfig,
+        new JpaFaqUtils(new LabelProjector()));
   }
 
   public static @Nonnull LabelRepository labelRepository(

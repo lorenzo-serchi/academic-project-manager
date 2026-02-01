@@ -50,6 +50,7 @@ public class SpaceSeeder {
   private final TaskSeeder taskSeeder;
   private final LabelSeeder labelSeeder;
   private final AnnouncementSeeder announcementSeeder;
+  private final FaqSeeder faqSeeder;
   private final SpaceRepository spaceRepository;
   private final SpaceMemberSeeder spaceMemberSeeder;
   private int spaceCount;
@@ -65,6 +66,7 @@ public class SpaceSeeder {
     this.taskSeeder = builder.taskSeeder;
     this.labelSeeder = builder.labelSeeder;
     this.announcementSeeder = builder.announcementSeeder;
+    this.faqSeeder = builder.faqSeeder;
     this.spaceMemberSeeder = builder.spaceMemberSeeder;
     this.spaceRepository = builder.spaceRepository;
     this.spaceCount = builder.spaceCount;
@@ -131,6 +133,9 @@ public class SpaceSeeder {
 
     // add some announcements
     announcementSeeder.createAnnouncements(spaces);
+
+    // add some faqs
+    faqSeeder.createFaqs(spaces, labels);
 
     // add some teams
     final Set<Space> unlockedSpaces =
@@ -279,6 +284,7 @@ public class SpaceSeeder {
     private final TaskSeeder taskSeeder;
     private final LabelSeeder labelSeeder;
     private final AnnouncementSeeder announcementSeeder;
+    private final FaqSeeder faqSeeder;
     private final SpaceRepository spaceRepository;
     private final SpaceMemberSeeder spaceMemberSeeder;
     private int spaceCount = DEFAULT_SPACE_COUNT;
@@ -289,6 +295,7 @@ public class SpaceSeeder {
       taskSeeder = TaskSeeder.newBuilder(em, repositoryConfig).build();
       labelSeeder = LabelSeeder.newBuilder(em, repositoryConfig).build();
       announcementSeeder = AnnouncementSeeder.newBuilder(em, repositoryConfig).build();
+      faqSeeder = FaqSeeder.newBuilder(em, repositoryConfig).build();
       spaceRepository = RepositoryFactory.spaceRepository(em, repositoryConfig);
       spaceMemberSeeder = SpaceMemberSeeder.newBuilder(em, repositoryConfig).build();
     }

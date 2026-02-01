@@ -50,7 +50,9 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
 
   static final String WITH_SPACE_AND_LABELS = "graph.Label.withSpaceAndLabels";
   static final String WITH_SPACE = "graph.Label.withSpace";
-  @Embedded private @NotNull LabelId labelId;
+
+  @Embedded
+  private @NotNull LabelId labelId;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   private Space space;

@@ -235,8 +235,8 @@ seed is specified in
 Make sure to use the admin user (charlie) to be able to view all the data added.
 
 > ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
-> space members, announcements, users, labels, teams and tasks. Additionally, by default it needs to
-> be run twice if running Quarkus in dev mode with the drop-and-create strategy (will fix).
+> space members, announcements, faqs, users, labels, teams and tasks. Additionally, by default it 
+> needs to be run twice if running Quarkus in dev mode with the drop-and-create strategy (will fix).
 
 To be able to create new data, you will need an access token. For the time being (to support
 container deployment), you will have to add the following local DNS entry in your host system
