@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -63,10 +63,11 @@ public final class SpaceMemberGenerator {
         .create();
   }
 
+  /** Randomly generates an advisor (p=0.2) or candidate (p=0.8). */
   public static @Nonnull SpaceMember generateAdvisorOrCandidate(
       @Nonnull Space space, @Nonnull User user) {
     final Model<SpaceMember> advisorOrCandidate;
-    if (FakerFactory.fromInstancio().bool().bool()) {
+    if (FakerFactory.fromInstancio().random().nextDouble() > 0.8) {
       advisorOrCandidate = ADVISOR_MODEL;
     } else {
       advisorOrCandidate = CANDIDATE_MODEL;
@@ -75,8 +76,8 @@ public final class SpaceMemberGenerator {
   }
 
   /**
-   * Generates a space member (with either advisor or candidate role) for the {@code spaces}
-   * according to a Binomial distribution (p=0.5).
+   * Generates a space member (with either advisor - 20% chance - or candidate - 80% chance -role)
+   * for the {@code spaces} according to a Binomial distribution (p=0.5).
    *
    * <p>That is to say: a space member is created for a given space with a probability of 0.5.
    */
