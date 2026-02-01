@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -33,7 +33,7 @@ import org.instancio.junit.InstancioExtension;
 @Dependent
 public class SpaceMemberSeeder {
 
-  private static final int DEFAULT_SPACE_MEMBER_COUNT = 5;
+  private static final int DEFAULT_SPACE_MEMBER_COUNT = 40;
   private final UserSeeder userSeeder;
   private final int spaceMemberCount;
   private final SpaceMemberRepository spaceMemberRepository;

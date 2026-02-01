@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 public class AppSeeder {
 
   private static final JpaRepositoryConfig repositoryConfig = new JpaRepositoryConfig(50);
-  private static final int SPACE_COUNT = 500;
+  private static final int SPACE_COUNT = 100;
   private static SpaceSeeder spaceSeeder;
 
   private static EntityManagerFactory emf;

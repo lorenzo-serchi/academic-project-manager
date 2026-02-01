@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -37,7 +37,7 @@ import org.instancio.junit.InstancioExtension;
 @Dependent
 public class TeamSeeder {
 
-  private static final int DEFAULT_TEAM_COUNT = 5;
+  private static final int DEFAULT_TEAM_COUNT = 15;
   private static final int DEFAULT_TEAM_MEMBER_COUNT = 3;
   private final SpaceMemberSeeder spaceMemberSeeder;
   private final TeamRepository teamRepository;
@@ -63,13 +63,13 @@ public class TeamSeeder {
     return new Builder(em, repositoryConfig);
   }
 
-  /** Creates (and persists) a team in the given space.  */
+  /** Creates (and persists) a team in the given space. */
   public @Nonnull Team createTeam(@Nonnull Space space, boolean verified) {
     final SpaceMember teamLeader = spaceMemberSeeder.createSpaceMember(space, false);
     final Set<SpaceMember> collaborators =
         spaceMemberSeeder.createSpaceMembers(space, false, teamMemberCount - 1);
     final Team team =
-        TeamGenerator.generateTeam(teamDomainService, space, teamLeader,collaborators);
+        TeamGenerator.generateTeam(teamDomainService, space, teamLeader, collaborators);
     if (verified) {
       team.verify();
     }
@@ -82,7 +82,7 @@ public class TeamSeeder {
     final Faker faker = FakerFactory.fromInstancio();
     final Set<Team> teams = new HashSet<>();
     for (Space space : spaces) {
-      // fetch the candidates that are part of the space
+      // collect the candidates that are part of the space
       final List<SpaceMember> spaceCandidates = new ArrayList<>();
       for (SpaceMember candidate : candidates) {
         if (candidate.getSpace().equals(space)) {
@@ -90,7 +90,7 @@ public class TeamSeeder {
         }
       }
 
-      final int count = faker.number().numberBetween(0, teamCount);
+      final int count = faker.number().numberBetween(teamCount / 2, teamCount);
       for (int i = 0; i < count; i++) {
         if (!spaceCandidates.isEmpty()) {
           // create a team
