@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -39,6 +39,7 @@ public class SortRuleMapper{
     SortRule<E> sortRule = null;
     for (SortRuleDto sortRuleDto : sortRuleDtos) {
       final SortDirection sortDirection = toDomain(sortRuleDto.sortDirection());
+      // FIXME: this is not a safe cast
       final SortRule<E> nextSortRule = mapper.apply(sortFieldDtoType.cast(sortRuleDto.sortField()), sortDirection);
       if (sortRule == null) {
         sortRule = nextSortRule;

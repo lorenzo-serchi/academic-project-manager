@@ -12,7 +12,6 @@ import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.QueryParam;
 import java.util.List;
 import org.codeberg.lorenzosm.common.adapters.rest.dto.PaginationRequest;
-import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelSortRuleDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
@@ -31,7 +30,7 @@ public record ListFaqsRequest(
     @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
         + "sort field, if multiple exist. Order of application is also determined by the latest "
         + "occurrence.")
-    @Nonnull List<LabelSortRuleDto> sortRules,
+    @Nonnull List<FaqSortRuleDto> sortRules,
 
     @BeanParam
     @Valid
