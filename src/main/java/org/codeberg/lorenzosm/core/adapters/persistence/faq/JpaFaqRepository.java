@@ -52,6 +52,7 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
         cb.construct(
             FaqEntityDto.class,
             faq.get(AbstractBaseEntity_.id),
+            faq.get(Faq_.faqId),
             faq.get(Faq_.question),
             JpaUtils.truncateWithEllipsis(
                 faq.get(Faq_.answer).get(FaqAnswer_.answerText), answerSummaryCutoff, cb),
