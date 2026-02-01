@@ -66,6 +66,9 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
   @JoinColumn(nullable = false, updatable = false)
   private @NotNull User user;
 
+  @Embedded
+  private SpaceMemberAbout about;
+
   /* Duplicated here in order to reduce cartesian explosion when user identifier is required. */
   @Embedded
   @AttributeOverride(name = UserId_.ID, column = @Column(name = "user_id_ext"))
@@ -91,6 +94,7 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
     spaceMemberId = Objects.requireNonNull(builder.spaceMemberId);
     space = Objects.requireNonNull(builder.space);
     user = Objects.requireNonNull(builder.user);
+    about = builder.about;
     userId = Objects.requireNonNull(builder.userId);
     role = Objects.requireNonNull(builder.role);
     if (role == SpaceRole.ADVISOR) {
@@ -139,6 +143,10 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
 
   public @Nonnull UserId getUserId() {
     return userId;
+  }
+
+  public @Nullable SpaceMemberAbout getAbout() {
+    return about;
   }
 
   public @Nonnull Space getSpace() {
@@ -225,6 +233,7 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
     private final Integer activelyAdvisedTasksCount = 0;
 
     private Integer maxAdvisableTasks = 0;
+    private SpaceMemberAbout about = SpaceMemberAbout.emptyAbout();
 
     private Builder(
         @Nonnull SpaceMemberId spaceMemberId,
@@ -243,6 +252,11 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
       if (maxAdvisableTasks != null) {
         this.maxAdvisableTasks = maxAdvisableTasks;
       }
+      return this;
+    }
+
+    public Builder about(@Nullable SpaceMemberAbout about) {
+      this.about = about;
       return this;
     }
 

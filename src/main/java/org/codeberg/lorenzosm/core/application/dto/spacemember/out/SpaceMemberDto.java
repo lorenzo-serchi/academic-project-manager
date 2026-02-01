@@ -36,6 +36,11 @@ public class SpaceMemberDto implements ApplicationDto {
   @Schema(description = "User information of the space member.", readOnly = true)
   private final @NotNull UserSummaryDto user;
 
+  @Schema(
+      description =
+          "Information about the interests and prospects of the user within the context of a space.")
+  private final String about;
+
   @Schema(description = "Maximum advisable tasks of the space member.")
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @PositiveOrZero(message = "{space_member.dto.max_advisable_tasks.positive_or_zero}")
@@ -54,6 +59,7 @@ public class SpaceMemberDto implements ApplicationDto {
     spaceId = builder.spaceId;
     role = builder.role;
     user = builder.user;
+    about = builder.about;
     maxAdvisableTasks = builder.maxAdvisableTasks;
     activelyAdvisedTasksCount = builder.activelyAdvisedTasksCount;
     joinedAt = builder.joinedAt;
@@ -79,6 +85,10 @@ public class SpaceMemberDto implements ApplicationDto {
     return user;
   }
 
+  public @Nullable String getAbout() {
+    return about;
+  }
+
   public @Nullable Integer getMaxAdvisableTasks() {
     return maxAdvisableTasks;
   }
@@ -98,6 +108,7 @@ public class SpaceMemberDto implements ApplicationDto {
         && Objects.equals(spaceId, that.spaceId)
         && role == that.role
         && Objects.equals(user, that.user)
+        && Objects.equals(about, that.about)
         && Objects.equals(maxAdvisableTasks, that.maxAdvisableTasks)
         && Objects.equals(activelyAdvisedTasksCount, that.activelyAdvisedTasksCount)
         && Objects.equals(joinedAt, that.joinedAt);
@@ -106,7 +117,7 @@ public class SpaceMemberDto implements ApplicationDto {
   @Override
   public int hashCode() {
     return Objects.hash(
-        id, spaceId, role, user, maxAdvisableTasks, activelyAdvisedTasksCount, joinedAt);
+        id, spaceId, role, user, about, maxAdvisableTasks, activelyAdvisedTasksCount, joinedAt);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -116,6 +127,7 @@ public class SpaceMemberDto implements ApplicationDto {
     private String spaceId;
     private SpaceRoleDto role;
     private UserSummaryDto user;
+    private String about;
     private Integer maxAdvisableTasks;
     private Integer activelyAdvisedTasksCount;
     private Instant joinedAt;
@@ -139,6 +151,11 @@ public class SpaceMemberDto implements ApplicationDto {
 
     public Builder user(@Nullable UserSummaryDto user) {
       this.user = user;
+      return this;
+    }
+
+    public Builder about(@Nullable String about) {
+      this.about = about;
       return this;
     }
 

@@ -41,6 +41,7 @@ public class SpaceMemberMapper extends AbstractMapperImpl<SpaceMemberEntityDto, 
         .spaceId(spaceId.asString())
         .role(spaceRoleMapper.toDto(spaceMember.getRole()))
         .user(userMapper.toSummaryAppDto(user))
+        .about(spaceMember.getAbout() != null ? spaceMember.getAbout().getText() : null)
         .joinedAt(spaceMember.getJoinedAt())
         .maxAdvisableTasks(spaceMember.getMaxAdvisableTasks())
         .activelyAdvisedTasksCount(spaceMember.getActivelyAdvisedTasksCount())
