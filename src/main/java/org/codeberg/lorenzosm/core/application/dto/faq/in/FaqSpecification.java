@@ -1,17 +1,27 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
 package org.codeberg.lorenzosm.core.application.dto.faq.in;
 
 import jakarta.annotation.Nonnull;
+import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
+import org.codeberg.lorenzosm.core.domain.model.faq.FaqId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface FaqSpecification extends LeafSpecification<Faq> {
+
+  static @Nonnull ByFaqIdIn faqIdIs(@Nonnull FaqId faqId) {
+    return new ByFaqIdIn(Set.of(faqId));
+  }
+
+  static @Nonnull ByFaqIdIn faqIdIsIn(@Nonnull Set<FaqId> faqIds) {
+    return new ByFaqIdIn(faqIds);
+  }
 
   static @Nonnull BySpaceIdIs spaceOfFaqHasId(@Nonnull SpaceId spaceId) {
     return new BySpaceIdIs(spaceId);
@@ -36,6 +46,8 @@ public sealed interface FaqSpecification extends LeafSpecification<Faq> {
   static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheFaq(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
+
+  record ByFaqIdIn(@Nonnull Set<FaqId> ids) implements FaqSpecification {}
 
   record BySpaceIdIs(@Nonnull SpaceId spaceId) implements FaqSpecification {}
 

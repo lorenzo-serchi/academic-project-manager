@@ -11,6 +11,8 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
@@ -19,6 +21,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
@@ -27,6 +30,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
+import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqEntityDto;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqQueryRepository;
@@ -55,6 +59,25 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
       @Nonnull JpaFaqUtils faqUtils) {
     super(specificationMapper, sortRuleMapper, Faq.class, em, repositoryConfig);
     this.faqUtils = faqUtils;
+  }
+
+  @Override
+  public Optional<Faq> findById(
+      @Nonnull FaqId faqId, @Nonnull EntityLoadStrategy<Faq> loadStrategy) {
+    final TypedQuery<Faq> q =
+        em.createQuery("""
+                SELECT f
+                FROM Faq f
+                WHERE f.faqId = :faqId
+                """, Faq.class)
+            .setParameter("faqId", faqId);
+    Faq faq = null;
+    try {
+      faq = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
+    } catch (NoResultException ignored) {
+      // method returns a nullable Optional
+    }
+    return Optional.ofNullable(faq);
   }
 
   @Override

@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.i18n.LocalizationService;
 import org.codeberg.lorenzosm.common.adapters.rest.util.Problem;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.DomainError;
 import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentException.AssignmentError;
+import org.codeberg.lorenzosm.core.domain.model.faq.exceptions.FaqException.FaqError;
 import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelException.LabelError;
 import org.codeberg.lorenzosm.core.domain.model.request.exceptions.RequestException.RequestError;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceException.ResourceError;
@@ -69,14 +70,15 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
           Map.entry(
               AssignmentError.TASK_AND_ADVISORS_HAVE_DIFFERENT_SPACE,
               "assignments/task-and-advisors-have-different-space"),
-          Map.entry(
-              AssignmentError.ADVISOR_ALREADY_ADDED, "assignments/advisor-already-advising"),
+          Map.entry(AssignmentError.ADVISOR_ALREADY_ADDED, "assignments/advisor-already-advising"),
           Map.entry(
               AssignmentError.ADVISOR_ASSIGNMENTS_LIMIT_REACHED,
               "assignments/advisor-assignments-limit-reached"),
+          Map.entry(FaqError.LABEL_ALREADY_ASSIGNED, "faqs/label-already-assigned"),
+          Map.entry(FaqError.LABEL_LIMIT_REACHED, "faqs/label-limit-reached"),
+          Map.entry(FaqError.LABEL_AND_FAQ_HAVE_DIFFERENT_SPACE, "faqs/label-and-faq-have-different-space"),
           Map.entry(
-              LabelError.LABEL_HIERARCHY_CYCLE_DETECTED,
-              "labels/label-hierarchy-cycle-detected"),
+              LabelError.LABEL_HIERARCHY_CYCLE_DETECTED, "labels/label-hierarchy-cycle-detected"),
           Map.entry(
               LabelError.CANNOT_ADD_CHILD_LABEL_TO_ITSELF,
               "labels/cannot-add-child-label-to-itself"),
@@ -85,12 +87,19 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
               "labels/label-cannot-have-multiple-parents"),
           Map.entry(LabelError.LABEL_COLOR_INVALID_FORMAT, "labels/invalid-color-format"),
           Map.entry(LabelError.TOO_MANY_LABELS_IN_SPACE, "labels/too-many-labels-in-space"),
-          Map.entry(ResourceError.CANNOT_ADD_CHILD_RESOURCE_TO_ITSELF, "resources/cannot-add-child-to-itself"),
-          Map.entry(ResourceError.RESOURCE_CANNOT_HAVE_MULTIPLE_PARENTS, "resources/multiple-parents"),
+          Map.entry(
+              ResourceError.CANNOT_ADD_CHILD_RESOURCE_TO_ITSELF,
+              "resources/cannot-add-child-to-itself"),
+          Map.entry(
+              ResourceError.RESOURCE_CANNOT_HAVE_MULTIPLE_PARENTS, "resources/multiple-parents"),
           Map.entry(ResourceError.FOLDER_CANNOT_HAVE_DATA, "resources/folder-cannot-have-data"),
           Map.entry(ResourceError.INVALID_RESOURCE_NAME, "resources/invalid-name"),
-          Map.entry(ResourceError.ONLY_A_FOLDER_CAN_HAVE_CHILDREN, "resources/only-folder-can-have-children"),
-          Map.entry(ResourceError.CREATOR_MUST_BE_ASSIGNED_CANDIDATE, "resources/creator-must-be-assigned-candidate"),
+          Map.entry(
+              ResourceError.ONLY_A_FOLDER_CAN_HAVE_CHILDREN,
+              "resources/only-folder-can-have-children"),
+          Map.entry(
+              ResourceError.CREATOR_MUST_BE_ASSIGNED_CANDIDATE,
+              "resources/creator-must-be-assigned-candidate"),
           Map.entry(RequestError.REQUEST_ALREADY_REVIEWED, "requests/request-already-reviewed"),
           Map.entry(
               RequestError.REASON_OF_DENIAL_IS_MANDATORY, "requests/reason-of-denial-is-mandatory"),

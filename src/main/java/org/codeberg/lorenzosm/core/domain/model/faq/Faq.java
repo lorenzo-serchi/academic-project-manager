@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,6 +13,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedAttributeNode;
+import jakarta.persistence.NamedEntityGraph;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
@@ -23,13 +25,23 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 import org.codeberg.lorenzosm.common.domain.model.AggregateRoot;
+import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.faq.events.FaqEvent;
+import org.codeberg.lorenzosm.core.domain.model.faq.exceptions.FaqException;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"question", "space_id"}))
+@NamedEntityGraph(name = Faq.WITH_SPACE, attributeNodes = @NamedAttributeNode(value = "space"))
+@NamedEntityGraph(
+    name = Faq.WITH_SPACE_AND_LABELS,
+    attributeNodes = {@NamedAttributeNode(value = "space"), @NamedAttributeNode(value = "labels")})
 public class Faq extends AggregateRoot<FaqId, FaqEvent> {
+
+  static final String WITH_SPACE = "graph.Faq.withSpace";
+  static final String WITH_SPACE_AND_LABELS = "graph.Faq.withSpaceAndLabels";
+  private static final byte LABEL_COUNT_LIMIT = 10;
 
   @Embedded
   private @NotNull FaqId faqId;
@@ -42,7 +54,6 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
 
   private boolean drafted;
 
-  // TODO: add a limit on the number of labels
   // FIXME: [performance] unidirectional (separate join table)
   @ManyToMany
   @JoinTable(
@@ -50,6 +61,8 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
       joinColumns = @JoinColumn(name = "faq_id", nullable = false),
       inverseJoinColumns = @JoinColumn(name = "label_id", nullable = false))
   private @NotNull Set<Label> labels;
+
+  private int labelCount;
 
   @NotNull
   @PastOrPresent
@@ -71,6 +84,7 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
     drafted = builder.drafted;
     space = Objects.requireNonNull(builder.space);
     labels = new HashSet<>(builder.labels);
+    labelCount = builder.labelCount;
     createdAt = Objects.requireNonNull(builder.createdAt);
     modifiedAt = Objects.requireNonNull(builder.modifiedAt);
   }
@@ -91,16 +105,20 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
     this.answer = answer;
   }
 
-  public void addLabels(@Nonnull Set<Label> labels) {
-    this.labels.addAll(labels);
-  }
-
   public void addLabel(@Nonnull Label label) {
+    if(labelCount == LABEL_COUNT_LIMIT){
+      throw FaqException.ofLabelLimitReached(LABEL_COUNT_LIMIT);
+    }
+    if(labels.contains(label)){
+      throw FaqException.ofLabelAlreadyAssigned(label.getLabelId());
+    }
     labels.add(label);
+    labelCount++;
   }
 
   public void removeLabel(@Nonnull Label label) {
     labels.remove(label);
+    labelCount--;
   }
 
   public @Nonnull FaqId getFaqId() {
@@ -158,6 +176,25 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
         .toString();
   }
 
+  public enum LoadStrategy implements EntityLoadStrategy<Faq> {
+    /** Load the faq alongside its space. */
+    LOAD_WITH_SPACE(WITH_SPACE),
+
+    /** Load the faq alongside its space and assigned labels. */
+    LOAD_WITH_SPACE_AND_LABELS(WITH_SPACE_AND_LABELS);
+
+    private final String strategyId;
+
+    LoadStrategy(@Nonnull String strategyId) {
+      this.strategyId = strategyId;
+    }
+
+    @Override
+    public @Nonnull String strategyId() {
+      return strategyId;
+    }
+  }
+
   public static final class Builder {
 
     private final FaqId faqId;
@@ -167,7 +204,8 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
     private final Instant createdAt;
     private final Instant modifiedAt;
 
-    private final Set<Label> labels = new HashSet<>();
+    private Set<Label> labels = new HashSet<>();
+    private int labelCount = 0;
     private boolean drafted = true;
 
     private Builder(
@@ -189,7 +227,8 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
     }
 
     public Builder labels(@Nonnull Set<Label> labels) {
-      this.labels.addAll(labels);
+      this.labels = labels;
+      this.labelCount = labels.size();
       return this;
     }
 

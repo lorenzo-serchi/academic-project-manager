@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,6 +13,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecif
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.ByDrafted;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.ByFaqIdIn;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpaceIdIs;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSpecification.BySpaceWhereUserIsOrganizer;
@@ -31,6 +32,7 @@ public class JpaFaqSpecificationMapper extends JpaBaseSpecificationMapper<Faq> {
   protected @Nonnull JpaSpecification<Faq> toJpaSpecification(@Nonnull LeafSpecification<Faq> spec) {
     if (spec instanceof FaqSpecification faqSpecification) {
       return switch (faqSpecification) {
+        case ByFaqIdIn byFaqIdIn -> toJpa(byFaqIdIn);
         case BySpaceIdIs bySpaceIdIs -> toJpa(bySpaceIdIs);
         case ByDrafted byDrafted -> toJpa(byDrafted);
         case BySpaceWhereUserIsOrganizer bySpaceWhereUserIsOrganizer ->
@@ -40,6 +42,10 @@ public class JpaFaqSpecificationMapper extends JpaBaseSpecificationMapper<Faq> {
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
     }
+  }
+
+  private @Nonnull JpaSpecification<Faq> toJpa(@Nonnull ByFaqIdIn s) {
+    return (faq, cq, cb) -> faq.get(Faq_.faqId).in(s.ids());
   }
 
   private @Nonnull JpaSpecification<Faq> toJpa(@Nonnull BySpaceIdIs s) {

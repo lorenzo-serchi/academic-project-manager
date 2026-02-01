@@ -21,16 +21,23 @@ import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRu
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
+import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.AddLabelToFaqRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.CreateFaqRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.FaqSortRuleDto.FaqSortFieldDto;
+import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.GetFaqRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.ListFaqsRequest;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.AddLabelToFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSortRule;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSortRule.FaqSortField;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.GetFaqQuery;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqAnswer;
+import org.codeberg.lorenzosm.core.domain.model.faq.FaqId;
 import org.codeberg.lorenzosm.core.domain.model.faq.FaqQuestion;
+import org.codeberg.lorenzosm.core.domain.model.faq.exceptions.FaqNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
+import org.codeberg.lorenzosm.core.domain.model.label.exceptions.LabelNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundException;
 
@@ -65,6 +72,25 @@ class FaqRequestMapper {
         .drafted(request.drafted())
         .labelIds(labelIds)
         .build();
+  }
+
+  @Nonnull
+  AddLabelToFaqCommand toCommand(
+      @Nonnull AddLabelToFaqRequest request, @Nonnull String faqIdString) {
+    final FaqId faqId =
+        idMapper.toDomainThrowingOnInvalid(faqIdString, FaqId::of, FaqNotFoundException::new);
+    final LabelId labelId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.labelId(), LabelId::of, LabelNotFoundException::new);
+    return new AddLabelToFaqCommand(faqId, labelId);
+  }
+
+  @Nonnull
+  GetFaqQuery toQuery(@Nonnull GetFaqRequest request) {
+    final FaqId faqId =
+        idMapper.toDomainThrowingOnInvalid(
+            request.faqId(), FaqId::of, FaqNotFoundException::new);
+    return new GetFaqQuery(faqId);
   }
 
   @Nonnull
