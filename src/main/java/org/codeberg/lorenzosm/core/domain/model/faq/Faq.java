@@ -41,7 +41,7 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
 
   static final String WITH_SPACE = "graph.Faq.withSpace";
   static final String WITH_SPACE_AND_LABELS = "graph.Faq.withSpaceAndLabels";
-  private static final byte LABEL_COUNT_LIMIT = 10;
+  private static final byte LABEL_COUNT_LIMIT = 5;
 
   @Embedded
   private @NotNull FaqId faqId;
