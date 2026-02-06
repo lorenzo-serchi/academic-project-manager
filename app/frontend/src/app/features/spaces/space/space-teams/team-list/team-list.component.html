@@ -1,0 +1,54 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div
+    class="h-full"
+    infiniteScroll
+    [infiniteScrollContainer]="'.p-datatable-table-container'"
+    (scrolled)="loadMoreTeams()"
+>
+  <p-table
+      class="h-full min-h-0 overflow-auto"
+      dataKey="id"
+      scrollHeight="100%"
+      selectionMode="single"
+      [customSort]="true"
+      [lazy]="true"
+      [rowTrackBy]="rowTrackBy"
+      [scrollable]="true"
+      [value]="teams()"
+      (onLazyLoad)="loadTeams($event)"
+      (selectionChange)="onSelectionChange($event)">
+    <ng-template #header>
+      <tr>
+        <th scope="col">
+          Leader
+        </th>
+        <th scope="col">
+          Members
+        </th>
+        <th scope="col">
+          Verified
+        </th>
+        <th scope="col" [pSortableColumn]="TeamSortField.LastActiveAt">
+          Last active
+          <p-sortIcon [field]="'Last active'"></p-sortIcon>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-team>
+      <tr [pSelectableRow]="team">
+        <td>
+          <app-user-card avatarAlt="Team leader avatar" [user]="team.leader"></app-user-card>
+        </td>
+        <td>{{ team.membersCount }}</td>
+        <td>
+          <p-checkbox [binary]="true" [disabled]="true" [(ngModel)]="team.verified"/>
+        </td>
+        <td>{{ team.lastActiveAt | date }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

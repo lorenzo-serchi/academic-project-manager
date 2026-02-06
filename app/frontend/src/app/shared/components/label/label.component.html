@@ -1,0 +1,33 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (hoverable()) {
+  <app-hover-card [focused]="focused()">
+    <ng-template #trigger>
+      <ng-container *ngTemplateOutlet="label"></ng-container>
+    </ng-template>
+    <ng-template #card>
+      <div (mouseenter)="focused.set(true)" (mouseleave)="focused.set(false)">
+        <p-tag
+            class="m-2"
+            [style]="{'color' : textColor(), 'background-color': labelSummary().color }"
+            [value]="labelSummary().name"/>
+        <p-fieldset legend="Description">
+          {{ labelSummary().description }}
+        </p-fieldset>
+      </div>
+    </ng-template>
+  </app-hover-card>
+} @else {
+  <ng-container *ngTemplateOutlet="label"></ng-container>
+}
+
+<ng-template #label>
+  <p-tag
+      class="m-2 whitespace-nowrap"
+      [rounded]="true"
+      [style]="{'color' : textColor(), 'background-color': labelSummary().color }"
+      [value]="labelSummary().name"/>
+</ng-template>

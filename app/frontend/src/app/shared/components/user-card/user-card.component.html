@@ -1,0 +1,41 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<app-hover-card
+    [focused]="focused()"
+>
+  <ng-template #trigger>
+    <div class="flex items-center">
+      <app-user-avatar
+          [avatarAlt]="avatarAlt()"
+          [avatarUrl]="user().profilePictureUrl"
+          [userFirstName]="user().firstName"
+          [userId]="user().id">
+      </app-user-avatar>
+      <span>{{ user().fullName }}</span>
+    </div>
+  </ng-template>
+  <ng-template #card>
+    <div (mouseenter)="focused.set(true)" (mouseleave)="focused.set(false)">
+      <div class="flex items-center">
+        <app-user-avatar
+            [avatarAlt]="avatarAlt()"
+            [avatarUrl]="user().profilePictureUrl"
+            [userFirstName]="user().firstName"
+            [userId]="user().id">
+        </app-user-avatar>
+        <div>
+          <span class="font-medium">{{ user().fullName }}</span>
+          <div class="text-sm text-muted-color">{{ user().contactEmail }}</div>
+        </div>
+      </div>
+      <div class="w-96 m-4 break-all">{{ user().summary }}</div>
+      <div class="flex">
+        <a class="ml-auto" pButton type="button" [routerLink]="['/users', user().id, 'profile']">View
+          profile</a>
+      </div>
+    </div>
+  </ng-template>
+</app-hover-card>

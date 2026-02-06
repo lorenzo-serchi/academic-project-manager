@@ -1,0 +1,45 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="flex w-full">
+  @if (dataLoading) {
+    <p-skeleton class="w-full h-100!"/>
+  } @else {
+    <p-fieldset
+        infiniteScroll
+        legend="Announcements"
+        [infiniteScrollContainer]="'.announcements'"
+        (scrolled)="loadMoreAnnouncements()">
+      <div class="announcements overflow-y-scroll h-100">
+        <p-accordion [multiple]="true">
+          @for (announcement of announcements; track announcement.id) {
+            <p-accordion-panel [value]="announcement.id">
+              <p-accordion-header>
+                <div class="flex flex-col">
+                  <span class="font-bold">{{ announcement.title }}</span>
+                  <div class="flex">
+                  <span
+                      class="text-xs text-surface-500 dark:text-surface-400">Last updated {{ announcement.modifiedAt | date }}</span>
+                  </div>
+                </div>
+              </p-accordion-header>
+              <p-accordion-content>
+                <span>{{ announcement.message }}</span>
+              </p-accordion-content>
+            </p-accordion-panel>
+          }
+        </p-accordion>
+        @if (announcements.length === 0) {
+          <!-- FIXME [ux] if no announcements are found, the flex changes size... empty space on right -->
+          <div class="flex justify-around">
+            <p-panel header="No announcements found">
+              <p>There aren't any announcements in this space.</p>
+            </p-panel>
+          </div>
+        }
+      </div>
+    </p-fieldset>
+  }
+</div>

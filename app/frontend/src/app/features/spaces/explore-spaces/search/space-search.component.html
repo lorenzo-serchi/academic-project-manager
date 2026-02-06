@@ -1,0 +1,15 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<p-autocomplete
+    class="m-4"
+    fluid
+    placeholder="Search for keywords"
+    variant="filled"
+    [pAutoFocus]="true"
+    [showClear]="true"
+    [suggestions]="items"
+    [(ngModel)]="value"
+    (completeMethod)="search($event)"/>

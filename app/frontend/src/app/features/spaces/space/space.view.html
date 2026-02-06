@@ -1,0 +1,32 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="flex flex-col p-4 h-full">
+  <div class="flex items-center px-4 pt-4 ">
+    <h1 class="text-3xl p-text-bold">{{ space().name }}</h1>
+    @if (space().locked) {
+      <i
+          class="text-3xl! ml-4 font-size pi pi-lock"
+          pTooltip="The space is locked"
+      ></i>
+    }
+  </div>
+  <p-tabs>
+    <p-tablist>
+      @for (tab of tabs; track tab.routerLink) {
+        <p-tab
+            class="flex items-center gap-2! text-inherit min-h-0 h-full"
+            [routerLinkActive]="'p-highlight p-tab-active'"
+            [routerLink]="tab.routerLink"
+            [value]="tab.routerLink"
+        >
+          <i [class]="tab.icon"></i>
+          <span>{{ tab.label }}</span>
+        </p-tab>
+      }
+    </p-tablist>
+  </p-tabs>
+  <router-outlet/>
+</div>

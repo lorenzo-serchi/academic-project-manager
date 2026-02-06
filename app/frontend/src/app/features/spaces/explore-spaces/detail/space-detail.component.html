@@ -1,0 +1,99 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (space(); as s) {
+  <p-panel class="flex! flex-col h-full">
+    <ng-template #header>
+      <div class="w-full flex justify-between align-middle">
+        <div>
+          <div class="text-2xl">
+            {{ s.name }}
+          </div>
+          <div class="meta">
+            <small>Created {{ s.createdAt | date }}</small>
+          </div>
+        </div>
+        <app-user-card avatarAlt="Organizer avatar" [user]="s.organizer"></app-user-card>
+      </div>
+    </ng-template>
+    <p-fieldset legend="Description">
+      <div [innerHTML]="s.description"></div>
+    </p-fieldset>
+    @if (rolesService.isStudent()) {
+      <ng-template #footer>
+        <div class="flex flex-wrap justify-around items-center right-0 left-0 bottom-0">
+          <p-fieldset legend="Join as Candidate">
+            <form [formGroup]="candidateForm" (ngSubmit)="submitCandidateForm()">
+              <p-fluid>
+                <div class="flex justify-between items-center my-4">
+                  <label class="shrink-0 m-4" for="candidatePassword">Candidate Password</label>
+                  <p-password
+                      formControlName="password"
+                      inputId="candidatePassword"
+                      [feedback]="false"
+                      [toggleMask]="true"
+                  />
+                </div>
+                <button pButton severity="secondary" type="submit"
+                        [disabled]="candidateForm.invalid">
+                  <span pButtonLabel>Submit</span>
+                </button>
+              </p-fluid>
+            </form>
+          </p-fieldset>
+          <p-fieldset legend="Join as Advisor">
+            <form class="flex flex-col justify-between" [formGroup]="advisorForm"
+                  (ngSubmit)="submitAdvisorForm()">
+              <div class="w-full grid grid-cols-[1fr_1fr] gap-x-4 gap-y-3 items-center">
+                <label class="shrink-0 m-4" for="advisorPassword">Advisor password</label>
+                <p-password
+                    formControlName="password"
+                    inputId="advisorPassword"
+                    [feedback]="false"
+                    [toggleMask]="true"
+                />
+                <label class="shrink-0 m-4" for="maxAdvisableTasks">Maximum advisable tasks</label>
+                <p-input-number
+                    buttonLayout="horizontal"
+                    class="my-4"
+                    formControlName="maxAdvisableTasks"
+                    inputId="maxAdvisableTasks"
+                    spinnerMode="vertical"
+                    [inputStyle]="{ width: '3rem' }"
+                    [showButtons]="true"
+                >
+                  <ng-template #incrementbuttonicon>
+                    <span class="pi pi-plus"></span>
+                  </ng-template>
+                  <ng-template #decrementbuttonicon>
+                    <span class="pi pi-minus"></span>
+                  </ng-template>
+                </p-input-number>
+              </div>
+              <button pButton severity="secondary" type="submit" [disabled]="advisorForm.invalid">
+                <span pButtonLabel>Submit</span>
+              </button>
+            </form>
+          </p-fieldset>
+        </div>
+      </ng-template>
+    } @else if (rolesService.isAdmin()) {
+      <div class="flex">
+        <a class="ml-auto mt-4" pButton type="button" [routerLink]="['/spaces', s.id]">
+          <i class="pi pi-eye"></i>
+          View Space
+        </a>
+      </div>
+    }
+  </p-panel>
+} @else {
+  <div class="flex justify-around items-center h-full">
+    <p-panel class="m-4" header="No space selected">
+      <span>Select a space from the list to view its details here.</span>
+    </p-panel>
+  </div>
+}
+
+

@@ -1,0 +1,10 @@
+<div class="flex items-center justify-center h-screen">
+  <div class="mb-4 p-8">
+    <p-card header="{{statusCode()}} &middot; {{ statusMessage()}}">
+      <p>{{ serverMessage() }}</p>
+      <div class="flex">
+        <a pButton class="ml-auto mt-4" type="button" [routerLink]="['']">Go Home</a>
+      </div>
+    </p-card>
+  </div>
+</div>

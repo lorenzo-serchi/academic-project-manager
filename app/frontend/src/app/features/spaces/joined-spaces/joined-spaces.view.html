@@ -1,0 +1,46 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="home-container">
+  @if (joinedSpaces().length > 0) {
+    @if (rolesService.isProfessor()) {
+      <h2>Your Created Spaces</h2>
+    } @else if (rolesService.isStudent()) {
+      <h2>Your Joined Spaces</h2>
+    }
+    <div class="group-list">
+      @for (space of joinedSpaces(); track space.id) {
+        <!-- TODO use a carousel instead -->
+        <p-card header="{{space.name}}">
+          <p>{{ space.description }}</p>
+          <ng-template #footer>
+            <a class="mt-4" pButton type="button" [routerLink]="['/spaces', space.id]">
+              <i class="pi pi-eye"></i>
+              View Space
+            </a>
+          </ng-template>
+        </p-card>
+      }
+    </div>
+  } @else {
+    @if (rolesService.isProfessor()) {
+      <h2>You have not created any spaces yet.</h2>
+    } @else if (rolesService.isStudent()) {
+      <h2>You have not joined any spaces yet.</h2>
+    }
+  }
+  @if (rolesService.isProfessor()) {
+    <p-button
+        icon="pi pi-plus"
+        label="Create a space"
+        (onClick)="createSpace()"
+    ></p-button>
+  } @else if (rolesService.isStudent()) {
+    <a class="mt-4" pButton type="button" [routerLink]="['/spaces/explore']">
+      <i class="pi pi-plus"></i>
+      Explore spaces
+    </a>
+  }
+</div>

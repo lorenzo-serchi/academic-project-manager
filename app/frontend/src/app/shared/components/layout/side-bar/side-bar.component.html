@@ -1,0 +1,60 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<p-drawer
+    #drawerref
+    dismissable=false
+    [visible]="visible()"
+    (visibleChange)="changeSidebarVisibility($event)"
+>
+  <ng-template #header>
+    <span class="inline-flex items-center gap-1 px-2 py-2">
+      <span class="text-xl font-semibold">
+        <span class="text-primary">Project Manager</span>
+      </span>
+    </span>
+  </ng-template>
+  @for (item of items(); track $index) {
+    <a
+        routerLink="{{ item.routerLink }}"
+        class="p-menu-item-link flex items-center cursor-pointer p-4 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple"
+        pRipple
+        (click)="hideSidebar()"
+    >
+      <span [class]="item.icon"></span>
+      <span class="ml-2">{{ item.label }}</span>
+    </a>
+  }
+  <ng-template #footer>
+    <div class="mt-auto">
+      @if (authenticated()) {
+        <button
+            class="relative overflow-hidden w-full border-0 bg-transparent flex items-center p-2 pl-4 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-none cursor-pointer transition-colors duration-200"
+            pRipple
+            (click)="goToAccountManagement()"
+        >
+          <app-user-avatar
+              avatarAlt="User avatar"
+              [avatarUrl]="user()?.profilePictureUrl"
+              [userFirstName]="user()?.firstName"
+              [userId]="user()?.id">
+          </app-user-avatar>
+          <span class="font-bold"
+          >{{ user()?.fullName }}</span
+          >
+        </button>
+      } @else {
+        <p-button
+            icon="pi pi-sign-in"
+            label="Login"
+            styleClass="p-button-raised"
+            [raised]="true"
+            [text]="true"
+            (onClick)="goToLogin()">
+        </p-button>
+      }
+    </div>
+  </ng-template>
+</p-drawer>

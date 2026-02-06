@@ -1,0 +1,27 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<p-splitter class="h-full" [panelSizes]="[70, 30]">
+  <ng-template #panel>
+    <p-tree class="w-full md:w-120" selectionMode="single" [value]="labelTree()"
+            [draggableNodes]="true"
+            [(selection)]="selectedTreeNode"
+            (onNodeExpand)="nodeExpanded($event)"
+            (onNodeSelect)="nodeSelected($event)"
+            (onNodeUnselect)="nodeUnselected()"
+    >
+      <ng-template let-node pTemplate="default">
+        <app-label
+            [labelSummary]="node.data"
+            [hoverable]="false"
+        >
+        </app-label>
+      </ng-template>
+    </p-tree>
+  </ng-template>
+  <ng-template #panel>
+    <app-label-detail [label]="selectedLabel"></app-label-detail>
+  </ng-template>
+</p-splitter>

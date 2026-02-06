@@ -1,0 +1,22 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ErrorView } from './error.view';
+
+describe('ErrorComponent', () => {
+  let component: ErrorView;
+  let fixture: ComponentFixture<ErrorView>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ErrorView],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ErrorView);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

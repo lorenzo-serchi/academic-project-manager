@@ -1,0 +1,16 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<p-toast/>
+@if (isNavigating()) {
+  <app-loading></app-loading>
+} @else if (errorMessage()) {
+  <div class="error-banner">
+    {{ errorMessage() }}
+    <button (click)="retryNavigation()">Retry</button>
+  </div>
+} @else {
+  <router-outlet/>
+}

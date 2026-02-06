@@ -1,0 +1,28 @@
+@if (avatarUrl()) {
+  <p-avatar
+      image="{{avatarUrl()}}"
+      class="mr-2"
+      shape="circle"
+      size="large"/>
+} @else {
+  @if (userId()) {
+    <p-avatar
+        label="{{getFirstLetter()}}"
+        class="mr-2"
+        shape="circle"
+        size="large"
+        [style]="{ 'background-color': getAvatarColor(), color: '#1a2551' }"/>
+  } @else {
+    <p-avatar
+        class="mr-2"
+        label="?"
+        shape="circle"
+        size="large"
+        [style]="{ 'background-color': getAvatarColor(), color: '#1a2551' }"/>
+  }
+}<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+

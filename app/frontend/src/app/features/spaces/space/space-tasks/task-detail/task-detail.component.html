@@ -1,0 +1,39 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (task(); as t) {
+  <p-panel class="flex! flex-col h-full" [pt]="{ contentContainer: 'overflow-auto' }">
+    <ng-template #header>
+      <div class="w-full flex justify-between align-middle">
+        <div>
+          <div class="text-2xl">
+            {{ t.title }}
+          </div>
+          <div class="meta">
+            <small>Created {{ t.createdAt | date }}</small>
+          </div>
+        </div>
+        <app-user-card avatarAlt="Creator" [user]="t.creator.user"></app-user-card>
+      </div>
+    </ng-template>
+    <div #test class="overflow-auto">
+      <p-fieldset legend="Statement">
+        <div [innerHTML]="t.statement"></div>
+      </p-fieldset>
+    </div>
+  </p-panel>
+<!--  @if (rolesService.isStudent()) {-->
+    <!-- TODO: need to check is user is a leader of a verified team, and if so offer the option to
+     request the task -->
+<!--  }-->
+} @else {
+  <div class="flex justify-around items-center h-full">
+    <p-panel class="m-4" header="No task selected">
+      <span>Select a task from the list to view its details here.</span>
+    </p-panel>
+  </div>
+}
+
+
