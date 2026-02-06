@@ -16,8 +16,8 @@ public class AnnouncementTitleGenerator implements Generator<AnnouncementTitle> 
   @Override
   public AnnouncementTitle generate(Random random) {
     final Faker faker = FakerFactory.fromInstancio(random);
-    final String name = faker.bojackHorseman().quotes();
-    return AnnouncementTitle.of(
-        name.substring(0, Math.min(name.length(), AnnouncementTitle.MAX_TEXT_LENGTH)));
+    final int sentenceCount = faker.random()
+        .nextInt(AnnouncementTitle.MAX_TEXT_LENGTH / 2, AnnouncementTitle.MAX_TEXT_LENGTH);
+    return AnnouncementTitle.of(faker.lorem().maxLengthSentence(sentenceCount));
   }
 }
