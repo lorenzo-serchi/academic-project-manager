@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # Project Manager
 
-This is a proof-of-concept back-end application for managing academic assignments:
+This is a proof-of-concept application for managing academic assignments:
 
 - professors can set up spaces where tasks are created, assigned to teams of candidates (role that
   students may join the space with), tracked to completion, and added to projects.
