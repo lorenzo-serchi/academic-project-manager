@@ -1,0 +1,5867 @@
+{
+  "openapi" : "3.1.0",
+  "components" : {
+    "schemas" : {
+      "AddAdvisorToAssignment" : {
+        "type" : "object",
+        "required" : [ "advisorUserId" ],
+        "properties" : {
+          "advisorUserId" : {
+            "type" : "string",
+            "description" : "User identifier of the advisor to add to the assignment.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "Announcement" : {
+        "type" : "object",
+        "description" : "An announcement in a space.",
+        "required" : [ "id", "spaceId", "title", "message", "createdAt", "modifiedAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the announcement.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of space the announcement belongs to.",
+            "readOnly" : true
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Title of the announcement.",
+            "pattern" : "\\S",
+            "maxLength" : 90
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the announcement.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the announcement.",
+            "readOnly" : true
+          },
+          "modifiedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last modified date of the announcement.",
+            "readOnly" : true
+          }
+        }
+      },
+      "AnnouncementCreation" : {
+        "description" : "Payload to create an announcement in a space.",
+        "type" : "object",
+        "required" : [ "spaceId", "title", "message" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space to create the announcement in.",
+            "pattern" : "\\S"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Title of the announcement.",
+            "pattern" : "\\S",
+            "maxLength" : 90
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the announcement.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          }
+        }
+      },
+      "AnnouncementQuery" : {
+        "description" : "Query to fetch an announcement.",
+        "type" : "object",
+        "required" : [ "announcementId" ],
+        "properties" : {
+          "announcementId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "AnnouncementSortField" : {
+        "description" : "Available fields to sort announcements by. Values (case-insensitive):\n\n• created_at - Creation date of the announcement.",
+        "type" : "string",
+        "enum" : [ "CREATED_AT" ]
+      },
+      "AnnouncementSortRule" : {
+        "description" : "Sorting rule to order announcements by.",
+        "format" : "sort_field:sort_direction",
+        "type" : "string",
+        "examples" : [ "created_at:desc" ]
+      },
+      "AnnouncementsPage" : {
+        "description" : "A cursored page of announcements. More announcements may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Announcement"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "AnnouncementsQuery" : {
+        "description" : "Query to list announcements.",
+        "type" : "object",
+        "properties" : {
+          "spaceId" : {
+            "type" : "string"
+          },
+          "titleContains" : {
+            "type" : "string"
+          },
+          "messageContains" : {
+            "type" : "string"
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnouncementSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "AssignFaqLabel" : {
+        "type" : "object",
+        "required" : [ "labelId" ],
+        "properties" : {
+          "labelId" : {
+            "type" : "string",
+            "description" : "Identifier of the label to assign to the FAQ.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "AssignTaskLabel" : {
+        "type" : "object",
+        "required" : [ "labelId" ],
+        "properties" : {
+          "labelId" : {
+            "type" : "string",
+            "description" : "Identifier of the label to assign to the task.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "Assignment" : {
+        "description" : "A task assignment in a space.",
+        "type" : "object",
+        "required" : [ "id", "taskId", "taskTitle", "team", "advisors", "progress", "published", "lastActiveAt", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment.",
+            "readOnly" : true
+          },
+          "taskId" : {
+            "type" : "string",
+            "description" : "Identifier of the task this is an assignment of.",
+            "readOnly" : true
+          },
+          "taskTitle" : {
+            "type" : "string",
+            "description" : "Name of the task this is an assignment of.",
+            "readOnly" : true
+          },
+          "team" : {
+            "description" : "Assigned team.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/Team"
+          },
+          "advisors" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/SpaceMemberSummary"
+            },
+            "description" : "Summary information of the advisors advising the assignment.",
+            "readOnly" : true
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int8",
+            "description" : "Progress of the assignment.",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "endedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "End date of the assignment.",
+            "readOnly" : true
+          },
+          "score" : {
+            "description" : "Score given to the assignment.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentScore"
+          },
+          "published" : {
+            "type" : "boolean",
+            "description" : "Published status of the assignment."
+          },
+          "lastActiveAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last active date of the assignment.",
+            "readOnly" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the assignment.",
+            "readOnly" : true
+          }
+        }
+      },
+      "AssignmentProgressReviewRequest" : {
+        "description" : "Represents a request for an assignment progress review in a space. Type (case-sensitive) is: assignment_progress_review",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "status", "message", "requester", "createdAt", "assignmentId" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the request.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the request belongs to.",
+            "readOnly" : true
+          },
+          "status" : {
+            "description" : "Status of the request.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message by the requester.",
+            "readOnly" : true
+          },
+          "requester" : {
+            "description" : "Summary user information of the requester.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the request",
+            "readOnly" : true
+          },
+          "assignmentId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment.",
+            "readOnly" : true
+          },
+          "review" : {
+            "description" : "The review performed for this request.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentProgressReviewRequestReview"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AssignmentProgressReviewRequestCreation" : {
+        "description" : "Payload to create a request for a review of the progress of the assignment. Directed to the space organizer. Type (case-sensitive) is: assignment_progress_review",
+        "type" : "object",
+        "required" : [ "message", "assignmentId" ],
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the request.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          },
+          "assignmentId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "AssignmentProgressReviewRequestReview" : {
+        "type" : "object",
+        "description" : "Represents the review made for an assignment progress review request.",
+        "properties" : {
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason given by the reviewer for denying the request.",
+            "readOnly" : true
+          },
+          "reviewer" : {
+            "description" : "Summary user information of the reviewer.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the request was reviewed at.",
+            "readOnly" : true
+          },
+          "details" : {
+            "description" : "Details about the review performed.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentProgressReviewRequestReviewDetails"
+          }
+        },
+        "required" : [ "reviewer", "reviewedAt", "details" ]
+      },
+      "AssignmentProgressReviewRequestReviewCreation" : {
+        "description" : "Payload to review a request made for an assignment progress review. Type (case-sensitive) is: assignment_progress_review",
+        "type" : "object",
+        "required" : [ "decisionType", "progressReviewMessage", "updatedProgress" ],
+        "properties" : {
+          "decisionType" : {
+            "description" : "Type of decision for the request.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestReviewDecisionType"
+          },
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason for denying the request."
+          },
+          "progressReviewMessage" : {
+            "type" : "string",
+            "description" : "The progress review message for the assignment's current progress.",
+            "pattern" : "\\S",
+            "maxLength" : 500
+          },
+          "updatedProgress" : {
+            "type" : "integer",
+            "format" : "int8",
+            "description" : "The updated progress of the assignment."
+          }
+        }
+      },
+      "AssignmentProgressReviewRequestReviewDetails" : {
+        "type" : "object",
+        "properties" : {
+          "assignmentProgressReviewId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment progress review created with the approval of this request.",
+            "readOnly" : true
+          }
+        }
+      },
+      "AssignmentProgressReviewUpdatePayload" : {
+        "description" : "Contains information about a new assignment progress review. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "reviewId" : {
+            "type" : "string"
+          },
+          "taskTitle" : {
+            "type" : "string"
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int8"
+          }
+        }
+      },
+      "AssignmentQuery" : {
+        "description" : "Query to fetch an assignment.",
+        "type" : "object",
+        "required" : [ "assignmentId" ],
+        "properties" : {
+          "assignmentId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "AssignmentScore" : {
+        "type" : "object",
+        "description" : "A score given to an assignment.",
+        "required" : [ "value", "honors" ],
+        "properties" : {
+          "value" : {
+            "type" : "number",
+            "description" : "Score value.",
+            "maximum" : 30,
+            "minimum" : 0
+          },
+          "honors" : {
+            "type" : "boolean",
+            "description" : "Score honors."
+          }
+        }
+      },
+      "AssignmentSortField" : {
+        "description" : "Available fields to sort assignment by. Values (case-insensitive):\n\n• progress - Progress of the assignment.\n\n• created_at- Date the assigned was created.\n\n• score - Score of the assignment.\n\n• task_title - Title of the task this is an assignment of.",
+        "type" : "string",
+        "enum" : [ "PROGRESS", "ASSIGNED_AT", "SCORE", "TASK_TITLE" ]
+      },
+      "AssignmentSortRule" : {
+        "description" : "Sorting rule to order assignments by.",
+        "format" : "sort_field:sort_direction",
+        "type" : "string",
+        "examples" : [ "progress:desc", "task_title:asc" ]
+      },
+      "AssignmentSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a task assignment.",
+        "required" : [ "id", "team", "progress", "published", "lastActiveAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment.",
+            "readOnly" : true
+          },
+          "team" : {
+            "description" : "Summary information of the assigned team.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/TeamSummary"
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int8",
+            "description" : "Progress of the assignment.",
+            "readOnly" : true
+          },
+          "score" : {
+            "description" : "Score given to the assignment.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentScore"
+          },
+          "published" : {
+            "type" : "boolean",
+            "description" : "Published status of the assignment.",
+            "readOnly" : true
+          },
+          "lastActiveAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last active date of the assignment.",
+            "readOnly" : true
+          }
+        }
+      },
+      "AssignmentsPage" : {
+        "description" : "A cursored page of assignments. More assignments may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssignmentSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "AssignmentsQuery" : {
+        "description" : "Query to list assignments.",
+        "type" : "object",
+        "properties" : {
+          "spaceIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "advisorUserIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "lastActiveAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "lastActiveBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "scoreGreaterThanOrEqual" : {
+            "type" : "number"
+          },
+          "scoreLessThan" : {
+            "type" : "number"
+          },
+          "honors" : {
+            "type" : "boolean"
+          },
+          "labelIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssignmentSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "CursorDirection" : {
+        "description" : "Direction in which to fetch the next page. Values:\n\n• next - Next page.\n\n• prev - Previous page.",
+        "type" : "string",
+        "enum" : [ "next", "prev" ]
+      },
+      "CursoredPage" : {
+        "description" : "Page of data. Enables fetching more via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : { },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "CursoredPage1" : {
+        "type" : "object",
+        "description" : "Page of data. Enables fetching more via cursor-based pagination.",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "CursoredPage2" : {
+        "description" : "Page of data. Enables fetching more via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Update"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "DownloadFileQuery" : {
+        "description" : "Query to download the data for a file.",
+        "type" : "object",
+        "required" : [ "fileId" ],
+        "properties" : {
+          "fileId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "Faq" : {
+        "description" : "A FAQ in a space.",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "question", "answer", "drafted", "createdAt", "modifiedAt", "labels" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the FAQ.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the FAQ belongs to.",
+            "readOnly" : true
+          },
+          "question" : {
+            "type" : "string",
+            "description" : "Question of the FAQ.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "answer" : {
+            "type" : "string",
+            "description" : "Answer of the FAQ.",
+            "pattern" : "\\S",
+            "maxLength" : 2500
+          },
+          "drafted" : {
+            "type" : "boolean",
+            "description" : "Drafted status of the FAQ."
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the FAQ.",
+            "readOnly" : true
+          },
+          "modifiedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last modification date of the FAQ.",
+            "readOnly" : true
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the FAQ.",
+            "readOnly" : true
+          }
+        }
+      },
+      "FaqCreation" : {
+        "description" : "Payload to create a FAQ in a space.",
+        "type" : "object",
+        "required" : [ "spaceId", "question", "answer" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space to create the FAQ in.",
+            "pattern" : "\\S"
+          },
+          "question" : {
+            "type" : "string",
+            "description" : "Question of the FAQ.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "answer" : {
+            "type" : "string",
+            "description" : "Answer of the FAQ.",
+            "pattern" : "\\S",
+            "maxLength" : 2500
+          },
+          "drafted" : {
+            "type" : "boolean",
+            "description" : "Drafted status of the FAQ.",
+            "default" : true
+          },
+          "labelIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Set of identifiers of the labels to apply to the FAQ."
+          }
+        }
+      },
+      "FaqQuery" : {
+        "description" : "Query to fetch a FAQ.",
+        "type" : "object",
+        "required" : [ "faqId" ],
+        "properties" : {
+          "faqId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "FaqSortField" : {
+        "description" : "Available fields to sort FAQs by. Values (case-insensitive):\n\n• question - Question of the FAQ.\n\n• created_at - Creation date of the FAQ.",
+        "type" : "string",
+        "enum" : [ "QUESTION", "CREATED_AT" ]
+      },
+      "FaqSortRule" : {
+        "description" : "Sorting rule to order FAQs by.",
+        "format" : "sort_field:sort_direction",
+        "type" : "string",
+        "examples" : [ "created_at:desc" ]
+      },
+      "FaqSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a FAQ (read-only).",
+        "required" : [ "id", "question", "answerSummary", "modifiedAt", "labels" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the FAQ.",
+            "readOnly" : true
+          },
+          "question" : {
+            "type" : "string",
+            "description" : "Question of the FAQ.",
+            "readOnly" : true
+          },
+          "answerSummary" : {
+            "type" : "string",
+            "description" : "The first 200 characters of the answer of the FAQ.",
+            "readOnly" : true
+          },
+          "drafted" : {
+            "type" : "boolean",
+            "description" : "Drafted status of the FAQ.",
+            "readOnly" : true
+          },
+          "modifiedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last modification date of the FAQ.",
+            "readOnly" : true
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the FAQ.",
+            "readOnly" : true
+          }
+        }
+      },
+      "FaqsPage" : {
+        "description" : "A cursored page of FAQs. More FAQs may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaqSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "FaqsQuery" : {
+        "description" : "Query to list FAQs.",
+        "type" : "object",
+        "properties" : {
+          "spaceId" : {
+            "type" : "string"
+          },
+          "drafted" : {
+            "type" : "boolean"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaqSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "HttpProblem" : {
+        "description" : "HTTP Problem Response according to RFC9457 and RFC7807",
+        "additionalProperties" : true,
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "A optional URI reference that identifies the problem type",
+            "examples" : [ "https://example.com/errors/not-found" ]
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "A optional, short, human-readable summary of the problem type",
+            "examples" : [ "Not Found" ]
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The HTTP status code for this occurrence of the problem",
+            "examples" : [ 404 ]
+          },
+          "detail" : {
+            "type" : "string",
+            "description" : "A optional human-readable explanation specific to this occurrence of the problem",
+            "examples" : [ "Record not found" ]
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "A URI reference that identifies the specific occurrence of the problem",
+            "examples" : [ "https://api.example.com/errors/123" ]
+          }
+        }
+      },
+      "HttpValidationProblem" : {
+        "description" : "HTTP Validation Problem Response according to RFC9457 and RFC7807",
+        "additionalProperties" : true,
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "A optional URI reference that identifies the problem type",
+            "examples" : [ "https://example.com/errors/not-found" ]
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "A optional, short, human-readable summary of the problem type",
+            "examples" : [ "Not Found" ]
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The HTTP status code for this occurrence of the problem",
+            "examples" : [ 404 ]
+          },
+          "detail" : {
+            "type" : "string",
+            "description" : "A optional human-readable explanation specific to this occurrence of the problem",
+            "examples" : [ "Record not found" ]
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "A URI reference that identifies the specific occurrence of the problem",
+            "examples" : [ "https://api.example.com/errors/123" ]
+          },
+          "violations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Violation"
+            },
+            "description" : "List of validation constraint violations that occurred"
+          }
+        }
+      },
+      "Instant" : {
+        "type" : "string",
+        "format" : "date-time",
+        "examples" : [ "2022-03-10T16:15:50Z" ]
+      },
+      "JoinSpaceRequestRole" : {
+        "description" : "The roles a user can join a space with.",
+        "type" : "string",
+        "enum" : [ "ADVISOR", "CANDIDATE" ]
+      },
+      "JsonMergePatch" : {
+        "type" : "object"
+      },
+      "Label" : {
+        "description" : "A label in a space.",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "name", "description", "createdAt", "modifiedAt", "color", "childrenLabels" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the label.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the label belongs to.",
+            "readOnly" : true
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the label.",
+            "pattern" : "\\S",
+            "maxLength" : 25
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Description of the label.",
+            "maxLength" : 100
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the label.",
+            "readOnly" : true
+          },
+          "modifiedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last modified date of the label.",
+            "readOnly" : true
+          },
+          "color" : {
+            "type" : "string",
+            "description" : "Color of the label in RGB hexadecimal format."
+          },
+          "parentLabel" : {
+            "description" : "Summary information of the parent label.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/LabelSummary"
+          },
+          "childrenLabels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Summary information of the children labels.",
+            "readOnly" : true
+          }
+        }
+      },
+      "LabelCreation" : {
+        "description" : "Payload to create a label.",
+        "type" : "object",
+        "required" : [ "spaceId", "name", "description" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space to create the label in.",
+            "pattern" : "\\S"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the label.",
+            "pattern" : "\\S",
+            "maxLength" : 25
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Description of the label.",
+            "pattern" : "\\S",
+            "maxLength" : 100
+          },
+          "colorRgb" : {
+            "type" : "string",
+            "description" : "Color of the label in RGB format (e.g., #879072). Case insensitive."
+          },
+          "parentLabelId" : {
+            "type" : "string",
+            "description" : "Identifier of the parent label."
+          }
+        }
+      },
+      "LabelField" : {
+        "description" : "Available fields to request the inclusion of. Values (case-insensitive):\n\n• children_labels - The set of children labels of a given label.",
+        "type" : "string",
+        "enum" : [ "CHILDREN_LABELS" ]
+      },
+      "LabelQuery" : {
+        "description" : "Query to fetch a label.",
+        "type" : "object",
+        "required" : [ "labelId" ],
+        "properties" : {
+          "labelId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "LabelSortField" : {
+        "description" : "Available fields to sort labels by. Values (case-insensitive):\n\n• name - Name of the label.\n\n• created_at - Creation date of the label.",
+        "type" : "string",
+        "enum" : [ "NAME", "CREATED_AT" ]
+      },
+      "LabelSortRule" : {
+        "description" : "Sorting rule to order labels by.",
+        "format" : "sort_field:sort_direction",
+        "type" : "string",
+        "examples" : [ "name:asc" ]
+      },
+      "LabelSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a label (read-only).",
+        "required" : [ "id", "name", "description", "color", "childrenCount" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the label.",
+            "readOnly" : true
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the label.",
+            "readOnly" : true
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Description of the label.",
+            "readOnly" : true
+          },
+          "color" : {
+            "type" : "string",
+            "description" : "Color of the label in RGB hexadecimal format.",
+            "readOnly" : true
+          },
+          "childrenCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of children of the label.",
+            "readOnly" : true
+          },
+          "parentLabelId" : {
+            "type" : "string",
+            "description" : "Identifier of the parent label.",
+            "readOnly" : true
+          },
+          "childrenLabels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Summary information of the children labels. (Optional field)",
+            "readOnly" : true
+          }
+        }
+      },
+      "LabelsPage" : {
+        "description" : "A cursored page of labels. More labels may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "LabelsQuery" : {
+        "description" : "Query to list labels.",
+        "type" : "object",
+        "properties" : {
+          "labelIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "spaceId" : {
+            "type" : "string"
+          },
+          "nameContains" : {
+            "type" : "string"
+          },
+          "hasParent" : {
+            "type" : "boolean"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSortRule"
+            }
+          },
+          "fieldInclusions" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelField"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "MimeType" : {
+        "type" : "object",
+        "properties" : {
+          "primaryType" : {
+            "type" : "string"
+          },
+          "subType" : {
+            "type" : "string"
+          },
+          "parameters" : {
+            "$ref" : "#/components/schemas/MimeTypeParameterList"
+          },
+          "baseType" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MimeTypeParameterList" : {
+        "type" : "object",
+        "properties" : {
+          "parameters" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "names" : {
+            "type" : "object"
+          }
+        }
+      },
+      "Pagination" : {
+        "description" : "Parameters for paginating results.",
+        "type" : "object",
+        "properties" : {
+          "cursor" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          },
+          "cursorDirection" : {
+            "$ref" : "#/components/schemas/CursorDirection"
+          },
+          "limit" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0
+          }
+        }
+      },
+      "Request" : {
+        "type" : "object",
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/AssignmentProgressReviewRequest"
+        }, {
+          "$ref" : "#/components/schemas/TeamJoinRequest"
+        }, {
+          "$ref" : "#/components/schemas/TaskAssignmentRequest"
+        }, {
+          "$ref" : "#/components/schemas/TeamVerificationRequest"
+        } ],
+        "description" : "Represents a request in a space.",
+        "discriminator" : {
+          "propertyName" : "type",
+          "mapping" : {
+            "assignment_progress_review" : "#/components/schemas/AssignmentProgressReviewRequest",
+            "team_join" : "#/components/schemas/TeamJoinRequest",
+            "task_assignment" : "#/components/schemas/TaskAssignmentRequest",
+            "team_verification" : "#/components/schemas/TeamVerificationRequest"
+          }
+        },
+        "required" : [ "id", "spaceId", "status", "message", "requester", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the request.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the request belongs to.",
+            "readOnly" : true
+          },
+          "status" : {
+            "description" : "Status of the request.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message by the requester.",
+            "readOnly" : true
+          },
+          "requester" : {
+            "description" : "Summary user information of the requester.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the request",
+            "readOnly" : true
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RequestCreation" : {
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/AssignmentProgressReviewRequestCreation"
+        }, {
+          "$ref" : "#/components/schemas/TeamJoinRequestCreation"
+        }, {
+          "$ref" : "#/components/schemas/TaskAssignmentRequestCreation"
+        }, {
+          "$ref" : "#/components/schemas/TeamVerificationRequestCreation"
+        } ],
+        "description" : "Payload to create a request in a space.",
+        "discriminator" : {
+          "propertyName" : "type",
+          "mapping" : {
+            "assignment_progress_review" : "#/components/schemas/AssignmentProgressReviewRequestCreation",
+            "team_join" : "#/components/schemas/TeamJoinRequestCreation",
+            "task_assignment" : "#/components/schemas/TaskAssignmentRequestCreation",
+            "team_verification" : "#/components/schemas/TeamVerificationRequestCreation"
+          }
+        },
+        "type" : "object",
+        "required" : [ "message" ],
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the request.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          }
+        }
+      },
+      "RequestQuery" : {
+        "description" : "Query to fetch a request.",
+        "type" : "object",
+        "required" : [ "requestId" ],
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "RequestResolvedUpdatePayload" : {
+        "description" : "Contains information about the resolution of a request. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "requester" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/RequestStatus"
+          }
+        }
+      },
+      "RequestReview" : {
+        "description" : "Represents the review performed for a request.",
+        "type" : "object",
+        "properties" : {
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason given by the reviewer for denying the request.",
+            "readOnly" : true
+          },
+          "reviewer" : {
+            "description" : "Summary user information of the reviewer.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the request was reviewed at.",
+            "readOnly" : true
+          }
+        },
+        "required" : [ "reviewer", "reviewedAt" ]
+      },
+      "RequestReviewCreation" : {
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/AssignmentProgressReviewRequestReviewCreation"
+        }, {
+          "$ref" : "#/components/schemas/TeamJoinRequestRequestReviewCreation"
+        }, {
+          "$ref" : "#/components/schemas/TaskAssignmentRequestReviewCreation"
+        }, {
+          "$ref" : "#/components/schemas/TeamVerificationRequestRequestCreation"
+        } ],
+        "description" : "Payload to create a review of a request.",
+        "discriminator" : {
+          "propertyName" : "type",
+          "mapping" : {
+            "assignment_progress_review" : "#/components/schemas/AssignmentProgressReviewRequestReviewCreation",
+            "team_join" : "#/components/schemas/TeamJoinRequestRequestReviewCreation",
+            "task_assignment" : "#/components/schemas/TaskAssignmentRequestReviewCreation",
+            "team_verification" : "#/components/schemas/TeamVerificationRequestRequestCreation"
+          }
+        },
+        "type" : "object",
+        "required" : [ "decisionType" ],
+        "properties" : {
+          "decisionType" : {
+            "description" : "Type of decision for the request.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestReviewDecisionType"
+          },
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason for denying the request."
+          }
+        }
+      },
+      "RequestReviewDecisionType" : {
+        "description" : "The type of decision made for a request.",
+        "type" : "string",
+        "enum" : [ "ACCEPT", "DENY" ]
+      },
+      "RequestSortField" : {
+        "description" : "Available fields to sort requests by. Values (case-insensitive):\n\n• created_at - Creation date of the request.",
+        "type" : "string",
+        "enum" : [ "CREATED_AT" ]
+      },
+      "RequestSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order requests by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "created_at:desc" ]
+      },
+      "RequestStatus" : {
+        "description" : "Status of a request.",
+        "type" : "string",
+        "enum" : [ "pending", "accepted", "denied", "cancelled" ]
+      },
+      "RequestTypeDto" : {
+        "type" : "string",
+        "enum" : [ "ASSIGNMENT_PROGRESS_REVIEW", "TEAM_JOIN", "TASK_ASSIGNMENT", "TEAM_VERIFICATION" ]
+      },
+      "RequestsPage" : {
+        "description" : "A cursored page of requests. More requests may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Request"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "RequestsQuery" : {
+        "description" : "Query to list requests.",
+        "type" : "object",
+        "properties" : {
+          "requesterFullNameContains" : {
+            "type" : "string"
+          },
+          "spaceIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "reviewer" : {
+            "type" : "boolean"
+          },
+          "requester" : {
+            "type" : "boolean"
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/RequestTypeDto"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "reviewed" : {
+            "type" : "boolean"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RequestSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Resource" : {
+        "description" : "A resource in a space.",
+        "type" : "object",
+        "required" : [ "id", "assignmentId", "taskTitle", "folder", "name", "path", "size", "labels", "creator", "createdAt", "childrenResources" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the resource.",
+            "readOnly" : true
+          },
+          "assignmentId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment that the resource belongs to.",
+            "readOnly" : true
+          },
+          "assignmentScore" : {
+            "description" : "Score given to the assignment that the resource belongs to.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentScore"
+          },
+          "taskTitle" : {
+            "type" : "string",
+            "description" : "Title of the task of the assignment that the resource belongs to.",
+            "readOnly" : true
+          },
+          "folder" : {
+            "type" : "boolean",
+            "description" : "Flag that signals whether a resource is a folder or not.",
+            "readOnly" : true
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the resource.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          },
+          "path" : {
+            "type" : "string",
+            "description" : "Absolute path of the resource in the virtual file-system.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "mediaType" : {
+            "type" : "string",
+            "description" : "MIME type of the resource.",
+            "readOnly" : true
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The size in bytes of the resource.",
+            "readOnly" : true
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the resource.",
+            "readOnly" : true
+          },
+          "creator" : {
+            "description" : "Creator of the resource.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/SpaceMemberSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the resource.",
+            "readOnly" : true
+          },
+          "parentFolder" : {
+            "description" : "Parent folder of the resource.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/ResourceSummary"
+          },
+          "childrenResources" : {
+            "description" : "Children resources of the folder. Limit per page is set to 20.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/CursoredPage1"
+          }
+        }
+      },
+      "ResourceCreation" : {
+        "description" : "Payload to create a resource.",
+        "type" : "object",
+        "required" : [ "metadata" ],
+        "properties" : {
+          "metadata" : {
+            "description" : "Metadata about the uploaded resource.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/ResourceMetadata"
+          },
+          "data" : {
+            "type" : "string",
+            "format" : "binary",
+            "description" : "Data for the resource. Omit it to create a folder."
+          }
+        }
+      },
+      "ResourceMetadata" : {
+        "type" : "object",
+        "required" : [ "assignmentId" ],
+        "properties" : {
+          "assignmentId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment the resource is to be added to.",
+            "pattern" : "\\S"
+          },
+          "resourceName" : {
+            "type" : "string",
+            "description" : "Name of the resource. Required for folders. For files, if unspecified, the name from the uploaded one will be used."
+          },
+          "parentFolderId" : {
+            "type" : "string",
+            "description" : "Identifier of the parent folder. If unspecified, the resource is added to the root directory."
+          }
+        }
+      },
+      "ResourceQuery" : {
+        "description" : "Query to fetch information about a resource.",
+        "type" : "object",
+        "required" : [ "resourceId" ],
+        "properties" : {
+          "resourceId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceSortRule"
+            }
+          }
+        }
+      },
+      "ResourceSortField" : {
+        "description" : "Available fields to sort resources by. Values (case-insensitive):\n\n• name - Name of the resource.\n\n• size - Size of the resource.\n\n• created_at - Creation date of the resource.",
+        "type" : "string",
+        "enum" : [ "NAME", "SIZE", "CREATED_AT" ]
+      },
+      "ResourceSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order resources by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "created_at:desc", "size:desc" ]
+      },
+      "ResourceSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a resource (read-only).",
+        "required" : [ "id", "assignmentId", "taskTitle", "folder", "name", "path", "size", "labels", "creator", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the resource.",
+            "readOnly" : true
+          },
+          "assignmentId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment that the resource belongs to.",
+            "readOnly" : true
+          },
+          "assignmentScore" : {
+            "description" : "Score given to the assignment that the resource belongs to.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentScore"
+          },
+          "taskTitle" : {
+            "type" : "string",
+            "description" : "Title of the task of the assignment that the resource belongs to.",
+            "readOnly" : true
+          },
+          "folder" : {
+            "type" : "boolean",
+            "description" : "Flag that signals whether a resource is a folder or not.",
+            "readOnly" : true
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the resource.",
+            "readOnly" : true
+          },
+          "path" : {
+            "type" : "string",
+            "description" : "Absolute path of the resource in the virtual file-system.",
+            "readOnly" : true
+          },
+          "mediaType" : {
+            "type" : "string",
+            "description" : "MIME type of the resource.",
+            "readOnly" : true
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The size in bytes of the resource.",
+            "readOnly" : true
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the resource.",
+            "readOnly" : true
+          },
+          "creator" : {
+            "description" : "Creator of the resource.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/SpaceMemberSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the resource.",
+            "readOnly" : true
+          }
+        }
+      },
+      "ResourcesPage" : {
+        "description" : "A cursored page of resources. More spaces may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "ResourcesQuery" : {
+        "description" : "Query to list resources.",
+        "type" : "object",
+        "properties" : {
+          "mediaType" : {
+            "$ref" : "#/components/schemas/MimeType"
+          },
+          "nameContains" : {
+            "type" : "string"
+          },
+          "parentFolderId" : {
+            "type" : "string"
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "creatorUserId" : {
+            "type" : "string"
+          },
+          "labelIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "scoreGreaterThanOrEqual" : {
+            "type" : "number"
+          },
+          "scoreLessThan" : {
+            "type" : "number"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "SortDirection" : {
+        "description" : "Sorting direction/order. Exact semantics vary by the sorted field. Values (case-insensitive):\n\n• asc - Ascending order.\n\n• desc - Descending order.",
+        "type" : "string",
+        "enum" : [ "ASC", "DESC" ]
+      },
+      "Space" : {
+        "type" : "object",
+        "description" : "Represents a space.",
+        "required" : [ "id", "name", "description", "locked", "discoverable", "organizer", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the space.",
+            "readOnly" : true
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the space.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Description of the space.",
+            "maxLength" : 500
+          },
+          "locked" : {
+            "type" : "boolean",
+            "description" : "Locked status of the space."
+          },
+          "discoverable" : {
+            "type" : "boolean",
+            "description" : "Discoverability status of the space."
+          },
+          "organizer" : {
+            "description" : "Organizer of the space.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "membersCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Number of members in the space (including the organizer).",
+            "readOnly" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the space.",
+            "readOnly" : true
+          }
+        }
+      },
+      "SpaceCreation" : {
+        "description" : "Payload to create a space.",
+        "type" : "object",
+        "required" : [ "name", "candidatePassword", "advisorPassword" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the space.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Description of the space",
+            "default" : "",
+            "maxLength" : 500
+          },
+          "locked" : {
+            "type" : "boolean",
+            "description" : "Determines if students may join the space and if new teams or assignments may be created.",
+            "default" : false
+          },
+          "discoverable" : {
+            "type" : "boolean",
+            "description" : "Determines if the space can be discovered by a user that is not a member when listing spaces.",
+            "default" : true
+          },
+          "candidatePassword" : {
+            "type" : "string",
+            "description" : "Password required by users joining the space as candidates.",
+            "pattern" : "\\S"
+          },
+          "advisorPassword" : {
+            "type" : "string",
+            "description" : "Password required by users joining the space as advisors.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "SpaceMember" : {
+        "type" : "object",
+        "description" : "A member of a space.",
+        "required" : [ "id", "spaceId", "role", "user", "joinedAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the space member.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space that the space member belongs to.",
+            "readOnly" : true
+          },
+          "role" : {
+            "description" : "Role of the space member.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/SpaceRole"
+          },
+          "user" : {
+            "description" : "User information of the space member.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "about" : {
+            "type" : "string",
+            "description" : "Information about the interests and prospects of the user within the context of a space."
+          },
+          "maxAdvisableTasks" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum advisable tasks of the space member.",
+            "minimum" : 0
+          },
+          "activelyAdvisedTasksCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Actively advised tasks count of the space member.",
+            "minimum" : 0
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date when the space member joined the space.",
+            "readOnly" : true
+          }
+        }
+      },
+      "SpaceMemberCreation" : {
+        "description" : "Payload to create a space member.",
+        "type" : "object",
+        "required" : [ "spaceId", "role", "password" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space to create the space member in.",
+            "pattern" : "\\S"
+          },
+          "role" : {
+            "description" : "Role of the space member.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/JoinSpaceRequestRole"
+          },
+          "maxAdvisableTasks" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum advisable tasks. Applicable if the space member is to be an advisor in the space.",
+            "maximum" : 100
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "Password required to create a space member with the specified role.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "SpaceMemberQuery" : {
+        "description" : "Query to fetch a space member.",
+        "type" : "object",
+        "required" : [ "spaceMemberId" ],
+        "properties" : {
+          "spaceMemberId" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "SpaceMemberSortField" : {
+        "description" : "Available fields to sort space members by. Values (case-insensitive):\n\n• last_name - Last name of the space member.\n\n• joined_at - Date the user joined the space.",
+        "type" : "string",
+        "enum" : [ "LAST_NAME", "JOINED_AT" ]
+      },
+      "SpaceMemberSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order space members by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "joined_at:desc", "last_name:asc" ]
+      },
+      "SpaceMemberSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a space member (read-only).",
+        "required" : [ "id", "role" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the space member.",
+            "readOnly" : true
+          },
+          "role" : {
+            "description" : "Role of the space member.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/SpaceRole"
+          },
+          "user" : {
+            "description" : "Summary user information of the space member.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          }
+        }
+      },
+      "SpaceMembersPage" : {
+        "description" : "A cursored page of space members. More space members may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpaceMember"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "SpaceQuery" : {
+        "description" : "Query to fetch a space.",
+        "type" : "object",
+        "required" : [ "spaceId" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "SpaceRole" : {
+        "description" : "Role of a space member.",
+        "type" : "string",
+        "enum" : [ "ORGANIZER", "ADVISOR", "CANDIDATE" ]
+      },
+      "SpaceSortField" : {
+        "description" : "Available fields to sort spaces by. Values (case-insensitive):\n\n• name - Name of the space.\n\n• created_at - Creation date of the space.\n\n• members_count - Number of members of the space.",
+        "type" : "string",
+        "enum" : [ "NAME", "CREATED_AT", "MEMBERS_COUNT" ]
+      },
+      "SpaceSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order spaces by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "members_count:desc" ]
+      },
+      "SpacesPage" : {
+        "description" : "A cursored page of spaces. More spaces may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Space"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "SpacesQuery" : {
+        "description" : "Query to list spaces.",
+        "type" : "object",
+        "properties" : {
+          "nameContains" : {
+            "type" : "string"
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "organizerUserIdIn" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "requesterIsMember" : {
+            "type" : "boolean"
+          },
+          "locked" : {
+            "type" : "boolean"
+          },
+          "discoverable" : {
+            "type" : "boolean"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpaceSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "SpacesQuery1" : {
+        "description" : "Query to list space members.",
+        "type" : "object",
+        "properties" : {
+          "fullNameContains" : {
+            "type" : "string"
+          },
+          "role" : {
+            "$ref" : "#/components/schemas/SpaceRole"
+          },
+          "spaceIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "availableAdvisableTasksCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "joinedBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "joinedAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpaceMemberSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "StatusUpdatePayload" : {
+        "description" : "Contains information about how to locate the change. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "targetId" : {
+            "type" : "string"
+          },
+          "targetType" : {
+            "$ref" : "#/components/schemas/UpdateTargetType"
+          }
+        }
+      },
+      "StudentJoinedSpaceUpdatePayload" : {
+        "description" : "Contains information about a student joining a space. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "student" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "spaceMemberId" : {
+            "type" : "string"
+          },
+          "role" : {
+            "$ref" : "#/components/schemas/SpaceRole"
+          },
+          "spaceName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Task" : {
+        "description" : "A task in a space.",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "spaceName", "title", "statement", "drafted", "createdAt", "modifiedAt", "creator", "labels" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the task.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space this task belongs to.",
+            "readOnly" : true
+          },
+          "spaceName" : {
+            "type" : "string",
+            "description" : "Name of the space this task belongs to.",
+            "readOnly" : true
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Title of the task.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "statement" : {
+            "type" : "string",
+            "description" : "Statement of the task.",
+            "pattern" : "\\S",
+            "maxLength" : 2500
+          },
+          "drafted" : {
+            "type" : "boolean",
+            "description" : "Drafted status of the task."
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date the task.",
+            "readOnly" : true
+          },
+          "modifiedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last modified date of the task.",
+            "readOnly" : true
+          },
+          "creator" : {
+            "description" : "Creator of the task.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/SpaceMember"
+          },
+          "assignment" : {
+            "description" : "Summary information of the assignment.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentSummary"
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the task."
+          }
+        }
+      },
+      "TaskActionRequestedUpdatePayload" : {
+        "description" : "Contains information about a request that involves a task. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "requester" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "taskTitle" : {
+            "type" : "string"
+          },
+          "spaceName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TaskAssignmentRequest" : {
+        "description" : "Represents a task assignment request in a space. Type (case-sensitive) is: task_assignment",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "status", "message", "requester", "createdAt", "teamId", "taskId" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the request.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the request belongs to.",
+            "readOnly" : true
+          },
+          "status" : {
+            "description" : "Status of the request.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message by the requester.",
+            "readOnly" : true
+          },
+          "requester" : {
+            "description" : "Summary user information of the requester.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the request",
+            "readOnly" : true
+          },
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team that will be assigned.",
+            "readOnly" : true
+          },
+          "taskId" : {
+            "type" : "string",
+            "description" : "Identifier of the task that will be assigned.",
+            "readOnly" : true
+          },
+          "review" : {
+            "description" : "The review performed for this request.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/TaskAssignmentRequestReview"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TaskAssignmentRequestCreation" : {
+        "description" : "Payload to create a task assignment request. Directed to the space organizer. Type (case-sensitive) is: task_assignment",
+        "type" : "object",
+        "required" : [ "message", "teamId", "taskId" ],
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the request.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          },
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team to which the task will be assigned.",
+            "pattern" : "\\S"
+          },
+          "taskId" : {
+            "type" : "string",
+            "description" : "Identifier of the proposed task.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "TaskAssignmentRequestReview" : {
+        "type" : "object",
+        "description" : "Represents the review made for a task assignment request.",
+        "properties" : {
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason given by the reviewer for denying the request.",
+            "readOnly" : true
+          },
+          "reviewer" : {
+            "description" : "Summary user information of the reviewer.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the request was reviewed at.",
+            "readOnly" : true
+          },
+          "details" : {
+            "description" : "Details about the review performed.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/TaskAssignmentRequestReviewDetails"
+          }
+        },
+        "required" : [ "reviewer", "reviewedAt", "details" ]
+      },
+      "TaskAssignmentRequestReviewCreation" : {
+        "description" : "Payload to review a task assignment request. Type (case-sensitive) is: task_assignment",
+        "type" : "object",
+        "required" : [ "decisionType" ],
+        "properties" : {
+          "decisionType" : {
+            "description" : "Type of decision for the request.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestReviewDecisionType"
+          },
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason for denying the request."
+          },
+          "advisorUserIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "User identifiers of the advisors to add to the assignment."
+          }
+        }
+      },
+      "TaskAssignmentRequestReviewDetails" : {
+        "type" : "object",
+        "required" : [ "assignmentId" ],
+        "properties" : {
+          "assignmentId" : {
+            "type" : "string",
+            "description" : "Identifier of the assignment created with the approval of this request.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TaskCreation" : {
+        "description" : "Payload to create a task.",
+        "type" : "object",
+        "required" : [ "spaceId", "title" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the task is to be created in.",
+            "pattern" : "\\S"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Title of the task.",
+            "pattern" : "\\S",
+            "maxLength" : 50
+          },
+          "statement" : {
+            "type" : "string",
+            "description" : "Statement of the task.",
+            "default" : "",
+            "maxLength" : 2500
+          },
+          "drafted" : {
+            "type" : "boolean",
+            "description" : "Determines if the task is drafted.",
+            "default" : true
+          },
+          "labelIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Set of identifiers of the labels to apply to the task."
+          }
+        }
+      },
+      "TaskQuery" : {
+        "description" : "Query to fetch a task.",
+        "type" : "object",
+        "required" : [ "taskId" ],
+        "properties" : {
+          "taskId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "includeAssignment" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TaskSortField" : {
+        "description" : "Available fields to sort tasks by. Values (case-insensitive):\n\n• modified_at - Last modification date of the task.\n\n• assigned_at - Date the task was assigned.\n\n• title - Title of the task.",
+        "type" : "string",
+        "enum" : [ "MODIFIED_AT", "TITLE" ]
+      },
+      "TaskSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order tasks by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "title:asc" ]
+      },
+      "TaskSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a task (read-only).",
+        "required" : [ "id", "title", "statementSummary", "drafted", "createdAt", "spaceId", "spaceName", "labels" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the task.",
+            "readOnly" : true
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Title of the task.",
+            "readOnly" : true
+          },
+          "statementSummary" : {
+            "type" : "string",
+            "description" : "The first 500 characters of the statement of the task.",
+            "readOnly" : true
+          },
+          "drafted" : {
+            "type" : "boolean",
+            "description" : "Drafted status of the task.",
+            "readOnly" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date the task.",
+            "readOnly" : true
+          },
+          "assignment" : {
+            "description" : "Assignment summary information of the task.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/AssignmentSummary"
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the task belongs to.",
+            "readOnly" : true
+          },
+          "spaceName" : {
+            "type" : "string",
+            "description" : "Name of the space the task belongs to.",
+            "readOnly" : true
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the task.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TasksPage" : {
+        "description" : "A cursored page of tasks. More tasks may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TasksQuery" : {
+        "description" : "Query to list tasks.",
+        "type" : "object",
+        "properties" : {
+          "spaceIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "titleContains" : {
+            "type" : "string"
+          },
+          "drafted" : {
+            "type" : "boolean"
+          },
+          "assigned" : {
+            "type" : "boolean"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "labelIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Team" : {
+        "type" : "object",
+        "description" : "A team in a space.",
+        "required" : [ "id", "spaceId", "members", "membersCount", "verified", "discoverable", "createdAt", "lastActiveAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the team.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space that the team belongs to.",
+            "readOnly" : true
+          },
+          "members" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/TeamMemberSummary"
+            },
+            "description" : "Members of the team.",
+            "readOnly" : true
+          },
+          "membersCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of members of the team.",
+            "readOnly" : true
+          },
+          "verified" : {
+            "type" : "boolean",
+            "description" : "The verified status of the team."
+          },
+          "discoverable" : {
+            "type" : "boolean",
+            "description" : "The discoverability status of the team."
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the team.",
+            "readOnly" : true
+          },
+          "lastActiveAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last date the team performed some activity.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TeamActionRequestedUpdatePayload" : {
+        "description" : "Contains information about a request that involves a team. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "requester" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "spaceName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TeamAssignedUpdatePayload" : {
+        "description" : "Contains information about a team being assigned to a task. Data may be stale.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "teamId" : {
+            "type" : "string"
+          },
+          "taskTitle" : {
+            "type" : "string"
+          },
+          "assignmentId" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TeamCreation" : {
+        "description" : "Payload to create a team.",
+        "type" : "object",
+        "required" : [ "spaceId" ],
+        "properties" : {
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space to create the team in.",
+            "pattern" : "\\S"
+          },
+          "discoverable" : {
+            "type" : "boolean",
+            "description" : "Determines if the team is discoverable by other space members that are not members.",
+            "default" : true
+          },
+          "creatorPublishingConsent" : {
+            "type" : "boolean",
+            "description" : "Determines whether the creator of the team consents to publishing their contributions to the task for all space members to view.",
+            "default" : false
+          }
+        }
+      },
+      "TeamJoinRequest" : {
+        "description" : "Represents a request to join a team. Type (case-sensitive) is: team_join",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "status", "message", "requester", "createdAt", "teamId" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the request.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the request belongs to.",
+            "readOnly" : true
+          },
+          "status" : {
+            "description" : "Status of the request.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message by the requester.",
+            "readOnly" : true
+          },
+          "requester" : {
+            "description" : "Summary user information of the requester.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the request",
+            "readOnly" : true
+          },
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team that will be joined.",
+            "readOnly" : true
+          },
+          "publishingConsent" : {
+            "type" : "boolean",
+            "description" : "The publishing consent in the team if the request is accepted.",
+            "readOnly" : true
+          },
+          "review" : {
+            "description" : "The review performed for this request.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/TeamJoinRequestReview"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TeamJoinRequestCreation" : {
+        "description" : "Payload to create a request to join a team. Directed to the team leader. Type (case-sensitive) is: team_join",
+        "type" : "object",
+        "required" : [ "message", "teamId" ],
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the request.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          },
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team.",
+            "pattern" : "\\S"
+          },
+          "publishingConsent" : {
+            "type" : "boolean",
+            "description" : "The publishing consent in the team if the request is accepted.",
+            "default" : true
+          }
+        }
+      },
+      "TeamJoinRequestRequestReviewCreation" : {
+        "description" : "Payload to review a team join request. Type (case-sensitive) is: team_join",
+        "type" : "object",
+        "required" : [ "decisionType" ],
+        "properties" : {
+          "decisionType" : {
+            "description" : "Type of decision for the request.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestReviewDecisionType"
+          },
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason for denying the request."
+          }
+        }
+      },
+      "TeamJoinRequestReview" : {
+        "type" : "object",
+        "description" : "Represents the review made for a request to join a team.",
+        "properties" : {
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason given by the reviewer for denying the request.",
+            "readOnly" : true
+          },
+          "reviewer" : {
+            "description" : "Summary user information of the reviewer.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the request was reviewed at.",
+            "readOnly" : true
+          }
+        },
+        "required" : [ "reviewer", "reviewedAt" ]
+      },
+      "TeamMember" : {
+        "description" : "A member of a team.",
+        "type" : "object",
+        "required" : [ "teamId", "leader", "publishingConsent", "joinedAt" ],
+        "properties" : {
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team that the team member belongs to.",
+            "readOnly" : true
+          },
+          "user" : {
+            "description" : "User summary of the team member.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "leader" : {
+            "type" : "boolean",
+            "description" : "Defines whether the team member is a leader in the team.",
+            "readOnly" : true
+          },
+          "publishingConsent" : {
+            "type" : "boolean",
+            "description" : "Defines whether the team member gives publishing consent."
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the team member joined the team.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TeamMemberSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a team member (read-only).",
+        "required" : [ "user", "leader", "publishingConsent", "joinedAt" ],
+        "properties" : {
+          "user" : {
+            "description" : "User summary of the team member.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "leader" : {
+            "type" : "boolean",
+            "description" : "Defines whether the team member is a leader in the team.",
+            "readOnly" : true
+          },
+          "publishingConsent" : {
+            "type" : "boolean",
+            "description" : "Defines whether the team member gives publishing consent.",
+            "readOnly" : true
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the team member joined the team.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TeamQuery" : {
+        "description" : "Query to fetch a team.",
+        "type" : "object",
+        "required" : [ "teamId" ],
+        "properties" : {
+          "teamId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "TeamSortField" : {
+        "description" : "Available fields to sort teams by. Values (case-insensitive):\n\n• last_active_at - Date the team was last active.\n\n• created_at - Creation date of the team.",
+        "type" : "string",
+        "enum" : [ "LAST_ACTIVE_AT", "CREATED_AT" ]
+      },
+      "TeamSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order teams by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "last_active_at:desc" ]
+      },
+      "TeamSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a team (read-only).",
+        "required" : [ "id", "membersCount", "verified", "discoverable", "createdAt", "lastActiveAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the team.",
+            "readOnly" : true
+          },
+          "leader" : {
+            "description" : "Summary user information of the leader of the team.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "membersCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of members in the team.",
+            "readOnly" : true
+          },
+          "verified" : {
+            "type" : "boolean",
+            "description" : "The verified status of the team.",
+            "readOnly" : true
+          },
+          "discoverable" : {
+            "type" : "boolean",
+            "description" : "The discoverability status of the team.",
+            "readOnly" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the team.",
+            "readOnly" : true
+          },
+          "lastActiveAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Last date the team performed some activity.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TeamVerificationRequest" : {
+        "description" : "Represents a request made by a team leader to verify their team. Type (case-sensitive) is: team_join",
+        "type" : "object",
+        "required" : [ "id", "spaceId", "status", "message", "requester", "createdAt", "teamId" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the request.",
+            "readOnly" : true
+          },
+          "spaceId" : {
+            "type" : "string",
+            "description" : "Identifier of the space the request belongs to.",
+            "readOnly" : true
+          },
+          "status" : {
+            "description" : "Status of the request.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Message by the requester.",
+            "readOnly" : true
+          },
+          "requester" : {
+            "description" : "Summary user information of the requester.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the request",
+            "readOnly" : true
+          },
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team that will be verified.",
+            "readOnly" : true
+          },
+          "review" : {
+            "description" : "The review performed for this request.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/TeamVerificationRequestReview"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TeamVerificationRequestCreation" : {
+        "description" : "Payload to create a team verification request. Directed to the space organizer. Type (case-sensitive) is: team_verification",
+        "type" : "object",
+        "required" : [ "message", "teamId" ],
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Message of the request.",
+            "pattern" : "\\S",
+            "maxLength" : 255
+          },
+          "teamId" : {
+            "type" : "string",
+            "description" : "Identifier of the team to verify.",
+            "pattern" : "\\S"
+          }
+        }
+      },
+      "TeamVerificationRequestRequestCreation" : {
+        "description" : "Payload to review a team verification request. Type (case-sensitive) is: team_verification",
+        "type" : "object",
+        "required" : [ "decisionType" ],
+        "properties" : {
+          "decisionType" : {
+            "description" : "Type of decision for the request.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/RequestReviewDecisionType"
+          },
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason for denying the request."
+          }
+        }
+      },
+      "TeamVerificationRequestReview" : {
+        "type" : "object",
+        "description" : "Represents the review made for a team verification request.",
+        "properties" : {
+          "reasonOfDenial" : {
+            "type" : "string",
+            "description" : "Reason given by the reviewer for denying the request.",
+            "readOnly" : true
+          },
+          "reviewer" : {
+            "description" : "Summary user information of the reviewer.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date the request was reviewed at.",
+            "readOnly" : true
+          }
+        },
+        "required" : [ "reviewer", "reviewedAt" ]
+      },
+      "TeamsPage" : {
+        "description" : "A cursored page of teams. More teams may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TeamSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "TeamsQuery" : {
+        "description" : "Query to list teams.",
+        "type" : "object",
+        "properties" : {
+          "spaceIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "memberFullNameContains" : {
+            "type" : "string"
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "requesterIsMember" : {
+            "type" : "boolean"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TeamSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Update" : {
+        "description" : "Represents a persistent notification about something noteworthy that occurred in the application.",
+        "type" : "object",
+        "required" : [ "id", "createdAt", "type", "payload" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the update.",
+            "readOnly" : true
+          },
+          "seen" : {
+            "type" : "boolean",
+            "description" : "Whether the update has been marked as seen.",
+            "readOnly" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date when the update occurred.",
+            "readOnly" : true
+          },
+          "type" : {
+            "description" : "Type of the update.",
+            "readOnly" : true,
+            "type" : "string",
+            "$ref" : "#/components/schemas/UpdateType"
+          },
+          "payload" : {
+            "description" : "Contains information specific to the type of update. Data may be stale.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UpdatePayload"
+          }
+        }
+      },
+      "UpdatePayload" : {
+        "type" : "object",
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/AssignmentProgressReviewUpdatePayload"
+        }, {
+          "$ref" : "#/components/schemas/RequestResolvedUpdatePayload"
+        }, {
+          "$ref" : "#/components/schemas/StatusUpdatePayload"
+        }, {
+          "$ref" : "#/components/schemas/StudentJoinedSpaceUpdatePayload"
+        }, {
+          "$ref" : "#/components/schemas/TaskActionRequestedUpdatePayload"
+        }, {
+          "$ref" : "#/components/schemas/TeamActionRequestedUpdatePayload"
+        }, {
+          "$ref" : "#/components/schemas/TeamAssignedUpdatePayload"
+        } ],
+        "description" : "Payload for an update containing additional (possibly stale) information.",
+        "discriminator" : {
+          "propertyName" : "type",
+          "mapping" : {
+            "assignment_progress_reviewed_payload" : "#/components/schemas/AssignmentProgressReviewUpdatePayload",
+            "request_resolved_payload" : "#/components/schemas/RequestResolvedUpdatePayload",
+            "status_changed_payload" : "#/components/schemas/StatusUpdatePayload",
+            "student_joined_space_payload" : "#/components/schemas/StudentJoinedSpaceUpdatePayload",
+            "task_action_requested_payload" : "#/components/schemas/TaskActionRequestedUpdatePayload",
+            "team_action_requested_payload" : "#/components/schemas/TeamActionRequestedUpdatePayload",
+            "team_assigned_payload" : "#/components/schemas/TeamAssignedUpdatePayload"
+          }
+        },
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UpdateSortField" : {
+        "description" : "Available fields to sort updates by. Values (case-insensitive):\n\n• created_at - Creation date of the update.",
+        "type" : "string",
+        "enum" : [ "CREATED_AT" ]
+      },
+      "UpdateSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order updates by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "created_at:desc" ]
+      },
+      "UpdateTargetType" : {
+        "type" : "string",
+        "enum" : [ "TEAM" ]
+      },
+      "UpdateType" : {
+        "description" : "Represents the type of update.",
+        "type" : "string",
+        "enum" : [ "team_verification_requested", "task_assignment_requested", "assignment_progress_review_requested", "team_join_requested", "request_denied", "request_accepted", "request_cancelled", "team_verified", "team_assigned", "assignment_progress_reviewed", "student_joined_space", "assignment_milestone_created", "topic_created", "resource_created" ]
+      },
+      "UpdatesQuery" : {
+        "description" : "Query to fetch updates in an inbox.",
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "description" : "Whether updates must have the given type.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/UpdateType"
+          },
+          "seen" : {
+            "type" : "boolean",
+            "description" : "Whether updates must be marked as seen."
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date (inclusive) after which the updates must have occurred."
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Date (exclusive) before which the updates must have occurred."
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UpdateSortRule"
+            },
+            "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+            "default" : "created_at:desc"
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "User" : {
+        "description" : "A registered user.",
+        "type" : "object",
+        "required" : [ "id", "firstName", "lastName", "email", "username", "emailVerified", "roles", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the user.",
+            "readOnly" : true
+          },
+          "firstName" : {
+            "type" : "string",
+            "description" : "First name of the user.",
+            "readOnly" : true
+          },
+          "lastName" : {
+            "type" : "string",
+            "description" : "Last name of the user.",
+            "readOnly" : true
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Account email-address of the user.",
+            "readOnly" : true
+          },
+          "username" : {
+            "type" : "string",
+            "description" : "Username of the user.",
+            "readOnly" : true
+          },
+          "summary" : {
+            "type" : "string",
+            "description" : "Summary information of the user.",
+            "readOnly" : true
+          },
+          "emailVerified" : {
+            "type" : "boolean",
+            "description" : "Verification status of the user's account email.",
+            "readOnly" : true
+          },
+          "roles" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/UserRole"
+            },
+            "description" : "Roles of the user.",
+            "readOnly" : true,
+            "minItems" : 1
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the user.",
+            "readOnly" : true
+          },
+          "about" : {
+            "type" : "string",
+            "description" : "Short summary of the user.",
+            "maxLength" : 2500
+          },
+          "profilePictureUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "URL of the user's profile picture."
+          },
+          "contactEmail" : {
+            "type" : "string",
+            "description" : "Contact email of the user.",
+            "maxLength" : 255
+          },
+          "contactPhoneNumber" : {
+            "type" : "string",
+            "description" : "Phone number of the user.",
+            "maxLength" : 25
+          }
+        }
+      },
+      "UserDeletion" : {
+        "description" : "Request to delete a user.",
+        "type" : "object",
+        "required" : [ "userId" ],
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "UserQuery" : {
+        "description" : "Query to fetch a user.",
+        "type" : "object",
+        "required" : [ "userId" ],
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }
+      },
+      "UserRole" : {
+        "description" : "A role of a user.",
+        "type" : "string",
+        "enum" : [ "ADMIN", "PROFESSOR", "STUDENT" ]
+      },
+      "UserSortField" : {
+        "description" : "Available fields to sort users by. Values (case-insensitive):\n\n• last_name - Last name of the user.\n\n• created_at - Creation date of the user.",
+        "type" : "string",
+        "enum" : [ "LAST_NAME", "CREATED_AT" ]
+      },
+      "UserSortRule" : {
+        "type" : "string",
+        "description" : "Sorting rule to order users by.",
+        "format" : "sort_field:sort_direction",
+        "examples" : [ "last_name:asc", "created_at:desc" ]
+      },
+      "UserSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a user (read-only).",
+        "required" : [ "id", "firstName", "lastName", "username" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the user.",
+            "readOnly" : true
+          },
+          "firstName" : {
+            "type" : "string",
+            "description" : "First name of the user.",
+            "readOnly" : true
+          },
+          "lastName" : {
+            "type" : "string",
+            "description" : "Last name of the user.",
+            "readOnly" : true
+          },
+          "username" : {
+            "type" : "string",
+            "description" : "Username of the user.",
+            "readOnly" : true
+          },
+          "summary" : {
+            "type" : "string",
+            "description" : "Summary information of the user.",
+            "readOnly" : true
+          },
+          "profilePictureUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "URL of the user's profile picture.",
+            "readOnly" : true
+          },
+          "contactEmail" : {
+            "type" : "string",
+            "description" : "Contact email of the user.",
+            "readOnly" : true
+          }
+        }
+      },
+      "UsersPage" : {
+        "description" : "A cursored page of users. More users may be fetched via cursor-based pagination.",
+        "type" : "object",
+        "required" : [ "data" ],
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserSummary"
+            },
+            "description" : "Data of the page.",
+            "readOnly" : true
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Count of the number of elements in the page.",
+            "readOnly" : true
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Cursor to fetch the next page.",
+            "readOnly" : true
+          }
+        }
+      },
+      "UsersQuery" : {
+        "description" : "Query to list users.",
+        "type" : "object",
+        "properties" : {
+          "userIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "fullNameContains" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
+          },
+          "createdAfterOrAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "createdBefore" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ]
+          },
+          "role" : {
+            "$ref" : "#/components/schemas/UserRole"
+          },
+          "sortRules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserSortRule"
+            }
+          },
+          "paginationRequest" : {
+            "$ref" : "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Violation" : {
+        "type" : "object",
+        "description" : "Validation constraint violation details",
+        "properties" : {
+          "field" : {
+            "type" : "string",
+            "description" : "The field for which the validation failed",
+            "examples" : [ "#/profile/email" ]
+          },
+          "in" : {
+            "type" : "string",
+            "description" : "Part of the http request where the validation error occurred such as query, path, header, form, body",
+            "examples" : [ "query", "path", "header", "form", "body" ]
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Description of the validation error",
+            "examples" : [ "Invalid email format" ]
+          }
+        }
+      }
+    }
+  },
+  "tags" : [ {
+    "name" : "announcements"
+  }, {
+    "name" : "assignments"
+  }, {
+    "name" : "faqs"
+  }, {
+    "name" : "inbox"
+  }, {
+    "name" : "labels"
+  }, {
+    "name" : "requests"
+  }, {
+    "name" : "resources"
+  }, {
+    "name" : "space-members"
+  }, {
+    "name" : "spaces"
+  }, {
+    "name" : "tasks"
+  }, {
+    "name" : "teams"
+  }, {
+    "name" : "users"
+  } ],
+  "paths" : {
+    "/api/v1/announcements" : {
+      "get" : {
+        "summary" : "List announcements matching specified filters.",
+        "operationId" : "listAnnouncements",
+        "tags" : [ "announcements" ],
+        "parameters" : [ {
+          "description" : "Date (inclusive) after which the announcements must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the announcements must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Message of the announcements must contain the given substring. Filtering is case-insensitive.",
+          "name" : "message_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnouncementSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifier of the space that the announcements must belong to.",
+          "name" : "space_id",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Title of the announcements must contain the given substring. Filtering is case-insensitive.",
+          "name" : "title_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of announcements.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnouncementsPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create an announcement in a space.",
+        "operationId" : "createAnnouncement",
+        "tags" : [ "announcements" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnouncementCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created announcement.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Announcement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/announcements/{id}" : {
+      "get" : {
+        "summary" : "Retrieve an announcement by id.",
+        "operationId" : "getAnnouncement",
+        "tags" : [ "announcements" ],
+        "parameters" : [ {
+          "description" : "Identifier of the announcement.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Announcement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assignments" : {
+      "get" : {
+        "description" : "List assignments matching specified filters.",
+        "operationId" : "listAssignments",
+        "tags" : [ "assignments" ],
+        "parameters" : [ {
+          "description" : "User identifiers of the advisors that must be advising the assignments.",
+          "name" : "advisor_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Date (inclusive) after which the assignments must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the assignments must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Whether the score given to the assignment must have honors.",
+          "name" : "honors",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Identifiers of the labels that the task this is an assignment of must have.",
+          "name" : "label_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Date (inclusive) after which the assignments must have been active.",
+          "name" : "last_active_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the assignments must have been active.",
+          "name" : "last_active_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Whether the assignments must be published.",
+          "name" : "published",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "The value of the score given to the assignments must be greater (or equal) than the given one.",
+          "name" : "score_gte",
+          "in" : "query",
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "description" : "The value of the score given to the assignments must be (strictly) less than than the given one.",
+          "name" : "score_lt",
+          "in" : "query",
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssignmentSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifiers of the spaces that the assignments must belong to.",
+          "name" : "space_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of assignments.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentsPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assignments/{id}" : {
+      "get" : {
+        "description" : "Fetch an assignment by id.",
+        "operationId" : "getAssignment",
+        "tags" : [ "assignments" ],
+        "parameters" : [ {
+          "description" : "Identifier of the assignment.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Assignment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assignments/{id}/advisors" : {
+      "post" : {
+        "description" : "Add an advisor to an assignment.",
+        "operationId" : "addAdvisor",
+        "tags" : [ "assignments" ],
+        "parameters" : [ {
+          "description" : "Identifier of the assignment.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddAdvisorToAssignment"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "uniqueItems" : true,
+                  "items" : {
+                    "$ref" : "#/components/schemas/SpaceMember"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/faqs" : {
+      "get" : {
+        "summary" : "List FAQs matching specified filters.",
+        "operationId" : "listFaqs",
+        "tags" : [ "faqs" ],
+        "parameters" : [ {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Determines if the FAQ must be drafted.",
+          "name" : "drafted",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaqSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifier of the space that the FAQs must belong to.",
+          "name" : "space_id",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of FAQs.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FaqsPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create a FAQ in a space.",
+        "operationId" : "createFaq",
+        "tags" : [ "faqs" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FaqCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created FAQ.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Faq"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/faqs/{id}" : {
+      "get" : {
+        "summary" : "Retrieve a FAQ by id.",
+        "operationId" : "getFaq",
+        "tags" : [ "faqs" ],
+        "parameters" : [ {
+          "description" : "Identifier of the FAQ.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Faq"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/faqs/{id}/labels" : {
+      "post" : {
+        "summary" : "Add a label to a FAQ.",
+        "operationId" : "addLabelToFaq",
+        "tags" : [ "faqs" ],
+        "parameters" : [ {
+          "description" : "Identifier of the FAQ.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignFaqLabel"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "uniqueItems" : true,
+                  "items" : {
+                    "$ref" : "#/components/schemas/LabelSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inbox/updates" : {
+      "get" : {
+        "description" : "Retrieve updates in the authenticated user's inbox.",
+        "operationId" : "getUpdates",
+        "tags" : [ "inbox" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursoredPage2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/labels" : {
+      "get" : {
+        "summary" : "List labels matching specified filters.",
+        "operationId" : "listLabels",
+        "tags" : [ "labels" ],
+        "parameters" : [ {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Labels must be root-level labels with no parent.",
+          "name" : "has_parent",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Identifiers of the labels to inslude.",
+          "name" : "id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Set of optional fields to include in the result. By default not included.",
+          "name" : "include",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelField"
+            }
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Name of the labels must contain the given substring. Filtering is case-insensitive.",
+          "name" : "name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifier of the space that the FAQs must belong to.",
+          "name" : "space_id",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of labels.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LabelsPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "description" : "Create a label in a space.",
+        "operationId" : "createLabel",
+        "tags" : [ "labels" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LabelCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created label.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Label"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/labels/{id}" : {
+      "get" : {
+        "summary" : "Retrieve a label by id.",
+        "operationId" : "getLabel",
+        "tags" : [ "labels" ],
+        "parameters" : [ {
+          "description" : "Identifier of the label.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Label"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests" : {
+      "get" : {
+        "summary" : "List requests matching specified filters.",
+        "operationId" : "listRequests",
+        "tags" : [ "requests" ],
+        "parameters" : [ {
+          "description" : "Date (inclusive) after which the requests must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the requests must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Whether the authenticated user must be the requester.",
+          "name" : "requester",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Name concatenated (with a space) with the surname of the requester must contain the given substring.",
+          "name" : "requester_name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Whether the request has been reviewed.",
+          "name" : "reviewed",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Whether the authenticated user must be the reviewer.",
+          "name" : "reviewer",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RequestSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifiers of the spaces that the requests must belong to.",
+          "name" : "space_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Status of the request.",
+          "name" : "status",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/RequestStatus"
+          }
+        }, {
+          "description" : "Type of the request.",
+          "name" : "type",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/RequestTypeDto"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of requests.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RequestsPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create a request in a space.",
+        "operationId" : "createRequest",
+        "tags" : [ "requests" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created request.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Request"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}" : {
+      "get" : {
+        "summary" : "Retrieve a request by id.",
+        "operationId" : "getRequest",
+        "tags" : [ "requests" ],
+        "parameters" : [ {
+          "description" : "Identifier of the request.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Request"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}/decision" : {
+      "post" : {
+        "summary" : "Review a request by id.",
+        "operationId" : "reviewRequest",
+        "tags" : [ "requests" ],
+        "parameters" : [ {
+          "description" : "Identifier of the request to review.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestReviewCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The decision made by reviewing the request.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Request"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources" : {
+      "get" : {
+        "description" : "List resources matching specified filters.",
+        "operationId" : "listResources",
+        "tags" : [ "resources" ],
+        "parameters" : [ {
+          "description" : "Date (inclusive) after which the resource must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the resource must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "User identifier that the creator of the resource must have.",
+          "name" : "creator",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Identifiers of the labels that the resource must have.",
+          "name" : "label_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Media type of the resource (according to RFC 6338).",
+          "name" : "media_type",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/MimeType"
+          }
+        }, {
+          "description" : "Name of the resource must contain the given substring. Filtering is case-insensitive.",
+          "name" : "name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "The parent folder must have the given identifier.",
+          "name" : "parent_folder",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "The resource must belong to a published assignment.",
+          "name" : "published",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "The value of the score given to the assignment the resource belongs to must be greater (or equal) than the given one.",
+          "name" : "score_gte",
+          "in" : "query",
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "description" : "The value of the score given to the assignment the resource belongs to must be (strictly) less than than the given one.",
+          "name" : "score_lt",
+          "in" : "query",
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceSortRule"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of resources.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourcesPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create a resource in an assignment.",
+        "operationId" : "createResource",
+        "tags" : [ "resources" ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResourceCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created resource.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Resource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources/{id}" : {
+      "get" : {
+        "summary" : "Retrieve a resource by id.",
+        "operationId" : "getResource",
+        "tags" : [ "resources" ],
+        "parameters" : [ {
+          "description" : "Identifier of the resource.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }, {
+          "description" : "Sorting rules to apply to the children resources. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceSortRule"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Resource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources/{id}/data" : {
+      "get" : {
+        "summary" : "Download a file by id.",
+        "operationId" : "downloadFile",
+        "tags" : [ "resources" ],
+        "parameters" : [ {
+          "description" : "Identifier of the file.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/space-members" : {
+      "get" : {
+        "summary" : "List space members matching specified filters.",
+        "operationId" : "listSpaceMembers",
+        "tags" : [ "space-members" ],
+        "parameters" : [ {
+          "description" : "Number of tasks that the space member is available to advise for.",
+          "name" : "available_advisable_tasks",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Name concatenated (with a space) with the surname of the space member must contain the given substring.",
+          "name" : "full_name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Date (inclusive) after which the space members must have joined the space.",
+          "name" : "joined_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the space members must have joined the space.",
+          "name" : "joined_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpaceMemberSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifiers of the spaces that the space members must belong to.",
+          "name" : "space_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Role that the space members must have.",
+          "name" : "space_role",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/SpaceRole"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of space members.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpaceMembersPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Add a member to a space.",
+        "operationId" : "createSpaceMember",
+        "tags" : [ "space-members" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpaceMemberCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created space member.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpaceMember"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/space-members/{id}" : {
+      "patch" : {
+        "summary" : "Update a space member by id.",
+        "operationId" : "updateSpaceMember",
+        "tags" : [ "space-members" ],
+        "parameters" : [ {
+          "name" : "id",
+          "required" : true,
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/merge-patch+json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JsonMergePatch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpaceMember"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Retrieve a space member by id.",
+        "operationId" : "getSpaceMember",
+        "tags" : [ "space-members" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpaceMember"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/spaces" : {
+      "get" : {
+        "summary" : "List spaces matching specified filters.",
+        "operationId" : "listSpaces",
+        "tags" : [ "spaces" ],
+        "parameters" : [ {
+          "description" : "Date (inclusive) after which the spaces must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the spaces must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Determines if the spaces must be discoverable.",
+          "name" : "discoverable",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Determines if the spaces must be locked.",
+          "name" : "locked",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Only spaces in which the authenticated user is a member of are listed.",
+          "name" : "member",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Name of the spaces must contain the given substring. Filtering is case-insensitive.",
+          "name" : "name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "List of user identifiers that organizers of the spaces must have their identifier included in.",
+          "name" : "organizer_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpaceSortRule"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of spaces.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpacesPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create a space.",
+        "operationId" : "createSpace",
+        "tags" : [ "spaces" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpaceCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created space.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Space"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/spaces/{id}" : {
+      "patch" : {
+        "summary" : "Update a space by id.",
+        "operationId" : "updateSpace",
+        "tags" : [ "spaces" ],
+        "parameters" : [ {
+          "description" : "Identifier of the space.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/merge-patch+json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JsonMergePatch",
+                "description" : "Patch to apply."
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Space"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Retrieve a space by id.",
+        "operationId" : "getSpace",
+        "tags" : [ "spaces" ],
+        "parameters" : [ {
+          "description" : "Identifier of the space.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Space"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks" : {
+      "get" : {
+        "summary" : "List tasks matching specified filters.",
+        "operationId" : "listTasks",
+        "tags" : [ "tasks" ],
+        "parameters" : [ {
+          "description" : "Determines if the tasks' assignment must be archived.",
+          "name" : "archived",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Determines if the tasks must be assigned.",
+          "name" : "assigned",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Determines if the tasks must be drafted.",
+          "name" : "drafted",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "List of label identifiers that labels assigned to the task must have their identifier be included in.",
+          "name" : "label_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Determines if the tasks' assignment must be published.",
+          "name" : "published",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifiers of the spaces that the tasks must belong to.",
+          "name" : "space_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Title of the tasks must contain the given substring (case-insensitive).",
+          "name" : "title_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of tasks.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TasksPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create a task in a space.",
+        "operationId" : "createTask",
+        "tags" : [ "tasks" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created task.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}" : {
+      "get" : {
+        "summary" : "Retrieve a task by id.",
+        "operationId" : "getTask",
+        "tags" : [ "tasks" ],
+        "parameters" : [ {
+          "description" : "Identifier of the task.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        }, {
+          "description" : "Whether to include assignment information of the task.",
+          "name" : "include_assignment",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean",
+            "default" : "true"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/labels" : {
+      "post" : {
+        "summary" : "Add a label to a task.",
+        "operationId" : "addLabelToTask",
+        "tags" : [ "tasks" ],
+        "parameters" : [ {
+          "description" : "Identifier of the task.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignTaskLabel"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "uniqueItems" : true,
+                  "items" : {
+                    "$ref" : "#/components/schemas/LabelSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams" : {
+      "get" : {
+        "summary" : "List teams matching specified filters.",
+        "operationId" : "listTeams",
+        "tags" : [ "teams" ],
+        "parameters" : [ {
+          "description" : "Date (inclusive) after which the team must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the team must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "Only teams in which the authenticated user is a member of are listed.",
+          "name" : "member",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Full name of at least one team member must contain the given substring.",
+          "name" : "member_name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TeamSortRule"
+            }
+          }
+        }, {
+          "description" : "Identifiers of the spaces that the tasks must belong to.",
+          "name" : "space_id_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of teams.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamsPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create a team in a space.",
+        "operationId" : "createTeam",
+        "tags" : [ "teams" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TeamCreation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "The created team.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Team"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{id}" : {
+      "patch" : {
+        "summary" : "Update a team by id.",
+        "operationId" : "updateTeam",
+        "tags" : [ "teams" ],
+        "parameters" : [ {
+          "description" : "Identifier of the team.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/merge-patch+json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JsonMergePatch",
+                "description" : "Patch to apply."
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Team"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Retrieve a team by id.",
+        "operationId" : "getTeam",
+        "tags" : [ "teams" ],
+        "parameters" : [ {
+          "description" : "Identifier of the team.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Team"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users" : {
+      "get" : {
+        "summary" : "List users matching specified filters.",
+        "operationId" : "listUsers",
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "description" : "Date (inclusive) after which the users must have been created.",
+          "name" : "created_after",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Date (exclusive) before which the users must have been created.",
+          "name" : "created_before",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }, {
+          "description" : "Cursor to resume pagination from.",
+          "name" : "cursor",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+          }
+        }, {
+          "description" : "Direction in which to fetch the next page.",
+          "name" : "direction",
+          "in" : "query",
+          "schema" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CursorDirection"
+            }, {
+              "default" : "NEXT"
+            } ]
+          }
+        }, {
+          "description" : "Determines if the users must have a verified email address.",
+          "name" : "email_verified",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "The users's first name must match (case-insensitive).",
+          "name" : "first_name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Identifiers of the users.",
+          "name" : "ids",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "The users's last name must match (case-insensitive).",
+          "name" : "last_name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Limit for the number of results.",
+          "name" : "limit",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 50,
+            "minimum" : 0,
+            "default" : "20"
+          }
+        }, {
+          "description" : "The users's full name must contain the given substring (case-insensitive).",
+          "name" : "name_contains",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Role that the user must possess.",
+          "name" : "role",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/UserRole"
+          }
+        }, {
+          "description" : "Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.",
+          "name" : "sort",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserSortRule"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The requested page of users.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsersPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}" : {
+      "patch" : {
+        "summary" : "Update a user by id.",
+        "operationId" : "updateUser",
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "description" : "Identifier of the user.",
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/merge-patch+json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JsonMergePatch",
+                "description" : "Patch to apply."
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Retrieve a user by id.",
+        "operationId" : "getUser",
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "description" : "Identifier of the user.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "summary" : "Delete a user by id.",
+        "operationId" : "deleteUser",
+        "tags" : [ "users" ],
+        "parameters" : [ {
+          "description" : "Identifier of the user.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "The deletion request will be processed."
+          }
+        }
+      }
+    }
+  },
+  "info" : {
+    "title" : "Generated API",
+    "version" : "1.0"
+  }
+}

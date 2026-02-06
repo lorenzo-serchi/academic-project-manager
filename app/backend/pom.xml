@@ -398,6 +398,9 @@
         <groupId>io.smallrye</groupId>
         <artifactId>smallrye-open-api-maven-plugin</artifactId>
         <version>${smallrye-open-api-plugin.version}</version>
+        <configuration>
+          <outputDirectory>${project.basedir}/../shared/openapi</outputDirectory>
+        </configuration>
         <executions>
           <execution>
             <goals>
