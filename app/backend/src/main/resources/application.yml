@@ -120,8 +120,8 @@ quarkus:
         bind-parameters: true
       # change this if you need to keep data and schema across reloads
       schema-management:
-#          strategy: drop-and-create
-            strategy: update
+          strategy: drop-and-create
+    #        strategy: update
     #        strategy: none
 
 # TODO: make an acceptable production config
