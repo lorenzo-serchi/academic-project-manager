@@ -1,0 +1,11 @@
+#
+# SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+# SPDX-License-Identifier: MIT
+#
+
+/target
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+/.mvn
+/.quarkus
