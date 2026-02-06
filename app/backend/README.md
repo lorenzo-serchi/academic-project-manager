@@ -96,7 +96,7 @@ which in turn publishes the events to Kafka (through CDC).
 
 Configurations and details for the Debezium Connector for the PostgreSQL database used by Quarkus
 can be
-found [here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db).
+found [here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/kafka-connectors/quarkus-db).
 
 ### Notes on Keycloak
 
@@ -136,7 +136,7 @@ deployment.
 ### Development Configuration
 
 From
-the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment),
+the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker),
 start the services in the Docker Compose file with:
 
 ```shell
@@ -147,7 +147,7 @@ the --build flag is necessary only the first time (to build an optimized Keycloa
 command will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for
 Quarkus.
 It will also start Kafka Connect, and an
-[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/kafka-connectors/quarkus-db/init/init-connector.sh)
+[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
 from the root directory, start Quarkus with:
 
@@ -188,7 +188,7 @@ separately). For other scenarios, see
 [Building a Native Executable](https://quarkus.io/guides/building-native-image).
 
 Then, uncomment the quarkus service in the
-[main compose file](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/docker-compose.yml)
+[main compose file](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/docker-compose.yml)
 and run:
 
 ```shell
@@ -205,10 +205,10 @@ download the OpenAPI schema and import it there.
 There is no seeded data at startup. Quarkus runs
 Hibernate's [hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to drop and create
 the schema in PostgreSQL when it starts up. There is
-an [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
+an [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
 in the tests directory that you may run to generate some data once Quarkus is up and running (the
 seed is specified in
-[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/src/test/resources/instancio.properties)).
+[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/resources/instancio.properties)).
 Make sure to use the admin user (charlie) to be able to view all the data added.
 
 > ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
@@ -230,11 +230,11 @@ python3 seed-users.py
 ```
 
 from the
-[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init)
+[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init)
 directory for Keycloak. There are five users: alice, ethan (professors), bob, daisy (students), and
 charlie (admin), that will get created by the script. Each user has password equal
 to their username (see:
-[users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/deployment/keycloak/init/users.csv)).
+[users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/users.csv)).
 To perform authenticated requests, you will need to fetch the corresponding access token from the
 running Keycloak container at [keycloak:8080](http://keycloak:8080) using the
 [Resource  Owner Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
