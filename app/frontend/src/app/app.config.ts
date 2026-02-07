@@ -29,7 +29,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideKeycloak({
       config: {
-        url: 'http://keycloak:8080',
+        url: 'http://localhost:8080',
         realm: 'dev',
         clientId: 'angular',
       },

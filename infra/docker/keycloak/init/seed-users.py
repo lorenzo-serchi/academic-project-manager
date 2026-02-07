@@ -9,7 +9,7 @@ import os
 
 import requests
 
-keycloak_root_url = os.getenv("KEYCLOAK_URL", "http://keycloak:8080")
+keycloak_root_url = os.getenv("KEYCLOAK_URL", "http://localhost:8080")
 kc_admin_user = os.getenv("KC_ADMIN_USERNAME", "admin")
 kc_admin_pass = os.getenv("KC_ADMIN_PASSWORD", "admin")
 realm = os.getenv("KC_REALM", "dev")
