@@ -14,7 +14,7 @@ import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.util.UserIdUtils;
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamVerifiedDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
-import org.codeberg.lorenzosm.core.application.dto.update.out.StatusUpdatePayload;
+import org.codeberg.lorenzosm.core.application.dto.update.out.StatusUpdatePayloadDto;
 import org.codeberg.lorenzosm.core.application.dto.update.out.UpdateTargetType;
 import org.codeberg.lorenzosm.core.application.mappers.UpdatePayloadMapper;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;
@@ -57,7 +57,7 @@ public class TeamEventSubscriber {
 
     final String payload =
         updatePayloadMapper.toDomain(
-            StatusUpdatePayload.newBuilder()
+            StatusUpdatePayloadDto.newBuilder()
                 .targetId(teamVerified.aggregateId())
                 .targetType(UpdateTargetType.TEAM)
                 .build());

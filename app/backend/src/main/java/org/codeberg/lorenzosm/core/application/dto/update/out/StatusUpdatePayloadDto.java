@@ -15,15 +15,15 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @Schema(
     name = "StatusUpdatePayload",
     description = "Contains information about how to locate the change. Data may be stale.")
-@JsonTypeName(StatusUpdatePayload.TYPE)
+@JsonTypeName(StatusUpdatePayloadDto.TYPE)
 @JsonDeserialize(builder = Builder.class)
-public final class StatusUpdatePayload implements UpdatePayloadDto {
+public final class StatusUpdatePayloadDto implements UpdatePayloadDto {
 
   static final String TYPE = "status_changed_payload";
   private final String targetId;
   private final UpdateTargetType targetType;
 
-  private StatusUpdatePayload(Builder builder) {
+  private StatusUpdatePayloadDto(Builder builder) {
     targetId = builder.targetId;
     targetType = builder.targetType;
   }
@@ -63,8 +63,8 @@ public final class StatusUpdatePayload implements UpdatePayloadDto {
       return this;
     }
 
-    public StatusUpdatePayload build() {
-      return new StatusUpdatePayload(this);
+    public StatusUpdatePayloadDto build() {
+      return new StatusUpdatePayloadDto(this);
     }
   }
 }
