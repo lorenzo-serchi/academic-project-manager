@@ -54,11 +54,6 @@ public class AppSeeder {
   /**
    * Run this to seed the Postgres database as configured above.
    * <p>
-   * There is a quirk with having to run it twice when using quarkus dev mode with drop-and-create
-   * (any request made after this seeds the DB makes quarkus reload, and therefore dropping all
-   * data). You may disable the drop-and-create strategy in application.yml to fix this (it's
-   * under quarkus.hibernate-orm.schema-management.strategy).
-   * <p>
    * The sequence generator strategy for generating IDs currently uses an allocationSize of 1
    * (because that ensures stable query counts for testing N+1 issues in integration tests). To work
    * around this, when seeding data, just change it manually on the {@code AbstractBaseEntity}

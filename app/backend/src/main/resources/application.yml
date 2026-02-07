@@ -79,6 +79,7 @@ quarkus:
     test:
       continuous-testing: enabled
 "%dev":
+
   kafka:
     bootstrap:
       servers: localhost:9092
@@ -118,11 +119,11 @@ quarkus:
         sql: true
         format-sql: true
         bind-parameters: true
-      # change this if you need to keep data and schema across reloads
       schema-management:
-          strategy: drop-and-create
-    #        strategy: update
-    #        strategy: none
+        strategy: none
+    flyway:
+      baseline-on-migrate: true
+      migrate-at-start: true
 
 # TODO: make an acceptable production config
 "%prod":
