@@ -168,14 +168,14 @@ schema in PostgreSQL when it starts up.
 
 To add some data while Quarkus is running, follow the steps **exactly** in this order:
 
-- Change the `schema-mangement` strategy from `drop-and-create` to `update` in 
+- Change the `schema-mangement` strategy from `drop-and-create` to `update` in the 'dev' profile of
   [application.yml](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/main/resources/application.yml).
 - While focused on the terminal where you started Quarkus dev mode, press 's' to force restart.
 - Run 
   [user-seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/seed-users.py)
   to create some users directly in Keycloak (which get also created in the `quarkus-db`). 
-  This will create five users: alice, ethan (professors), bob, daisy (students), and charlie (admin), 
-  that will get created by the script. Each user has password equal to their username (see:
+  This will create five users: alice, ethan (professors), bob, daisy (students), and charlie (admin). 
+  Each user has password equal to their username (see: 
   [users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/users.csv)).
 - Run the 
   [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
