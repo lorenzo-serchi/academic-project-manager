@@ -32,21 +32,19 @@ the [backend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app
 and [frontend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/frontend)
 directories for details.
 
-### Running (TODO)
+### Running
 
-As of this writing, in order to manually deploy and try out the app there are multiple steps to
-follow, each with their own quirks. It's not too complicated, but may be a hassle if the intent is
-to just try it out.
+First follow the
+[running](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend#running) and
+[usage guide](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend#usage-guide) 
+for the backend. Then, run:
 
-> 💡 if you wish to attempt anyway (I give no guarantee of success as of now), you can first follow the README in the
-> [backend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend) directory,
-> and then run
-> ```shell
-> ng serve
->```
-> from the [frontend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/frontend)
-> one (make sure you add `keycloak` as a local DNS entry in your `etc/hosts` **before** doing 
-> anything instructed in the aformentioned docs).
+```shell
+ng serve
+```
 
-In the following days I will put together a simpler setup (e.g., such that you may run it all with 
-a simple `docker compose up`).
+from the
+[frontend directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/frontend).
+
+> 💡 Make sure to authenticate with the admin user 'charlie' (password 'charlie') to be able to 
+> view all the generated data.

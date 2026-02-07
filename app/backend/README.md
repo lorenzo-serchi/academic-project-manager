@@ -4,6 +4,7 @@ SPDX-License-Identifier: MIT
 -->
 
 # Project Manager (backend)
+
 This directory contains the code to provide the API for the project management application.
 
 ## Architecture Overview
@@ -130,11 +131,6 @@ Ensure you have:
 - A Docker engine installed and running.
 - Docker Compose (either plugin or standalone).
 
-Depending on how you intend to run the application, two possible options are: development and
-deployment.
-
-### Development Configuration
-
 From
 the [deployment directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker),
 start the services in the Docker Compose file with:
@@ -149,7 +145,7 @@ Quarkus.
 It will also start Kafka Connect, and an
 [init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
-from the root directory, start Quarkus with:
+from the root directory of the backend, start Quarkus with:
 
 ```shell
 ./mvnw quarkus:dev
@@ -158,43 +154,6 @@ from the root directory, start Quarkus with:
 the application should then be running at [localhost:8081](http://localhost:8081). Navigating with
 a browser, you may then inspect the Dev UI to view features exposed by the application.
 
-### Deployment Configuration
-
-Unlike traditional Jakarta EE application servers, Quarkus does a lot of the work and wiring at
-build time.
-In general, you may create an "all dependencies included" Docker Container in one of two ways.
-
-You can create a containerized jar with:
-
-```shell
-./mvnw clean install -Dquarkus.container-image.build=true -Dquarkus.profile=prod
-```
-
-> 💡 You may need to also set the flag -DskipTests if there are failing tests.
-
-You can create a native image with:
-
-```shell
-./mvnw install \
--Dnative
--Dquarkus.native.container-build=true \
--Dquarkus.container-image.build=true \
--Dquarkus.profile=prod
-```
-
-this command will work so long as you're on a Linux system, have a working container runtime, and
-a working C development environment (you won't have to install [GraalVM](https://www.graalvm.org/)
-separately). For other scenarios, see
-[Building a Native Executable](https://quarkus.io/guides/building-native-image).
-
-Then, uncomment the quarkus service in the
-[main compose file](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/docker-compose.yml)
-and run:
-
-```shell
-docker compose up quarkus -d
-```
-
 ## Usage Guide
 
 The [Dev UI](http://localhost:8081/q/dev-ui) includes a
@@ -202,47 +161,39 @@ The [Dev UI](http://localhost:8081/q/dev-ui) includes a
 test endpoints directly in the browser. If you prefer to use a standalone client, you can also
 download the OpenAPI schema and import it there.
 
-There is no seeded data at startup. Quarkus runs
-Hibernate's [hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to drop and create
-the schema in PostgreSQL when it starts up. There is
-an [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
-in the tests directory that you may run to generate some data once Quarkus is up and running (the
-seed is specified in
-[instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/resources/instancio.properties)).
-Make sure to use the admin user (charlie) to be able to view all the data added.
+### Adding some test data
 
-> ⚠️ The seeder is far from complete. As of this writing it simply creates some spaces with
-> space members, announcements, faqs, users, labels, teams and tasks. Additionally, by default it 
-> needs to be run twice if running Quarkus in dev mode with the drop-and-create strategy (will fix).
+There is no seeded data at startup. Quarkus runs Hibernate's [hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to drop and create the 
+schema in PostgreSQL when it starts up. 
 
-To be able to create new data, you will need an access token. For the time being (to support
-container deployment), you will have to add the following local DNS entry in your host system
-(e.g., for a Unix system, under /etc/hosts):
+To add some data while Quarkus is running, follow the steps **exactly** in this order:
 
-```text
-127.0.0.1 keycloak
-```
+- Change the `schema-mangement` strategy from `drop-and-create` to `update` in 
+  [application.yml](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/main/resources/application.yml).
+- While focused on the terminal where you started Quarkus dev mode, press 's' to force restart.
+- Run 
+  [user-seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/seed-users.py)
+  to create some users directly in Keycloak (which get also created in the `quarkus-db`). 
+  This will create five users: alice, ethan (professors), bob, daisy (students), and charlie (admin), 
+  that will get created by the script. Each user has password equal to their username (see:
+  [users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/users.csv)).
+- Run the 
+  [app seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/java/org/codeberg/lorenzosm/testsupport/testdata/seeders/AppSeeder.java)
+  in the tests directory to generate some data (the seed is specified in 
+  [instancio.properties](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend/src/test/resources/instancio.properties)). 
+  For now, you will have to run it **twice**, as the first time it will error with violated unique
+  constraint (there is an issue with id generation).
 
-then, create new users in Keycloak by running:
+### Accessing the API
 
-```shell
-python3 seed-users.py
-```
-
-from the
-[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init)
-directory for Keycloak. There are five users: alice, ethan (professors), bob, daisy (students), and
-charlie (admin), that will get created by the script. Each user has password equal
-to their username (see:
-[users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/users.csv)).
-To perform authenticated requests, you will need to fetch the corresponding access token from the
-running Keycloak container at [keycloak:8080](http://keycloak:8080) using the
+To perform authenticated requests, you will need to fetch an access token from the running Keycloak 
+container at [localhost:8080](http://localhost:8080) using the 
 [Resource  Owner Password Credentials](https://auth0.com/docs/get-started/authentication-and-authorization-flow/resource-owner-password-flow)
 grant in the "dev" realm, and using the "postman" client-id. For instance, for charlie (admin), the
 following request will return an admin access token:
 
 ```shell
-curl -X POST "http://keycloak:8080/realms/dev/protocol/openid-connect/token" \
+curl -X POST "http://localhost:8080/realms/dev/protocol/openid-connect/token" \
   --header 'Content-Type: application/x-www-form-urlencoded' \
   --data 'grant_type=password' \
   --data 'client_id=postman' \
@@ -254,15 +205,7 @@ curl -X POST "http://keycloak:8080/realms/dev/protocol/openid-connect/token" \
 the duration is set to 24 hours, such that you don't have to worry about refreshing it while you're
 trying out the application.
 
-> ⚠️ When Quarkus reloads (in dev mode) it will drop the schema and data (unless you
-> change the schema-management strategy in application.yml - e.g., to `update`), so you will have
-> to repeat the procedure.
->
-> This is quite brittle for now, and you may have to clear all data to start over by running:
-> ```shell
-> docker compose down -v
->```
->
+> 💡 Make sure to authenticate with the admin user (charlie) to be able to view all the generated data.
 
 ## Observability
 
