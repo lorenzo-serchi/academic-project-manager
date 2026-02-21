@@ -57,7 +57,6 @@ def create_user(admin_token, user):
       "email": user["email"],
       "firstName": user["first_name"],
       "lastName": user["last_name"],
-      "realmRoles": ["professor"],
       "enabled": True,
     }
   )
