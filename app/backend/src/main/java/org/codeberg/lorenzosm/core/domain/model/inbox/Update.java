@@ -26,6 +26,11 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+// FIXME [performance] most of the Update data is needlessly duplicated for the sole purpose of
+//  having a 'seenAt' field per-user. This is especially problematic if the update is delivered to
+//  many users at once (e.g., space-wide updates such as announcements). Use a separate mapper
+//  instead.
+
 @Entity
 public class Update extends AggregateRoot<UpdateId, DomainEvent<UpdateId>> {
 
@@ -70,8 +75,8 @@ public class Update extends AggregateRoot<UpdateId, DomainEvent<UpdateId>> {
     this.createdAt = Objects.requireNonNull(createdAt);
   }
 
-  public void markAsSeen(){
-    if(seenAt == null){
+  public void markAsSeen() {
+    if (seenAt == null) {
       seenAt = Instant.now();
     }
   }

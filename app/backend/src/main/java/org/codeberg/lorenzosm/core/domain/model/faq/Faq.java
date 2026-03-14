@@ -106,10 +106,10 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
   }
 
   public void addLabel(@Nonnull Label label) {
-    if(labelCount == LABEL_COUNT_LIMIT){
+    if (labelCount == LABEL_COUNT_LIMIT) {
       throw FaqException.ofLabelLimitReached(LABEL_COUNT_LIMIT);
     }
-    if(labels.contains(label)){
+    if (labels.contains(label)) {
       throw FaqException.ofLabelAlreadyAssigned(label.getLabelId());
     }
     labels.add(label);
@@ -231,7 +231,6 @@ public class Faq extends AggregateRoot<FaqId, FaqEvent> {
       this.labelCount = labels.size();
       return this;
     }
-
 
     public Faq build() {
       return new Faq(this);

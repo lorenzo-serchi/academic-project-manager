@@ -7,6 +7,5 @@ package org.codeberg.lorenzosm.core.domain.model.progressreview;
 
 import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
 
-public interface AssignmentProgressReviewRepository extends
-    BaseRepository<AssignmentProgressReview> {
-}
+public interface AssignmentProgressReviewRepository
+    extends BaseRepository<AssignmentProgressReview> {}

@@ -24,7 +24,8 @@ public record ListTasksRequest(
     @Nonnull Set<String> spaceIds,
 
     @QueryParam("title_contains")
-    @Parameter(description = "Title of the tasks must contain the given substring (case-insensitive).")
+    @Parameter(
+        description = "Title of the tasks must contain the given substring (case-insensitive).")
     @Nullable String titleContains,
 
     @QueryParam("drafted")
@@ -44,13 +45,17 @@ public record ListTasksRequest(
     @Nullable Boolean published,
 
     @QueryParam("label_id_in")
-    @Parameter(description = "List of label identifiers that labels assigned to the task must have their identifier be included in.")
+    @Parameter(
+        description =
+            "List of label identifiers that labels assigned to the task must have their identifier be included in.")
     @Nonnull Set<String> labelIds,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<TaskSortRuleDto> sortRules,
 
     @Valid

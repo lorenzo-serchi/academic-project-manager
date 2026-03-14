@@ -21,20 +21,32 @@ public record CreateSpaceRequest(
     @Nonnull String name,
 
     @Schema(description = "Description of the space", defaultValue = "")
-    @Size(max = SpaceDescription.MAX_TEXT_LENGTH, message = "{space.create.description.too_long}")
+    @Size(
+        max = SpaceDescription.MAX_TEXT_LENGTH,
+        message = "{space.create.description.too_long}")
     @Nonnull String description,
 
-    @Schema(description = "Determines if students may join the space and if new teams or assignments may be created.", defaultValue = "false")
+    @Schema(
+        description =
+            "Determines if students may join the space and if new teams or assignments may be created.",
+        defaultValue = "false")
     @Nonnull Boolean locked,
 
-    @Schema(description = "Determines if the space can be discovered by a user that is not a member when listing spaces.", defaultValue = "true")
+    @Schema(
+        description =
+            "Determines if the space can be discovered by a user that is not a member when listing spaces.",
+        defaultValue = "true")
     @Nonnull Boolean discoverable,
 
-    @Schema(description = "Password required by users joining the space as candidates.", required = true)
+    @Schema(
+        description = "Password required by users joining the space as candidates.",
+        required = true)
     @NotBlank(message = "{space.create.candidate_password.blank}")
     @Nonnull String candidatePassword,
 
-    @Schema(description = "Password required by users joining the space as advisors.", required = true)
+    @Schema(
+        description = "Password required by users joining the space as advisors.",
+        required = true)
     @NotBlank(message = "{space.create.candidate_password.blank}")
     @Nonnull String advisorPassword) {
 

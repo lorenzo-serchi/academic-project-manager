@@ -12,6 +12,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @Schema(name = "AddAdvisorToAssignment")
 public record AddAdvisorToAssignmentRequest(
 
-  @Schema(description = "User identifier of the advisor to add to the assignment.")
-  @NotBlank(message = "{assignment.add_advisor.advisor_id.blank}")
-  @Nonnull String advisorUserId) {}
+    @Schema(description = "User identifier of the advisor to add to the assignment.")
+    @NotBlank(message = "{assignment.add_advisor.advisor_id.blank}")
+    @Nonnull String advisorUserId) {}

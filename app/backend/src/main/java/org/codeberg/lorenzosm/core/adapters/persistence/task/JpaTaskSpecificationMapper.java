@@ -74,11 +74,7 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull BySpaceIdIn s) {
-    return (task, cq, cb) ->
-        task
-            .join(Task_.space)
-            .get(Space_.spaceId)
-            .in(s.spaceIds());
+    return (task, cq, cb) -> task.join(Task_.space).get(Space_.spaceId).in(s.spaceIds());
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByTitleContains s) {
@@ -93,16 +89,13 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByDrafted s) {
-    return (task, cq, cb) ->
-        cb.equal(task.get(Task_.drafted), s.value());
+    return (task, cq, cb) -> cb.equal(task.get(Task_.drafted), s.value());
   }
 
   @Nonnull
   private JpaSpecification<Task> toJpa(@Nonnull ByAssigned s) {
     return (task, cq, cb) ->
-        s.value()
-            ? task.get(Task_.assignment).isNotNull()
-            : task.get(Task_.assignment).isNull();
+        s.value() ? task.get(Task_.assignment).isNotNull() : task.get(Task_.assignment).isNull();
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByArchived s) {
@@ -145,24 +138,20 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByCreator s) {
-    return (task, cq, cb) ->
-        cb.equal(task.get(Task_.creatorUserId), s.userId());
+    return (task, cq, cb) -> cb.equal(task.get(Task_.creatorUserId), s.userId());
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
     return (task, cq, cb) ->
-        task.get(Task_.space)
-            .in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
+        task.get(Task_.space).in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull BySpaceWhereUserIsOrganizer s) {
     return (task, cq, cb) ->
-        task.get(Task_.space)
-            .in(spaceUtils.getSpacesWhereUserIsOrganizer(s.userId(), cq, cb));
+        task.get(Task_.space).in(spaceUtils.getSpacesWhereUserIsOrganizer(s.userId(), cq, cb));
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByTaskIdIn s) {
-    return (task, cq, cb) ->
-        task.get(Task_.taskId).in(s.ids());
+    return (task, cq, cb) -> task.get(Task_.taskId).in(s.ids());
   }
 }

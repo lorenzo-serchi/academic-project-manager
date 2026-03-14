@@ -58,7 +58,9 @@ class AnnouncementAuthorizationService {
     final Specification<Announcement> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
 
-    return Query.<Announcement>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query)
+        .filter(authorizationFilters)
+        .build();
   }
 
   // policy for reading

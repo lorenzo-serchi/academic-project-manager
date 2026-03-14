@@ -24,10 +24,16 @@ public record CreateSpaceMemberRequest(
     @NotNull(message = "{space_member.create.role.required}")
     @Nonnull JoinSpaceRequestRoleDto role,
 
-    @Schema(description = "Maximum advisable tasks. Applicable if the space member is to be an advisor in the space.")
-    @Max(value = SpaceMember.MAX_MAX_ADVISABLE_TASKS, message = "{space_member.create.max_advisable_tasks.too_large}")
+    @Schema(
+        description =
+            "Maximum advisable tasks. Applicable if the space member is to be an advisor in the space.")
+    @Max(
+        value = SpaceMember.MAX_MAX_ADVISABLE_TASKS,
+        message = "{space_member.create.max_advisable_tasks.too_large}")
     @Nullable Integer maxAdvisableTasks,
 
-    @Schema(description = "Password required to create a space member with the specified role.", required = true)
+    @Schema(
+        description = "Password required to create a space member with the specified role.",
+        required = true)
     @NotBlank(message = "{space_member.create.password.blank}")
     @Nonnull String password) {}

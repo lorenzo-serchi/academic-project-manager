@@ -12,8 +12,7 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.EntityNotFoundExcep
 // (maps to 404).
 public class TeamMemberNotFoundException extends EntityNotFoundException {
 
-  @Serial
-  private static final long serialVersionUID = -8529305249988614307L;
+  @Serial private static final long serialVersionUID = -8529305249988614307L;
 
   private static final String MESSAGE_ID = "team_member.not_found";
 

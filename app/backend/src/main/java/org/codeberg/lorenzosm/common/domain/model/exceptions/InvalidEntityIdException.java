@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,6 +9,5 @@ import java.io.Serial;
 
 public class InvalidEntityIdException extends RuntimeException {
 
-  @Serial
-  private static final long serialVersionUID = -2875506772313684499L;
+  @Serial private static final long serialVersionUID = -2875506772313684499L;
 }

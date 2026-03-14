@@ -23,7 +23,9 @@ public class JpaSpaceUtils {
 
   private final JpaSpaceSpecificationMapper spaceSpecificationMapper;
 
-  public JpaSpaceUtils(@Nonnull JpaSpaceSpecificationMapper spaceSpecificationMapper) {this.spaceSpecificationMapper = spaceSpecificationMapper;}
+  public JpaSpaceUtils(@Nonnull JpaSpaceSpecificationMapper spaceSpecificationMapper) {
+    this.spaceSpecificationMapper = spaceSpecificationMapper;
+  }
 
   /** Returns a subquery to filter for spaces where the user is an organizer */
   public @Nonnull Subquery<Space> getSpacesWhereUserIsOrganizer(
@@ -31,7 +33,9 @@ public class JpaSpaceUtils {
     final Subquery<Space> sq = cq.subquery(Space.class);
     final Root<Space> space = sq.from(Space.class);
     final Predicate userIsOrganizerOfSpace =
-        spaceSpecificationMapper.toJpa(SpaceSpecification.spaceOrganizerHasUserId(userId)).toCriteriaPredicate(space, cq, cb);
+        spaceSpecificationMapper
+            .toJpa(SpaceSpecification.spaceOrganizerHasUserId(userId))
+            .toCriteriaPredicate(space, cq, cb);
     return sq.select(space).where(userIsOrganizerOfSpace);
   }
 
@@ -41,7 +45,9 @@ public class JpaSpaceUtils {
     final Subquery<Space> sq = cq.subquery(Space.class);
     final Root<Space> space = sq.from(Space.class);
     final Predicate userIsMemberOfSpace =
-        spaceSpecificationMapper.toJpa(userIsMemberOfTheSpace(userId)).toCriteriaPredicate(space, cq, cb);
+        spaceSpecificationMapper
+            .toJpa(userIsMemberOfTheSpace(userId))
+            .toCriteriaPredicate(space, cq, cb);
     return sq.select(space).where(userIsMemberOfSpace);
   }
 }

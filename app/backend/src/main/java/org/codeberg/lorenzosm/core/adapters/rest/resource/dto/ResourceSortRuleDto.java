@@ -19,8 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     format = "sort_field:sort_direction",
     examples = {"created_at:desc", "size:desc"})
 public record ResourceSortRuleDto(
-    @Nonnull ResourceSortFieldDto sortField,
-    @Nonnull SortDirectionDto sortDirection
+    @Nonnull ResourceSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
 ) implements SortRuleDto {
 
   @Schema(

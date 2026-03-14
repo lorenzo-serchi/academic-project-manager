@@ -36,9 +36,7 @@ public class TeamMapper extends AbstractMapperImpl<TeamEntityDto, TeamSummaryDto
     this.userMapper = userMapper;
   }
 
-  public @Nonnull TeamSummaryDto toSummaryAppDto(
-      @Nonnull Team team,
-      @Nullable User leaderUser) {
+  public @Nonnull TeamSummaryDto toSummaryAppDto(@Nonnull Team team, @Nullable User leaderUser) {
     return TeamSummaryDto.newBuilder()
         .id(team.getTeamId().asString())
         .leader(leaderUser != null ? userMapper.toSummaryAppDto(leaderUser) : null)

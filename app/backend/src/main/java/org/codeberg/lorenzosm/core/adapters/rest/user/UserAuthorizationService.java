@@ -48,7 +48,7 @@ class UserAuthorizationService {
   Query<User> authorizeList(@Nonnull Query<User> query) {
     final Specification<User> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<User>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   @Nonnull

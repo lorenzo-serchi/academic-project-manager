@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -18,8 +18,7 @@ public interface UserRepository extends BaseRepository<User> {
   @Nonnull
   Set<User> findByIds(@Nonnull Set<UserId> userIds, @Nonnull EntityLoadStrategy<User> loadStrategy);
 
-  Optional<User> findByEmail(
-      @Nonnull String email, @Nonnull EntityLoadStrategy<User> loadStrategy);
+  Optional<User> findByEmail(@Nonnull String email, @Nonnull EntityLoadStrategy<User> loadStrategy);
 
   Optional<User> findByUsername(
       @Nonnull String username, @Nonnull EntityLoadStrategy<User> loadStrategy);

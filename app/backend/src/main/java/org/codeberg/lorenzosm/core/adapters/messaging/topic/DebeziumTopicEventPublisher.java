@@ -17,14 +17,13 @@ import org.codeberg.lorenzosm.core.domain.model.topic.events.TopicEvent;
 import org.codeberg.lorenzosm.core.domain.model.topic.events.TopicEventPublisher;
 
 @Dependent
-class DebeziumTopicEventPublisher extends
-    AbstractDebeziumDomainEventPublisher<TopicId, TopicEvent, TopicEventDto>
+class DebeziumTopicEventPublisher
+    extends AbstractDebeziumDomainEventPublisher<TopicId, TopicEvent, TopicEventDto>
     implements TopicEventPublisher {
 
   @Inject
   DebeziumTopicEventPublisher(
-      @Nonnull Event<ExportedEvent<?, ?>> eventExporter,
-      @Nonnull TopicEventMapper eventMapper) {
+      @Nonnull Event<ExportedEvent<?, ?>> eventExporter, @Nonnull TopicEventMapper eventMapper) {
     super(eventExporter, eventMapper);
   }
 }

@@ -47,12 +47,12 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 @NamedEntityGraph(
     name = Space.WITH_ORGANIZER_AND_USER,
     attributeNodes = @NamedAttributeNode(value = "organizer", subgraph = "organizerUser"),
-    subgraphs = @NamedSubgraph(name = "organizerUser", attributeNodes = @NamedAttributeNode("user")))
+    subgraphs =
+        @NamedSubgraph(name = "organizerUser", attributeNodes = @NamedAttributeNode("user")))
 public class Space extends AggregateRoot<SpaceId, SpaceEvent> {
 
-  static final String WITH_ORGANIZER_AND_USER = "graph.Space.withOrganizerAndUser";
-
   public static final long MAX_LABELS = 20;
+  static final String WITH_ORGANIZER_AND_USER = "graph.Space.withOrganizerAndUser";
 
   @Embedded
   private @NotNull SpaceId spaceId;

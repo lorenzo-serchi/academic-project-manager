@@ -31,7 +31,8 @@ public record CreateResourceRequest(
     @PartType(MediaType.APPLICATION_JSON)
     @Schema(description = "Metadata about the uploaded resource.", required = true)
     @NotNull(message = "{resource.create.metadata.required}")
-    @Nonnull @Valid ResourceMetadataDto metadata,
+    @Valid
+    @Nonnull ResourceMetadataDto metadata,
 
     @RestForm("data")
     @Schema(description = "Data for the resource. Omit it to create a folder.")
@@ -40,18 +41,24 @@ public record CreateResourceRequest(
   @Schema(name = "ResourceMetadata")
   public record ResourceMetadataDto(
 
-      @Schema(description = "Identifier of the assignment the resource is to be added to.", required = true)
+      @Schema(
+          description = "Identifier of the assignment the resource is to be added to.",
+          required = true)
       @NotBlank(message = "{resource.create.metadata.assignment_id.blank}")
       @Nonnull String assignmentId,
 
-      @Schema(description = "Name of the resource. Required for folders. For files, if unspecified, the name from the uploaded one will be used.")
+      @Schema(
+          description =
+              "Name of the resource. Required for folders. For files, if unspecified, the name from the uploaded one will be used.")
       @JsonProperty(RESOURCE_NAME_KEY)
       @Nullable String resourceName,
 
-      // TODO: change this (and all incoming json fields) to
-      @Schema(description = "Identifier of the parent folder. If unspecified, the resource is added to the root directory.")
+      // TODO: change this (and all incoming json fields) to snake-case
+      @Schema(
+          description =
+              "Identifier of the parent folder. If unspecified, the resource is added to the root directory.")
       @Nullable String parentFolderId) {
 
-      public static final String RESOURCE_NAME_KEY = "resourceName";
+    public static final String RESOURCE_NAME_KEY = "resourceName";
   }
 }

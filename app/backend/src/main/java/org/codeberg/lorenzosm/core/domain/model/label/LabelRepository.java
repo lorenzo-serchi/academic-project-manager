@@ -29,7 +29,7 @@ public interface LabelRepository extends BaseRepository<Label> {
   @Nonnull
   Set<Label> findOfTask(@Nonnull TaskId taskId, @Nonnull EntityLoadStrategy<Label> loadStrategy);
 
-  long labelsCountInSpace (@Nonnull SpaceId spaceId);
+  long labelsCountInSpace(@Nonnull SpaceId spaceId);
 
   boolean existsByNameInSpace(@Nonnull SpaceId spaceId, @Nonnull LabelName name);
 }

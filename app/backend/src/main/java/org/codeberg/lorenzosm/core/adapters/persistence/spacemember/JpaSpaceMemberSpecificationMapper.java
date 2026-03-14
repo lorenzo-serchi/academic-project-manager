@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -33,8 +33,7 @@ public class JpaSpaceMemberSpecificationMapper extends JpaBaseSpecificationMappe
   private final JpaUserUtils userUtils;
 
   public JpaSpaceMemberSpecificationMapper(
-      @Nonnull JpaSpaceUtils spaceUtils,
-      @Nonnull JpaUserUtils userUtils) {
+      @Nonnull JpaSpaceUtils spaceUtils, @Nonnull JpaUserUtils userUtils) {
     this.spaceUtils = spaceUtils;
     this.userUtils = userUtils;
   }
@@ -61,27 +60,25 @@ public class JpaSpaceMemberSpecificationMapper extends JpaBaseSpecificationMappe
 
   private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull ByMemberFullNameContains s) {
     return (spaceMember, cq, cb) ->
-        spaceMember.get(SpaceMember_.user)
+        spaceMember
+            .get(SpaceMember_.user)
             .in(userUtils.usersWhereFullNameContainsSubstring(s.substring(), cq, cb));
   }
 
   private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
     return (spaceMember, cq, cb) ->
-        spaceMember.get(SpaceMember_.space)
+        spaceMember
+            .get(SpaceMember_.space)
             .in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
   }
 
   private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull ByRole s) {
-    return (spaceMember, cq, cb) ->
-        cb.equal(spaceMember.get(SpaceMember_.role), s.role());
+    return (spaceMember, cq, cb) -> cb.equal(spaceMember.get(SpaceMember_.role), s.role());
   }
 
   private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull BySpaceIdIn s) {
     return (spaceMember, cq, cb) ->
-        spaceMember
-            .join(SpaceMember_.space)
-            .get(Space_.spaceId)
-            .in(s.spaceIds());
+        spaceMember.join(SpaceMember_.space).get(Space_.spaceId).in(s.spaceIds());
   }
 
   private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull ByAvailableAdvisableTasks s) {
@@ -106,7 +103,6 @@ public class JpaSpaceMemberSpecificationMapper extends JpaBaseSpecificationMappe
   }
 
   private @Nonnull JpaSpecification<SpaceMember> toJpa(@Nonnull BySpaceMemberIdIn s) {
-    return (spaceMember, cq, cb) ->
-        spaceMember.get(SpaceMember_.spaceMemberId).in(s.ids());
+    return (spaceMember, cq, cb) -> spaceMember.get(SpaceMember_.spaceMemberId).in(s.ids());
   }
 }

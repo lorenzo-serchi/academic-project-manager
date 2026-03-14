@@ -14,7 +14,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 @Schema(name = "ResourceQuery", description = "Query to fetch information about a resource.")
-public record GetResourceRequest (
+public record GetResourceRequest(
 
     @PathParam("id")
     @Parameter(description = "Identifier of the resource.", required = true)
@@ -22,7 +22,9 @@ public record GetResourceRequest (
     @Nonnull String resourceId,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the children resources. Latest value is "
-        + "chosen for a sort field, if multiple exist. Order of application is also determined by "
-        + "the latest occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the children resources. Latest value is "
+                + "chosen for a sort field, if multiple exist. Order of application is also determined by "
+                + "the latest occurrence.")
     @Nonnull List<ResourceSortRuleDto> sortRules) {}

@@ -92,7 +92,7 @@ class TaskAuthorizationService {
   Query<Task> authorizeList(@Nonnull Query<Task> query) {
     final Specification<Task> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<Task>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   // read policy

@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.core.adapters.rest.request.dto.creation;
 
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.annotation.Nonnull;
@@ -18,7 +17,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     name = "TaskAssignmentRequestCreation",
     description =
         "Payload to create a task assignment request. Directed to the space organizer. Type "
-            + "(case-sensitive) is: " + TaskAssignmentRequestDto.TYPE)
+            + "(case-sensitive) is: "
+            + TaskAssignmentRequestDto.TYPE)
 public final class CreateTaskAssignmentRequestReq extends CreateRequestReq {
 
   @Schema(
@@ -33,9 +33,7 @@ public final class CreateTaskAssignmentRequestReq extends CreateRequestReq {
 
   @JsonCreator
   public CreateTaskAssignmentRequestReq(
-      @Nonnull String message,
-      @Nonnull String teamId,
-      @Nonnull String taskId) {
+      @Nonnull String message, @Nonnull String teamId, @Nonnull String taskId) {
     super(message);
     this.teamId = teamId;
     this.taskId = taskId;

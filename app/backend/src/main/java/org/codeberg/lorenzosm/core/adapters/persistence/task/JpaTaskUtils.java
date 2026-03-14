@@ -177,7 +177,8 @@ public class JpaTaskUtils {
     final Map<Long, Set<LabelEntityDto>> labels = new HashMap<>();
     for (Tuple tuple : rows) {
       final Long taskId = tuple.get(TASK_DB_ID_ALIAS, Long.class);
-      final LabelEntityDtoPartial labelPartial = tuple.get(LABEL_ALIAS, LabelEntityDtoPartial.class);
+      final LabelEntityDtoPartial labelPartial =
+          tuple.get(LABEL_ALIAS, LabelEntityDtoPartial.class);
       final LabelEntityDto label =
           new LabelEntityDto(
               labelPartial.id(),

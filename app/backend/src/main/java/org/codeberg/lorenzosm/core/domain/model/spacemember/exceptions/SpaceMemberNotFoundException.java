@@ -14,8 +14,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;
 // (maps to 404).
 public class SpaceMemberNotFoundException extends EntityNotFoundException {
 
-  @Serial
-  private static final long serialVersionUID = -9145038642408311811L;
+  @Serial private static final long serialVersionUID = -9145038642408311811L;
 
   private static final String MESSAGE_ID = "space_member.not_found";
 

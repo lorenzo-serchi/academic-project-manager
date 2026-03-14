@@ -26,6 +26,7 @@ public sealed interface UserSpecification extends LeafSpecification<User> {
   static @Nonnull ByFullNameContains userFullNameContains(@Nonnull String substring) {
     return new ByFullNameContains(substring);
   }
+
   static @Nonnull ByFirstName userFirstNameIs(@Nonnull String firstName) {
     return new ByFirstName(firstName);
   }
@@ -37,6 +38,7 @@ public sealed interface UserSpecification extends LeafSpecification<User> {
   static @Nonnull ByEmailVerified userEmailVerificationStatusIs(boolean value) {
     return new ByEmailVerified(value);
   }
+
   static @Nonnull ByEmailVerified userEmailIsVerified() {
     return new ByEmailVerified(true);
   }
@@ -60,7 +62,7 @@ public sealed interface UserSpecification extends LeafSpecification<User> {
   record ByUserIdIn(@Nonnull Set<UserId> ids) implements UserSpecification {}
 
   record ByFullNameContains(@Nonnull String substring) implements UserSpecification {}
-  
+
   record ByFirstName(@Nonnull String firstName) implements UserSpecification {}
 
   record ByLastName(@Nonnull String lastName) implements UserSpecification {}

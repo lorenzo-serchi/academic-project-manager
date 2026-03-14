@@ -14,9 +14,9 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public abstract sealed class ReviewRequestCmd
     permits ReviewAssignmentProgressReviewRequestCmd,
-    ReviewTeamJoinRequestCmd,
-    ReviewTaskAssignmentRequestCmd,
-    ReviewTeamVerificationRequestCmd {
+        ReviewTeamJoinRequestCmd,
+        ReviewTaskAssignmentRequestCmd,
+        ReviewTeamVerificationRequestCmd {
 
   private final RequestId requestId;
   private final boolean accepted;

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -62,8 +62,7 @@ public class CreateFaqCommand {
     private Boolean drafted;
     private Set<LabelId> labelIds = new HashSet<>();
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder space(@Nonnull SpaceId spaceId) {
       this.spaceId = spaceId;

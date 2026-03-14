@@ -79,7 +79,9 @@ class AssignmentAuthorizationService {
   Query<Assignment> authorizeList(@Nonnull Query<Assignment> query) {
     final Specification<Assignment> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<Assignment>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query)
+        .filter(authorizationFilters)
+        .build();
   }
 
   // read policy

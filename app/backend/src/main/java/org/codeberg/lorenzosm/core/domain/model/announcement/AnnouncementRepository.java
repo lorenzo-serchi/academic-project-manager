@@ -13,5 +13,6 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 public interface AnnouncementRepository extends BaseRepository<Announcement> {
 
   Optional<Announcement> findById(
-      @Nonnull AnnouncementId announcementId, @Nonnull EntityLoadStrategy<Announcement> loadStrategy);
+      @Nonnull AnnouncementId announcementId,
+      @Nonnull EntityLoadStrategy<Announcement> loadStrategy);
 }

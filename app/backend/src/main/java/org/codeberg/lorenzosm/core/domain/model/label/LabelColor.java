@@ -42,8 +42,7 @@ public class LabelColor {
   public static @Nonnull LabelColor ofRandom() {
     final String rgbColor =
         String.format(
-            "#%02X%02X%02X",
-            RNG.nextInt(0, 256), RNG.nextInt(0, 256), RNG.nextInt(0, 256));
+            "#%02X%02X%02X", RNG.nextInt(0, 256), RNG.nextInt(0, 256), RNG.nextInt(0, 256));
     return new LabelColor(rgbColor);
   }
 

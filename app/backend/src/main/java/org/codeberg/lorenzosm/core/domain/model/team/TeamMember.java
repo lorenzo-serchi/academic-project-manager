@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -91,8 +91,8 @@ public class TeamMember extends AbstractBaseEntity {
 
   /**
    * Returns the internal identifier used to reference the space member.
-   * <p>
-   * This allows to avoid fetching the associated space member entity whenever only its DB
+   *
+   * <p>This allows to avoid fetching the associated space member entity whenever only its DB
    * identifier is needed.
    */
   @Nullable

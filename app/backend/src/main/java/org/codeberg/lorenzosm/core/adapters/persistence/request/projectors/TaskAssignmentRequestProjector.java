@@ -32,8 +32,8 @@ non-sealed class TaskAssignmentRequestProjector extends AbstractRequestProjector
   private static final String TASK_ID_ALIAS = "task_assignment-task_id";
   private static final String ASSIGNMENT_ID_ALIAS = "task_assignment-assignment_id";
 
-  @Nonnull List<Selection<?>> project(
-      @Nonnull Root<Request> request, @Nonnull CriteriaBuilder cb) {
+  @Nonnull
+  List<Selection<?>> project(@Nonnull Root<Request> request, @Nonnull CriteriaBuilder cb) {
     final Root<TaskAssignmentRequest> taskAssignmentRequest =
         cb.treat(request, TaskAssignmentRequest.class);
     return List.of(
@@ -42,7 +42,8 @@ non-sealed class TaskAssignmentRequestProjector extends AbstractRequestProjector
         taskAssignmentRequest.get(TaskAssignmentRequest_.assignmentId).alias(ASSIGNMENT_ID_ALIAS));
   }
 
-  @Nonnull RequestEntityDto fromTuple(@Nonnull Tuple tuple) {
+  @Nonnull
+  RequestEntityDto fromTuple(@Nonnull Tuple tuple) {
     final var requestEntityDto =
         TaskAssignmentRequestEntityDto.newBuilder()
             .teamId(tuple.get(TEAM_ID_ALIAS, TeamId.class))

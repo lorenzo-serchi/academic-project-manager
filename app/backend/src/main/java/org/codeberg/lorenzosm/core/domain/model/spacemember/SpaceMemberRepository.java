@@ -24,7 +24,8 @@ public interface SpaceMemberRepository extends BaseRepository<SpaceMember> {
   /**
    * Finds all space members in the space of the given task from the given user ids.
    *
-   * @throws SpaceMemberNotFoundException if any of the user ids does not correspond to a space member.
+   * @throws SpaceMemberNotFoundException if any of the user ids does not correspond to a space
+   *     member.
    */
   @Nonnull
   Set<SpaceMember> findByUserIdsInSpaceOfTask(

@@ -29,7 +29,8 @@ public sealed interface SpaceMemberSpecification extends LeafSpecification<Space
     return new ByMemberFullNameContains(substring);
   }
 
-  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheSpaceMember(@Nonnull UserId userId) {
+  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheSpaceMember(
+      @Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
 

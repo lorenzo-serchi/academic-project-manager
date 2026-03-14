@@ -19,8 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     format = "sort_field:sort_direction",
     examples = {"last_active_at:desc"})
 public record TeamSortRuleDto(
-    @Nonnull TeamSortFieldDto sortField,
-    @Nonnull SortDirectionDto sortDirection
+    @Nonnull TeamSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
 ) implements SortRuleDto {
 
   @Schema(

@@ -26,7 +26,9 @@ public record ListUsersRequest(
     @Nonnull Set<String> userIds,
 
     @QueryParam("name_contains")
-    @Parameter(description = "The users's full name must contain the given substring (case-insensitive).")
+    @Parameter(
+        description =
+            "The users's full name must contain the given substring (case-insensitive).")
     @Nullable String fullNameContains,
 
     @QueryParam("first_name")
@@ -54,9 +56,11 @@ public record ListUsersRequest(
     @Nullable RoleDto role,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<UserSortRuleDto> sortRules,
 
     @Valid

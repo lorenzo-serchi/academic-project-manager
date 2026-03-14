@@ -86,6 +86,5 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
         s.value()
             ? label.get(Label_.parentLabel).isNotNull()
             : label.get(Label_.parentLabel).isNull();
-
   }
 }

@@ -93,10 +93,9 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
                 """, SpaceMember.class)
             .setParameter("userIds", userIds)
             .setParameter("taskId", taskId);
-    final Set<SpaceMember> spaceMembers = super.applyLoadStrategy(q, loadStrategy)
-        .getResultStream()
-        .collect(Collectors.toSet());
-    if(spaceMembers.size() != userIds.size()){
+    final Set<SpaceMember> spaceMembers =
+        super.applyLoadStrategy(q, loadStrategy).getResultStream().collect(Collectors.toSet());
+    if (spaceMembers.size() != userIds.size()) {
       throw new SpaceMemberNotFoundException();
     }
     return spaceMembers;
@@ -112,9 +111,7 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
                 WHERE a.assignmentId = :assignmentId
                 """, SpaceMember.class)
             .setParameter("assignmentId", assignmentId);
-    return super.applyLoadStrategy(q, loadStrategy)
-        .getResultStream()
-        .collect(Collectors.toSet());
+    return super.applyLoadStrategy(q, loadStrategy).getResultStream().collect(Collectors.toSet());
   }
 
   @Override

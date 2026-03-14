@@ -182,23 +182,6 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
     return joinedAt;
   }
 
-  public enum LoadStrategy implements EntityLoadStrategy<SpaceMember> {
-    /** Load the space member alongside its associated user. */
-    LOAD_WITH_USER(WITH_USER),
-
-    /** Load the space member alongside its associated user and space. */
-    LOAD_WITH_USER_AND_SPACE(WITH_USER_AND_SPACE);
-
-    private final String strategyId;
-
-    LoadStrategy(@Nonnull String strategyId) {this.strategyId = strategyId;}
-
-    @Override
-    public @Nonnull String strategyId() {
-      return strategyId;
-    }
-  }
-
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof SpaceMember that)) {
@@ -220,6 +203,23 @@ public class SpaceMember extends AggregateRoot<SpaceMemberId, SpaceMemberEvent> 
     return new StringJoiner(", ", SpaceMember.class.getSimpleName() + "[", "]")
         .add("spaceMemberId=" + spaceMemberId)
         .toString();
+  }
+
+  public enum LoadStrategy implements EntityLoadStrategy<SpaceMember> {
+    /** Load the space member alongside its associated user. */
+    LOAD_WITH_USER(WITH_USER),
+
+    /** Load the space member alongside its associated user and space. */
+    LOAD_WITH_USER_AND_SPACE(WITH_USER_AND_SPACE);
+
+    private final String strategyId;
+
+    LoadStrategy(@Nonnull String strategyId) {this.strategyId = strategyId;}
+
+    @Override
+    public @Nonnull String strategyId() {
+      return strategyId;
+    }
   }
 
   public static final class Builder {

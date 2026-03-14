@@ -27,7 +27,9 @@ public record ListResourcesRequest(
     @Nullable MimeType mediaType,
 
     @QueryParam("name_contains")
-    @Parameter(description = "Name of the resource must contain the given substring. Filtering is case-insensitive.")
+    @Parameter(
+        description =
+            "Name of the resource must contain the given substring. Filtering is case-insensitive.")
     @Nullable String nameContains,
 
     @QueryParam("parent_folder")
@@ -39,11 +41,13 @@ public record ListResourcesRequest(
     @Nullable Boolean published,
 
     @QueryParam("created_after")
-    @Parameter(description = "Date (inclusive) after which the resource must have been created.")
+    @Parameter(
+        description = "Date (inclusive) after which the resource must have been created.")
     @Nullable Instant createdAfterOrAt,
 
     @QueryParam("created_before")
-    @Parameter(description = "Date (exclusive) before which the resource must have been created.")
+    @Parameter(
+        description = "Date (exclusive) before which the resource must have been created.")
     @Nullable Instant createdBefore,
 
     @QueryParam("creator")
@@ -69,9 +73,11 @@ public record ListResourcesRequest(
     @Nullable BigDecimal scoreLessThan,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<ResourceSortRuleDto> sortRules,
 
     @Valid

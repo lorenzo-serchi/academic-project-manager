@@ -16,17 +16,19 @@ import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
 /**
  * Represents a technology-agnostic Specification.
  *
- * <p>The intent is to hide the details of the persistence adapter from the rest of the
- * application.
+ * <p>The intent is to hide the details of the persistence adapter from the rest of the application.
  *
- * <p>Each specification should implement the {@link LeafSpecification LeafSpecification<E>} interface
- * in order to define a propositional function.
+ * <p>Each specification should implement the {@link LeafSpecification LeafSpecification<E>}
+ * interface in order to define a propositional function.
  *
  * @see LeafSpecification
  */
 public sealed interface Specification<E extends AbstractBaseEntity>
-    permits AndSpecification, LeafSpecification, NotSpecification, OrSpecification,
-    WhenSpecification {
+    permits AndSpecification,
+        LeafSpecification,
+        NotSpecification,
+        OrSpecification,
+        WhenSpecification {
 
   /** Combines this specification with the given one in a logical AND. */
   default @Nonnull Specification<E> and(@Nonnull Specification<E> other) {
@@ -104,16 +106,19 @@ public sealed interface Specification<E extends AbstractBaseEntity>
    * layer).
    *
    * <p>For instance, the following:
+   *
    * <pre>{@code
    * record ByNameContains(String substring) implements LeafSpecification<Space> {}
    * }</pre>
+   *
    * would define a propositional function (informally):
+   *
    * <pre>{@code
    * P(x):"space.name contains x".
    * }</pre>
    *
-   * <p>Implementation note: to aid in mapping, it is suggested to implement the specifications
-   * by using an intermediary sealed interface.
+   * <p>Implementation note: to aid in mapping, it is suggested to implement the specifications by
+   * using an intermediary sealed interface.
    */
   non-sealed interface LeafSpecification<E extends AbstractBaseEntity> extends Specification<E> {}
 
@@ -145,20 +150,17 @@ public sealed interface Specification<E extends AbstractBaseEntity>
 
   /** A specification combining the given ones in logical AND. */
   record AndSpecification<E extends AbstractBaseEntity>(
-      Specification<E> left,
-      Specification<E> right) implements Specification<E> {}
+      Specification<E> left, Specification<E> right) implements Specification<E> {}
 
   /** A specification combining the given ones in logical OR. */
   record OrSpecification<E extends AbstractBaseEntity>(
-      Specification<E> left,
-      Specification<E> right) implements Specification<E> {}
+      Specification<E> left, Specification<E> right) implements Specification<E> {}
 
   /** A specification negating the given one. */
-  record NotSpecification<E extends AbstractBaseEntity>(
-      Specification<E> negated) implements Specification<E> {}
+  record NotSpecification<E extends AbstractBaseEntity>(Specification<E> negated)
+      implements Specification<E> {}
 
   /** A specification combining the given ones in a logical implication. */
   record WhenSpecification<E extends AbstractBaseEntity>(
-      Specification<E> antecedent,
-      Specification<E> consequent) implements Specification<E> {}
+      Specification<E> antecedent, Specification<E> consequent) implements Specification<E> {}
 }

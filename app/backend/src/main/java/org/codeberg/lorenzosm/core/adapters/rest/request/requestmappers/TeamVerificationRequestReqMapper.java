@@ -25,8 +25,8 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 @Unremovable
 @Dependent
 public non-sealed class TeamVerificationRequestReqMapper
-    extends
-    AbstractRequestReqMapper<CreateTeamVerificationRequestReq, ReviewTeamVerificationRequestReq> {
+    extends AbstractRequestReqMapper<
+        CreateTeamVerificationRequestReq, ReviewTeamVerificationRequestReq> {
 
   @Inject
   TeamVerificationRequestReqMapper(@Nonnull IdMapper idMapper) {

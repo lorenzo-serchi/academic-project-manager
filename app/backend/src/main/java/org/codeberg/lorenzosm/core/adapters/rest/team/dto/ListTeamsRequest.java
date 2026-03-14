@@ -25,7 +25,8 @@ public record ListTeamsRequest(
     @Nonnull Set<String> spaceIds,
 
     @QueryParam("member_name_contains")
-    @Parameter(description = "Full name of at least one team member must contain the given substring.")
+    @Parameter(
+        description = "Full name of at least one team member must contain the given substring.")
     @Nullable String memberFullNameContains,
 
     @QueryParam("created_after")
@@ -37,13 +38,16 @@ public record ListTeamsRequest(
     @Nullable Instant createdBefore,
 
     @QueryParam("member")
-    @Parameter(description = "Only teams in which the authenticated user is a member of are listed.")
+    @Parameter(
+        description = "Only teams in which the authenticated user is a member of are listed.")
     @Nullable Boolean requesterIsMember,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<TeamSortRuleDto> sortRules,
 
     @Valid

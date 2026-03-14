@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,5 +10,6 @@ import java.io.Serializable;
 
 public interface DomainError extends Serializable {
 
-  @Nonnull String errorId();
+  @Nonnull
+  String errorId();
 }

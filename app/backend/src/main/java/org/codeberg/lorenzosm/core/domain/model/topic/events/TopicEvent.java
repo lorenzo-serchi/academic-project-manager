@@ -10,13 +10,10 @@ import java.time.Instant;
 import org.codeberg.lorenzosm.common.domain.model.events.AbstractDomainEvent;
 import org.codeberg.lorenzosm.core.domain.model.topic.TopicId;
 
-public abstract sealed class TopicEvent extends AbstractDomainEvent<TopicId> permits
-    MessageCreated {
+public abstract sealed class TopicEvent extends AbstractDomainEvent<TopicId>
+    permits MessageCreated {
 
-  TopicEvent(
-      @Nonnull String id,
-      @Nonnull Instant timestamp,
-      @Nonnull TopicId aggregateId) {
+  TopicEvent(@Nonnull String id, @Nonnull Instant timestamp, @Nonnull TopicId aggregateId) {
     super(id, timestamp, aggregateId);
   }
 }

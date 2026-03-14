@@ -20,7 +20,9 @@ public final class TopicEventFactory extends DomainEventFactory {
 
   public static @Nonnull MessageCreated messageCreated(
       @Nonnull TopicId topicId,
-      @Nonnull MessageText messageText, @Nonnull UserId userId, @Nullable MessageId parentMessageId) {
+      @Nonnull MessageText messageText,
+      @Nonnull UserId userId,
+      @Nullable MessageId parentMessageId) {
     return new MessageCreated(
         randomId(), Instant.now(), topicId, messageText, userId, parentMessageId);
   }

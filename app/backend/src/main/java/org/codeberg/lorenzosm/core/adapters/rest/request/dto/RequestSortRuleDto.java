@@ -19,13 +19,12 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     format = "sort_field:sort_direction",
     examples = {"created_at:desc"})
 public record RequestSortRuleDto(
-    @Nonnull RequestSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection)
-    implements SortRuleDto {
+    @Nonnull RequestSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
+) implements SortRuleDto {
 
   @Schema(
       name = "RequestSortField",
-      description =
-          """
+      description = """
           Available fields to sort requests by. Values (case-insensitive):
           \n• created_at - Creation date of the request.""")
   public enum RequestSortFieldDto implements SortFieldDto {

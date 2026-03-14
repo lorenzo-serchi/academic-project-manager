@@ -8,4 +8,4 @@ package org.codeberg.lorenzosm.core.domain.model.request.events;
 import org.codeberg.lorenzosm.common.domain.model.events.DomainEventPublisher;
 import org.codeberg.lorenzosm.core.domain.model.request.RequestId;
 
-public interface RequestEventPublisher extends DomainEventPublisher<RequestId,RequestEvent> {}
+public interface RequestEventPublisher extends DomainEventPublisher<RequestId, RequestEvent> {}

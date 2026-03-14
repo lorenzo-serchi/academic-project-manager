@@ -50,7 +50,7 @@ public final class CreateUpdateCommand {
 
     private UpdateType updateType;
     private String payload;
-    private Set<UserId> targetUserIds = new HashSet<>();
+    private final Set<UserId> targetUserIds = new HashSet<>();
     private Instant createdAt;
 
     private Builder() {}

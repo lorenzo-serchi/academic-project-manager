@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,8 +13,8 @@ import java.util.Objects;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.domain.model.events.DomainEvent;
 
-public abstract class AggregateRoot<I extends EntityId, E extends DomainEvent<I>> extends
-    AbstractBaseEntity {
+public abstract class AggregateRoot<I extends EntityId, E extends DomainEvent<I>>
+    extends AbstractBaseEntity {
 
   @Transient
   private final Set<E> events = new HashSet<>();

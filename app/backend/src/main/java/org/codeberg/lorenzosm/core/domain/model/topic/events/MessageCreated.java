@@ -23,7 +23,9 @@ public final class MessageCreated extends TopicEvent {
       @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull TopicId aggregateId,
-      @Nonnull MessageText messageText, @Nonnull UserId userId, @Nullable MessageId parentMessageId) {
+      @Nonnull MessageText messageText,
+      @Nonnull UserId userId,
+      @Nullable MessageId parentMessageId) {
     super(id, timestamp, aggregateId);
     this.parentMessageId = parentMessageId;
     this.messageText = messageText;

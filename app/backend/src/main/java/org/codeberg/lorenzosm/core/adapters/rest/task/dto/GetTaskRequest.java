@@ -27,7 +27,7 @@ public record GetTaskRequest(
     @Nonnull Boolean includeAssignment) {
 
   public GetTaskRequest {
-    if(includeAssignment == null){
+    if (includeAssignment == null) {
       includeAssignment = true;
     }
   }

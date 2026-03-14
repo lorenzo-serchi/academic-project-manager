@@ -76,7 +76,9 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
               "assignments/advisor-assignments-limit-reached"),
           Map.entry(FaqError.LABEL_ALREADY_ASSIGNED, "faqs/label-already-assigned"),
           Map.entry(FaqError.LABEL_LIMIT_REACHED, "faqs/label-limit-reached"),
-          Map.entry(FaqError.LABEL_AND_FAQ_HAVE_DIFFERENT_SPACE, "faqs/label-and-faq-have-different-space"),
+          Map.entry(
+              FaqError.LABEL_AND_FAQ_HAVE_DIFFERENT_SPACE,
+              "faqs/label-and-faq-have-different-space"),
           Map.entry(
               LabelError.LABEL_HIERARCHY_CYCLE_DETECTED, "labels/label-hierarchy-cycle-detected"),
           Map.entry(

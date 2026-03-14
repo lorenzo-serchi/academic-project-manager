@@ -11,9 +11,7 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public record AddAdvisorToAssignmentCommand(
-
-    @Nonnull AssignmentId assignmentId,
-    @Nonnull UserId advisorUserId) {
+    @Nonnull AssignmentId assignmentId, @Nonnull UserId advisorUserId) {
 
   public AddAdvisorToAssignmentCommand {
     Objects.requireNonNull(assignmentId);

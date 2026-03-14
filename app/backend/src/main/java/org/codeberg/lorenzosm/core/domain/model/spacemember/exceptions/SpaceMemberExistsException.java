@@ -15,8 +15,7 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.EntityExists
 // (maps to 409).
 public class SpaceMemberExistsException extends EntityExistsException {
 
-  @Serial
-  private static final long serialVersionUID = -7556117079553595805L;
+  @Serial private static final long serialVersionUID = -7556117079553595805L;
 
   private SpaceMemberExistsException(@Nonnull SpaceMemberExistsError error, Serializable... args) {
     super(error, args);
@@ -31,7 +30,9 @@ public class SpaceMemberExistsException extends EntityExistsException {
 
     private final String errorId;
 
-    SpaceMemberExistsError(@Nonnull String errorId) {this.errorId = errorId;}
+    SpaceMemberExistsError(@Nonnull String errorId) {
+      this.errorId = errorId;
+    }
 
     public @Nonnull String errorId() {
       return errorId;

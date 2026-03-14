@@ -21,7 +21,9 @@ public class BadRequestExceptionMapper implements ExceptionMapper<BadRequestExce
   private final LocalizationService localizationService;
 
   @Inject
-  public BadRequestExceptionMapper(@Nonnull LocalizationService localizationService) {this.localizationService = localizationService;}
+  public BadRequestExceptionMapper(@Nonnull LocalizationService localizationService) {
+    this.localizationService = localizationService;
+  }
 
   @Override
   public Response toResponse(BadRequestException exception) {

@@ -14,8 +14,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "TaskActionRequestedUpdatePayload",
-    description =
-        "Contains information about a request that involves a task. Data may be stale.")
+    description = "Contains information about a request that involves a task. Data may be stale.")
 @JsonTypeName(TaskActionRequestedUpdatePayloadDto.TYPE)
 @JsonDeserialize(builder = TaskActionRequestedUpdatePayloadDto.Builder.class)
 public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadDto {

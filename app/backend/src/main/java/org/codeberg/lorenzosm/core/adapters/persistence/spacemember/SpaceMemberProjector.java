@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -23,7 +23,9 @@ public class SpaceMemberProjector {
 
   private final UserProjector userProjector;
 
-  public SpaceMemberProjector(@Nonnull UserProjector userProjector) {this.userProjector = userProjector;}
+  public SpaceMemberProjector(@Nonnull UserProjector userProjector) {
+    this.userProjector = userProjector;
+  }
 
   @Nonnull
   public Selection<SpaceMemberEntityDto> project(
@@ -34,8 +36,7 @@ public class SpaceMemberProjector {
         spaceMember.get(SpaceMember_.spaceMemberId),
         spaceMember.join(SpaceMember_.space, JoinType.LEFT).get(Space_.spaceId),
         spaceMember.get(SpaceMember_.role),
-        userProjector.project(
-            spaceMember.join(SpaceMember_.user, JoinType.LEFT), cb),
+        userProjector.project(spaceMember.join(SpaceMember_.user, JoinType.LEFT), cb),
         spaceMember.get(SpaceMember_.maxAdvisableTasks),
         spaceMember.get(SpaceMember_.activelyAdvisedTasksCount),
         spaceMember.get(SpaceMember_.joinedAt));

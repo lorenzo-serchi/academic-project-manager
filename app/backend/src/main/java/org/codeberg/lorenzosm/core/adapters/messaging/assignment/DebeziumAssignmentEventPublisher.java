@@ -19,11 +19,12 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEven
 @Dependent
 class DebeziumAssignmentEventPublisher
     extends AbstractDebeziumDomainEventPublisher<AssignmentId, AssignmentEvent, AssignmentEventDto>
-    implements AssignmentEventPublisher  {
+    implements AssignmentEventPublisher {
 
   @Inject
   DebeziumAssignmentEventPublisher(
-      @Nonnull Event<ExportedEvent<?, ?>> eventExporter, @Nonnull AssignmentEventMapper eventMapper) {
+      @Nonnull Event<ExportedEvent<?, ?>> eventExporter,
+      @Nonnull AssignmentEventMapper eventMapper) {
     super(eventExporter, eventMapper);
   }
 }

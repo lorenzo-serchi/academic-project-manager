@@ -31,7 +31,7 @@ public final class AssignmentCreated extends AssignmentEvent {
       @Nonnull Set<UserId> advisorUserIds) {
     super(id, timestamp, aggregateId);
     this.taskId = taskId;
-    this.taskTitle =taskTitle;
+    this.taskTitle = taskTitle;
     this.teamId = teamId;
     this.advisorUserIds = Set.copyOf(advisorUserIds);
   }

@@ -56,7 +56,8 @@ public class JpaUserSpecificationMapper extends JpaBaseSpecificationMapper<User>
     return (user, cq, cb) -> {
       final Expression<String> firstName = cb.lower(user.get(User_.firstName));
       final Expression<String> lastName = cb.lower(user.get(User_.lastName));
-      final Expression<String> fullName = cb.concat(cb.concat(firstName, cb.literal(" ")), lastName);
+      final Expression<String> fullName =
+          cb.concat(cb.concat(firstName, cb.literal(" ")), lastName);
 
       final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
 

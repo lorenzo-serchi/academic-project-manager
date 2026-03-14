@@ -72,9 +72,9 @@ public class RequestResource {
       responseCode = "201",
       description = "The created request.",
       content =
-      @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = RequestDto.class)))
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = RequestDto.class)))
   public Response createRequest(@Valid CreateRequestReq createRequest) {
     final UserId creator = authorizationService.authorizeCreate();
 
@@ -98,9 +98,9 @@ public class RequestResource {
       responseCode = "200",
       description = "The requested page of requests.",
       content =
-      @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = RequestsCursoredPageDto.class)))
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = RequestsCursoredPageDto.class)))
   public CursoredPageDto<RequestDto> listRequests(@Valid @BeanParam ListRequestsReq request) {
     final Query<Request> query = reqMapper.toQuery(request, subject.getId());
 
@@ -134,9 +134,9 @@ public class RequestResource {
       responseCode = "201",
       description = "The decision made by reviewing the request.",
       content =
-      @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = RequestDto.class)))
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = RequestDto.class)))
   public Response reviewRequest(
       @PathParam("id")
       @Parameter(description = "Identifier of the request to review.", required = true)

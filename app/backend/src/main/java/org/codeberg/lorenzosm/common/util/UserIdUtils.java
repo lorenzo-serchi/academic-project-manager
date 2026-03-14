@@ -27,9 +27,7 @@ public class UserIdUtils {
   private final SpaceRepository spaceRepository;
   private final TeamRepository teamRepository;
 
-  UserIdUtils(
-      @Nonnull SpaceRepository spaceRepository,
-      @Nonnull TeamRepository teamRepository) {
+  UserIdUtils(@Nonnull SpaceRepository spaceRepository, @Nonnull TeamRepository teamRepository) {
     this.spaceRepository = spaceRepository;
     this.teamRepository = teamRepository;
   }
@@ -45,7 +43,8 @@ public class UserIdUtils {
     return teamRepository
         .findByAssignment(assignmentId, Team.LoadStrategy.LOAD_WITH_MEMBERS)
         .orElseThrow(TeamNotFoundException::new)
-        .getMembers().stream()
+        .getMembers()
+        .stream()
         .map(TeamMember::getUserId)
         .collect(Collectors.toSet());
   }
@@ -54,7 +53,8 @@ public class UserIdUtils {
     return teamRepository
         .findById(teamId, Team.LoadStrategy.LOAD_WITH_MEMBERS)
         .orElseThrow(TeamNotFoundException::new)
-        .getMembers().stream()
+        .getMembers()
+        .stream()
         .map(TeamMember::getUserId)
         .collect(Collectors.toSet());
   }

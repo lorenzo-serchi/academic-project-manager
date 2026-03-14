@@ -136,12 +136,12 @@ public class JpaRequestRepository extends JpaBaseRepository<Request>
       @Nonnull CriteriaQuery<Long> cq,
       @Nonnull CriteriaBuilder cb) {
     return em.createQuery(
-            cq.select(cb.count(request))
-                .where(
-                    cb.and(
-                        cb.equal(request.get(Request_.status), RequestStatus.PENDING),
-                        uniquenessPredicate)))
-        .getSingleResult()
+                cq.select(cb.count(request))
+                    .where(
+                        cb.and(
+                            cb.equal(request.get(Request_.status), RequestStatus.PENDING),
+                            uniquenessPredicate)))
+            .getSingleResult()
         > 0;
   }
 

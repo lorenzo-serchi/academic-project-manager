@@ -16,17 +16,23 @@ public record CreateTeamRequest(
     @NotBlank(message = "{team.create.space_id.blank}")
     @Nonnull String spaceId,
 
-    @Schema(description = "Determines if the team is discoverable by other space members that are not members.", defaultValue = "true")
+    @Schema(
+        description =
+            "Determines if the team is discoverable by other space members that are not members.",
+        defaultValue = "true")
     @Nonnull Boolean discoverable,
 
-    @Schema(description = "Determines whether the creator of the team consents to publishing their contributions to the task for all space members to view.", defaultValue = "false")
+    @Schema(
+        description =
+            "Determines whether the creator of the team consents to publishing their contributions to the task for all space members to view.",
+        defaultValue = "false")
     @Nonnull Boolean creatorPublishingConsent) {
 
   public CreateTeamRequest {
-    if(discoverable == null){
+    if (discoverable == null) {
       discoverable = true;
     }
-    if(creatorPublishingConsent == null){
+    if (creatorPublishingConsent == null) {
       creatorPublishingConsent = false;
     }
   }

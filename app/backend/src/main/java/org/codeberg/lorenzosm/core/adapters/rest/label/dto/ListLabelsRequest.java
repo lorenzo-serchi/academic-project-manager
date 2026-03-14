@@ -20,7 +20,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 public record ListLabelsRequest(
 
     @QueryParam("id_in")
-    @Parameter(description = "Identifiers of the labels to inslude.")
+    @Parameter(description = "Identifiers of the labels to include.")
     @Nonnull Set<String> labelIds,
 
     @QueryParam("space_id")
@@ -47,7 +47,8 @@ public record ListLabelsRequest(
 
     @QueryParam("include")
     @Parameter(
-        description = "Set of optional fields to include in the result. By default not included.")
+        description =
+            "Set of optional fields to include in the result. By default not included.")
     @Nonnull Set<LabelFieldDto> fieldInclusions,
 
     @Valid

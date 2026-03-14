@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.common.adapters.rest.util;
+package org.codeberg.lorenzosm.common.adapters.rest.paramconverters;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;

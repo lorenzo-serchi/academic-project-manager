@@ -49,7 +49,6 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
       @NamedSubgraph(name = "requesterUser", attributeNodes = @NamedAttributeNode("user")),
       @NamedSubgraph(name = "reviewerUser", attributeNodes = @NamedAttributeNode("user"))
     })
-
 @NamedEntityGraph(
     name = Request.WITH_REQUESTER,
     attributeNodes = @NamedAttributeNode(value = "requester", subgraph = "requesterUser"))

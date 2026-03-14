@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,7 +10,7 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
 
 public interface BaseRepository<E extends AbstractBaseEntity> {
- 
+
   void add(@Nonnull E entity);
 
   void addAll(@Nonnull Set<E> entities);

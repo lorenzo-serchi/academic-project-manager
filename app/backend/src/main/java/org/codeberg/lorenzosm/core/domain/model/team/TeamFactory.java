@@ -16,8 +16,7 @@ public final class TeamFactory extends DomainModelFactory {
 
   static @Nonnull TeamMember initializeCollaborator(
       @Nonnull Team team, boolean publishingConsent, @Nonnull SpaceMember spaceMember) {
-    return new TeamMember(TeamMemberId.of(randomId()), team, false, publishingConsent,
-        spaceMember);
+    return new TeamMember(TeamMemberId.of(randomId()), team, false, publishingConsent, spaceMember);
   }
 
   static @Nonnull TeamMember initializeLeader(
@@ -25,7 +24,8 @@ public final class TeamFactory extends DomainModelFactory {
     return new TeamMember(TeamMemberId.of(randomId()), team, true, publishingConsent, spaceMember);
   }
 
-  public static @Nonnull Team.Builder initializeTeam(@Nonnull Space space, @Nonnull SpaceMember creator) {
+  public static @Nonnull Team.Builder initializeTeam(
+      @Nonnull Space space, @Nonnull SpaceMember creator) {
     return Team.newBuilder(TeamId.of(randomId()), space, creator);
   }
 }

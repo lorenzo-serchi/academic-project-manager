@@ -295,7 +295,8 @@ public class ResourceDto implements ApplicationDto {
       return this;
     }
 
-    public Builder childrenResources(@Nonnull CursoredPageDto<ResourceSummaryDto> childrenResources) {
+    public Builder childrenResources(
+        @Nonnull CursoredPageDto<ResourceSummaryDto> childrenResources) {
       this.childResources = childrenResources;
       return this;
     }

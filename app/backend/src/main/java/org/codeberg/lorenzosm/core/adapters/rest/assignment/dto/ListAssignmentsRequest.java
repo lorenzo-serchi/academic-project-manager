@@ -71,13 +71,17 @@ public record ListAssignmentsRequest(
     @Nullable Boolean honors,
 
     @QueryParam("label_in")
-    @Parameter(description = "Identifiers of the labels that the task this is an assignment of must have.")
+    @Parameter(
+        description =
+            "Identifiers of the labels that the task this is an assignment of must have.")
     @Nonnull Set<String> labelIds,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<AssignmentSortRuleDto> sortRules,
 
     @Valid

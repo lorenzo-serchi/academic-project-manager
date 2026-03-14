@@ -33,7 +33,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.events.UserEvent;
  * This entity includes both read-model related fields (which have a corresponding setter) and
  * write-model related fields.
  *
- * <Strong>Note</Strong>: firstName, lastName, email, and username are marked as @NotNull because
+ * <p><Strong>Note</Strong>: firstName, lastName, email, and username are marked as @NotNull because
  * Keycloak is set up to guarantee it.
  */
 @Entity

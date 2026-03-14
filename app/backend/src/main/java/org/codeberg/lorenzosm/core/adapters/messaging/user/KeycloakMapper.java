@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -20,11 +20,11 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 @Dependent
 public class KeycloakMapper {
 
-  private static final Map<String, Role> KC_REALM_ROLES_MAP = Map.ofEntries(
-      Map.entry(AuthRolesConfig.STUDENT, Role.STUDENT),
-      Map.entry(AuthRolesConfig.PROFESSOR, Role.PROFESSOR),
-      Map.entry(AuthRolesConfig.ADMIN, Role.ADMIN)
-  );
+  private static final Map<String, Role> KC_REALM_ROLES_MAP =
+      Map.ofEntries(
+          Map.entry(AuthRolesConfig.STUDENT, Role.STUDENT),
+          Map.entry(AuthRolesConfig.PROFESSOR, Role.PROFESSOR),
+          Map.entry(AuthRolesConfig.ADMIN, Role.ADMIN));
 
   public @Nonnull SynchronizeUserReadModelCommand toSyncCommand(@Nonnull KeycloakUserDto kcUser) {
     return SynchronizeUserReadModelCommand.newBuilder()

@@ -22,7 +22,9 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 public record ListSpaceMembersRequest(
 
     @QueryParam("full_name_contains")
-    @Parameter(description = "Name concatenated (with a space) with the surname of the space member must contain the given substring.")
+    @Parameter(
+        description =
+            "Name concatenated (with a space) with the surname of the space member must contain the given substring.")
     @Nullable String fullNameContains,
 
     @QueryParam("space_role")
@@ -34,21 +36,28 @@ public record ListSpaceMembersRequest(
     @Nonnull Set<String> spaceIds,
 
     @QueryParam("available_advisable_tasks")
-    @Parameter(description = "Number of tasks that the space member is available to advise for.")
+    @Parameter(
+        description = "Number of tasks that the space member is available to advise for.")
     @Nullable Integer availableAdvisableTasksCount,
 
     @QueryParam("joined_before")
-    @Parameter(description = "Date (exclusive) before which the space members must have joined the space.")
+    @Parameter(
+        description =
+            "Date (exclusive) before which the space members must have joined the space.")
     @Nullable Instant joinedBefore,
 
     @QueryParam("joined_after")
-    @Parameter(description = "Date (inclusive) after which the space members must have joined the space.")
+    @Parameter(
+        description =
+            "Date (inclusive) after which the space members must have joined the space.")
     @Nullable Instant joinedAfterOrAt,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<SpaceMemberSortRuleDto> sortRules,
 
     @Valid

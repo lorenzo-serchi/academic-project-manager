@@ -70,7 +70,7 @@ class TeamAuthorizationService {
     final Specification<Team> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
 
-    return Query.<Team>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   void authorizeUpdate(@Nonnull TeamDto team, @Nonnull UpdateTeamCommand update) {

@@ -11,8 +11,7 @@ import org.codeberg.lorenzosm.common.domain.model.events.AbstractDomainEvent;
 import org.codeberg.lorenzosm.core.domain.model.progressreview.AssignmentProgressReviewId;
 
 public abstract sealed class AssignmentProgressReviewEvent
-    extends AbstractDomainEvent<AssignmentProgressReviewId>
-    permits AssignmentProgressReviewed {
+    extends AbstractDomainEvent<AssignmentProgressReviewId> permits AssignmentProgressReviewed {
 
   AssignmentProgressReviewEvent(
       @Nonnull String id,

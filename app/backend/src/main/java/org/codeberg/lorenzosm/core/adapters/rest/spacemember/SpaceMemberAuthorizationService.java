@@ -52,9 +52,10 @@ class SpaceMemberAuthorizationService {
 
   @Nonnull
   GetSpaceMemberQuery authorizeGet(@Nonnull GetSpaceMemberQuery query) {
-    final Specification<SpaceMember> filters = addAuthorizationFilters(
-        SpecificationBuilder.newBuilder(spaceMemberIdIs(query.spaceMemberId())));
-    if(!spaceMemberService.existsToSatisfy(filters)){
+    final Specification<SpaceMember> filters =
+        addAuthorizationFilters(
+            SpecificationBuilder.newBuilder(spaceMemberIdIs(query.spaceMemberId())));
+    if (!spaceMemberService.existsToSatisfy(filters)) {
       throw new SpaceMemberNotFoundException(query.spaceMemberId());
     }
     return query;
@@ -64,9 +65,10 @@ class SpaceMemberAuthorizationService {
   Query<SpaceMember> authorizeList(@Nonnull Query<SpaceMember> query) {
     final Specification<SpaceMember> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<SpaceMember>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query)
+        .filter(authorizationFilters)
+        .build();
   }
-
 
   // read policy
   private @Nonnull Specification<SpaceMember> addAuthorizationFilters(

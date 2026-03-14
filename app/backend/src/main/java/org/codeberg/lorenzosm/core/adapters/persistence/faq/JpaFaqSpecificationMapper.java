@@ -26,10 +26,13 @@ public class JpaFaqSpecificationMapper extends JpaBaseSpecificationMapper<Faq> {
 
   private final JpaSpaceUtils spaceUtils;
 
-  public JpaFaqSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {this.spaceUtils = spaceUtils;}
+  public JpaFaqSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
+    this.spaceUtils = spaceUtils;
+  }
 
   @Override
-  protected @Nonnull JpaSpecification<Faq> toJpaSpecification(@Nonnull LeafSpecification<Faq> spec) {
+  protected @Nonnull JpaSpecification<Faq> toJpaSpecification(
+      @Nonnull LeafSpecification<Faq> spec) {
     if (spec instanceof FaqSpecification faqSpecification) {
       return switch (faqSpecification) {
         case ByFaqIdIn byFaqIdIn -> toJpa(byFaqIdIn);
@@ -58,13 +61,11 @@ public class JpaFaqSpecificationMapper extends JpaBaseSpecificationMapper<Faq> {
 
   private @Nonnull JpaSpecification<Faq> toJpa(@Nonnull BySpaceWhereUserIsOrganizer s) {
     return (faq, cq, cb) ->
-        faq.get(Faq_.space)
-            .in(spaceUtils.getSpacesWhereUserIsOrganizer(s.userId(), cq, cb));
+        faq.get(Faq_.space).in(spaceUtils.getSpacesWhereUserIsOrganizer(s.userId(), cq, cb));
   }
 
   private @Nonnull JpaSpecification<Faq> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
     return (faq, cq, cb) ->
-        faq.get(Faq_.space)
-            .in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
+        faq.get(Faq_.space).in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
   }
 }

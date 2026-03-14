@@ -45,8 +45,7 @@ public class CreateAnnouncementCommand {
     private AnnouncementTitle title;
     private AnnouncementMessage message;
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder spaceId(@Nonnull SpaceId spaceId) {
       this.spaceId = spaceId;

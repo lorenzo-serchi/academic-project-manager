@@ -126,9 +126,7 @@ public class TaskResource {
   @Path("{id}/labels")
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
-  @Operation(
-      operationId = "addLabelToTask",
-      summary = "Add a label to a task.")
+  @Operation(operationId = "addLabelToTask", summary = "Add a label to a task.")
   public Set<LabelSummaryDto> addLabelToTask(
       @PathParam("id")
       @Parameter(description = "Identifier of the task.", required = true)

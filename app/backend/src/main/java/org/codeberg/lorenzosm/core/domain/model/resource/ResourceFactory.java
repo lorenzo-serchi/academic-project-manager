@@ -12,12 +12,10 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 
 public final class ResourceFactory extends DomainModelFactory {
 
-  private ResourceFactory(){}
+  private ResourceFactory() {}
 
   public static @Nonnull Resource.Builder initializeResource(
-      @Nonnull Assignment assignment,
-      @Nonnull ResourceName name,
-      @Nonnull SpaceMember creator){
+      @Nonnull Assignment assignment, @Nonnull ResourceName name, @Nonnull SpaceMember creator) {
     return Resource.newBuilder(ResourceId.of(randomId()), assignment, name, creator);
   }
 }

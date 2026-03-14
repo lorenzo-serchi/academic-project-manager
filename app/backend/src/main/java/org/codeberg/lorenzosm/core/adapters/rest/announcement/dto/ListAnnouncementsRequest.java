@@ -24,11 +24,15 @@ public record ListAnnouncementsRequest(
     @Nullable String spaceId,
 
     @QueryParam("title_contains")
-    @Parameter(description = "Title of the announcements must contain the given substring. Filtering is case-insensitive.")
+    @Parameter(
+        description =
+            "Title of the announcements must contain the given substring. Filtering is case-insensitive.")
     @Nullable String titleContains,
 
     @QueryParam("message_contains")
-    @Parameter(description = "Message of the announcements must contain the given substring. Filtering is case-insensitive.")
+    @Parameter(
+        description =
+            "Message of the announcements must contain the given substring. Filtering is case-insensitive.")
     @Nullable String messageContains,
 
     @QueryParam("created_after")
@@ -42,9 +46,11 @@ public record ListAnnouncementsRequest(
     @Nullable Instant createdBefore,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<AnnouncementSortRuleDto> sortRules,
 
     @BeanParam

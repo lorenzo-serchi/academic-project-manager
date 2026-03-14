@@ -11,8 +11,7 @@ import org.codeberg.lorenzosm.common.domain.model.events.AbstractDomainEvent;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 
 public abstract sealed class TeamEvent extends AbstractDomainEvent<TeamId>
-    permits
-    TeamCreated,
+    permits TeamCreated,
         TeamDiscoverabilityChanged,
         TeamMemberCreated,
         TeamMemberDeleted,

@@ -183,7 +183,7 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
   }
 
   public void removeLabel(@Nonnull Label label) {
-    if(labels.remove(label)){
+    if (labels.remove(label)) {
       labelCount--;
     }
   }

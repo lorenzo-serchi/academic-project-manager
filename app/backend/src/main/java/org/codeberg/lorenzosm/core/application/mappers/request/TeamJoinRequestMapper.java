@@ -40,10 +40,11 @@ public final class TeamJoinRequestMapper extends AbstractRequestMapper<TeamJoinR
       final var reviewDtoBuilder = TeamJoinRequestReviewDto.newBuilder();
       reviewDto = super.toAppDto(reviewDtoBuilder, request, reviewer).build();
     }
-    final var requestDto = TeamJoinRequestDto.newBuilder()
-        .teamId(request.getTeamId().asString())
-        .publishingConsent(request.getPublishingConsent())
-        .review(reviewDto);
+    final var requestDto =
+        TeamJoinRequestDto.newBuilder()
+            .teamId(request.getTeamId().asString())
+            .publishingConsent(request.getPublishingConsent())
+            .review(reviewDto);
     return super.toAppDto(requestDto, request, spaceId, requester).build();
   }
 
@@ -54,8 +55,7 @@ public final class TeamJoinRequestMapper extends AbstractRequestMapper<TeamJoinR
       final var reviewDtoBuilder = TeamJoinRequestReviewDto.newBuilder();
       reviewDto = super.toSummaryAppDto(reviewDtoBuilder, entityDto).build();
     }
-    final var requestDto = TeamJoinRequestDto.newBuilder()
-        .review(reviewDto);
+    final var requestDto = TeamJoinRequestDto.newBuilder().review(reviewDto);
     if (entityDto.teamId() != null) {
       requestDto.teamId(entityDto.teamId().asString());
     }

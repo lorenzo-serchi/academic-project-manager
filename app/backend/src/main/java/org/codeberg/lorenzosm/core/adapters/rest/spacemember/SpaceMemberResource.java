@@ -70,9 +70,10 @@ public class SpaceMemberResource {
   @APIResponse(
       responseCode = "201",
       description = "The created space member.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = SpaceMemberDto.class)))
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = SpaceMemberDto.class)))
   public Response createSpaceMember(@Valid CreateSpaceMemberRequest request) {
     final UserId subjectId = authorizationService.authorizeCreate();
 
@@ -145,6 +146,7 @@ public class SpaceMemberResource {
 
   @Schema(
       name = "SpaceMembersPage",
-      description = "A cursored page of space members. More space members may be fetched via cursor-based pagination.")
+      description =
+          "A cursored page of space members. More space members may be fetched via cursor-based pagination.")
   abstract static class SpaceMembersCursoredPageDto extends CursoredPageDto<SpaceMemberDto> {}
 }

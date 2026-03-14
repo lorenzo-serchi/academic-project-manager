@@ -19,18 +19,18 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     format = "sort_field:sort_direction",
     examples = {"title:asc"})
 public record TaskSortRuleDto(
-  @Nonnull TaskSortFieldDto sortField,
-  @Nonnull SortDirectionDto sortDirection
+    @Nonnull TaskSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
 ) implements SortRuleDto {
-    @Schema(
-        name = "TaskSortField",
-        description = """
+
+  @Schema(
+      name = "TaskSortField",
+      description = """
           Available fields to sort tasks by. Values (case-insensitive):
           \n• modified_at - Last modification date of the task.
           \n• assigned_at - Date the task was assigned.
           \n• title - Title of the task.""")
-    public enum TaskSortFieldDto implements SortFieldDto {
-      MODIFIED_AT,
-      TITLE
-    }
+  public enum TaskSortFieldDto implements SortFieldDto {
+    MODIFIED_AT,
+    TITLE
+  }
 }

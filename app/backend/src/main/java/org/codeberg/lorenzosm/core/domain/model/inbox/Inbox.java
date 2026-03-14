@@ -43,7 +43,7 @@ public class Inbox extends AggregateRoot<InboxId, DomainEvent<InboxId>> {
 
   static {
     final Map<UpdateType, Boolean> preferences = new EnumMap<>(UpdateType.class);
-    for(UpdateType type : UpdateType.values()){
+    for (UpdateType type : UpdateType.values()) {
       preferences.put(type, true);
     }
     DEFAULT_UPDATE_PREFERENCES = Map.copyOf(preferences);

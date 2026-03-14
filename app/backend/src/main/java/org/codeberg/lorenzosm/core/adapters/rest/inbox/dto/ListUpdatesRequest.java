@@ -38,9 +38,12 @@ public record ListUpdatesRequest(
     @Nullable Instant createdBefore,
 
     @QueryParam("sort")
-    @Schema(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.", defaultValue = "created_at:desc")
+    @Schema(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.",
+        defaultValue = "created_at:desc")
     @Nonnull List<UpdateSortRuleDto> sortRules,
 
     @Valid
@@ -48,7 +51,6 @@ public record ListUpdatesRequest(
     @Nonnull PaginationRequest paginationRequest) {
 
   public ListUpdatesRequest {
-    sortRules
-        .addFirst(new UpdateSortRuleDto(UpdateSortFieldDto.CREATED_AT, SortDirectionDto.DESC));
+    sortRules.addFirst(new UpdateSortRuleDto(UpdateSortFieldDto.CREATED_AT, SortDirectionDto.DESC));
   }
 }

@@ -77,7 +77,7 @@ class FaqAuthorizationService {
   Query<Faq> authorizeList(@Nonnull Query<Faq> query) {
     final Specification<Faq> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<Faq>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   // policy for reading

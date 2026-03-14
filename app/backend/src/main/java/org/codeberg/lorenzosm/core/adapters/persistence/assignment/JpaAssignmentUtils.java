@@ -39,6 +39,7 @@ public class JpaAssignmentUtils {
 
     return sq.select(assignment).where(userIsTeamMember);
   }
+
   public @Nonnull Subquery<Assignment> getAssignmentsWhereUserIsTeamMember(
       @Nonnull UserId userId, @Nonnull CriteriaQuery<?> cq, @Nonnull CriteriaBuilder cb) {
     final Subquery<Assignment> sq = cq.subquery(Assignment.class);

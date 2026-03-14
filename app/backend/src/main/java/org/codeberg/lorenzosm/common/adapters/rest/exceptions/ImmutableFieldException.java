@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,10 +10,9 @@ import java.io.Serial;
 
 public class ImmutableFieldException extends RuntimeException {
 
-  @Serial
-  private static final long serialVersionUID = 1747770641954615324L;
+  @Serial private static final long serialVersionUID = 1747770641954615324L;
 
-  private static final String MESSAGE_KEY = "rest.error.immutable_field";
+  private static final String MESSAGE_KEY = "rest.bad_request.immutable_field";
   private final String fieldName;
 
   public ImmutableFieldException(@Nonnull String fieldName) {

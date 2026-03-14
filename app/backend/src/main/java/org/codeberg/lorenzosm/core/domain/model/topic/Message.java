@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -83,17 +83,17 @@ public class Message extends AbstractBaseEntity {
     this.replies = new ArrayList<>();
   }
 
-  public void modifyText(@Nullable MessageText text) {
+  void modifyText(@Nullable MessageText text) {
     this.text = text;
     this.modifiedAt = Instant.now();
   }
 
-  public void clearText() {
+  void clearText() {
     this.text = null;
     this.modifiedAt = Instant.now();
   }
 
-  public void addReply(@Nonnull Message message) {
+  void addReply(@Nonnull Message message) {
     if (this.equals(message)) {
       throw TopicException.ofMessageCannotReplyToItself();
     }
@@ -107,7 +107,7 @@ public class Message extends AbstractBaseEntity {
     replies.add(message);
   }
 
-  public void removeReply(@Nonnull Message message) {
+  void removeReply(@Nonnull Message message) {
     if (this.equals(message)) {
       throw TopicException.ofCannotRemoveMessageFromItself();
     }

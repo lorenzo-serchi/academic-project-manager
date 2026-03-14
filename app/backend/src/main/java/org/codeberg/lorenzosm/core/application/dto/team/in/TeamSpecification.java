@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -47,11 +47,13 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
   static @Nonnull ByDiscoverable teamIsDiscoverable() {
     return new ByDiscoverable(true);
   }
+
   static @Nonnull ByDiscoverable teamIsNotDiscoverable() {
     return new ByDiscoverable(false);
   }
 
-  static @Nonnull BySpaceWhereUserIsOrganizer userIsOrganizerOfTheSpaceOfTheTeam(@Nonnull UserId userId) {
+  static @Nonnull BySpaceWhereUserIsOrganizer userIsOrganizerOfTheSpaceOfTheTeam(
+      @Nonnull UserId userId) {
     return new BySpaceWhereUserIsOrganizer(userId);
   }
 
@@ -69,11 +71,11 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
 
   record ByCreatedBefore(@Nonnull Instant instant) implements TeamSpecification {}
 
-  record ByMemberOfTeam(@Nonnull UserId userId) implements TeamSpecification{}
+  record ByMemberOfTeam(@Nonnull UserId userId) implements TeamSpecification {}
 
-  record ByDiscoverable(boolean value) implements TeamSpecification{}
+  record ByDiscoverable(boolean value) implements TeamSpecification {}
 
-  record BySpaceWhereUserIsOrganizer(@Nonnull UserId userId) implements TeamSpecification{}
+  record BySpaceWhereUserIsOrganizer(@Nonnull UserId userId) implements TeamSpecification {}
 
-  record BySpaceWhereUserIsMember(@Nonnull UserId userId) implements TeamSpecification{}
+  record BySpaceWhereUserIsMember(@Nonnull UserId userId) implements TeamSpecification {}
 }

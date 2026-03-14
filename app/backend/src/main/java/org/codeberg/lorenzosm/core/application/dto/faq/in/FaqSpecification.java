@@ -29,8 +29,8 @@ public sealed interface FaqSpecification extends LeafSpecification<Faq> {
 
   static @Nonnull ByDrafted faqDraftedStatusIs(boolean value) {
     return new ByDrafted(value);
-
   }
+
   static @Nonnull ByDrafted faqIsDrafted() {
     return new ByDrafted(true);
   }
@@ -39,7 +39,8 @@ public sealed interface FaqSpecification extends LeafSpecification<Faq> {
     return new ByDrafted(false);
   }
 
-  static @Nonnull BySpaceWhereUserIsOrganizer userIsOrganizerOfTheSpaceOfTheFaq(@Nonnull UserId userId) {
+  static @Nonnull BySpaceWhereUserIsOrganizer userIsOrganizerOfTheSpaceOfTheFaq(
+      @Nonnull UserId userId) {
     return new BySpaceWhereUserIsOrganizer(userId);
   }
 

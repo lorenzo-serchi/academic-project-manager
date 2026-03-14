@@ -13,8 +13,8 @@ import org.codeberg.lorenzosm.core.adapters.persistence.request.projectors.Reque
 /**
  * This is a temporary hack until another solution is found (it is redundant as requests form a
  * hierarchy). As of now it is needed in order to allow the outer layers to exhaustively switch
- * (sealed classes don't work well with JPA due to proxying, so switch-casing with instanceof
- * risks missing types of requests).
+ * (sealed classes don't work well with JPA due to proxying, so switch-casing with instanceof risks
+ * missing types of requests).
  *
  * @see RequestProjector#fromTuple(Tuple)
  */

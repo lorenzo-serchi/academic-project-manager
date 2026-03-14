@@ -22,7 +22,9 @@ public final class TeamJoinRequestDto extends RequestDto {
   @Schema(description = "Identifier of the team that will be joined.", readOnly = true)
   private final @NotNull String teamId;
 
-  @Schema(description = "The publishing consent in the team if the request is accepted.", readOnly = true)
+  @Schema(
+      description = "The publishing consent in the team if the request is accepted.",
+      readOnly = true)
   private final boolean publishingConsent;
 
   @Schema(description = "The review performed for this request.", readOnly = true)

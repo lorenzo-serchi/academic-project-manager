@@ -103,8 +103,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
 
   @Override
   public Optional<Task> findByAssignment(
-      @Nonnull AssignmentId assignmentId,
-      @Nonnull EntityLoadStrategy<Task> loadStrategy) {
+      @Nonnull AssignmentId assignmentId, @Nonnull EntityLoadStrategy<Task> loadStrategy) {
     final TypedQuery<Task> q =
         em.createQuery("""
                 SELECT t

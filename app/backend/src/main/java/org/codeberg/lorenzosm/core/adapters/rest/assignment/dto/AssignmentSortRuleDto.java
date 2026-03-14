@@ -19,22 +19,20 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     format = "sort_field:sort_direction",
     examples = {"progress:desc", "task_title:asc"})
 public record AssignmentSortRuleDto(
-    @Nonnull AssignmentSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection)
-    implements SortRuleDto {
+    @Nonnull AssignmentSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
+) implements SortRuleDto {
+
   @Schema(
       name = "AssignmentSortField",
-      description =
-          """
+      description = """
           Available fields to sort assignment by. Values (case-insensitive):
           \n• progress - Progress of the assignment.
           \n• created_at- Date the assigned was created.
-          \n• score - Score of the assignment.
-          \n• task_title - Title of the task this is an assignment of.""")
+          \n• score - Score of the assignment.""")
   public enum AssignmentSortFieldDto implements SortFieldDto {
     // TODO: define semantics for unassigned tasks
     PROGRESS,
     ASSIGNED_AT,
     SCORE,
-    TASK_TITLE
   }
 }

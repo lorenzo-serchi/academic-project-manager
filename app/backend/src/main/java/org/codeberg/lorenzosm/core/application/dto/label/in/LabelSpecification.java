@@ -32,7 +32,6 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
     return new ByName(value);
   }
 
-
   static @Nonnull ByHasParent labelHasParentStatus(boolean value) {
     return new ByHasParent(value);
   }
@@ -41,7 +40,8 @@ public sealed interface LabelSpecification extends LeafSpecification<Label> {
     return new ByNameContains(substring);
   }
 
-  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheLabel(@Nonnull UserId userId) {
+  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheLabel(
+      @Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
 

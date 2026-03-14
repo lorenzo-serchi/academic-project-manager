@@ -55,8 +55,7 @@ public final class TeamVerificationRequestMapper
       final var reviewDtoBuilder = TeamVerificationRequestReviewDto.newBuilder();
       reviewDto = super.toSummaryAppDto(reviewDtoBuilder, entityDto).build();
     }
-    final var requestDto = TeamVerificationRequestDto.newBuilder()
-        .review(reviewDto);
+    final var requestDto = TeamVerificationRequestDto.newBuilder().review(reviewDto);
     if (entityDto.teamId() != null) {
       requestDto.teamId(entityDto.teamId().asString());
     }

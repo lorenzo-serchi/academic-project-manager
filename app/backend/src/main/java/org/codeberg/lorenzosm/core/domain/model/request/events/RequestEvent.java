@@ -12,8 +12,13 @@ import org.codeberg.lorenzosm.core.domain.model.request.RequestId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public abstract sealed class RequestEvent extends AbstractDomainEvent<RequestId>
-    permits AssignmentProgressReviewRequested, RequestAccepted, RequestCancelled, RequestDenied,
-    TaskAssignmentRequested, TeamJoinRequested, TeamVerificationRequested {
+    permits AssignmentProgressReviewRequested,
+        RequestAccepted,
+        RequestCancelled,
+        RequestDenied,
+        TaskAssignmentRequested,
+        TeamJoinRequested,
+        TeamVerificationRequested {
 
   private final UserId requestMessage;
 

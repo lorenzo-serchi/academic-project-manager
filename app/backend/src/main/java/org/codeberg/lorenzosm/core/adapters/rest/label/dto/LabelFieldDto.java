@@ -9,10 +9,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "LabelField",
-    description =
-        """
-          Available fields to request the inclusion of. Values (case-insensitive):
-          \n• children_labels - The set of children labels of a given label.""")
+    description = """
+        Available fields to request the inclusion of. Values (case-insensitive):
+        \n• children_labels - The set of children labels of a given label.""")
 public enum LabelFieldDto {
   CHILDREN_LABELS
 }

@@ -21,7 +21,9 @@ public class ForbiddenExceptionMapper implements ExceptionMapper<ForbiddenExcept
   private final LocalizationService localizationService;
 
   @Inject
-  public ForbiddenExceptionMapper(@Nonnull LocalizationService localizationService) {this.localizationService = localizationService;}
+  public ForbiddenExceptionMapper(@Nonnull LocalizationService localizationService) {
+    this.localizationService = localizationService;
+  }
 
   @Override
   public Response toResponse(ForbiddenException exception) {

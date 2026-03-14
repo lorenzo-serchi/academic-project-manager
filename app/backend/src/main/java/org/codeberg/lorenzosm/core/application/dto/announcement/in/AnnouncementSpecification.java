@@ -53,7 +53,8 @@ public sealed interface AnnouncementSpecification extends LeafSpecification<Anno
     return new BySpaceWhereUserIsMember(userId);
   }
 
-  record ByAnnouncementIdIn(@Nonnull Set<AnnouncementId> ids) implements AnnouncementSpecification {}
+  record ByAnnouncementIdIn(@Nonnull Set<AnnouncementId> ids)
+      implements AnnouncementSpecification {}
 
   record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements AnnouncementSpecification {}
 

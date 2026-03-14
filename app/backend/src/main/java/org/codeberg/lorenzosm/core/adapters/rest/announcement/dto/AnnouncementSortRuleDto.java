@@ -18,9 +18,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     type = SchemaType.STRING,
     format = "sort_field:sort_direction",
     examples = {"created_at:desc"})
-public record AnnouncementSortRuleDto (
-  @Nonnull AnnouncementSortFieldDto sortField,
-  @Nonnull SortDirectionDto sortDirection
+public record AnnouncementSortRuleDto(
+    @Nonnull AnnouncementSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
 ) implements SortRuleDto {
 
   @Schema(

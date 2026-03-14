@@ -24,9 +24,7 @@ class UserEventSubscriber {
   private final KeycloakMapper keycloakMapper;
 
   @Inject
-  UserEventSubscriber(
-      @Nonnull UserService userService,
-      @Nonnull KeycloakMapper keycloakMapper) {
+  UserEventSubscriber(@Nonnull UserService userService, @Nonnull KeycloakMapper keycloakMapper) {
     this.userService = userService;
     this.keycloakMapper = keycloakMapper;
   }
@@ -58,6 +56,6 @@ class UserEventSubscriber {
   private void deleteUser(@Nonnull UserDeletedIntegrationEvent event) {
     // TODO: need to figure out how to handle (potentially soft) deletion of everything the
     // user did in the app.
-//    throw new UnsupportedOperationException();
+    //    throw new UnsupportedOperationException();
   }
 }

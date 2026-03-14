@@ -13,7 +13,7 @@ public final class ReviewTeamJoinRequestCmd extends ReviewRequestCmd {
     super(builder);
   }
 
-  public static <B extends Builder<B>> @Nonnull Builder<B> newBuilder(){
+  public static <B extends Builder<B>> @Nonnull Builder<B> newBuilder() {
     return new Builder<>();
   }
 

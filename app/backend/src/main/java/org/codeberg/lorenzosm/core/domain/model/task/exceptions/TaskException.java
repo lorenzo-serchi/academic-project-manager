@@ -15,8 +15,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceRole;
 
 public class TaskException extends DomainException {
 
-  @Serial
-  private static final long serialVersionUID = 7727895337994889801L;
+  @Serial private static final long serialVersionUID = 7727895337994889801L;
 
   private final TaskError taskError;
 
@@ -28,11 +27,6 @@ public class TaskException extends DomainException {
   private TaskException(@Nonnull TaskError taskError) {
     super(taskError);
     this.taskError = taskError;
-  }
-
-  @Override
-  public @Nonnull TaskError domainError() {
-    return taskError;
   }
 
   public static TaskException ofAssignedTaskNotModifiable() {
@@ -61,6 +55,11 @@ public class TaskException extends DomainException {
 
   public static TaskException ofLabelAndTaskHaveDifferentSpace() {
     return new TaskException(TaskError.LABEL_AND_TASK_HAVE_DIFFERENT_SPACE);
+  }
+
+  @Override
+  public @Nonnull TaskError domainError() {
+    return taskError;
   }
 
   /** Errors that may occur in the context of a task. */

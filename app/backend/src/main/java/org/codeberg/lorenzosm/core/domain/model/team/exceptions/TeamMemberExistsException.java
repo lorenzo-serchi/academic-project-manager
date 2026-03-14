@@ -14,8 +14,7 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.EntityExists
 // (maps to 409).
 public class TeamMemberExistsException extends EntityExistsException {
 
-  @Serial
-  private static final long serialVersionUID = 4976576584398453354L;
+  @Serial private static final long serialVersionUID = 4976576584398453354L;
 
   private TeamMemberExistsException(@Nonnull TeamMemberExistsError error) {
     super(error);
@@ -30,7 +29,9 @@ public class TeamMemberExistsException extends EntityExistsException {
 
     private final String errorId;
 
-    TeamMemberExistsError(@Nonnull String errorId) {this.errorId = errorId;}
+    TeamMemberExistsError(@Nonnull String errorId) {
+      this.errorId = errorId;
+    }
 
     @Override
     public @Nonnull String errorId() {

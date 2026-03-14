@@ -225,9 +225,7 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
   }
 
   public @Nonnull Set<TeamMember> getMembers() {
-    return members.values().stream()
-        .map(TeamMember::copyOf)
-        .collect(Collectors.toSet());
+    return members.values().stream().map(TeamMember::copyOf).collect(Collectors.toSet());
   }
 
   public int getMembersCount() {
@@ -269,7 +267,9 @@ public class Team extends AggregateRoot<TeamId, TeamEvent> {
 
     private final String strategyId;
 
-    LoadStrategy(@Nonnull String strategyId) {this.strategyId = strategyId;}
+    LoadStrategy(@Nonnull String strategyId) {
+      this.strategyId = strategyId;
+    }
 
     @Override
     public @Nonnull String strategyId() {

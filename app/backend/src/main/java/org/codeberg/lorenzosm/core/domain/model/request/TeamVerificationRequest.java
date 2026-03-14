@@ -20,7 +20,7 @@ public class TeamVerificationRequest extends Request {
   @Embedded
   private TeamId teamId;
 
-  protected TeamVerificationRequest(){}
+  protected TeamVerificationRequest() {}
 
   private TeamVerificationRequest(
       @Nonnull RequestId requestId,
@@ -42,7 +42,12 @@ public class TeamVerificationRequest extends Request {
         new TeamVerificationRequest(requestId, space, message, requester, teamId);
     request.raiseEvent(
         teamVerificationRequested(
-            requestId, space.getSpaceId(),space.getName(), message, requester.getUserId(), teamId));
+            requestId,
+            space.getSpaceId(),
+            space.getName(),
+            message,
+            requester.getUserId(),
+            teamId));
     return request;
   }
 

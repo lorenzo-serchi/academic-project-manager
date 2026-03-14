@@ -19,24 +19,19 @@ public class LabelException extends DomainException {
     this.labelError = labelError;
   }
 
-  @Override
-  public @Nonnull LabelError domainError() {
-    return labelError;
-  }
-
-  public static @Nonnull LabelException ofLabelHierarchyCycleDetected(){
+  public static @Nonnull LabelException ofLabelHierarchyCycleDetected() {
     return new LabelException(LabelError.LABEL_HIERARCHY_CYCLE_DETECTED);
   }
 
-  public static @Nonnull LabelException ofCannotAddChildLabelToItself(){
+  public static @Nonnull LabelException ofCannotAddChildLabelToItself() {
     return new LabelException(LabelError.CANNOT_ADD_CHILD_LABEL_TO_ITSELF);
   }
 
-  public static @Nonnull LabelException ofCannotHaveMultipleParents(){
+  public static @Nonnull LabelException ofCannotHaveMultipleParents() {
     return new LabelException(LabelError.LABEL_CANNOT_HAVE_MULTIPLE_PARENTS);
   }
 
-  public static @Nonnull LabelException ofCannotRemoveLabelFromItself(){
+  public static @Nonnull LabelException ofCannotRemoveLabelFromItself() {
     return new LabelException(LabelError.CANNOT_REMOVE_LABEL_FROM_ITSELF);
   }
 
@@ -46,6 +41,11 @@ public class LabelException extends DomainException {
 
   public static @Nonnull LabelException ofTooManyLabelsInSpace(long maxLabels) {
     return new LabelException(LabelError.TOO_MANY_LABELS_IN_SPACE, maxLabels);
+  }
+
+  @Override
+  public @Nonnull LabelError domainError() {
+    return labelError;
   }
 
   public enum LabelError implements DomainError {

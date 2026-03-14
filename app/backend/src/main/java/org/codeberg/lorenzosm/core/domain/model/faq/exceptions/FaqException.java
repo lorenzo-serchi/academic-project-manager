@@ -20,11 +20,6 @@ public class FaqException extends DomainException {
     this.faqError = faqError;
   }
 
-  @Override
-  public @Nonnull FaqError domainError() {
-    return faqError;
-  }
-
   public static @Nonnull FaqException ofLabelAlreadyAssigned(@Nonnull LabelId labelId) {
     return new FaqException(FaqError.LABEL_ALREADY_ASSIGNED, labelId.asString());
   }
@@ -35,6 +30,11 @@ public class FaqException extends DomainException {
 
   public static @Nonnull FaqException ofLabelAndFaqHaveDifferentSpace() {
     return new FaqException(FaqError.LABEL_AND_FAQ_HAVE_DIFFERENT_SPACE);
+  }
+
+  @Override
+  public @Nonnull FaqError domainError() {
+    return faqError;
   }
 
   public enum FaqError implements DomainError {

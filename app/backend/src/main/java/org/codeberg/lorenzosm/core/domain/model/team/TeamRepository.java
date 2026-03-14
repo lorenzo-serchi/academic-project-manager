@@ -15,7 +15,8 @@ public interface TeamRepository extends BaseRepository<Team> {
 
   Optional<Team> findById(@Nonnull TeamId teamId, @Nonnull EntityLoadStrategy<Team> loadStrategy);
 
-  Optional<Team> findByAssignment(@Nonnull AssignmentId assignmentId, @Nonnull EntityLoadStrategy<Team> loadStrategy);
+  Optional<Team> findByAssignment(
+      @Nonnull AssignmentId assignmentId, @Nonnull EntityLoadStrategy<Team> loadStrategy);
 
   boolean isTeamAssigned(@Nonnull TeamId teamId);
 }

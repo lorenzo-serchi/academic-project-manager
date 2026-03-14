@@ -27,7 +27,7 @@ public class AnnouncementTitle {
     this.titleText = Objects.requireNonNull(text);
   }
 
-  public static @Nonnull AnnouncementTitle of(@Nonnull String text){
+  public static @Nonnull AnnouncementTitle of(@Nonnull String text) {
     Objects.requireNonNull(text);
     return new AnnouncementTitle(text);
   }

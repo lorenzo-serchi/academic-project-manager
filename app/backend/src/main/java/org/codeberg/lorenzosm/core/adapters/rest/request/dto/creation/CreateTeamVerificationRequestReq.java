@@ -17,7 +17,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     name = "TeamVerificationRequestCreation",
     description =
         "Payload to create a team verification request. Directed to the space organizer. Type "
-            + "(case-sensitive) is: " + TeamVerificationRequestDto.TYPE)
+            + "(case-sensitive) is: "
+            + TeamVerificationRequestDto.TYPE)
 public final class CreateTeamVerificationRequestReq extends CreateRequestReq {
 
   @Schema(description = "Identifier of the team to verify.", required = true)

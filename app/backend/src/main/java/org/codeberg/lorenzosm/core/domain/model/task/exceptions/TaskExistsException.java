@@ -28,7 +28,9 @@ public class TaskExistsException extends EntityExistsException {
 
     private final String errorId;
 
-    TaskExistsError(@Nonnull String errorId) {this.errorId = errorId;}
+    TaskExistsError(@Nonnull String errorId) {
+      this.errorId = errorId;
+    }
 
     public @Nonnull String errorId() {
       return errorId;

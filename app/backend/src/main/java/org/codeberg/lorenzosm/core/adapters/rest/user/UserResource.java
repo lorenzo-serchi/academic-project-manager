@@ -67,9 +67,10 @@ public class UserResource {
   @APIResponse(
       responseCode = "200",
       description = "The requested page of users.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = UsersCursoredPageDto.class)))
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = UsersCursoredPageDto.class)))
   public CursoredPageDto<UserSummaryDto> listUsers(@Valid @BeanParam ListUsersRequest request) {
     final Query<User> query = requestMapper.toQuery(request);
 
@@ -135,6 +136,7 @@ public class UserResource {
 
   @Schema(
       name = "UsersPage",
-      description = "A cursored page of users. More users may be fetched via cursor-based pagination.")
+      description =
+          "A cursored page of users. More users may be fetched via cursor-based pagination.")
   abstract static class UsersCursoredPageDto extends CursoredPageDto<UserSummaryDto> {}
 }

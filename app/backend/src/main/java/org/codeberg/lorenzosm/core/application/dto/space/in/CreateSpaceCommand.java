@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -73,8 +73,7 @@ public class CreateSpaceCommand {
     private String advisorPassword;
     private UserId creatorId;
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder name(@Nonnull SpaceName name) {
       this.name = name;

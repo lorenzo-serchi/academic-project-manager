@@ -253,12 +253,16 @@ public class Label extends AggregateRoot<LabelId, DomainEvent<LabelId>> {
     private final Instant createdAt;
     private final Instant modifiedAt;
 
-    private Label parentLabel = null;
-    private Set<Label> childrenLabels = new HashSet<>();
-    private int childrenCount = 0;
+    private final Label parentLabel = null;
+    private final Set<Label> childrenLabels = new HashSet<>();
+    private final int childrenCount = 0;
     private LabelColor color;
 
-    private Builder(@Nonnull LabelId labelId, @Nonnull Space space, @Nonnull LabelName name, @Nonnull LabelDescription description) {
+    private Builder(
+        @Nonnull LabelId labelId,
+        @Nonnull Space space,
+        @Nonnull LabelName name,
+        @Nonnull LabelDescription description) {
       this.labelId = labelId;
       this.space = space;
       this.name = name;

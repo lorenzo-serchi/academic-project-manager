@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -72,11 +72,7 @@ public class JpaTeamSpecificationMapper extends JpaBaseSpecificationMapper<Team>
   }
 
   private @Nonnull JpaSpecification<Team> toJpa(@Nonnull BySpaceIdIn s) {
-    return (team, cq, cb) ->
-        team
-            .join(Team_.space)
-            .get(Space_.spaceId)
-            .in(s.spaceIds());
+    return (team, cq, cb) -> team.join(Team_.space).get(Space_.spaceId).in(s.spaceIds());
   }
 
   private @Nonnull JpaSpecification<Team> toJpa(@Nonnull ByMemberFullNameContains s) {

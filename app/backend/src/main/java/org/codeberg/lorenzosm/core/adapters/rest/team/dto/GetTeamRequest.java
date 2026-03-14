@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.core.adapters.rest.team.dto;
 
-
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.ws.rs.PathParam;

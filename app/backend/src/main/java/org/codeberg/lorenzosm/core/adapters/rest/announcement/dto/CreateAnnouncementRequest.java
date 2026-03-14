@@ -23,10 +23,14 @@ public record CreateAnnouncementRequest(
 
     @Schema(description = "Title of the announcement.", required = true)
     @NotBlank(message = "{announcement.create.title.blank}")
-    @Size(max = AnnouncementTitle.MAX_TEXT_LENGTH, message = "{announcement.create.title.too_long}")
+    @Size(
+        max = AnnouncementTitle.MAX_TEXT_LENGTH,
+        message = "{announcement.create.title.too_long}")
     @Nonnull String title,
 
     @Schema(description = "Message of the announcement.", required = true)
     @NotBlank(message = "{announcement.create.message.blank}")
-    @Size(max = AnnouncementMessage.MAX_TEXT_LENGTH, message = "{announcement.create.message.too_long}")
+    @Size(
+        max = AnnouncementMessage.MAX_TEXT_LENGTH,
+        message = "{announcement.create.message.too_long}")
     @Nonnull String message) {}

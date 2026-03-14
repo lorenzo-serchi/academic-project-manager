@@ -80,10 +80,7 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
   @ManyToOne(optional = false)
   private @NotNull SpaceMember creator;
 
-  @OneToMany(
-      mappedBy = Message_.TOPIC,
-      cascade = CascadeType.ALL,
-      orphanRemoval = true)
+  @OneToMany(mappedBy = Message_.TOPIC, cascade = CascadeType.ALL, orphanRemoval = true)
   @MapKey(name = Message_.MESSAGE_ID)
   private @NotNull Map<MessageId, Message> messages;
 
@@ -265,7 +262,7 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
 
     private boolean locked;
     private Set<Label> labels = new HashSet<>();
-    private HashMap<MessageId, Message> messages = new HashMap<>();
+    private final HashMap<MessageId, Message> messages = new HashMap<>();
     private TopicUrgency urgency = TopicUrgency.LOW;
 
     private Builder(

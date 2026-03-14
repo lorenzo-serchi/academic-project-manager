@@ -50,7 +50,8 @@ public class ResourceDomainService {
       }
       parentFolder.addResource(resource);
     }
-    if(!assignmentRepository.isAssignedCandidate(assignment.getAssignmentId(), creator.getUserId())){
+    if (!assignmentRepository.isAssignedCandidate(
+        assignment.getAssignmentId(), creator.getUserId())) {
       throw ResourceException.ofCreatorMustBeAssignedCandidate();
     }
 

@@ -60,8 +60,7 @@ public final class TaskAssignmentRequestMapper
               .assignmentId(entityDto.assignmentId().asString());
       reviewDto = super.toSummaryAppDto(reviewDtoBuilder, entityDto).build();
     }
-    final var requestDto = TaskAssignmentRequestDto.newBuilder()
-        .review(reviewDto);
+    final var requestDto = TaskAssignmentRequestDto.newBuilder().review(reviewDto);
     if (entityDto.teamId() != null) {
       requestDto.teamId(entityDto.teamId().asString());
     }

@@ -55,7 +55,8 @@ public final class TaskAssignmentRequestReviewDto extends RequestReviewDto
               description =
                   "Identifier of the assignment created with the approval of this request.",
               readOnly = true)
-      @NotNull String assignmentId)
+          @NotNull
+          String assignmentId)
       implements ApplicationDto {}
 
   public static class Builder<B extends Builder<B>> extends RequestReviewDto.Builder<B> {

@@ -38,8 +38,7 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
             user.getContactPhone() != null ? user.getContactPhone().getPhoneNumber() : null)
         .email(user.getEmail())
         .username(user.getUsername())
-        .summary(
-            user.getSummary() != null ? user.getSummary().getText() : null)
+        .summary(user.getSummary() != null ? user.getSummary().getText() : null)
         .emailVerified(user.isEmailVerified())
         .roles(userRoleMapper.toDto(user.getRoles()))
         // FIXME: [performance] N+1 is hidden here (about is lazy loaded)

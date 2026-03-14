@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
-public final class TaskAssignmentRequested extends RequestEvent{
+public final class TaskAssignmentRequested extends RequestEvent {
 
   private final TeamId teamId;
   private final TaskId taskId;

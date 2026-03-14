@@ -79,9 +79,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
                 WHERE u.userId IN :userIds
                 """, User.class)
             .setParameter("userIds", userIds);
-    return super.applyLoadStrategy(q, loadStrategy)
-        .getResultStream()
-        .collect(Collectors.toSet());
+    return super.applyLoadStrategy(q, loadStrategy).getResultStream().collect(Collectors.toSet());
   }
 
   @Override

@@ -6,6 +6,5 @@
 package org.codeberg.lorenzosm.core.domain.model.space;
 
 public enum SpacePreference {
-  ALLOW_TASK_PROPOSAL,
-  ALLOW_REQUIRING_ADVISOR
+  ALLOW_TASK_PROPOSAL
 }

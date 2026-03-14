@@ -33,7 +33,7 @@ public class ResourcePath {
         new StringBuilder()
             .append(parentFolder.getPathNonNull().pathText)
             .append(parentFolder.getName().getText());
-    if(folder){
+    if (folder) {
       pathBuilder.append("/");
     }
     return new ResourcePath(pathBuilder.toString());

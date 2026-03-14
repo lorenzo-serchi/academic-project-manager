@@ -18,7 +18,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     name = "TeamJoinRequestCreation",
     description =
         "Payload to create a request to join a team. Directed to the team leader. Type "
-            + "(case-sensitive) is: " + TeamJoinRequestDto.TYPE)
+            + "(case-sensitive) is: "
+            + TeamJoinRequestDto.TYPE)
 public final class CreateTeamJoinRequestReq extends CreateRequestReq {
 
   @Schema(description = "Identifier of the team.", required = true)
@@ -32,9 +33,7 @@ public final class CreateTeamJoinRequestReq extends CreateRequestReq {
 
   @JsonCreator
   public CreateTeamJoinRequestReq(
-      @Nonnull String message,
-      @Nonnull String teamId,
-      @Nullable Boolean publishingConsent) {
+      @Nonnull String message, @Nonnull String teamId, @Nullable Boolean publishingConsent) {
     super(message);
     this.teamId = teamId;
     this.publishingConsent = publishingConsent != null ? publishingConsent : true;

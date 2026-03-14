@@ -15,7 +15,8 @@ public final class RequestDenied extends RequestEvent {
 
   private final RequestMessage reasonOfDenial;
 
-  RequestDenied(@Nonnull String id,
+  RequestDenied(
+      @Nonnull String id,
       @Nonnull Instant timestamp,
       @Nonnull RequestId aggregateId,
       @Nonnull UserId requesterUserId,

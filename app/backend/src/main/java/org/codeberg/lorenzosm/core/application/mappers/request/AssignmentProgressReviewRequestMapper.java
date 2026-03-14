@@ -59,8 +59,7 @@ public final class AssignmentProgressReviewRequestMapper
       reviewDto = super.toSummaryAppDto(reviewDtoBuilder, entityDto).build();
     }
 
-    final var requestDto = AssignmentProgressReviewRequestDto.newBuilder()
-        .review(reviewDto);
+    final var requestDto = AssignmentProgressReviewRequestDto.newBuilder().review(reviewDto);
     if (entityDto.assignmentId() != null) {
       requestDto.assignmentId(entityDto.assignmentId().asString());
     }

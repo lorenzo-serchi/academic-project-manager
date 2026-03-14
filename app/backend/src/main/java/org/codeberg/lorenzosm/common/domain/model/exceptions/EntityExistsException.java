@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -15,8 +15,7 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.EntityExists
 
 public class EntityExistsException extends RuntimeException {
 
-  @Serial
-  private static final long serialVersionUID = 2833043319252550181L;
+  @Serial private static final long serialVersionUID = 2833043319252550181L;
   private final EntityExistsError error;
   private final List<Serializable> args;
 
@@ -25,13 +24,13 @@ public class EntityExistsException extends RuntimeException {
     this.args = new ArrayList<>();
   }
 
-  public static @Nonnull EntityExistsException ofGeneric(){
-    return new EntityExistsException();
-  }
-
   protected EntityExistsException(@Nonnull EntityExistsError error, Serializable... args) {
     this.error = error;
     this.args = List.of(args);
+  }
+
+  public static @Nonnull EntityExistsException ofGeneric() {
+    return new EntityExistsException();
   }
 
   public @Nullable EntityExistsError error() {

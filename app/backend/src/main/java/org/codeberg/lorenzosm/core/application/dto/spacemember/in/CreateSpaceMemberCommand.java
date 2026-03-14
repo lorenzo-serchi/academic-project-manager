@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -60,8 +60,7 @@ public class CreateSpaceMemberCommand {
     private Integer maxAdvisableTasks;
     private String password;
 
-    private Builder() {
-    }
+    private Builder() {}
 
     public Builder spaceId(@Nonnull SpaceId spaceId) {
       this.spaceId = spaceId;

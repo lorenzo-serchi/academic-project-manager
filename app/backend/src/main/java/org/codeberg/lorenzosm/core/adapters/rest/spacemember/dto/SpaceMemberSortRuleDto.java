@@ -19,8 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     format = "sort_field:sort_direction",
     examples = {"joined_at:desc", "last_name:asc"})
 public record SpaceMemberSortRuleDto(
-    @Nonnull SpaceMemberSortFieldDto sortField,
-    @Nonnull SortDirectionDto sortDirection
+    @Nonnull SpaceMemberSortFieldDto sortField, @Nonnull SortDirectionDto sortDirection
 ) implements SortRuleDto {
 
   @Schema(

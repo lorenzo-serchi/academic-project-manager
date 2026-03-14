@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -22,20 +22,23 @@ public class SpecificationBuilder<E extends AbstractBaseEntity> {
     return new SpecificationBuilder<>(TrueSpec.instance());
   }
 
-  public static <E extends AbstractBaseEntity> SpecificationBuilder<E> newBuilder(@Nonnull Specification<E> specification) {
+  public static <E extends AbstractBaseEntity> SpecificationBuilder<E> newBuilder(
+      @Nonnull Specification<E> specification) {
     return new SpecificationBuilder<>(specification);
   }
 
-  public static <E extends AbstractBaseEntity> Specification<E> either(@Nonnull Specification<E> first, @Nonnull Specification<E> second){
+  public static <E extends AbstractBaseEntity> Specification<E> either(
+      @Nonnull Specification<E> first, @Nonnull Specification<E> second) {
     return new OrSpecification<>(first, second);
   }
 
   // for readability
-  public static <E extends AbstractBaseEntity> Specification<E> whenever(@Nonnull Specification<E> spec){
+  public static <E extends AbstractBaseEntity> Specification<E> whenever(
+      @Nonnull Specification<E> spec) {
     return spec;
   }
 
-  public SpecificationBuilder<E> and(@Nonnull Specification<E> other){
+  public SpecificationBuilder<E> and(@Nonnull Specification<E> other) {
     specification = specification.and(other);
     return this;
   }

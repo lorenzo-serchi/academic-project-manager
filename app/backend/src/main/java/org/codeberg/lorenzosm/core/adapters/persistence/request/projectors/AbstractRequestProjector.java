@@ -44,7 +44,7 @@ abstract sealed class AbstractRequestProjector
   private static final String CREATED_AT_ALIAS = "request-created_at";
   private static final String REVIEWED_AT_ALIAS = "request-reviewed_at";
 
-  static @Nonnull ToLongFunction<Tuple> getIdFunction(){
+  static @Nonnull ToLongFunction<Tuple> getIdFunction() {
     return tuple -> tuple.get(REQUEST_DB_ID_ALIAS, Long.class);
   }
 

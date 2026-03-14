@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.common.adapters.rest.util;
+package org.codeberg.lorenzosm.common.adapters.rest.paramconverters;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -45,8 +45,7 @@ class SortRuleDtoParamConverter implements ParamConverter<SortRuleDto> {
     }
 
     // parse the 'sort direction' value as an enum
-    final SortDirectionDto sortDirectionValue =
-        getMatchingEnum(values[1], SortDirectionDto.class);
+    final SortDirectionDto sortDirectionValue = getMatchingEnum(values[1], SortDirectionDto.class);
     if (sortDirectionValue == null) {
       throw new BadRequestException(); // TODO: return a better message to client
     }
@@ -67,11 +66,10 @@ class SortRuleDtoParamConverter implements ParamConverter<SortRuleDto> {
     if (!clazz.isEnum()) {
       return null;
     }
-    return
-        Arrays.stream(clazz.getEnumConstants())
-            .filter(e -> ((Enum<?>) e).name().equals(value))
-            .findAny()
-            .orElse(null);
+    return Arrays.stream(clazz.getEnumConstants())
+        .filter(e -> ((Enum<?>) e).name().equals(value))
+        .findAny()
+        .orElse(null);
   }
 
   private <T> @Nullable T createInstance(
@@ -90,14 +88,12 @@ class SortRuleDtoParamConverter implements ParamConverter<SortRuleDto> {
             .getDeclaredConstructor(SortDirectionDto.class, sortField.getClass())
             .newInstance(sortDirection, sortField);
       } catch (NoSuchMethodException
-               | InvocationTargetException
-               | InstantiationException
-               | IllegalAccessException ex) {
+          | InvocationTargetException
+          | InstantiationException
+          | IllegalAccessException ex) {
         return null;
       }
-    } catch (InvocationTargetException
-             | InstantiationException
-             | IllegalAccessException ex) {
+    } catch (InvocationTargetException | InstantiationException | IllegalAccessException ex) {
       return null;
     }
   }

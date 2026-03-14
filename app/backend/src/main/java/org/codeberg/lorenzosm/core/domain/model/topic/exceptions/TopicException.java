@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -50,7 +50,9 @@ public class TopicException extends DomainException {
 
     private final String errorId;
 
-    TopicError(@Nonnull String errorId) {this.errorId = errorId;}
+    TopicError(@Nonnull String errorId) {
+      this.errorId = errorId;
+    }
 
     @Override
     public @Nonnull String errorId() {

@@ -45,10 +45,10 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
     return new ByCreatedBefore(instant);
   }
 
-  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheResource(@Nonnull UserId userId) {
+  static @Nonnull BySpaceWhereUserIsMember userIsMemberOfTheSpaceOfTheResource(
+      @Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
-
 
   static @Nonnull ByPublished resourcePublishedStatusIs(boolean value) {
     return new ByPublished(value);
@@ -67,7 +67,7 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
   }
 
   static @Nonnull ByScoreGreaterThanOrEqualTo resourceAssignmentScoreIsGreaterThanOrEqualTo(
-    @Nonnull BigDecimal value) {
+      @Nonnull BigDecimal value) {
     return new ByScoreGreaterThanOrEqualTo(value);
   }
 
@@ -79,15 +79,18 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
     return new ByResourceLabelIn(labelIds);
   }
 
-  static @Nonnull BySpaceWhereUserIsOrganizer userIsOrganizerOfTheSpaceOfTheResource(@Nonnull UserId userId) {
+  static @Nonnull BySpaceWhereUserIsOrganizer userIsOrganizerOfTheSpaceOfTheResource(
+      @Nonnull UserId userId) {
     return new BySpaceWhereUserIsOrganizer(userId);
   }
 
-  static @Nonnull ByAssignmentWhereUserIsTeamMember userIsCandidateOfTheAssignmentOfTheResource(@Nonnull UserId userId) {
+  static @Nonnull ByAssignmentWhereUserIsTeamMember userIsCandidateOfTheAssignmentOfTheResource(
+      @Nonnull UserId userId) {
     return new ByAssignmentWhereUserIsTeamMember(userId);
   }
 
-  static @Nonnull ByAssignmentWhereUserIsAdvisor userIsAdvisorOfTheAssignmentOfTheResource(@Nonnull UserId userId) {
+  static @Nonnull ByAssignmentWhereUserIsAdvisor userIsAdvisorOfTheAssignmentOfTheResource(
+      @Nonnull UserId userId) {
     return new ByAssignmentWhereUserIsAdvisor(userId);
   }
 
@@ -107,8 +110,7 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
 
   record ByCreator(@Nonnull UserId userId) implements ResourceSpecification {}
 
-  record ByScoreGreaterThanOrEqualTo(@Nonnull BigDecimal value)
-      implements ResourceSpecification{}
+  record ByScoreGreaterThanOrEqualTo(@Nonnull BigDecimal value) implements ResourceSpecification {}
 
   record ByScoreLessThan(@Nonnull BigDecimal value) implements ResourceSpecification {}
 
@@ -118,7 +120,8 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
 
   record BySpaceWhereUserIsOrganizer(@Nonnull UserId userId) implements ResourceSpecification {}
 
-  record ByAssignmentWhereUserIsTeamMember(@Nonnull UserId userId) implements ResourceSpecification {}
+  record ByAssignmentWhereUserIsTeamMember(@Nonnull UserId userId)
+      implements ResourceSpecification {}
 
   record ByAssignmentWhereUserIsAdvisor(@Nonnull UserId userId) implements ResourceSpecification {}
 }

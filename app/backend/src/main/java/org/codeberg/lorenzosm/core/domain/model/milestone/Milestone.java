@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -42,7 +42,7 @@ public class Milestone extends AggregateRoot<MilestoneId, DomainEvent<MilestoneI
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   private @NotNull SpaceMember creator;
 
-  protected Milestone(){}
+  protected Milestone() {}
 
   public Milestone(
       @Nonnull MilestoneId milestoneId,

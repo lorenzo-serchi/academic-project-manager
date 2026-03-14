@@ -23,7 +23,9 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 public record ListRequestsReq(
 
     @QueryParam("requester_name_contains")
-    @Parameter(description = "Name concatenated (with a space) with the surname of the requester must contain the given substring.")
+    @Parameter(
+        description =
+            "Name concatenated (with a space) with the surname of the requester must contain the given substring.")
     @Nullable String requesterFullNameContains,
 
     @QueryParam("space_id_in")
@@ -39,11 +41,13 @@ public record ListRequestsReq(
     @Nullable Boolean requester,
 
     @QueryParam("created_before")
-    @Parameter(description = "Date (exclusive) before which the requests must have been created.")
+    @Parameter(
+        description = "Date (exclusive) before which the requests must have been created.")
     @Nullable Instant createdBefore,
 
     @QueryParam("created_after")
-    @Parameter(description = "Date (inclusive) after which the requests must have been created.")
+    @Parameter(
+        description = "Date (inclusive) after which the requests must have been created.")
     @Nullable Instant createdAfterOrAt,
 
     @QueryParam("type")
@@ -59,9 +63,11 @@ public record ListRequestsReq(
     @Nullable Boolean reviewed,
 
     @QueryParam("sort")
-    @Parameter(description = "Sorting rules to apply to the data. Latest value is chosen for a "
-        + "sort field, if multiple exist. Order of application is also determined by the latest "
-        + "occurrence.")
+    @Parameter(
+        description =
+            "Sorting rules to apply to the data. Latest value is chosen for a "
+                + "sort field, if multiple exist. Order of application is also determined by the latest "
+                + "occurrence.")
     @Nonnull List<RequestSortRuleDto> sortRules,
 
     @Valid

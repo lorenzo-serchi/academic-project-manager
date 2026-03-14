@@ -36,9 +36,11 @@ public class RestException extends RuntimeException {
   }
 
   public enum RestError {
-    IMMUTABLE_FIELD("rest.error.immutable_field"),
+    IMMUTABLE_FIELD("rest.bad_request.immutable_field"),
 
-    MANDATORY_FIELD("rest.error.mandatory_field");
+    MANDATORY_FIELD("rest.bad_request.mandatory_field"),
+
+    EXPIRED_CURSOR("rest.bad_request.cursor_expired");
 
     private final String errorId;
 

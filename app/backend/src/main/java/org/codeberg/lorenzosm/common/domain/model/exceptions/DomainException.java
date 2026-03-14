@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,8 +13,7 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.errors.DomainError;
 
 public abstract class DomainException extends RuntimeException {
 
-  @Serial
-  private static final long serialVersionUID = -8463606533841336622L;
+  @Serial private static final long serialVersionUID = -8463606533841336622L;
   private final DomainError domainError;
   private final List<Serializable> args;
 

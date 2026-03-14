@@ -68,9 +68,10 @@ public class FaqResource {
   @APIResponse(
       responseCode = "201",
       description = "The created FAQ.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = FaqDto.class)))
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = FaqDto.class)))
   public Response createFaq(@Valid CreateFaqRequest creationRequest) {
     final CreateFaqCommand createCommand = requestMapper.toCommand(creationRequest);
 
@@ -105,9 +106,10 @@ public class FaqResource {
   @APIResponse(
       responseCode = "200",
       description = "The requested page of FAQs.",
-      content = @Content(
-          mediaType = MediaType.APPLICATION_JSON,
-          schema = @Schema(implementation = FaqsCursoredPageDto.class)))
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = FaqsCursoredPageDto.class)))
   public CursoredPageDto<FaqSummaryDto> listFaqs(@Valid @BeanParam ListFaqsRequest request) {
     final Query<Faq> query = requestMapper.toQuery(request);
 
@@ -120,9 +122,7 @@ public class FaqResource {
   @Path("{id}/labels")
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
-  @Operation(
-      operationId = "addLabelToFaq",
-      summary = "Add a label to a FAQ.")
+  @Operation(operationId = "addLabelToFaq", summary = "Add a label to a FAQ.")
   public Set<LabelSummaryDto> addLabelToTask(
       @PathParam("id")
       @Parameter(description = "Identifier of the FAQ.", required = true)
@@ -139,6 +139,7 @@ public class FaqResource {
 
   @Schema(
       name = "FaqsPage",
-      description = "A cursored page of FAQs. More FAQs may be fetched via cursor-based pagination.")
+      description =
+          "A cursored page of FAQs. More FAQs may be fetched via cursor-based pagination.")
   abstract static class FaqsCursoredPageDto extends CursoredPageDto<FaqSummaryDto> {}
 }

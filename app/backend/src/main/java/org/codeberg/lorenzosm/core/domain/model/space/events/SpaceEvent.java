@@ -10,11 +10,9 @@ import java.time.Instant;
 import org.codeberg.lorenzosm.common.domain.model.events.AbstractDomainEvent;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 
-public abstract sealed class SpaceEvent extends AbstractDomainEvent<SpaceId>
-    permits SpaceCreated {
+public abstract sealed class SpaceEvent extends AbstractDomainEvent<SpaceId> permits SpaceCreated {
 
-  SpaceEvent(
-      @Nonnull String id, @Nonnull Instant timestamp, @Nonnull SpaceId aggregateId) {
+  SpaceEvent(@Nonnull String id, @Nonnull Instant timestamp, @Nonnull SpaceId aggregateId) {
     super(id, timestamp, aggregateId);
   }
 }
