@@ -59,6 +59,7 @@
     <spring-security-crypto.version>7.0.2</spring-security-crypto.version>
     <json-patch-tools.version>1.13</json-patch-tools.version>
     <zxcvbn.version>1.9.0</zxcvbn.version>
+    <owasp-html-sanitizer.version>20260102.1</owasp-html-sanitizer.version>
   </properties>
 
   <dependencyManagement>
@@ -158,6 +159,11 @@
       <groupId>com.nulab-inc</groupId>
       <artifactId>zxcvbn</artifactId>
       <version>${zxcvbn.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+      <artifactId>owasp-java-html-sanitizer</artifactId>
+      <version>${owasp-html-sanitizer.version}</version>
     </dependency>
 
     <!-- messaging -->
@@ -497,6 +503,7 @@
                 spring-security-crypto.version,
                 json-patch-tools.version,
                 zxcvbn.version
+                owasp-html-sanitizer.version
               </includeProperties>
             </configuration>
           </execution>

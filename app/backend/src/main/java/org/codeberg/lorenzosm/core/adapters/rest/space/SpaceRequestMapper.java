@@ -23,6 +23,7 @@ import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.exceptions.RestException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
+import org.codeberg.lorenzosm.common.adapters.rest.util.HtmlSanitizer;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
@@ -55,23 +56,29 @@ class SpaceRequestMapper {
   private final IdMapper idMapper;
   private final JsonPatchUtil jsonPatchUtil;
   private final SortRuleMapper sortRuleMapper;
+  private final HtmlSanitizer htmlSanitizer;
 
   SpaceRequestMapper(
       @Nonnull PaginationRequestMapper paginationRequestMapper,
       @Nonnull IdMapper idMapper,
       @Nonnull JsonPatchUtil jsonPatchUtil,
       @Nonnull SortRuleMapper sortRuleMapper) {
+      @Nonnull SortRuleMapper sortRuleMapper,
+      @Nonnull HtmlSanitizer htmlSanitizer) {
     this.paginationRequestMapper = paginationRequestMapper;
     this.idMapper = idMapper;
     this.jsonPatchUtil = jsonPatchUtil;
     this.sortRuleMapper = sortRuleMapper;
+    this.htmlSanitizer = htmlSanitizer;
   }
 
   @Nonnull
   CreateSpaceCommand toCommand(@Nonnull CreateSpaceRequest request, @Nonnull UserId userId) {
+    final String sanitizedDescription = htmlSanitizer.sanitize(request.description());
+
     return CreateSpaceCommand.newBuilder()
         .name(SpaceName.of(request.name()))
-        .description(SpaceDescription.of(request.description()))
+        .description(SpaceDescription.of(sanitizedDescription))
         .locked(request.locked())
         .discoverable(request.discoverable())
         .candidatePassword(request.candidatePassword())
@@ -112,7 +119,8 @@ class SpaceRequestMapper {
       update.name(SpaceName.of(desired.getName()));
     }
     if (!Objects.equals(desired.getDescription(), existingSpace.getDescription())) {
-      update.description(SpaceDescription.of(desired.getDescription()));
+      final String sanitizedDescription = htmlSanitizer.sanitize(desired.getDescription());
+      update.description(SpaceDescription.of(sanitizedDescription));
     }
     if (!Objects.equals(desired.getLocked(), existingSpace.getLocked())) {
       update.locked(desired.getLocked());
