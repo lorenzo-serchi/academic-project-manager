@@ -7,6 +7,7 @@ import { PaginationDirection } from '../pagination-direction';
 import { SpaceSortRule } from './space-sort-rule';
 
 export interface ListSpacesQuery {
+  text_search_query?: string;
   created_after?: Date;
   created_before?: Date;
   discoverable?: boolean;

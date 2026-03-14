@@ -20,7 +20,6 @@ import { UserAvatarComponent } from '../../../../shared/components/user-avatar/u
 
 import { PrimeNgTableAdapterService } from '../../../../core/mappers/prime-ng-table-adapter.service';
 import { UserCardComponent } from '../../../../shared/components/user-card/user-card.component';
-import { Space } from '../../../../shared/model/space/space';
 import { UserSummary } from '../../../../shared/model/user/user-summary';
 import { ListSpacesQuery } from '../../../../shared/model/space/list-spaces-query';
 import {
@@ -29,6 +28,7 @@ import {
   toSpaceSortField,
 } from '../../../../shared/model/space/space-sort-rule';
 import { SortDirection } from '../../../../shared/model/sort-direction';
+import { SpaceSummary } from '../../../../shared/model/space/space-summary';
 
 @Component({
   selector: 'app-space-list',
@@ -52,9 +52,8 @@ import { SortDirection } from '../../../../shared/model/sort-direction';
   styleUrl: './space-list.component.css',
 })
 export class SpaceListComponent {
-  spaces = input.required<Space[]>();
+  spaces = input.required<SpaceSummary[]>();
   professors = input<UserSummary[]>([]);
-  spaceSelected = output<Space>();
   loadSpacesRequested = output<ListSpacesQuery>();
   loadMoreSpacesRequested = output<ListSpacesQuery>();
   loadMoreProfessorsRequested = output<void>();
@@ -69,9 +68,6 @@ export class SpaceListComponent {
     sort: this.defaultSortRules,
   };
 
-  onSelectionChange(space: Space) {
-    this.spaceSelected.emit(space);
-  }
 
   rowTrackBy(index: number, item: Space) {
     return item.id;
@@ -81,6 +77,7 @@ export class SpaceListComponent {
     this.query.organizer_id_in = professorIds.length === 0 ? undefined : professorIds;
     this.loadSpacesRequested.emit(this.query);
   }
+  spaceSelected = output<SpaceSummary>();
 
   loadMoreProfessors() {
     this.loadMoreProfessorsRequested.emit();

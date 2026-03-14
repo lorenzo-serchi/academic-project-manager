@@ -11,6 +11,7 @@ import { map, Observable } from 'rxjs';
 import { ListSpacesQuery } from '../../../shared/model/space/list-spaces-query';
 import { Page } from '../../../shared/model/page';
 import { Space } from '../../../shared/model/space/space';
+import { SpaceSummary } from '../../../shared/model/space/space-summary';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,7 @@ export class SpacesService {
   private readonly spacesApi = inject(SpacesApi);
   private readonly spaceMapper = inject(SpaceMapper);
 
-  listSpaces(query?: ListSpacesQuery): Observable<Page<Space>> {
+  listSpaces(query?: ListSpacesQuery): Observable<Page<SpaceSummary>> {
     const params: ListSpaces$Params | undefined = this.spaceMapper.toDto(query);
     return this.spacesApi.listSpaces(params).pipe(
       map(spacePageDto => {

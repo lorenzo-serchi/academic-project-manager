@@ -18,4 +18,5 @@ export interface SpacesQueryDto {
   paginationRequest?: PaginationDto;
   requesterIsMember?: boolean;
   sortRules?: Array<SpaceSortRuleDto>;
+  textSearchQuery?: string;
 }

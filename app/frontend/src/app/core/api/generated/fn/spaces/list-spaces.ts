@@ -69,6 +69,11 @@ export interface ListSpaces$Params {
  * Sorting rules to apply to the data. Latest value is chosen for a sort field, if multiple exist. Order of application is also determined by the latest occurrence.
  */
   sort?: Array<SpaceSortRuleDto>;
+
+/**
+ * Text search query used to filter, rank, and order results by. Takes precedence on any other sort rule.
+ */
+  text_search_query?: string;
 }
 
 export function listSpaces(http: HttpClient, rootUrl: string, params?: ListSpaces$Params, context?: HttpContext): Observable<StrictHttpResponse<SpacesPageDto>> {
@@ -85,6 +90,7 @@ export function listSpaces(http: HttpClient, rootUrl: string, params?: ListSpace
     rb.query('name_contains', params.name_contains, {});
     rb.query('organizer_id_in', params.organizer_id_in, {});
     rb.query('sort', params.sort, {});
+    rb.query('text_search_query', params.text_search_query, {});
   }
 
   return http.request(

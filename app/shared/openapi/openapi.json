@@ -448,9 +448,9 @@
         }
       },
       "AssignmentSortField" : {
-        "description" : "Available fields to sort assignment by. Values (case-insensitive):\n\n• progress - Progress of the assignment.\n\n• created_at- Date the assigned was created.\n\n• score - Score of the assignment.\n\n• task_title - Title of the task this is an assignment of.",
+        "description" : "Available fields to sort assignment by. Values (case-insensitive):\n\n• progress - Progress of the assignment.\n\n• created_at- Date the assigned was created.\n\n• score - Score of the assignment.",
         "type" : "string",
-        "enum" : [ "PROGRESS", "ASSIGNED_AT", "SCORE", "TASK_TITLE" ]
+        "enum" : [ "PROGRESS", "ASSIGNED_AT", "SCORE" ]
       },
       "AssignmentSortRule" : {
         "description" : "Sorting rule to order assignments by.",
@@ -597,7 +597,7 @@
       "CursorDirection" : {
         "description" : "Direction in which to fetch the next page. Values:\n\n• next - Next page.\n\n• prev - Previous page.",
         "type" : "string",
-        "enum" : [ "next", "prev" ]
+        "enum" : [ "NEXT", "PREV" ]
       },
       "CursoredPage" : {
         "description" : "Page of data. Enables fetching more via cursor-based pagination.",
@@ -1252,7 +1252,7 @@
         "properties" : {
           "cursor" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           },
           "cursorDirection" : {
             "$ref" : "#/components/schemas/CursorDirection"
@@ -1465,7 +1465,7 @@
       "RequestStatus" : {
         "description" : "Status of a request.",
         "type" : "string",
-        "enum" : [ "pending", "accepted", "denied", "cancelled" ]
+        "enum" : [ "PENDING", "ACCEPTED", "DENIED", "CANCELLED" ]
       },
       "RequestTypeDto" : {
         "type" : "string",
@@ -1862,8 +1862,8 @@
         "enum" : [ "ASC", "DESC" ]
       },
       "Space" : {
-        "type" : "object",
         "description" : "Represents a space.",
+        "type" : "object",
         "required" : [ "id", "name", "description", "locked", "discoverable", "organizer", "createdAt" ],
         "properties" : {
           "id" : {
@@ -1880,7 +1880,7 @@
           "description" : {
             "type" : "string",
             "description" : "Description of the space.",
-            "maxLength" : 500
+            "maxLength" : 2000
           },
           "locked" : {
             "type" : "boolean",
@@ -1926,7 +1926,7 @@
             "type" : "string",
             "description" : "Description of the space",
             "default" : "",
-            "maxLength" : 500
+            "maxLength" : 2000
           },
           "locked" : {
             "type" : "boolean",
@@ -2129,6 +2129,57 @@
         "format" : "sort_field:sort_direction",
         "examples" : [ "members_count:desc" ]
       },
+      "SpaceSummary" : {
+        "type" : "object",
+        "description" : "Essential information of a space (read-only).",
+        "required" : [ "id", "name", "locked", "discoverable", "organizer", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identifier of the space.",
+            "readOnly" : true
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the space.",
+            "readOnly" : true
+          },
+          "descriptionSummary" : {
+            "type" : "string",
+            "description" : "A summary of the description of the space. If a text search query was supplied, only relevant parts are returned and highlighted, up to 50 words. Otherwise the first 250 characters of the description are included.",
+            "readOnly" : true
+          },
+          "locked" : {
+            "type" : "boolean",
+            "description" : "Locked status of the space.",
+            "readOnly" : true
+          },
+          "discoverable" : {
+            "type" : "boolean",
+            "description" : "Discoverability status of the space.",
+            "readOnly" : true
+          },
+          "organizer" : {
+            "description" : "Organizer of the space.",
+            "readOnly" : true,
+            "type" : "object",
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "membersCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Number of members in the space (including the organizer).",
+            "readOnly" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "examples" : [ "2022-03-10T16:15:50Z" ],
+            "description" : "Creation date of the space.",
+            "readOnly" : true
+          }
+        }
+      },
       "SpacesPage" : {
         "description" : "A cursored page of spaces. More spaces may be fetched via cursor-based pagination.",
         "type" : "object",
@@ -2137,7 +2188,7 @@
           "data" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Space"
+              "$ref" : "#/components/schemas/SpaceSummary"
             },
             "description" : "Data of the page.",
             "readOnly" : true
@@ -2159,6 +2210,9 @@
         "description" : "Query to list spaces.",
         "type" : "object",
         "properties" : {
+          "textSearchQuery" : {
+            "type" : "string"
+          },
           "nameContains" : {
             "type" : "string"
           },
@@ -3347,7 +3401,7 @@
       "UpdateType" : {
         "description" : "Represents the type of update.",
         "type" : "string",
-        "enum" : [ "team_verification_requested", "task_assignment_requested", "assignment_progress_review_requested", "team_join_requested", "request_denied", "request_accepted", "request_cancelled", "team_verified", "team_assigned", "assignment_progress_reviewed", "student_joined_space", "assignment_milestone_created", "topic_created", "resource_created" ]
+        "enum" : [ "TEAM_VERIFICATION_REQUESTED", "TASK_ASSIGNMENT_REQUESTED", "ASSIGNMENT_PROGRESS_REVIEW_REQUESTED", "TEAM_JOIN_REQUESTED", "REQUEST_DENIED", "REQUEST_ACCEPTED", "REQUEST_CANCELLED", "TEAM_VERIFIED", "TEAM_ASSIGNED", "ASSIGNMENT_PROGRESS_REVIEWED", "STUDENT_JOINED_SPACE", "ASSIGNMENT_MILESTONE_CREATED", "TOPIC_CREATED", "RESOURCE_CREATED" ]
       },
       "UpdatesQuery" : {
         "description" : "Query to fetch updates in an inbox.",
@@ -3694,7 +3748,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -3856,7 +3910,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -4052,7 +4106,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -4244,7 +4298,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -4265,7 +4319,7 @@
             "type" : "boolean"
           }
         }, {
-          "description" : "Identifiers of the labels to inslude.",
+          "description" : "Identifiers of the labels to include.",
           "name" : "id_in",
           "in" : "query",
           "schema" : {
@@ -4417,7 +4471,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -4646,7 +4700,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -4858,7 +4912,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -5053,7 +5107,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -5125,6 +5179,13 @@
             "items" : {
               "$ref" : "#/components/schemas/SpaceSortRule"
             }
+          }
+        }, {
+          "description" : "Text search query used to filter, rank, and order results by. Takes precedence on any other sort rule.",
+          "name" : "text_search_query",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -5260,7 +5321,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -5484,7 +5545,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",
@@ -5677,7 +5738,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$"
+            "pattern" : "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
           }
         }, {
           "description" : "Direction in which to fetch the next page.",

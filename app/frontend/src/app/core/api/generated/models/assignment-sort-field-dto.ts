@@ -11,12 +11,9 @@
  * • created_at- Date the assigned was created.
  *
  * • score - Score of the assignment.
- *
- * • task_title - Title of the task this is an assignment of.
  */
 export enum AssignmentSortFieldDto {
   Progress = 'PROGRESS',
   AssignedAt = 'ASSIGNED_AT',
-  Score = 'SCORE',
-  TaskTitle = 'TASK_TITLE'
+  Score = 'SCORE'
 }

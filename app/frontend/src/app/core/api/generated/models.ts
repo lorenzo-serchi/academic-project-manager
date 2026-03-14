@@ -95,6 +95,7 @@ export type { SpaceSortRuleDto } from './models/space-sort-rule-dto';
 export type { SpacesPageDto } from './models/spaces-page-dto';
 export type { SpacesQueryDto } from './models/spaces-query-dto';
 export type { SpacesQuery1Dto } from './models/spaces-query-1-dto';
+export type { SpaceSummaryDto } from './models/space-summary-dto';
 export type { StatusUpdatePayloadDto } from './models/status-update-payload-dto';
 export type { StudentJoinedSpaceUpdatePayloadDto } from './models/student-joined-space-update-payload-dto';
 export type { TaskDto } from './models/task-dto';

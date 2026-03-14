@@ -16,6 +16,8 @@ import { Page } from '../../../../shared/model/page';
 import { Space } from '../../../../shared/model/space/space';
 import { ListSpacesQuery } from '../../../../shared/model/space/list-spaces-query';
 import { SpaceSortField, SpaceSortRule } from '../../../../shared/model/space/space-sort-rule';
+import { SpaceSummary } from '../../../../shared/model/space/space-summary';
+import { SpaceSummaryDto } from '../../generated/models/space-summary-dto';
 
 @Injectable({
   providedIn: 'root',
@@ -25,11 +27,24 @@ export class SpaceMapper {
   private readonly paginationMapper = inject(PaginationMapper);
   private readonly sortRuleMapper = inject(SortRuleMapper);
 
-  toDomainPage(pageDto: SpacesPageDto): Page<Space> {
+  toDomainPage(pageDto: SpacesPageDto): Page<SpaceSummary> {
     return {
       count: pageDto.count ?? 0,
-      data: pageDto.data.map(spaceDto => this.toDomain(spaceDto)),
+      data: pageDto.data.map(spaceSummaryDto => this.toDomainSummary(spaceSummaryDto)),
       nextCursor: pageDto.nextCursor,
+    };
+  }
+
+  toDomainSummary(spaceSummaryDto: SpaceSummaryDto): SpaceSummary {
+    return {
+      id: spaceSummaryDto.id,
+      name: spaceSummaryDto.name,
+      descriptionSummary: spaceSummaryDto.descriptionSummary,
+      discoverable: spaceSummaryDto.discoverable,
+      locked: spaceSummaryDto.locked,
+      createdAt: new Date(spaceSummaryDto.createdAt),
+      organizer: this.userMapper.toDomainSummary(spaceSummaryDto.organizer),
+      membersCount: spaceSummaryDto.membersCount,
     };
   }
 
@@ -49,6 +64,7 @@ export class SpaceMapper {
   toDto(query: ListSpacesQuery | undefined): ListSpaces$Params | undefined {
     if (query === undefined) return undefined;
     return {
+      text_search_query: query.text_search_query,
       created_after: query.created_after?.toISOString(),
       created_before: query.created_before?.toISOString(),
       discoverable: query.discoverable,
