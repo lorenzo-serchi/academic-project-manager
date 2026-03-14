@@ -22,13 +22,14 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 // instead of "field": "cursor"
 @Schema(name = "Pagination", description = "Parameters for paginating results.")
 public record PaginationRequest(
+
     /* The regexp ensures the cursor is base64url encoded (as per RFC 4648 "
      * Base 64 Encoding with URL and Filename Safe Alphabet").
      */
     @QueryParam("cursor")
     @Parameter(description = "Cursor to resume pagination from.")
     @Pattern(
-        regexp = "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)$",
+        regexp = "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$",
         message = "{common.pagination.cursor.invalid}")
     @Nullable String cursor,
 
