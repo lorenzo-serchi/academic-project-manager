@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.CreateAnnouncementRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.GetAnnouncementRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.ListAnnouncementsRequest;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.CreateAnnouncementCommand;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.GetAnnouncementQuery;
 import org.codeberg.lorenzosm.core.application.dto.announcement.out.AnnouncementDto;
@@ -108,9 +109,10 @@ public class AnnouncementResource {
               schema = @Schema(implementation = AnnouncementsCursoredPageDto.class)))
   public CursoredPageDto<AnnouncementDto> listAnnouncements(
       @Valid @BeanParam ListAnnouncementsRequest request) {
-    final Query<Announcement> query = requestMapper.toQuery(request);
+    final Query<Announcement, AnnouncementCursor> query = requestMapper.toQuery(request);
 
-    final Query<Announcement> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Announcement, AnnouncementCursor> authorizedQuery =
+        authorizationService.authorizeList(query);
 
     return announcementService.listAnnouncements(authorizedQuery);
   }

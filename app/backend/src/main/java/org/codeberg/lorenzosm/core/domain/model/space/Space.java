@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.core.domain.model.space;
 import static org.codeberg.lorenzosm.core.domain.model.space.SpaceDescription.emptyDescription;
 import static org.codeberg.lorenzosm.core.domain.model.space.events.SpaceEventFactory.spaceCreated;
 
+import io.hypersistence.utils.hibernate.type.search.PostgreSQLTSVectorType;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.AttributeOverride;
@@ -41,6 +42,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.events.SpaceEvent;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
+import org.hibernate.annotations.Type;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"name", "id"}))
@@ -91,6 +93,15 @@ public class Space extends AggregateRoot<SpaceId, SpaceEvent> {
   @MapKeyColumn(name = "preference_type")
   @Column(name = "enabled")
   private @NotNull Map<SpacePreference, Boolean> preferences;
+
+  // FIXME [portability] using Hibernate-specific annotation
+  @Type(PostgreSQLTSVectorType.class)
+  @Column(
+      name = "search_vector",
+      columnDefinition = "tsvector",
+      insertable = false,
+      updatable = false)
+  private String searchVector;
 
   protected Space() {}
 

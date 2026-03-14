@@ -23,6 +23,12 @@ import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 @Dependent
 public class TaskProjector {
 
+  private final JpaUtils jpaUtils;
+
+  public TaskProjector(@Nonnull JpaUtils jpaUtils) {
+    this.jpaUtils = jpaUtils;
+  }
+
   /** Selects basic fields of a task. Joins on assignment to fetch the assignment DB id. */
   @Nonnull
   Selection<TaskEntityDtoPartial> project(
@@ -34,12 +40,13 @@ public class TaskProjector {
         task.get(AbstractBaseEntity_.id),
         task.get(Task_.taskId),
         task.get(Task_.title),
-        JpaUtils.truncateWithEllipsis(
+        jpaUtils.truncateWithEllipsis(
             task.get(Task_.statement).get(TaskStatement_.statementText),
             statementSummaryCutoff,
             cb),
         task.get(Task_.drafted),
         task.get(Task_.createdAt),
+        task.get(Task_.modifiedAt),
         // FIXME: [performance] this defeats the purpose of fetching the task in parts. Need
         // the DB id of the assignment to fetch the assignments themselves though...
         task.join(Task_.assignment, JoinType.LEFT).get(AbstractBaseEntity_.id),

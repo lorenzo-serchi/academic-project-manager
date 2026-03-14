@@ -19,6 +19,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelCursor;
 import org.codeberg.lorenzosm.core.application.services.label.LabelService;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 
@@ -55,11 +56,11 @@ public class LabelAuthorizationService {
   }
 
   @Nonnull
-  Query<Label> authorizeList(@Nonnull Query<Label> query) {
+  Query<Label, LabelCursor> authorizeList(@Nonnull Query<Label, LabelCursor> query) {
     final Specification<Label> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
 
-    return Query.<Label>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   // read policy

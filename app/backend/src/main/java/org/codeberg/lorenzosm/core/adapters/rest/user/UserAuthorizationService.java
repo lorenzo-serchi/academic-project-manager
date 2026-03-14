@@ -21,6 +21,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.services.user.UserService;
 import org.codeberg.lorenzosm.core.domain.model.user.Role;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -45,7 +46,7 @@ class UserAuthorizationService {
   }
 
   @Nonnull
-  Query<User> authorizeList(@Nonnull Query<User> query) {
+  Query<User, UserCursor> authorizeList(@Nonnull Query<User, UserCursor> query) {
     final Specification<User> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
     return Query.newBuilder(query).filter(authorizationFilters).build();

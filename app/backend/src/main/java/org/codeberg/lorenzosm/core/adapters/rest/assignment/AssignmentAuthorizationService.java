@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
 import org.codeberg.lorenzosm.core.application.services.assignment.AssignmentService;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
@@ -76,7 +77,8 @@ class AssignmentAuthorizationService {
   }
 
   @Nonnull
-  Query<Assignment> authorizeList(@Nonnull Query<Assignment> query) {
+  Query<Assignment, AssignmentCursor> authorizeList(
+      @Nonnull Query<Assignment, AssignmentCursor> query) {
     final Specification<Assignment> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
     return Query.newBuilder(query)

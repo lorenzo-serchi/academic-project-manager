@@ -22,6 +22,7 @@ import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.CreateResourceCommand;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.DownloadFileQuery;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.GetResourceQuery;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.FileDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryDto;
@@ -193,7 +194,7 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
   @MapPersistenceExceptions
   @Override
   public @Nonnull CursoredPageDto<ResourceSummaryDto> listResources(
-      @Nonnull Query<Resource> query) {
+      @Nonnull Query<Resource, ResourceCursor> query) {
     final CursoredPage<ResourceEntityDto> resources = resourceQueryRepository.findAll(query);
     return resourceMapper.toListableAppDtos(resources);
   }

@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.adapters.persistence.space;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Root;
@@ -25,6 +26,7 @@ import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.B
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByNameContains;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.ByOrganizerIn;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.BySpaceIdIn;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.BySpaceMatchesTextSearch;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName_;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
@@ -33,6 +35,13 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
 
 @Dependent
 public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Space> {
+
+  private final JpaUtils jpaUtils;
+
+  @Inject
+  public JpaSpaceSpecificationMapper(@Nonnull JpaUtils jpaUtils) {
+    this.jpaUtils = jpaUtils;
+  }
 
   protected final @Nonnull JpaSpecification<Space> toJpaSpecification(
       @Nonnull LeafSpecification<Space> spec) {
@@ -47,6 +56,7 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
         case ByLocked byLocked -> toJpa(byLocked);
         case ByDiscoverable byDiscoverable -> toJpa(byDiscoverable);
         case ByMemberOfSpace byMemberOfSpace -> toJpa(byMemberOfSpace);
+        case BySpaceMatchesTextSearch bySearchQuery -> toJpa(bySearchQuery);
       };
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
@@ -66,7 +76,7 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
       final Expression<String> spaceName =
           cb.lower(space.get(Space_.name).get(SpaceName_.nameText));
 
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
 
       return cb.like(spaceName, pattern, '#');
     };
@@ -103,5 +113,11 @@ public class JpaSpaceSpecificationMapper extends JpaBaseSpecificationMapper<Spac
       return space.in(
           sq.select(spaces).where(cb.equal(spaceMember.get(SpaceMember_.userId), s.userId())));
     };
+  }
+
+  @Nonnull
+  JpaSpecification<Space> toJpa(@Nonnull BySpaceMatchesTextSearch s) {
+    return (space, cq, cb) ->
+        jpaUtils.getTextSearchPredicate(space.get(Space_.searchVector), s.value(), cb);
   }
 }

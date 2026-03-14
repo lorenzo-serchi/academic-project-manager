@@ -15,7 +15,7 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 
 public record AssignmentEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull AssignmentId assignmentId,
     @Nonnull TeamEntityDto assignedTeam,
     @Nonnull AssignmentProgress progress,

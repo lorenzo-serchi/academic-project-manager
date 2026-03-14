@@ -18,11 +18,10 @@ import jakarta.enterprise.context.Dependent;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddLabelToTaskRequest;
@@ -33,6 +32,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.task.dto.TaskSortRuleDto.TaskSo
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule.TaskSortField;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
@@ -49,12 +49,12 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 @Dependent
 class TaskRequestMapper {
 
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Task, TaskCursor> paginationRequestMapper;
   private final IdMapper idMapper;
   private final SortRuleMapper sortRuleMapper;
 
   TaskRequestMapper(
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<Task, TaskCursor> paginationRequestMapper,
       @Nonnull IdMapper idMapper,
       @Nonnull SortRuleMapper sortRuleMapper) {
     this.paginationRequestMapper = paginationRequestMapper;
@@ -100,8 +100,10 @@ class TaskRequestMapper {
   }
 
   @Nonnull
-  Query<Task> toQuery(@Nonnull ListTasksRequest request) {
-    final var query = Query.<Task>newBuilder();
+  Query<Task, TaskCursor> toQuery(@Nonnull ListTasksRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), TaskCursor.class));
 
     // map filters
     final SpecificationBuilder<Task> filters = SpecificationBuilder.newBuilder();
@@ -137,21 +139,17 @@ class TaskRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Task> sortRule =
+      final SortRules<Task> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), TaskSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Task> mapSortRule(
+  private @Nonnull FieldSortRule<Task> mapSortRule(
       @Nonnull TaskSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final TaskSortField taskSortField =
         switch (sortFieldDto) {

@@ -17,6 +17,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelCursor;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.LabelMapper;
@@ -108,7 +109,8 @@ public class DefaultLabelService extends AbstractApplicationService<Label> imple
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<LabelSummaryDto> listLabels(@Nonnull Query<Label> query) {
+  public @Nonnull CursoredPageDto<LabelSummaryDto> listLabels(
+      @Nonnull Query<Label, LabelCursor> query) {
     final CursoredPage<LabelEntityDto> labels = labelQueryRepository.findAll(query);
     return labelMapper.toListableAppDtos(labels);
   }

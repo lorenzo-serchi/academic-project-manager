@@ -17,6 +17,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberCursor;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceMemberMapper;
 import org.codeberg.lorenzosm.core.application.services.spacemember.SpaceMemberService;
@@ -98,7 +99,7 @@ class DefaultSpaceMemberService extends AbstractApplicationService<SpaceMember>
   @MapPersistenceExceptions
   @Override
   public @Nonnull CursoredPageDto<SpaceMemberDto> listSpaceMembers(
-      @Nonnull Query<SpaceMember> query) {
+      @Nonnull Query<SpaceMember, SpaceMemberCursor> query) {
     final CursoredPage<SpaceMemberEntityDto> spaceMembers =
         spaceMemberQueryRepository.findAll(query);
     return spaceMemberMapper.toListableAppDtos(spaceMembers);

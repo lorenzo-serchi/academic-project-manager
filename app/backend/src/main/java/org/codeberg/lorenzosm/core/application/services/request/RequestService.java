@@ -10,6 +10,7 @@ import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.request.in.GetRequestQuery;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.in.creation.CreateRequestCmd;
 import org.codeberg.lorenzosm.core.application.dto.request.in.review.ReviewRequestCmd;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
@@ -21,7 +22,7 @@ public interface RequestService extends ApplicationService<Request> {
   RequestDto createRequest(@Nonnull CreateRequestCmd createCommand);
 
   @Nonnull
-  CursoredPageDto<RequestDto> listRequests(@Nonnull Query<Request> query);
+  CursoredPageDto<RequestDto> listRequests(@Nonnull Query<Request, RequestCursor> query);
 
   @Nonnull
   RequestDto getRequest(@Nonnull GetRequestQuery query);

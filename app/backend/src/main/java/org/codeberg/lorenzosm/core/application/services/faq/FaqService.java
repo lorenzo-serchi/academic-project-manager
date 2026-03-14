@@ -13,6 +13,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.AddLabelToFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.GetFaqQuery;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqDto;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqSummaryDto;
@@ -28,7 +29,7 @@ public interface FaqService extends ApplicationService<Faq> {
   FaqDto getFaq(@Nonnull GetFaqQuery query);
 
   @Nonnull
-  CursoredPageDto<FaqSummaryDto> listFaqs(@NotNull Query<Faq> query);
+  CursoredPageDto<FaqSummaryDto> listFaqs(@NotNull Query<Faq, FaqCursor> query);
 
   @Nonnull
   Set<LabelSummaryDto> addLabelToFaq(@Nonnull AddLabelToFaqCommand command);

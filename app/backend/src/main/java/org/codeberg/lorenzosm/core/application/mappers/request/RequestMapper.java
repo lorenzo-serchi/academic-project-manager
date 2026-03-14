@@ -13,8 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
-import org.codeberg.lorenzosm.common.util.pagination.Cursor;
+import org.codeberg.lorenzosm.common.util.pagination.BaseCursor;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.AssignmentProgressReviewRequestEntityDto;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.RequestEntityDto;
@@ -32,9 +33,9 @@ import org.codeberg.lorenzosm.core.domain.model.user.User;
 @Dependent
 public class RequestMapper {
 
-  private final CursorMapper cursorMapper;
+  private final CursorMapper<Request, RequestCursor> cursorMapper;
 
-  RequestMapper(@Nonnull CursorMapper cursorMapper) {
+  RequestMapper(@Nonnull CursorMapper<Request, RequestCursor> cursorMapper) {
     this.cursorMapper = cursorMapper;
   }
 
@@ -80,7 +81,7 @@ public class RequestMapper {
     }
     appDtoPage.data(appDtos);
 
-    final Cursor nextCursor = entityDtos.nextCursor();
+    final BaseCursor<?> nextCursor = entityDtos.nextCursor();
     if (nextCursor != null) {
       appDtoPage.nextCursor(cursorMapper.toBase64UrlString(nextCursor));
     }

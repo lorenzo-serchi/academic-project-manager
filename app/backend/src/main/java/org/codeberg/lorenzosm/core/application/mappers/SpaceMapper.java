@@ -10,7 +10,9 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
+import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.space.internal.SpaceEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
@@ -18,22 +20,23 @@ import org.codeberg.lorenzosm.core.domain.model.user.User;
 
 /** Implementation note: this is a Fragile Base Class. */
 @Dependent
-public class SpaceMapper extends AbstractMapperImpl<SpaceEntityDto, SpaceDto> {
+public class SpaceMapper extends AbstractMapperImpl<SpaceEntityDto, SpaceSummaryDto> {
 
   private final UserMapper userMapper;
 
   @Inject
-  SpaceMapper(@Nonnull CursorMapper cursorMapper, @Nonnull UserMapper userMapper) {
+  SpaceMapper(
+      @Nonnull CursorMapper<Space, SpaceCursor> cursorMapper, @Nonnull UserMapper userMapper) {
     super(cursorMapper);
     this.userMapper = userMapper;
   }
 
   @Override
-  public @Nonnull SpaceDto toListableAppDto(@Nonnull SpaceEntityDto spaceEntityDto) {
-    return SpaceDto.newBuilder()
+  public @Nonnull SpaceSummaryDto toListableAppDto(@Nonnull SpaceEntityDto spaceEntityDto) {
+    return SpaceSummaryDto.newBuilder()
         .id(spaceEntityDto.spaceId().asString())
         .name(spaceEntityDto.name().getText())
-        .description(spaceEntityDto.description().getText())
+        .descriptionSummary(spaceEntityDto.descriptionSummary())
         .locked(spaceEntityDto.locked())
         .discoverable(spaceEntityDto.discoverable())
         .createdAt(spaceEntityDto.createdAt())

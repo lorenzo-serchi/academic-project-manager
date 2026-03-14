@@ -32,10 +32,13 @@ import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 public class JpaAnnouncementSpecificationMapper extends JpaBaseSpecificationMapper<Announcement> {
 
   private final JpaSpaceUtils spaceUtils;
+  private final JpaUtils jpaUtils;
 
   @Inject
-  public JpaAnnouncementSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
+  public JpaAnnouncementSpecificationMapper(
+      @Nonnull JpaSpaceUtils spaceUtils, @Nonnull JpaUtils jpaUtils) {
     this.spaceUtils = spaceUtils;
+    this.jpaUtils = jpaUtils;
   }
 
   @Override
@@ -71,7 +74,7 @@ public class JpaAnnouncementSpecificationMapper extends JpaBaseSpecificationMapp
       final Expression<String> announcementMessage =
           cb.lower(announcement.get(Announcement_.message).get(AnnouncementMessage_.messageText));
 
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
 
       return cb.like(announcementMessage, pattern, '#');
     };
@@ -82,7 +85,7 @@ public class JpaAnnouncementSpecificationMapper extends JpaBaseSpecificationMapp
       final Expression<String> announcementTitle =
           cb.lower(announcement.get(Announcement_.title).get(AnnouncementTitle_.titleText));
 
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
 
       return cb.like(announcementTitle, pattern, '#');
     };

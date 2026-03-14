@@ -15,7 +15,7 @@ import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelName;
 
 public record LabelEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull LabelId labelId,
     @Nonnull LabelName name,
     @Nonnull LabelDescription description,

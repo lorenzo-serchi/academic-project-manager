@@ -11,8 +11,10 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
 import org.codeberg.lorenzosm.core.application.dto.space.in.UpdateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
+import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceException;
@@ -30,10 +32,9 @@ public interface SpaceService extends ApplicationService<Space> {
   @Nonnull
   SpaceDto createSpace(@Nonnull CreateSpaceCommand createCommand);
 
-  // TODO: use a SpaceSummaryDto instead
   /** Lists spaces by applying the supplied {@code query}. */
   @Nonnull
-  CursoredPageDto<SpaceDto> listSpaces(@Nonnull Query<Space> query);
+  CursoredPageDto<SpaceSummaryDto> listSpaces(@Nonnull Query<Space, SpaceCursor> query);
 
   /** Fetches a space according to the specified {@code query}. */
   @Nonnull

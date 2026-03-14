@@ -6,21 +6,21 @@
 package org.codeberg.lorenzosm.core.application.services.space.internal;
 
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import java.time.Instant;
 import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
-import org.codeberg.lorenzosm.core.domain.model.space.SpaceDescription;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceName;
 
 public record SpaceEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull SpaceId spaceId,
     @Nonnull SpaceName name,
-    @Nonnull SpaceDescription description,
+    @Nonnull String descriptionSummary,
     @Nonnull Boolean locked,
     @Nonnull Boolean discoverable,
     @Nonnull Instant createdAt,
-    @Nonnull UserEntityDto organizer)
+    @Nonnull UserEntityDto organizer,
+    @Nonnull Long membersCount,
+    @Nonnull Double textSearchRelevance)
     implements EntityDto {}

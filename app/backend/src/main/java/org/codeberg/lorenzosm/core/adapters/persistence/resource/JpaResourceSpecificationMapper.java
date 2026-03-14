@@ -44,11 +44,15 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
 
   private final JpaAssignmentUtils assignmentUtils;
   private final JpaSpaceUtils spaceUtils;
+  private final JpaUtils jpaUtils;
 
   public JpaResourceSpecificationMapper(
-      @Nonnull JpaAssignmentUtils assignmentUtils, @Nonnull JpaSpaceUtils spaceUtils) {
+      @Nonnull JpaAssignmentUtils assignmentUtils,
+      @Nonnull JpaSpaceUtils spaceUtils,
+      @Nonnull JpaUtils jpaUtils) {
     this.assignmentUtils = assignmentUtils;
     this.spaceUtils = spaceUtils;
+    this.jpaUtils = jpaUtils;
   }
 
   @Override
@@ -94,7 +98,7 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
     return (resource, cq, cb) -> {
       final Expression<String> resourceName =
           cb.lower(resource.get(Resource_.name).get(ResourceName_.nameText));
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
       return cb.like(resourceName, pattern, '#');
     };
   }

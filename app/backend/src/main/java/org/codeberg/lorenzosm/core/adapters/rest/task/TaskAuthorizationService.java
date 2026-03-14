@@ -27,6 +27,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.services.task.TaskService;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskNotFoundException;
@@ -89,7 +90,7 @@ class TaskAuthorizationService {
   }
 
   @Nonnull
-  Query<Task> authorizeList(@Nonnull Query<Task> query) {
+  Query<Task, TaskCursor> authorizeList(@Nonnull Query<Task, TaskCursor> query) {
     final Specification<Task> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
     return Query.newBuilder(query).filter(authorizationFilters).build();

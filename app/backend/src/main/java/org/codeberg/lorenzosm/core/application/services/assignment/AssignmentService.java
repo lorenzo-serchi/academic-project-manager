@@ -11,6 +11,7 @@ import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
@@ -25,7 +26,8 @@ public interface AssignmentService extends ApplicationService<Assignment> {
   AssignmentDto getAssignment(@Nonnull GetAssignmentQuery query);
 
   @Nonnull
-  CursoredPageDto<AssignmentSummaryDto> listAssignments(@Nonnull Query<Assignment> query);
+  CursoredPageDto<AssignmentSummaryDto> listAssignments(
+      @Nonnull Query<Assignment, AssignmentCursor> query);
 
   @Nonnull
   Set<SpaceMemberDto> addAdvisorToAssignment(@Nonnull AddAdvisorToAssignmentCommand command);

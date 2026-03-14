@@ -23,11 +23,10 @@ import jakarta.inject.Inject;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.AddAdvisorToAssignmentRequest;
@@ -35,6 +34,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.AssignmentSortRu
 import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.GetAssignmentRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.ListAssignmentsRequest;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSortRule;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSortRule.AssignmentSortField;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
@@ -51,13 +51,13 @@ public class AssignmentRequestMapper {
 
   private final IdMapper idMapper;
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Assignment, AssignmentCursor> paginationRequestMapper;
 
   @Inject
   AssignmentRequestMapper(
       @Nonnull IdMapper idMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+      @Nonnull PaginationRequestMapper<Assignment, AssignmentCursor> paginationRequestMapper) {
     this.idMapper = idMapper;
     this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
@@ -84,8 +84,10 @@ public class AssignmentRequestMapper {
   }
 
   @Nonnull
-  Query<Assignment> toQuery(@Nonnull ListAssignmentsRequest request) {
-    final var query = Query.<Assignment>newBuilder();
+  Query<Assignment, AssignmentCursor> toQuery(@Nonnull ListAssignmentsRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), AssignmentCursor.class));
 
     // map filters
     final var filters = SpecificationBuilder.<Assignment>newBuilder();
@@ -133,29 +135,24 @@ public class AssignmentRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Assignment> sortRule =
+      final SortRules<Assignment> sortRules =
           sortRuleMapper.toDomain(
               request.sortRules(), AssignmentSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Assignment> mapSortRule(
+  private @Nonnull FieldSortRule<Assignment> mapSortRule(
       @Nonnull AssignmentSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final AssignmentSortField spaceSortField =
         switch (sortFieldDto) {
           case PROGRESS -> AssignmentSortField.PROGRESS;
           case ASSIGNED_AT -> AssignmentSortField.ASSIGNED_AT;
           case SCORE -> AssignmentSortField.SCORE;
-          case TASK_TITLE -> AssignmentSortField.TASK_TITLE;
         };
     return new AssignmentSortRule(spaceSortField, sortDirection);
   }

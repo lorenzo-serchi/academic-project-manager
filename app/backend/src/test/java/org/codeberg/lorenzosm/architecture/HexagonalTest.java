@@ -105,6 +105,7 @@ class HexagonalTest {
                     "jakarta.persistence..",
                     "jakarta.enterprise.context..",
                     "org.hibernate.annotations..", // FIXME: [portability] remove
+                    "io.hypersistence.utils..",
                     "jakarta.inject..")
                 .or(areCommonDependencies))
         .check(classes);
@@ -120,6 +121,7 @@ class HexagonalTest {
             resideInAnyPackage(
                     "..domain.model..",
                     "org.hibernate.annotations..", // FIXME: [portability] remove
+                    "io.hypersistence.utils..",
                     "jakarta.validation..",
                     "jakarta.persistence..")
                 .or(areCommonDependencies))
@@ -165,7 +167,7 @@ class HexagonalTest {
         .that(areCommandsAndQueries)
         .should()
         .onlyDependOnClassesThat(
-            resideInAnyPackage("..domain.model..", "..common.application.dto..")
+            resideInAnyPackage("..domain.model..", "..application.dto..")
                 .or(areInnerClasses)
                 .or(areCommonDependencies))
         .check(classes);

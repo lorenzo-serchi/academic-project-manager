@@ -27,6 +27,10 @@ public class RestException extends RuntimeException {
     return new RestException(RestError.MANDATORY_FIELD, fieldName);
   }
 
+  public static @Nonnull RestException ofExpiredCursor() {
+    return new RestException(RestError.EXPIRED_CURSOR);
+  }
+
   public @Nonnull String errorId() {
     return restError.errorId;
   }

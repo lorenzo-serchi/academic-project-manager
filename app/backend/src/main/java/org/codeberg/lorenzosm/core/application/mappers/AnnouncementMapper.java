@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.dto.announcement.out.AnnouncementDto;
 import org.codeberg.lorenzosm.core.application.services.announcement.internal.AnnouncementEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.announcement.Announcement;
@@ -19,7 +20,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.Space;
 public class AnnouncementMapper extends AbstractMapperImpl<AnnouncementEntityDto, AnnouncementDto> {
 
   @Inject
-  AnnouncementMapper(@Nonnull CursorMapper cursorMapper) {
+  AnnouncementMapper(@Nonnull CursorMapper<Announcement, AnnouncementCursor> cursorMapper) {
     super(cursorMapper);
   }
 

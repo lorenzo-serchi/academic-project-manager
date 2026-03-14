@@ -22,6 +22,7 @@ import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.SynchronizeUserReadModelCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.UserMapper;
@@ -99,7 +100,7 @@ class DefaultUserService extends AbstractApplicationService<User> implements Use
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<UserSummaryDto> listUsers(@Nonnull Query<User> query) {
+  public @Nonnull CursoredPageDto<UserSummaryDto> listUsers(@Nonnull Query<User, UserCursor> query) {
     final CursoredPage<UserEntityDto> users = userQueryRepository.findAll(query);
     return mapper.toListableAppDtos(users);
   }

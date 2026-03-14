@@ -9,6 +9,7 @@ import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
+import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.dto.update.out.UpdateDto;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update;
 
@@ -17,5 +18,5 @@ public interface InboxService {
   void addUpdate(@Nonnull CreateUpdateCommand command);
 
   @Nonnull
-  CursoredPageDto<UpdateDto> listUpdates(@Nonnull Query<Update> query);
+  CursoredPageDto<UpdateDto> listUpdates(@Nonnull Query<Update, UpdateCursor> query);
 }

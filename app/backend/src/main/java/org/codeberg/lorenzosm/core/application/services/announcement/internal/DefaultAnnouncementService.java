@@ -15,6 +15,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.CreateAnnouncementCommand;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.GetAnnouncementQuery;
 import org.codeberg.lorenzosm.core.application.dto.announcement.out.AnnouncementDto;
@@ -91,7 +92,7 @@ class DefaultAnnouncementService extends AbstractApplicationService<Announcement
   @MapPersistenceExceptions
   @Override
   public @Nonnull CursoredPageDto<AnnouncementDto> listAnnouncements(
-      @Nonnull Query<Announcement> query) {
+      @Nonnull Query<Announcement, AnnouncementCursor> query) {
     final CursoredPage<AnnouncementEntityDto> announcements =
         announcementQueryRepository.findAll(query);
     return announcementMapper.toListableAppDtos(announcements);

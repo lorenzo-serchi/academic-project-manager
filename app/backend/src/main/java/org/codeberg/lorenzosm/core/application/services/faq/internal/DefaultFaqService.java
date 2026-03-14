@@ -18,6 +18,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.AddLabelToFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.GetFaqQuery;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqDto;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqSummaryDto;
@@ -95,7 +96,8 @@ class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqSe
   @Override
   public @Nonnull FaqDto getFaq(@Nonnull GetFaqQuery query) {
     final Faq faq =
-        faqRepository.findById(query.faqId(), LoadStrategy.LOAD_WITH_SPACE_AND_LABELS)
+        faqRepository
+            .findById(query.faqId(), LoadStrategy.LOAD_WITH_SPACE_AND_LABELS)
             .orElseThrow(() -> new FaqNotFoundException(query.faqId()));
     return faqMapper.toAppDto(faq, faq.getSpace().getSpaceId(), faq.getLabels());
   }
@@ -103,7 +105,7 @@ class DefaultFaqService extends AbstractApplicationService<Faq> implements FaqSe
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<FaqSummaryDto> listFaqs(@Nonnull Query<Faq> query) {
+  public @Nonnull CursoredPageDto<FaqSummaryDto> listFaqs(@Nonnull Query<Faq, FaqCursor> query) {
     final CursoredPage<FaqEntityDto> faqs =
         faqQueryRepository.findAll(query, FaqSummaryDto.ANSWER_SUMMARY_CUTOFF);
     return faqMapper.toListableAppDtos(faqs);

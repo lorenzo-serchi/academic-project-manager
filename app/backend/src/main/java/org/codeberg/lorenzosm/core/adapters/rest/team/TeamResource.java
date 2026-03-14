@@ -32,6 +32,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.team.dto.GetTeamRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.ListTeamsRequest;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamCursor;
 import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
@@ -106,13 +107,13 @@ public class TeamResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = TeamsCursoredPageDto.class)))
   public CursoredPageDto<TeamSummaryDto> listSpaces(@Valid @BeanParam ListTeamsRequest request) {
-    final Query<Team> query = requestMapper.toQuery(request, subject.getId());
+    final Query<Team, TeamCursor> query = requestMapper.toQuery(request, subject.getId());
 
     if (query == null) {
       return CursoredPageDto.emptyPage();
     }
 
-    final Query<Team> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Team, TeamCursor> authorizedQuery = authorizationService.authorizeList(query);
 
     return teamService.listTeams(authorizedQuery);
   }

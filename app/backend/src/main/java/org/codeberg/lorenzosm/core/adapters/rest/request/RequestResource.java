@@ -29,6 +29,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.request.dto.creation.CreateRequ
 import org.codeberg.lorenzosm.core.adapters.rest.request.dto.review.ReviewRequestReq;
 import org.codeberg.lorenzosm.core.adapters.rest.request.requestmappers.RequestReqMapper;
 import org.codeberg.lorenzosm.core.application.dto.request.in.GetRequestQuery;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.in.creation.CreateRequestCmd;
 import org.codeberg.lorenzosm.core.application.dto.request.in.review.ReviewRequestCmd;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
@@ -102,13 +103,13 @@ public class RequestResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = RequestsCursoredPageDto.class)))
   public CursoredPageDto<RequestDto> listRequests(@Valid @BeanParam ListRequestsReq request) {
-    final Query<Request> query = reqMapper.toQuery(request, subject.getId());
+    final Query<Request, RequestCursor> query = reqMapper.toQuery(request, subject.getId());
 
     if (query == null) {
       return CursoredPageDto.emptyPage();
     }
 
-    final Query<Request> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Request, RequestCursor> authorizedQuery = authorizationService.authorizeList(query);
 
     return requestService.listRequests(authorizedQuery);
   }

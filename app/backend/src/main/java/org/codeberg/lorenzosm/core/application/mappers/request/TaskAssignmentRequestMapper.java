@@ -13,10 +13,12 @@ import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.TaskAssignmentRequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.review.TaskAssignmentRequestReviewDto;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.mappers.UserMapper;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.TaskAssignmentRequestEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.request.TaskAssignmentRequest;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
+import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 
 @Dependent
@@ -25,7 +27,7 @@ public final class TaskAssignmentRequestMapper
 
   @Inject
   TaskAssignmentRequestMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Task, TaskCursor> cursorMapper,
       @Nonnull UserMapper userMapper,
       @Nonnull RequestStatusMapper requestStatusMapper) {
     super(cursorMapper, userMapper, requestStatusMapper);

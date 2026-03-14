@@ -1,5 +1,5 @@
 
-Lists of 446 third-party dependencies.
+Lists of 452 third-party dependencies.
      (Public Domain) AOP alliance (aopalliance:aopalliance:1.0 - http://aopalliance.sourceforge.net)
      (Apache License 2.0) brotli4j (com.aayushatharva.brotli4j:brotli4j:1.16.0 - https://github.com/hyperxpro/Brotli4j/brotli4j)
      (Apache License 2.0) native-linux-x86_64 (com.aayushatharva.brotli4j:native-linux-x86_64:1.16.0 - https://github.com/hyperxpro/Brotli4j/natives/native-linux-x86_64)
@@ -32,10 +32,13 @@ Lists of 446 third-party dependencies.
      (BSD 2-Clause License) zstd-jni (com.github.luben:zstd-jni:1.5.6-6 - https://github.com/luben/zstd-jni)
      (BSD License) curvesapi (com.github.virtuald:curvesapi:1.08 - https://github.com/virtuald/curvesapi)
      (The Apache Software License, Version 2.0) FindBugs-jsr305 (com.google.code.findbugs:jsr305:3.0.2 - http://findbugs.sourceforge.net/)
+     (Apache-2.0) Gson (com.google.code.gson:gson:2.13.2 - https://github.com/google/gson)
+     (Apache License, Version 2.0) Tink Cryptography API (com.google.crypto.tink:tink:1.20.0 - http://github.com/tink-crypto/tink-java)
      (Apache 2.0) error-prone annotations (com.google.errorprone:error_prone_annotations:2.42.0 - https://errorprone.info/error_prone_annotations)
      (The Apache Software License, Version 2.0) Guava InternalFutureFailureAccess and InternalFutures (com.google.guava:failureaccess:1.0.1 - https://github.com/google/guava/failureaccess)
      (Apache License, Version 2.0) Guava: Google Core Libraries for Java (com.google.guava:guava:33.5.0-jre - https://github.com/google/guava)
      (The Apache Software License, Version 2.0) Google Guice - Core Library (com.google.inject:guice:5.1.0 - https://github.com/google/guice/guice)
+     (BSD-3-Clause) Protocol Buffers [Core] (com.google.protobuf:protobuf-java:4.32.1 - https://developers.google.com/protocol-buffers/protobuf-java/)
      (The Apache Software License, Version 2.0) libphonenumber (com.googlecode.libphonenumber:libphonenumber:9.0.21 - https://github.com/google/libphonenumber/)
      (Apache License, Version 2.0) Java 10 Shim (com.googlecode.owasp-java-html-sanitizer:java10-shim:20260102.1 - https://github.com/OWASP/java-html-sanitizer)
      (Apache License, Version 2.0) Java 8 Shim (com.googlecode.owasp-java-html-sanitizer:java8-shim:20260102.1 - https://github.com/OWASP/java-html-sanitizer)

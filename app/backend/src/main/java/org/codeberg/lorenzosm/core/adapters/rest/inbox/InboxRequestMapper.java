@@ -15,15 +15,14 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
-import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.inbox.dto.ListUpdatesRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.inbox.dto.UpdateSortRuleDto.UpdateSortFieldDto;
+import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateSortRule;
 import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateSortRule.UpdateSortField;
 import org.codeberg.lorenzosm.core.application.mappers.UpdateTypeMapper;
@@ -35,24 +34,23 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 class InboxRequestMapper {
 
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
-  private final IdMapper idMapper;
+  private final PaginationRequestMapper<Update, UpdateCursor> paginationRequestMapper;
   private final UpdateTypeMapper updateTypeMapper;
 
   InboxRequestMapper(
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
-      @Nonnull IdMapper idMapper,
+      @Nonnull PaginationRequestMapper<Update, UpdateCursor> paginationRequestMapper,
       @Nonnull UpdateTypeMapper updateTypeMapper) {
     this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
-    this.idMapper = idMapper;
     this.updateTypeMapper = updateTypeMapper;
   }
 
   @Nonnull
-  Query<Update> toQuery(@Nonnull ListUpdatesRequest request, @Nonnull UserId userId) {
-    final var query = Query.<Update>newBuilder();
+  Query<Update, UpdateCursor> toQuery(@Nonnull ListUpdatesRequest request, @Nonnull UserId userId) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), UpdateCursor.class));
 
     // map filters
     final SpecificationBuilder<Update> filters = SpecificationBuilder.newBuilder();
@@ -77,21 +75,17 @@ class InboxRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Update> sortRule =
+      final SortRules<Update> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), UpdateSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Update> mapSortRule(
+  private @Nonnull FieldSortRule<Update> mapSortRule(
       @Nonnull UpdateSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final UpdateSortField updateSortField =
         switch (sortFieldDto) {

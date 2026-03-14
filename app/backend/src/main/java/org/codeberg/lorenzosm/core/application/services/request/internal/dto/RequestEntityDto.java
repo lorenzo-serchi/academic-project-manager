@@ -45,7 +45,7 @@ public abstract sealed class RequestEntityDto implements EntityDto
     reviewedAt = builder.reviewedAt;
   }
 
-  public @Nullable Long id() {
+  public @Nonnull Long id() {
     return id;
   }
 
@@ -105,7 +105,7 @@ public abstract sealed class RequestEntityDto implements EntityDto
       return (B) this;
     }
 
-    public B id(@Nullable Long id) {
+    public B id(@Nonnull Long id) {
       this.id = id;
       return self();
     }

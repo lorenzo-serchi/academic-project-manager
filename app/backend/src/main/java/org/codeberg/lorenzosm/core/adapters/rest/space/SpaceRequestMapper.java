@@ -9,6 +9,7 @@ import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecific
 import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceIsCreatedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceIsCreatedBefore;
 import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceLockedStatusIs;
+import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceMatchesTextSearchQuery;
 import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceNameContains;
 import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceOrganizerHasUserIdIn;
 import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.userIsMemberOfTheSpace;
@@ -25,11 +26,11 @@ import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapp
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.HtmlSanitizer;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.TextSearchRelevanceSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.CreateSpaceRequest;
@@ -38,6 +39,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.space.dto.ListSpacesRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.SpaceSortRuleDto.SpaceSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSortRule;
 import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSortRule.SpaceSortField;
 import org.codeberg.lorenzosm.core.application.dto.space.in.UpdateSpaceCommand;
@@ -52,17 +54,16 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 @Dependent
 class SpaceRequestMapper {
 
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Space, SpaceCursor> paginationRequestMapper;
   private final IdMapper idMapper;
   private final JsonPatchUtil jsonPatchUtil;
   private final SortRuleMapper sortRuleMapper;
   private final HtmlSanitizer htmlSanitizer;
 
   SpaceRequestMapper(
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<Space, SpaceCursor> paginationRequestMapper,
       @Nonnull IdMapper idMapper,
       @Nonnull JsonPatchUtil jsonPatchUtil,
-      @Nonnull SortRuleMapper sortRuleMapper) {
       @Nonnull SortRuleMapper sortRuleMapper,
       @Nonnull HtmlSanitizer htmlSanitizer) {
     this.paginationRequestMapper = paginationRequestMapper;
@@ -142,8 +143,18 @@ class SpaceRequestMapper {
   }
 
   @Nullable
-  Query<Space> toQuery(@Nonnull ListSpacesRequest request, @Nullable UserId userId) {
-    final var query = Query.<Space>newBuilder();
+  Query<Space, SpaceCursor> toQuery(@Nonnull ListSpacesRequest request, @Nullable UserId userId) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), SpaceCursor.class));
+
+    // map search query
+    if (request.textSearchQuery() != null) {
+      query
+          .textSearchQuery(request.textSearchQuery())
+          .filter(spaceMatchesTextSearchQuery(request.textSearchQuery()))
+          .sortBy(new TextSearchRelevanceSortRule<>(request.textSearchQuery(), SortDirection.DESC));
+    }
 
     // map filters
     final SpecificationBuilder<Space> filters = SpecificationBuilder.newBuilder();
@@ -185,21 +196,17 @@ class SpaceRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Space> sortRule =
+      final SortRules<Space> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), SpaceSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Space> mapSortRule(
+  private @Nonnull FieldSortRule<Space> mapSortRule(
       @Nonnull SpaceSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final SpaceSortField spaceSortField =
         switch (sortFieldDto) {

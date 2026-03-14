@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskEntityDto;
@@ -35,7 +36,7 @@ public class TaskMapper extends AbstractMapperImpl<TaskEntityDto, TaskSummaryDto
 
   @Inject
   public TaskMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Task, TaskCursor> cursorMapper,
       @Nonnull SpaceMapper spaceMapper,
       @Nonnull SpaceMemberMapper spaceMemberMapper,
       @Nonnull LabelMapper labelMapper,

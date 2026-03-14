@@ -21,6 +21,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamCursor;
 import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamMemberSummaryDto;
@@ -66,7 +67,7 @@ class TeamAuthorizationService {
   }
 
   @Nonnull
-  Query<Team> authorizeList(@Nonnull Query<Team> query) {
+  Query<Team, TeamCursor> authorizeList(@Nonnull Query<Team, TeamCursor> query) {
     final Specification<Team> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
 

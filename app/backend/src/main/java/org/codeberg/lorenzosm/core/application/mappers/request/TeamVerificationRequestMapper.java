@@ -10,11 +10,13 @@ import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.TeamVerificationRequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.review.TeamVerificationRequestReviewDto;
 import org.codeberg.lorenzosm.core.application.mappers.UserMapper;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.TeamVerificationRequestEntityDto;
+import org.codeberg.lorenzosm.core.domain.model.request.Request;
 import org.codeberg.lorenzosm.core.domain.model.request.TeamVerificationRequest;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -25,7 +27,7 @@ public final class TeamVerificationRequestMapper
 
   @Inject
   TeamVerificationRequestMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Request, RequestCursor> cursorMapper,
       @Nonnull UserMapper userMapper,
       @Nonnull RequestStatusMapper requestStatusMapper) {
     super(cursorMapper, userMapper, requestStatusMapper);

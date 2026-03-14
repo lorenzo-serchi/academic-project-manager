@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -32,6 +32,8 @@ import net.datafaker.Faker;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
+import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.space.internal.SpaceEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
@@ -79,10 +81,7 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
 
   @Override
   protected void init() {
-    spaceSeeder =
-        SpaceSeeder.newBuilder(em, repositoryConfig)
-            .spaceCount(SPACE_COUNT)
-            .build();
+    spaceSeeder = SpaceSeeder.newBuilder(em, repositoryConfig).spaceCount(SPACE_COUNT).build();
     userSeeder = UserSeeder.newBuilder(em, repositoryConfig).build();
     spaceRepository = RepositoryFactory.jpaSpaceRepository(em, repositoryConfig);
   }
@@ -99,12 +98,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
     // create more spaces
     spaceSeeder.createSpaces();
 
-    Query<Space> query =
-        Query.<Space>newBuilder()
+    Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
             .filter(spaceIdIsIn(spaceIds))
             .limit(targetSpaces.size() * 2)
             .build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -145,12 +150,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
             .toModel();
     spaceSeeder.createSpaces(nonTargetSpaceModel);
 
-    Query<Space> query =
-        Query.<Space>newBuilder()
+    Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
             .filter(spaceNameContains(substring))
             .limit(targetSpaces.size() * 2)
             .build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -165,12 +176,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
     // creates spaces with creation date after or exactly at a certain other one
     spaceSeeder.createSpacesAfterOrAtCutoff(cutoff);
 
-    Query<Space> query =
-        Query.<Space>newBuilder()
+    Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
             .filter(spaceIsCreatedBefore(cutoff))
             .limit(targetSpaces.size() * 2)
             .build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -185,12 +202,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
     // creates spaces with creation date before a certain another one
     spaceSeeder.createSpacesBeforeCutoff(cutoff);
 
-    Query<Space> query =
-        Query.<Space>newBuilder()
+    Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
             .filter(spaceIsCreatedAfterOrAt(cutoff))
             .limit(targetSpaces.size() * 2)
             .build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -207,9 +230,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
         Instancio.of(SPACE_MODEL).set(field(Space::isLocked), false).toModel();
     spaceSeeder.createSpaces(nonTargetSpaceModel);
 
-    Query<Space> query =
-        Query.<Space>newBuilder().filter(spaceIsLocked()).limit(targetSpaces.size() * 2).build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
+            .filter(spaceIsLocked())
+            .limit(targetSpaces.size() * 2)
+            .build();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -222,12 +254,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
     // create discoverable spaces
     spaceSeeder.createSpaces(DISCOVERABLE_SPACE_MODEL);
 
-    Query<Space> query =
-        Query.<Space>newBuilder()
+    Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
             .filter(spaceIsNotDiscoverable())
             .limit(targetSpaces.size() * 2)
             .build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -242,12 +280,18 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
     // create spaces where the student is not a member
     spaceSeeder.createPopulatedSpaces();
 
-    final Query<Space> query =
-        Query.<Space>newBuilder()
+    final Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor())
             .filter(userIsMemberOfTheSpace(student.getUserId()))
             .limit(targetSpaces.size() * 2)
             .build();
-    final List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    final List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }
@@ -271,9 +315,15 @@ class JpaSpaceRepositoryTest extends JpaRepositoryTest {
             .and(spaceIsDiscoverable())
             .or(spaceIsNotDiscoverable().and(userIsMemberOfTheSpace(student.getUserId())))
             .build();
-    final Query<Space> query =
-        Query.<Space>newBuilder().filter(filters).limit(targetSpaces.size() * 2).build();
-    List<SpaceEntityDto> retrievedSpaces = spaceRepository.findAll(query).getData();
+    final Query<Space, SpaceCursor> query =
+        Query.newBuilder(new SpaceCursor()).filter(filters).limit(targetSpaces.size() * 2).build();
+    List<SpaceEntityDto> retrievedSpaces =
+        spaceRepository
+            .findAll(
+                query,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+                SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF)
+            .getData();
 
     assertEqualSpaces(targetSpaces, retrievedSpaces);
   }

@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberCursor;
 import org.codeberg.lorenzosm.core.application.services.spacemember.internal.SpaceMemberEntityDto;
 import org.codeberg.lorenzosm.core.application.services.spacemember.internal.SpaceMemberQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
@@ -37,7 +38,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @TransactionScoped
-public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
+public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember, SpaceMemberCursor>
     implements SpaceMemberRepository, SpaceMemberQueryRepository {
 
   private final SpaceMemberProjector projector;
@@ -184,7 +185,8 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
   }
 
   @Override
-  public @Nonnull CursoredPage<SpaceMemberEntityDto> findAll(@Nonnull Query<SpaceMember> query) {
+  public @Nonnull CursoredPage<SpaceMemberEntityDto> findAll(
+      @Nonnull Query<SpaceMember, SpaceMemberCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     final CriteriaQuery<SpaceMemberEntityDto> cq = cb.createQuery(SpaceMemberEntityDto.class);
@@ -192,6 +194,10 @@ public class JpaSpaceMemberRepository extends JpaBaseRepository<SpaceMember>
     final Root<SpaceMember> spaceMember = cq.from(SpaceMember.class);
     cq.select(projector.project(spaceMember, cb));
 
-    return super.findAll(spaceMember, query, cq, SpaceMemberEntityDto::id);
+    return super.findAll(
+        spaceMember,
+        query,
+        cq,
+        sm -> new SpaceMemberCursor(sm.id(), sm.user().lastName(), sm.joinedAt()));
   }
 }

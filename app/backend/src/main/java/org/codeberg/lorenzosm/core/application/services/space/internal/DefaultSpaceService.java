@@ -19,8 +19,10 @@ import org.codeberg.lorenzosm.common.util.Update;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
 import org.codeberg.lorenzosm.core.application.dto.space.in.UpdateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
+import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.SpaceMapper;
 import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
@@ -116,8 +118,13 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<SpaceDto> listSpaces(@Nonnull Query<Space> query) {
-    final CursoredPage<SpaceEntityDto> spaces = spaceQueryRepository.findAll(query);
+  public @Nonnull CursoredPageDto<SpaceSummaryDto> listSpaces(
+      @Nonnull Query<Space, SpaceCursor> query) {
+    final CursoredPage<SpaceEntityDto> spaces =
+        spaceQueryRepository.findAll(
+            query,
+            SpaceSummaryDto.DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS,
+            SpaceSummaryDto.DESCRIPTION_SUMMARY_CUTOFF);
     return spaceMapper.toListableAppDtos(spaces);
   }
 

@@ -23,11 +23,10 @@ import jakarta.inject.Inject;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.request.dto.GetRequestReq;
@@ -44,6 +43,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.request.dto.review.ReviewTaskAs
 import org.codeberg.lorenzosm.core.adapters.rest.request.dto.review.ReviewTeamJoinRequestReq;
 import org.codeberg.lorenzosm.core.adapters.rest.request.dto.review.ReviewTeamVerificationRequestReq;
 import org.codeberg.lorenzosm.core.application.dto.request.in.GetRequestQuery;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.in.RequestSortRule;
 import org.codeberg.lorenzosm.core.application.dto.request.in.RequestSortRule.RequestSortField;
 import org.codeberg.lorenzosm.core.application.dto.request.in.creation.CreateRequestCmd;
@@ -63,7 +63,7 @@ public class RequestReqMapper {
 
   private final RequestStatusMapper requestStatusMapper;
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Request, RequestCursor> paginationRequestMapper;
   private final IdMapper idMapper;
   private final RequestTypeMapper requestTypeMapper;
 
@@ -71,7 +71,7 @@ public class RequestReqMapper {
   RequestReqMapper(
       @Nonnull RequestStatusMapper requestStatusMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<Request, RequestCursor> paginationRequestMapper,
       @Nonnull IdMapper idMapper,
       @Nonnull RequestTypeMapper requestTypeMapper) {
     this.requestStatusMapper = requestStatusMapper;
@@ -88,8 +88,11 @@ public class RequestReqMapper {
     return new GetRequestQuery(requestId);
   }
 
-  public @Nullable Query<Request> toQuery(@Nonnull ListRequestsReq req, @Nullable UserId userId) {
-    final var query = Query.<Request>newBuilder();
+  public @Nullable Query<Request, RequestCursor> toQuery(
+      @Nonnull ListRequestsReq req, @Nullable UserId userId) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(req.paginationRequest(), RequestCursor.class));
 
     // map filters
     final SpecificationBuilder<Request> filters = SpecificationBuilder.newBuilder();
@@ -137,21 +140,17 @@ public class RequestReqMapper {
 
     // map sorting
     if (!req.sortRules().isEmpty()) {
-      final SortRule<Request> sortRule =
+      final SortRules<Request> sortRules =
           sortRuleMapper.toDomain(req.sortRules(), RequestSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(req.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Request> mapSortRule(
+  private @Nonnull FieldSortRule<Request> mapSortRule(
       @Nonnull RequestSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final RequestSortField requestSortField =
         switch (sortFieldDto) {

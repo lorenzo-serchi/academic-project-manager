@@ -84,6 +84,8 @@ public class Topic extends AggregateRoot<TopicId, TopicEvent> {
   @MapKey(name = Message_.MESSAGE_ID)
   private @NotNull Map<MessageId, Message> messages;
 
+  // TODO add labels
+
   protected Topic() {}
 
   private Topic(@Nonnull Builder builder) {

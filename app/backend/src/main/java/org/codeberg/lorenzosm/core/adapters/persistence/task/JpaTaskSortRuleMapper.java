@@ -6,25 +6,30 @@
 package org.codeberg.lorenzosm.core.adapters.persistence.task;
 
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Root;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseSortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.adapters.persistence.order.JpaSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortField;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSortRule.TaskSortField;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle_;
 import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 
 @Dependent
-public class JpaTaskSortRuleMapper extends JpaBaseSortRuleMapper<Task> {
+public class JpaTaskSortRuleMapper extends JpaBaseSortRuleMapper<Task, TaskCursor> {
 
   @Override
-  protected @Nonnull Expression<?> getSortTarget(
-      @Nonnull SingletonSortRule<Task> singletonSortRule,
-      @Nonnull Root<Task> task) {
-    final SortField sortField = singletonSortRule.sortField();
+  protected @Nonnull Expression<?> mapField(
+      @Nonnull FieldSortRule<Task> fieldSortRule, @Nonnull Root<Task> task) {
+    final SortField sortField = fieldSortRule.sortField();
     if (sortField instanceof TaskSortField taskSortField) {
       return switch (taskSortField) {
         // TODO: [test] how nulls are handled
@@ -33,6 +38,29 @@ public class JpaTaskSortRuleMapper extends JpaBaseSortRuleMapper<Task> {
       };
     } else {
       throw new IllegalStateException("Unexpected value: " + sortField);
+    }
+  }
+
+  @Override
+  protected @Nullable JpaSortRule<?> toOrder(
+      @Nonnull SortRule<Task> sortRule,
+      @Nonnull Root<Task> task,
+      @Nonnull TaskCursor cursor,
+      @Nonnull CriteriaBuilder cb) {
+    if (sortRule
+        instanceof TaskSortRule(TaskSortField sortField, SortRule.SortDirection sortDirection)) {
+      return switch (sortField) {
+        case MODIFIED_AT ->
+            JpaSortRule.of(task.get(Task_.modifiedAt), cursor.getModifiedAt(), sortDirection, cb);
+        case TITLE ->
+            JpaSortRule.of(
+                task.get(Task_.title).get(TaskTitle_.titleText),
+                cursor.getTitle(),
+                sortDirection,
+                cb);
+      };
+    } else {
+      return null;
     }
   }
 }

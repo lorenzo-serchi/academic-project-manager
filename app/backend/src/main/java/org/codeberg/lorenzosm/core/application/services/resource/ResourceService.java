@@ -12,6 +12,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.CreateResourceCommand;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.DownloadFileQuery;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.GetResourceQuery;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.FileDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryDto;
@@ -29,5 +30,5 @@ public interface ResourceService extends ApplicationService<Resource> {
   FileDto downloadFile(@Nonnull DownloadFileQuery query);
 
   @Nonnull
-  CursoredPageDto<ResourceSummaryDto> listResources(@Nonnull Query<Resource> query);
+  CursoredPageDto<ResourceSummaryDto> listResources(@Nonnull Query<Resource, ResourceCursor> query);
 }

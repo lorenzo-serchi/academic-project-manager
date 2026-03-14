@@ -17,7 +17,7 @@ import java.util.Objects;
 @Embeddable
 public class SpaceDescription {
 
-  public static final int MAX_TEXT_LENGTH = 500;
+  public static final int MAX_TEXT_LENGTH = 2000;
 
   // TODO: [performance] check that this is lazy loaded
   @Basic(fetch = FetchType.LAZY)

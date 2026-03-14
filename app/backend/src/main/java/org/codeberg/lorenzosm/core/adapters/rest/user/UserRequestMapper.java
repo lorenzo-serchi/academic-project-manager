@@ -25,11 +25,10 @@ import org.codeberg.lorenzosm.common.adapters.rest.exceptions.RestException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.user.dto.DeleteUserRequest;
@@ -39,6 +38,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.user.dto.UserSortRuleDto.UserSo
 import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UserSortRule;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UserSortRule.UserSortField;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
@@ -60,7 +60,7 @@ class UserRequestMapper {
   private final UserRoleMapper userRoleMapper;
   private final IdMapper idMapper;
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<User, UserCursor> paginationRequestMapper;
 
   @Inject
   UserRequestMapper(
@@ -68,7 +68,7 @@ class UserRequestMapper {
       @Nonnull UserRoleMapper userRoleMapper,
       @Nonnull IdMapper idMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+      @Nonnull PaginationRequestMapper<User, UserCursor> paginationRequestMapper) {
     this.jsonPatchUtil = jsonPatchUtil;
     this.userRoleMapper = userRoleMapper;
     this.idMapper = idMapper;
@@ -157,8 +157,10 @@ class UserRequestMapper {
   }
 
   @Nonnull
-  Query<User> toQuery(@Nonnull ListUsersRequest request) {
-    final var query = Query.<User>newBuilder();
+  Query<User, UserCursor> toQuery(@Nonnull ListUsersRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), UserCursor.class));
 
     // map filters
     final SpecificationBuilder<User> filters = SpecificationBuilder.newBuilder();
@@ -194,16 +196,12 @@ class UserRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<User> sortRule =
+      final SortRules<User> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), UserSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
@@ -213,7 +211,7 @@ class UserRequestMapper {
     return new DeleteUserCommand(UserId.of(request.userId()));
   }
 
-  private @Nonnull SingletonSortRule<User> mapSortRule(
+  private @Nonnull FieldSortRule<User> mapSortRule(
       @Nonnull UserSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final UserSortField userSortField =
         switch (sortFieldDto) {

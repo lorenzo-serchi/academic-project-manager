@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
@@ -37,7 +38,7 @@ public class AssignmentMapper
 
   @Inject
   AssignmentMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Assignment, AssignmentCursor> cursorMapper,
       @Nonnull TeamMapper teamMapper,
       @Nonnull SpaceMemberMapper spaceMemberMapper,
       @Nonnull AssignmentScoreMapper assignmentScoreMapper) {

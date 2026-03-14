@@ -14,11 +14,10 @@ import jakarta.inject.Inject;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.AddLabelToFaqRequest;
@@ -28,6 +27,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.GetFaqRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.ListFaqsRequest;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.AddLabelToFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSortRule;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqSortRule.FaqSortField;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.GetFaqQuery;
@@ -44,13 +44,13 @@ import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundEx
 @Dependent
 class FaqRequestMapper {
 
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Faq, FaqCursor> paginationRequestMapper;
   private final SortRuleMapper sortRuleMapper;
   private final IdMapper idMapper;
 
   @Inject
   FaqRequestMapper(
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<Faq, FaqCursor> paginationRequestMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
       @Nonnull IdMapper idMapper) {
     this.paginationRequestMapper = paginationRequestMapper;
@@ -88,14 +88,15 @@ class FaqRequestMapper {
   @Nonnull
   GetFaqQuery toQuery(@Nonnull GetFaqRequest request) {
     final FaqId faqId =
-        idMapper.toDomainThrowingOnInvalid(
-            request.faqId(), FaqId::of, FaqNotFoundException::new);
+        idMapper.toDomainThrowingOnInvalid(request.faqId(), FaqId::of, FaqNotFoundException::new);
     return new GetFaqQuery(faqId);
   }
 
   @Nonnull
-  Query<Faq> toQuery(@Nonnull ListFaqsRequest request) {
-    final var query = Query.<Faq>newBuilder();
+  Query<Faq, FaqCursor> toQuery(@Nonnull ListFaqsRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), FaqCursor.class));
 
     // map filters
     final SpecificationBuilder<Faq> filters = SpecificationBuilder.newBuilder();
@@ -114,21 +115,17 @@ class FaqRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Faq> sortRule =
+      final SortRules<Faq> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), FaqSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Faq> mapSortRule(
+  private @Nonnull FieldSortRule<Faq> mapSortRule(
       @Nonnull FaqSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final FaqSortField faqSortField =
         switch (sortFieldDto) {

@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.function.ToLongFunction;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.UserProjector;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.RequestEntityDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.request.Request;
@@ -75,6 +76,12 @@ abstract sealed class AbstractRequestProjector
             .alias(REVIEWER_ALIAS),
         request.get(Request_.createdAt).alias(CREATED_AT_ALIAS),
         request.get(Request_.reviewedAt).alias(REVIEWED_AT_ALIAS));
+  }
+
+  @Nonnull
+  static RequestCursor extractCursor(@Nonnull Tuple tuple) {
+    return new RequestCursor(
+        getIdFunction().applyAsLong(tuple), tuple.get(CREATED_AT_ALIAS, Instant.class));
   }
 
   abstract @Nonnull List<Selection<?>> project(

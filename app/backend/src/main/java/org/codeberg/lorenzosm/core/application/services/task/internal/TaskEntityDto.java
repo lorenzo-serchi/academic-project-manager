@@ -18,7 +18,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 
 public record TaskEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull TaskId taskId,
     @Nonnull TaskTitle title,
     @Nonnull String statementSummary,

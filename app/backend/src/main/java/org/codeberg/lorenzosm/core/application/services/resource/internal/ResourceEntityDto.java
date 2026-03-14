@@ -20,7 +20,7 @@ import org.codeberg.lorenzosm.core.domain.model.resource.ResourcePath;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 
 public record ResourceEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull ResourceId resourceId,
     @Nonnull AssignmentId assignmentId,
     @Nullable AssignmentScore assignmentScore,

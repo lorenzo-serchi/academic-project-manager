@@ -39,6 +39,7 @@ public class AssignmentProjector {
         assignment.get(Assignment_.progress),
         assignment.get(Assignment_.score),
         assignment.get(Assignment_.published),
-        assignment.get(Assignment_.lastActiveAt));
+        assignment.get(Assignment_.lastActiveAt),
+        assignment.get(Assignment_.createdAt));
   }
 }

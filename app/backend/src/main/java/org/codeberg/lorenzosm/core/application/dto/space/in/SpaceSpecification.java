@@ -16,6 +16,11 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface SpaceSpecification extends LeafSpecification<Space> {
 
+  static @Nonnull BySpaceMatchesTextSearch spaceMatchesTextSearchQuery(
+      @Nonnull String textSearchQuery) {
+    return new BySpaceMatchesTextSearch(textSearchQuery);
+  }
+
   static @Nonnull BySpaceIdIn spaceIdIs(@Nonnull SpaceId spaceId) {
     return new BySpaceIdIn(Set.of(spaceId));
   }
@@ -79,6 +84,8 @@ public sealed interface SpaceSpecification extends LeafSpecification<Space> {
   static @Nonnull ByMemberOfSpace userIsMemberOfTheSpace(@Nonnull UserId userId) {
     return new ByMemberOfSpace(userId);
   }
+
+  record BySpaceMatchesTextSearch(@Nonnull String value) implements SpaceSpecification {}
 
   record BySpaceIdIn(@Nonnull Set<SpaceId> ids) implements SpaceSpecification {}
 

@@ -32,6 +32,7 @@ import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.task.TaskService;
@@ -102,10 +103,10 @@ public class TaskResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = TasksCursoredPageDto.class)))
   public CursoredPageDto<TaskSummaryDto> listTasks(@Valid @BeanParam ListTasksRequest request) {
-    final Query<Task> query = requestMapper.toQuery(request);
+    final Query<Task, TaskCursor> query = requestMapper.toQuery(request);
 
     // FIXME: [security] [bug] a professor is not able to view tasks from their spaces.
-    final Query<Task> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Task, TaskCursor> authorizedQuery = authorizationService.authorizeList(query);
 
     return taskService.listTasks(authorizedQuery);
   }

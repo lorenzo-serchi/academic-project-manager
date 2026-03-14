@@ -18,6 +18,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberCursor;
 import org.codeberg.lorenzosm.core.application.services.spacemember.SpaceMemberService;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.exceptions.SpaceMemberNotFoundException;
@@ -62,7 +63,8 @@ class SpaceMemberAuthorizationService {
   }
 
   @Nonnull
-  Query<SpaceMember> authorizeList(@Nonnull Query<SpaceMember> query) {
+  Query<SpaceMember, SpaceMemberCursor> authorizeList(
+      @Nonnull Query<SpaceMember, SpaceMemberCursor> query) {
     final Specification<SpaceMember> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
     return Query.newBuilder(query)

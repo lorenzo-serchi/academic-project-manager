@@ -21,11 +21,10 @@ import org.codeberg.lorenzosm.common.adapters.rest.exceptions.RestException;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.util.JsonPatchUtil;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.domain.model.exceptions.InvalidEntityIdException;
@@ -35,6 +34,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.team.dto.ListTeamsRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.team.dto.TeamSortRuleDto.TeamSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamCursor;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSortRule.TeamSortField;
 import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
@@ -50,13 +50,13 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 class TeamRequestMapper {
 
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Team, TeamCursor> paginationRequestMapper;
   private final IdMapper idMapper;
   private final JsonPatchUtil jsonPatchUtil;
 
   TeamRequestMapper(
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<Team, TeamCursor> paginationRequestMapper,
       @Nonnull IdMapper idMapper,
       @Nonnull JsonPatchUtil jsonPatchUtil) {
     this.sortRuleMapper = sortRuleMapper;
@@ -85,8 +85,7 @@ class TeamRequestMapper {
     final TeamDto desired =
         jsonPatchUtil.mergePatchDto(existingTeam, jsonMergePatch, TeamDto.class);
 
-    var update =
-        UpdateTeamCommand.newBuilder().teamId(TeamId.of(existingTeam.getId()));
+    var update = UpdateTeamCommand.newBuilder().teamId(TeamId.of(existingTeam.getId()));
 
     if (!Objects.equals(desired.getId(), existingTeam.getId())) {
       throw RestException.ofImmutableField(TeamDto.ID_KEY);
@@ -130,8 +129,10 @@ class TeamRequestMapper {
   }
 
   @Nullable
-  Query<Team> toQuery(@Nonnull ListTeamsRequest request, @Nullable UserId userId) {
-    final var query = Query.<Team>newBuilder();
+  Query<Team, TeamCursor> toQuery(@Nonnull ListTeamsRequest request, @Nullable UserId userId) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), TeamCursor.class));
 
     // map filters
     final SpecificationBuilder<Team> filters = SpecificationBuilder.newBuilder();
@@ -162,21 +163,17 @@ class TeamRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Team> sortRule =
+      final SortRules<Team> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), TeamSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Team> mapSortRule(
+  private @Nonnull FieldSortRule<Team> mapSortRule(
       @Nonnull TeamSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final TeamSortField teamSortField =
         switch (sortFieldDto) {

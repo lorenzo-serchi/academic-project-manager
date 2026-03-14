@@ -23,4 +23,5 @@ public record AssignmentEntityDtoPartial(
     AssignmentProgress progress,
     AssignmentScore score,
     Boolean published,
-    Instant lastActiveAt) {}
+    Instant lastActiveAt,
+    Instant createdAt) {}

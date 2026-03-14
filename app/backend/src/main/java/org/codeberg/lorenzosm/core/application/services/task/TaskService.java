@@ -14,6 +14,7 @@ import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
@@ -24,7 +25,7 @@ public interface TaskService extends ApplicationService<Task> {
   TaskDto createTask(@Nonnull CreateTaskCommand createCommand);
 
   @Nonnull
-  CursoredPageDto<TaskSummaryDto> listTasks(@Nonnull Query<Task> query);
+  CursoredPageDto<TaskSummaryDto> listTasks(@Nonnull Query<Task, TaskCursor> query);
 
   @Nonnull
   TaskDto getTask(@Nonnull GetTaskQuery query);

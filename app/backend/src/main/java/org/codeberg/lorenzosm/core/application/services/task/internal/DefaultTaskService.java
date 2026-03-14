@@ -22,6 +22,7 @@ import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.task.in.AddLabelToTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.CreateTaskCommand;
 import org.codeberg.lorenzosm.core.application.dto.task.in.GetTaskQuery;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskDto;
 import org.codeberg.lorenzosm.core.application.dto.task.out.TaskSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.AssignmentMapper;
@@ -127,7 +128,8 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<TaskSummaryDto> listTasks(@Nonnull Query<Task> query) {
+  public @Nonnull CursoredPageDto<TaskSummaryDto> listTasks(
+      @Nonnull Query<Task, TaskCursor> query) {
     final CursoredPage<TaskEntityDto> tasks =
         taskQueryRepository.findAll(query, TaskSummaryDto.STATEMENT_SUMMARY_CUTOFF);
     return taskMapper.toListableAppDtos(tasks);

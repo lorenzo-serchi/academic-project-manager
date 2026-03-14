@@ -56,8 +56,7 @@ public final class AssignmentProgressReviewRequestReviewDto extends RequestRevie
           description =
               "Identifier of the assignment progress review created with the approval of this request.",
           readOnly = true)
-      @Nonnull
-      String assignmentProgressReviewId)
+      @Nonnull String assignmentProgressReviewId)
       implements ApplicationDto {}
 
   public static class Builder<B extends Builder<B>> extends RequestReviewDto.Builder<B> {

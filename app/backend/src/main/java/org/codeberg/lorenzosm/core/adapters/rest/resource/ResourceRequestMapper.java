@@ -29,9 +29,9 @@ import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapp
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.resource.dto.CreateResourceRequest;
@@ -43,6 +43,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.resource.dto.ResourceSortRuleDt
 import org.codeberg.lorenzosm.core.application.dto.resource.in.CreateResourceCommand;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.DownloadFileQuery;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.GetResourceQuery;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSortRule;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSortRule.ResourceSortField;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
@@ -62,13 +63,13 @@ class ResourceRequestMapper {
   private static final Tika tika = new Tika();
   private final IdMapper idMapper;
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Resource, ResourceCursor> paginationRequestMapper;
 
   @Inject
   ResourceRequestMapper(
       @Nonnull IdMapper idMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+      @Nonnull PaginationRequestMapper<Resource, ResourceCursor> paginationRequestMapper) {
     this.idMapper = idMapper;
     this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
@@ -137,13 +138,16 @@ class ResourceRequestMapper {
     final ResourceId resourceId =
         idMapper.toDomainThrowingOnInvalid(
             request.resourceId(), ResourceId::of, ResourceNotFoundException::new);
-    final var query = Query.<Resource>newBuilder().filter(resourceParentFolderIs(resourceId));
+    final var query =
+        Query.newBuilder(
+                Pagination.newBuilder(new ResourceCursor()).build())
+            .filter(resourceParentFolderIs(resourceId));
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Resource> sortRule =
+      final SortRules<Resource> sortRules =
           sortRuleMapper.toDomain(
               request.sortRules(), ResourceSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
 
@@ -151,8 +155,10 @@ class ResourceRequestMapper {
   }
 
   @Nonnull
-  Query<Resource> toQuery(@Nonnull ListResourcesRequest request) {
-    final var query = Query.<Resource>newBuilder();
+  Query<Resource, ResourceCursor> toQuery(@Nonnull ListResourcesRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), ResourceCursor.class));
 
     // map filters
     final SpecificationBuilder<Resource> filters = SpecificationBuilder.newBuilder();
@@ -186,8 +192,8 @@ class ResourceRequestMapper {
       }
     }
     if (!request.labelIds().isEmpty()) {
-      final Set<LabelId> labelIds = idMapper.toDomainSkippingInvalid(request.labelIds(),
-          LabelId::of);
+      final Set<LabelId> labelIds =
+          idMapper.toDomainSkippingInvalid(request.labelIds(), LabelId::of);
       filters.and(resourceHasLabelIn(labelIds));
     }
     if (request.scoreGreaterThanOrEqual() != null) {
@@ -200,21 +206,18 @@ class ResourceRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Resource> sortRule =
+      final SortRules<Resource> sortRules =
           sortRuleMapper.toDomain(
               request.sortRules(), ResourceSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Resource> mapSortRule(
+  private @Nonnull FieldSortRule<Resource> mapSortRule(
       @Nonnull ResourceSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final ResourceSortField resourceSortField =
         switch (sortFieldDto) {

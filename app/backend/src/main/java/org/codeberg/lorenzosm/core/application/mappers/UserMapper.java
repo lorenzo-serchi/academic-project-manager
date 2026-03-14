@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
@@ -24,7 +25,9 @@ public class UserMapper extends AbstractMapperImpl<UserEntityDto, UserSummaryDto
   private final UserRoleMapper userRoleMapper;
 
   @Inject
-  UserMapper(@Nonnull CursorMapper cursorMapper, @Nonnull UserRoleMapper userRoleMapper) {
+  UserMapper(
+      @Nonnull CursorMapper<User, UserCursor> cursorMapper,
+      @Nonnull UserRoleMapper userRoleMapper) {
     super(cursorMapper);
     this.userRoleMapper = userRoleMapper;
   }

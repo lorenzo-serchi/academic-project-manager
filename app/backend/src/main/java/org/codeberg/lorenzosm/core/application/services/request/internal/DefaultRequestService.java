@@ -17,6 +17,7 @@ import org.codeberg.lorenzosm.common.domain.model.exceptions.DomainException;
 import org.codeberg.lorenzosm.common.util.TransactionUtils;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.request.in.GetRequestQuery;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.in.creation.CreateRequestCmd;
 import org.codeberg.lorenzosm.core.application.dto.request.in.review.ReviewRequestCmd;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
@@ -136,7 +137,8 @@ public class DefaultRequestService extends AbstractApplicationService<Request>
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<RequestDto> listRequests(@Nonnull Query<Request> query) {
+  public @Nonnull CursoredPageDto<RequestDto> listRequests(
+      @Nonnull Query<Request, RequestCursor> query) {
     final CursoredPage<RequestEntityDto> entityDtos = requestQueryRepository.findAll(query);
     return requestMapper.toListableAppDtos(entityDtos);
   }

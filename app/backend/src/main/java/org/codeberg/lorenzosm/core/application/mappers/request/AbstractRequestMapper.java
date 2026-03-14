@@ -28,7 +28,7 @@ public abstract sealed class AbstractRequestMapper<T extends RequestEntityDto>
   private final RequestStatusMapper requestStatusMapper;
 
   protected AbstractRequestMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<?, ?> cursorMapper,
       @Nonnull UserMapper userMapper,
       @Nonnull RequestStatusMapper requestStatusMapper) {
     super(cursorMapper);

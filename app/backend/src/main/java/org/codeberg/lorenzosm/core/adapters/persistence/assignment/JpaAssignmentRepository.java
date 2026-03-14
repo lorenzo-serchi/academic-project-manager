@@ -28,6 +28,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamRepository.TeamEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
@@ -38,7 +39,7 @@ import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentRepository;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @Dependent
-public class JpaAssignmentRepository extends JpaBaseRepository<Assignment>
+public class JpaAssignmentRepository extends JpaBaseRepository<Assignment, AssignmentCursor>
     implements AssignmentRepository, AssignmentQueryRepository {
 
   private final AssignmentProjector assignmentProjector;
@@ -107,7 +108,7 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment>
 
   @Override
   public @Nonnull CursoredPage<AssignmentEntityDto> listAssignments(
-      @Nonnull Query<Assignment> query) {
+      @Nonnull Query<Assignment, AssignmentCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     // fetch the page of assignments with a partial projection
@@ -116,7 +117,13 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment>
     final Root<Assignment> assignment = cq.from(Assignment.class);
     cq.select(assignmentProjector.project(assignment, cb));
     final CursoredPage<AssignmentEntityDtoPartial> assignmentsPartial =
-        super.findAll(assignment, query, cq, AssignmentEntityDtoPartial::id);
+        super.findAll(
+            assignment,
+            query,
+            cq,
+            a ->
+                new AssignmentCursor(
+                    a.id(), a.progress().getPercentage(), a.createdAt(), a.score().getValue()));
 
     // fetch the leader user information in another query
     final Set<UserId> leaderUserIds =

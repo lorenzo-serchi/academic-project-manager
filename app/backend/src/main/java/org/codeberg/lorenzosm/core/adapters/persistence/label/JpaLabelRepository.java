@@ -30,6 +30,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelCursor;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
@@ -40,7 +41,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskId;
 
 @TransactionScoped
-public class JpaLabelRepository extends JpaBaseRepository<Label>
+public class JpaLabelRepository extends JpaBaseRepository<Label, LabelCursor>
     implements LabelRepository, LabelQueryRepository {
 
   private final LabelProjector labelProjector;
@@ -132,7 +133,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
   }
 
   @Override
-  public @Nonnull CursoredPage<LabelEntityDto> findAll(@Nonnull Query<Label> query) {
+  public @Nonnull CursoredPage<LabelEntityDto> findAll(@Nonnull Query<Label, LabelCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     final CriteriaQuery<LabelEntityDtoPartial> cq = cb.createQuery(LabelEntityDtoPartial.class);
@@ -140,7 +141,8 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
     final Root<Label> label = cq.from(Label.class);
     cq.select(labelProjector.project(label, cb));
     final CursoredPage<LabelEntityDtoPartial> labelsPartial =
-        super.findAll(label, query, cq, LabelEntityDtoPartial::id);
+        super.findAll(
+            label, query, cq, l -> new LabelCursor(l.id(), l.name().getText(), l.createdAt()));
 
     if (query.fieldInclusions().includes(Label.Field.CHILDREN_LABELS)) {
       final Set<Long> parentLabelIds =
@@ -163,7 +165,7 @@ public class JpaLabelRepository extends JpaBaseRepository<Label>
           .data(
               labelsPartial.getData().stream()
                   .map(labelPartial -> toCompleteEntityDto(labelPartial, null))
-                  .collect(Collectors.toList()))
+                  .toList())
           .nextCursor(labelsPartial.nextCursor())
           .build();
     }

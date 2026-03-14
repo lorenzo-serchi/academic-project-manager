@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelCursor;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
@@ -22,7 +23,7 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 @Dependent
 public class LabelMapper extends AbstractMapperImpl<LabelEntityDto, LabelSummaryDto> {
 
-  LabelMapper(@Nonnull CursorMapper cursorMapper) {
+  LabelMapper(@Nonnull CursorMapper<Label, LabelCursor> cursorMapper) {
     super(cursorMapper);
   }
 

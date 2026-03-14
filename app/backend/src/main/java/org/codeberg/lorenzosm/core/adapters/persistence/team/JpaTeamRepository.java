@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.core.adapters.persistence.team;
 
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -29,6 +28,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamCursor;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
@@ -39,7 +39,7 @@ import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @TransactionScoped
-public class JpaTeamRepository extends JpaBaseRepository<Team>
+public class JpaTeamRepository extends JpaBaseRepository<Team, TeamCursor>
     implements TeamRepository, TeamQueryRepository {
 
   private final TeamProjector teamProjector;
@@ -113,7 +113,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
   }
 
   @Override
-  public @Nonnull CursoredPage<TeamEntityDto> findAll(@Nonnull Query<Team> query) {
+  public @Nonnull CursoredPage<TeamEntityDto> findAll(@Nonnull Query<Team, TeamCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     // fetch the page of teams with a partial projection (mitigates cartesian explosion)
@@ -121,7 +121,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
     final Root<Team> team = cq.from(Team.class);
     cq.select(teamProjector.project(team, cb));
     final CursoredPage<TeamEntityDtoPartial> teamsPartial =
-        super.findAll(team, query, cq, TeamEntityDtoPartial::id);
+        super.findAll(team, query, cq, t -> new TeamCursor(t.id, t.lastActiveAt, t.createdAt));
 
     // fetch the user information separately
     final List<TeamEntityDtoPartial> teamsPartialData = teamsPartial.getData();
@@ -159,7 +159,7 @@ public class JpaTeamRepository extends JpaBaseRepository<Team>
    * @see TeamEntityDtoPartial
    */
   public record TeamEntityDtoPartial(
-      @Nullable Long id,
+      @Nonnull Long id,
       @Nonnull TeamId teamId,
       @Nonnull UserId leaderUserId,
       @Nonnull Integer membersCount,

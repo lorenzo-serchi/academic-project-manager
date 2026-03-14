@@ -21,6 +21,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.AddLabelToFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.GetFaqQuery;
 import org.codeberg.lorenzosm.core.application.services.faq.FaqService;
 import org.codeberg.lorenzosm.core.domain.model.faq.Faq;
@@ -74,7 +75,7 @@ class FaqAuthorizationService {
   }
 
   @Nonnull
-  Query<Faq> authorizeList(@Nonnull Query<Faq> query) {
+  Query<Faq, FaqCursor> authorizeList(@Nonnull Query<Faq, FaqCursor> query) {
     final Specification<Faq> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
     return Query.newBuilder(query).filter(authorizationFilters).build();

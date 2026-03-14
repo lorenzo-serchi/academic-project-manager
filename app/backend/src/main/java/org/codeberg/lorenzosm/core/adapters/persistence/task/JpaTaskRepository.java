@@ -31,6 +31,7 @@ import org.codeberg.lorenzosm.common.application.EntityDto;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.application.services.task.internal.TaskEntityDto;
@@ -45,7 +46,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 
 @TransactionScoped
-public class JpaTaskRepository extends JpaBaseRepository<Task>
+public class JpaTaskRepository extends JpaBaseRepository<Task, TaskCursor>
     implements TaskRepository, TaskQueryRepository {
 
   private final TaskProjector taskProjector;
@@ -134,7 +135,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
 
   @Override
   public @Nonnull CursoredPage<TaskEntityDto> findAll(
-      @Nonnull Query<Task> query, @Nullable Integer statementSummaryCutoff) {
+      @Nonnull Query<Task, TaskCursor> query, @Nullable Integer statementSummaryCutoff) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     // fetch the page of tasks with a partial projection (mitigates cartesian explosion)
@@ -142,7 +143,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
     final Root<Task> task = cq.from(Task.class);
     cq.select(taskProjector.project(task, statementSummaryCutoff, cb));
     final CursoredPage<TaskEntityDtoPartial> tasksPartial =
-        super.findAll(task, query, cq, TaskEntityDtoPartial::id);
+        super.findAll(task, query, cq, t -> new TaskCursor(t.id, t.modifiedAt, t.title.getText()));
 
     // fetch the labels
     final Set<Long> taskIds =
@@ -185,12 +186,13 @@ public class JpaTaskRepository extends JpaBaseRepository<Task>
 
   /** A partial task projection with basic fields and including only the DB id of the assignment. */
   record TaskEntityDtoPartial(
-      @Nullable Long id,
+      @Nonnull Long id,
       @Nonnull TaskId taskId,
       @Nonnull TaskTitle title,
       @Nonnull String statementSummary,
       @Nonnull Boolean drafted,
       @Nonnull Instant createdAt,
+      @Nonnull Instant modifiedAt,
       @Nullable Long assignmentId,
       @Nonnull SpaceId spaceId,
       @Nonnull SpaceName spaceName)

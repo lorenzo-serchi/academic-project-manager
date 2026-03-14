@@ -25,6 +25,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.label.dto.GetLabelRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.ListLabelsRequest;
 import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelCursor;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelDto;
 import org.codeberg.lorenzosm.core.application.dto.label.out.LabelSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.label.LabelService;
@@ -104,9 +105,9 @@ public class LabelResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = LabelsCursoredPageDto.class)))
   public CursoredPageDto<LabelSummaryDto> listLabels(@Valid @BeanParam ListLabelsRequest request) {
-    final Query<Label> query = requestMapper.toQuery(request);
+    final Query<Label, LabelCursor> query = requestMapper.toQuery(request);
 
-    final Query<Label> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Label, LabelCursor> authorizedQuery = authorizationService.authorizeList(query);
 
     return labelService.listLabels(authorizedQuery);
   }

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -9,42 +9,30 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
 
-public final class JpaUtils {
+public interface JpaUtils {
 
-  private JpaUtils() {}
+  @Nonnull
+  Expression<String> truncateWithEllipsis(
+      @Nonnull Expression<String> text, @Nullable Integer cutoff, @Nonnull CriteriaBuilder cb);
 
-  public static @Nonnull Expression<String> truncateWithEllipsis(
-      @Nonnull Expression<String> text, @Nullable Integer cutoff, @Nonnull CriteriaBuilder cb) {
-    if (cutoff == null) {
-      return text;
-    }
+  @Nonnull
+  String getSubstringPattern(@Nonnull String substring, char escapeChar, boolean lowercase);
 
-    final Expression<String> truncated = cb.substring(text, 1, cutoff);
-    final Expression<String> truncatedWithEllipsis = cb.concat(truncated, cb.literal("..."));
+  @Nonnull
+  Expression<Double> getTextSearchQueryRelevance(
+      @Nonnull Path<?> searchColumn, @Nonnull String textSearchQuery, @Nonnull CriteriaBuilder cb);
 
-    return cb.<String>selectCase()
-        .when(cb.greaterThanOrEqualTo(cb.length(text), cutoff + 1), truncatedWithEllipsis)
-        .otherwise(truncated);
-  }
+  @Nonnull
+  Predicate getTextSearchPredicate(
+      @Nonnull Path<?> searchColumn, @Nonnull String textSearchQuery, @Nonnull CriteriaBuilder cb);
 
-  public static @Nonnull String getSubstringPattern(
-      @Nonnull String substring, char escapeChar, boolean lowercase) {
-    final String processed;
-    if (lowercase) {
-      processed = substring.toLowerCase();
-    } else {
-      processed = substring;
-    }
-
-    return "%" + escapePattern(processed, escapeChar) + "%";
-  }
-
-  public static @Nonnull String escapePattern(@Nonnull String pattern, char escapeChar) {
-    final String escapeString = String.valueOf(escapeChar);
-    return pattern
-        .replace(escapeString, escapeString + escapeString)
-        .replace("%", escapeString + "%")
-        .replace("_", escapeString + "_");
-  }
+  @Nonnull
+  Expression<String> highlightMatchingText(
+      @Nonnull Path<String> target,
+      @Nonnull String textSearchQuery,
+      int words,
+      @Nonnull CriteriaBuilder cb);
 }

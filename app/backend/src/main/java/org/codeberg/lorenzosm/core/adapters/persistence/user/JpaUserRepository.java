@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -31,7 +32,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 
 @TransactionScoped
-public class JpaUserRepository extends JpaBaseRepository<User>
+public class JpaUserRepository extends JpaBaseRepository<User, UserCursor>
     implements UserRepository, UserQueryRepository {
 
   private final UserProjector userProjector;
@@ -121,7 +122,7 @@ public class JpaUserRepository extends JpaBaseRepository<User>
   }
 
   @Override
-  public @Nonnull CursoredPage<UserEntityDto> findAll(@Nonnull Query<User> query) {
+  public @Nonnull CursoredPage<UserEntityDto> findAll(@Nonnull Query<User, UserCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     final CriteriaQuery<UserEntityDto> cq = cb.createQuery(UserEntityDto.class);
@@ -129,6 +130,6 @@ public class JpaUserRepository extends JpaBaseRepository<User>
     final Root<User> user = cq.from(User.class);
     cq.select(userProjector.project(user, cb));
 
-    return super.findAll(user, query, cq, UserEntityDto::id);
+    return super.findAll(user, query, cq, u -> new UserCursor(u.id(), u.lastName(), u.createdAt()));
   }
 }

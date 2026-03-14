@@ -9,11 +9,13 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.common.util.pagination.BaseCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.out.AssignmentProgressReviewRequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.review.AssignmentProgressReviewRequestReviewDto;
 import org.codeberg.lorenzosm.core.application.mappers.UserMapper;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.AssignmentProgressReviewRequestEntityDto;
+import org.codeberg.lorenzosm.core.domain.model.progressreview.AssignmentProgressReview;
 import org.codeberg.lorenzosm.core.domain.model.request.AssignmentProgressReviewRequest;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -23,7 +25,9 @@ public final class AssignmentProgressReviewRequestMapper
     extends AbstractRequestMapper<AssignmentProgressReviewRequestEntityDto> {
 
   AssignmentProgressReviewRequestMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull
+          CursorMapper<AssignmentProgressReview, ? extends BaseCursor<AssignmentProgressReview>>
+              cursorMapper,
       @Nonnull UserMapper userMapper,
       @Nonnull RequestStatusMapper requestStatusMapper) {
     super(cursorMapper, userMapper, requestStatusMapper);

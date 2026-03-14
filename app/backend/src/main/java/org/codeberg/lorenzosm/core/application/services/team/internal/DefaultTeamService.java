@@ -21,6 +21,7 @@ import org.codeberg.lorenzosm.common.util.Update;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.team.in.CreateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.in.GetTeamQuery;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamCursor;
 import org.codeberg.lorenzosm.core.application.dto.team.in.UpdateTeamCommand;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
@@ -120,7 +121,8 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<TeamSummaryDto> listTeams(@Nonnull Query<Team> query) {
+  public @Nonnull CursoredPageDto<TeamSummaryDto> listTeams(
+      @Nonnull Query<Team, TeamCursor> query) {
     final CursoredPage<TeamEntityDto> teams = teamQueryRepository.findAll(query);
     return teamMapper.toListableAppDtos(teams);
   }
@@ -147,9 +149,9 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
             .orElseThrow(() -> new TeamNotFoundException(updateCommand.teamId()));
 
     final Update<Boolean> verifiedUpdate = updateCommand.verified();
-    if(verifiedUpdate!= null){
+    if (verifiedUpdate != null) {
       final boolean updatedVerified = verifiedUpdate.getNonNull();
-      if(updatedVerified){
+      if (updatedVerified) {
         team.verify();
       } else {
         throw TeamException.ofCannotUnverifyTeam();
@@ -157,9 +159,9 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
     }
 
     final Update<Boolean> discoverableUpdate = updateCommand.discoverable();
-    if(discoverableUpdate != null){
+    if (discoverableUpdate != null) {
       final boolean updatedDiscoverable = discoverableUpdate.getNonNull();
-      if(updatedDiscoverable){
+      if (updatedDiscoverable) {
         team.show();
       } else {
         team.hide();
@@ -182,7 +184,7 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
   }
 
   // TODO: move to mapper (?)
-  private @Nonnull TeamDto toDto(@Nonnull Team team, @Nonnull Set<TeamMember> teamMembers){
+  private @Nonnull TeamDto toDto(@Nonnull Team team, @Nonnull Set<TeamMember> teamMembers) {
     // fetch team members user info
     final Set<UserId> teamMembersUserIds =
         teamMembers.stream().map(TeamMember::getUserId).collect(Collectors.toSet());

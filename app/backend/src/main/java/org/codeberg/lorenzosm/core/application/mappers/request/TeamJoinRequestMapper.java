@@ -10,11 +10,13 @@ import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.TeamJoinRequestDto;
 import org.codeberg.lorenzosm.core.application.dto.request.out.review.TeamJoinRequestReviewDto;
 import org.codeberg.lorenzosm.core.application.mappers.UserMapper;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.TeamJoinRequestEntityDto;
+import org.codeberg.lorenzosm.core.domain.model.request.Request;
 import org.codeberg.lorenzosm.core.domain.model.request.TeamJoinRequest;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -24,7 +26,7 @@ public final class TeamJoinRequestMapper extends AbstractRequestMapper<TeamJoinR
 
   @Inject
   TeamJoinRequestMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Request, RequestCursor> cursorMapper,
       @Nonnull UserMapper userMapper,
       @Nonnull RequestStatusMapper requestStatusMapper) {
     super(cursorMapper, userMapper, requestStatusMapper);

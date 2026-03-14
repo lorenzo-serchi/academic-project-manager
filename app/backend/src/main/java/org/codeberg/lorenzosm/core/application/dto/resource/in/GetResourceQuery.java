@@ -13,7 +13,7 @@ import org.codeberg.lorenzosm.core.domain.model.resource.ResourceId;
 
 public record GetResourceQuery(
     @Nonnull ResourceId resourceId,
-    @Nonnull Query<Resource> childrenResourcesQuery) {
+    @Nonnull Query<Resource, ResourceCursor> childrenResourcesQuery) {
 
   public GetResourceQuery {
     Objects.requireNonNull(resourceId);

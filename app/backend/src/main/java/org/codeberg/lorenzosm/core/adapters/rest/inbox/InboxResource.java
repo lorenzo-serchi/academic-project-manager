@@ -16,6 +16,7 @@ import jakarta.ws.rs.core.MediaType;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.adapters.rest.inbox.dto.ListUpdatesRequest;
+import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.dto.update.out.UpdateDto;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update;
@@ -51,7 +52,7 @@ public class InboxResource {
       description = "Retrieve updates in the authenticated user's inbox.")
   public CursoredPageDto<UpdateDto> getUpdates(@Valid ListUpdatesRequest request) {
     final UserId subjectId = authorizationService.authorizeGetUpdates();
-    final Query<Update> query = requestMapper.toQuery(request, subjectId);
+    final Query<Update, UpdateCursor> query = requestMapper.toQuery(request, subjectId);
     return inboxService.listUpdates(query);
   }
 }

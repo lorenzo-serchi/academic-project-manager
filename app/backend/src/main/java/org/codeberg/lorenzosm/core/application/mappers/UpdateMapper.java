@@ -10,8 +10,10 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.dto.update.out.UpdateDto;
 import org.codeberg.lorenzosm.core.application.services.inbox.internal.UpdateEntityDto;
+import org.codeberg.lorenzosm.core.domain.model.inbox.Update;
 
 @Dependent
 public class UpdateMapper extends AbstractMapperImpl<UpdateEntityDto, UpdateDto> {
@@ -21,7 +23,7 @@ public class UpdateMapper extends AbstractMapperImpl<UpdateEntityDto, UpdateDto>
 
   @Inject
   UpdateMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Update, UpdateCursor> cursorMapper,
       @Nonnull UpdatePayloadMapper updatePayloadMapper,
       @Nonnull UpdateTypeMapper updateTypeMapper) {
     super(cursorMapper);

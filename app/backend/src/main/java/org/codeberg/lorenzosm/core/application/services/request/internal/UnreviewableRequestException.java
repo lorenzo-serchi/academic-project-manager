@@ -5,5 +5,4 @@
 
 package org.codeberg.lorenzosm.core.application.services.request.internal;
 
-
 public class UnreviewableRequestException extends Exception {}

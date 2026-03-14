@@ -32,6 +32,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqEntityDto;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
@@ -45,10 +46,11 @@ import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 
 @TransactionScoped
-public class JpaFaqRepository extends JpaBaseRepository<Faq>
+public class JpaFaqRepository extends JpaBaseRepository<Faq, FaqCursor>
     implements FaqRepository, FaqQueryRepository {
 
   private final JpaFaqUtils faqUtils;
+  private final JpaUtils jpaUtils;
 
   @Inject
   public JpaFaqRepository(
@@ -56,9 +58,11 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
       @Nonnull JpaFaqSortRuleMapper sortRuleMapper,
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig repositoryConfig,
-      @Nonnull JpaFaqUtils faqUtils) {
+      @Nonnull JpaFaqUtils faqUtils,
+      @Nonnull JpaUtils jpaUtils) {
     super(specificationMapper, sortRuleMapper, Faq.class, em, repositoryConfig);
     this.faqUtils = faqUtils;
+    this.jpaUtils = jpaUtils;
   }
 
   @Override
@@ -82,7 +86,7 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
 
   @Override
   public @Nonnull CursoredPage<FaqEntityDto> findAll(
-      @Nonnull Query<Faq> query, @Nullable Integer answerSummaryCutoff) {
+      @Nonnull Query<Faq, FaqCursor> query, @Nullable Integer answerSummaryCutoff) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     final CriteriaQuery<FaqEntityDtoPartial> cq = cb.createQuery(FaqEntityDtoPartial.class);
@@ -94,7 +98,7 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
             faq.get(AbstractBaseEntity_.id),
             faq.get(Faq_.faqId),
             faq.get(Faq_.question),
-            JpaUtils.truncateWithEllipsis(
+            jpaUtils.truncateWithEllipsis(
                 faq.get(Faq_.answer).get(FaqAnswer_.answerText), answerSummaryCutoff, cb),
             faq.get(Faq_.drafted),
             faq.get(Faq_.createdAt),
@@ -102,7 +106,7 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
             faq.get(Faq_.space).get(Space_.spaceId)));
 
     final CursoredPage<FaqEntityDtoPartial> faqsPartial =
-        super.findAll(faq, query, cq, FaqEntityDtoPartial::id);
+        super.findAll(faq, query, cq, f -> new FaqCursor(f.id, f.question.getText(), f.createdAt));
 
     // fetch the labels
     final Set<Long> faqIds =
@@ -133,7 +137,7 @@ public class JpaFaqRepository extends JpaBaseRepository<Faq>
   }
 
   public record FaqEntityDtoPartial(
-      @Nullable Long id,
+      @Nonnull Long id,
       @Nonnull FaqId faqId,
       @Nonnull FaqQuestion question,
       @Nonnull String answerSummary,

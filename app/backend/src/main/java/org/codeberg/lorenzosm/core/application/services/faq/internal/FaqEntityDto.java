@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.core.application.services.faq.internal;
 
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import java.time.Instant;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.EntityDto;
@@ -16,7 +15,7 @@ import org.codeberg.lorenzosm.core.domain.model.faq.FaqQuestion;
 import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 
 public record FaqEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull FaqId faqId,
     @Nonnull FaqQuestion question,
     @Nonnull String answerSummary,

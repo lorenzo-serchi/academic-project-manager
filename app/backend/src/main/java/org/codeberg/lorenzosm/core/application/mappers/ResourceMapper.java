@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.resource.internal.ResourceEntityDto;
@@ -33,7 +34,7 @@ public class ResourceMapper extends AbstractMapperImpl<ResourceEntityDto, Resour
 
   @Inject
   protected ResourceMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Resource, ResourceCursor> cursorMapper,
       @Nonnull SpaceMemberMapper spaceMemberMapper,
       @Nonnull AssignmentScoreMapper assignmentScoreMapper,
       @Nonnull LabelMapper labelMapper) {

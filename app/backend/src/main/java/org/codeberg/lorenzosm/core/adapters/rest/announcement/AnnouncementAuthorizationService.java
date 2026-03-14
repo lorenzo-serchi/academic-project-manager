@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.CreateAnnouncementCommand;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.GetAnnouncementQuery;
 import org.codeberg.lorenzosm.core.application.services.announcement.AnnouncementService;
@@ -54,7 +55,8 @@ class AnnouncementAuthorizationService {
   }
 
   @Nonnull
-  Query<Announcement> authorizeList(@Nonnull Query<Announcement> query) {
+  Query<Announcement, AnnouncementCursor> authorizeList(
+      @Nonnull Query<Announcement, AnnouncementCursor> query) {
     final Specification<Announcement> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
 

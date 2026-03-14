@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.DownloadFileQuery;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.GetResourceQuery;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.services.resource.ResourceService;
 import org.codeberg.lorenzosm.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
@@ -78,7 +79,7 @@ class ResourceAuthorizationService {
         addAuthorizationFilters(
             SpecificationBuilder.newBuilder(query.childrenResourcesQuery().filters()));
     final var authorizedChildrenResourcesQuery =
-        Query.<Resource>newBuilder(query.childrenResourcesQuery())
+        Query.newBuilder(query.childrenResourcesQuery())
             .filter(childrenResourcesFilters)
             .build();
 
@@ -86,10 +87,10 @@ class ResourceAuthorizationService {
   }
 
   @Nonnull
-  Query<Resource> authorizeList(@Nonnull Query<Resource> query) {
+  Query<Resource, ResourceCursor> authorizeList(@Nonnull Query<Resource, ResourceCursor> query) {
     final Specification<Resource> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<Resource>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   // policy for reading

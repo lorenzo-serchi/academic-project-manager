@@ -8,6 +8,8 @@ package org.codeberg.lorenzosm.testsupport.factories;
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.EntityManager;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
+import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
+import org.codeberg.lorenzosm.common.adapters.persistence.PostgresJpaUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementRepository;
 import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementSortRuleMapper;
 import org.codeberg.lorenzosm.core.adapters.persistence.announcement.JpaAnnouncementSpecificationMapper;
@@ -56,6 +58,8 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
 
 public final class RepositoryFactory {
 
+  private static final JpaUtils jpaUtils = new PostgresJpaUtils();
+
   private RepositoryFactory() {}
 
   public static @Nonnull UserRepository userRepository(
@@ -66,7 +70,7 @@ public final class RepositoryFactory {
   public static @Nonnull JpaUserRepository jpaUserRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaUserRepository(
-        new JpaUserSpecificationMapper(),
+        new JpaUserSpecificationMapper(jpaUtils),
         new JpaUserSortRuleMapper(),
         new UserProjector(),
         em,
@@ -82,7 +86,7 @@ public final class RepositoryFactory {
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaAnnouncementRepository(
         new JpaAnnouncementSpecificationMapper(
-            new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils)), jpaUtils),
         new JpaAnnouncementSortRuleMapper(),
         em,
         repositoryConfig);
@@ -91,17 +95,19 @@ public final class RepositoryFactory {
   public static @Nonnull FaqRepository faqRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaFaqRepository(
-        new JpaFaqSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaFaqSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils))),
         new JpaFaqSortRuleMapper(),
         em,
         repositoryConfig,
-        new JpaFaqUtils(new LabelProjector()));
+        new JpaFaqUtils(new LabelProjector()),
+        jpaUtils);
   }
 
   public static @Nonnull LabelRepository labelRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaLabelRepository(
-        new JpaLabelSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaLabelSpecificationMapper(
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils)), jpaUtils),
         new JpaLabelSortRuleMapper(),
         em,
         repositoryConfig,
@@ -117,19 +123,20 @@ public final class RepositoryFactory {
   public static @Nonnull JpaSpaceRepository jpaSpaceRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaSpaceRepository(
-        new JpaSpaceSpecificationMapper(),
-        new JpaSpaceSortRuleMapper(),
+        new JpaSpaceSpecificationMapper(jpaUtils),
+        new JpaSpaceSortRuleMapper(jpaUtils),
         new UserProjector(),
         em,
-        repositoryConfig);
+        repositoryConfig,
+        jpaUtils);
   }
 
   public static @Nonnull SpaceMemberRepository spaceMemberRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaSpaceMemberRepository(
         new JpaSpaceMemberSpecificationMapper(
-            new JpaSpaceUtils(new JpaSpaceSpecificationMapper()),
-            new JpaUserUtils(new JpaUserSpecificationMapper(), new UserProjector())),
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils)),
+            new JpaUserUtils(new JpaUserSpecificationMapper(jpaUtils), new UserProjector())),
         new JpaSpaceMemberSortRuleMapper(),
         new SpaceMemberProjector(new UserProjector()),
         em,
@@ -149,14 +156,16 @@ public final class RepositoryFactory {
   public static @Nonnull JpaTaskRepository jpaTaskRepository(
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaTaskRepository(
-        new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+        new JpaTaskSpecificationMapper(
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils)), jpaUtils),
         new JpaTaskSortRuleMapper(),
-        new TaskProjector(),
+        new TaskProjector(jpaUtils),
         new JpaTaskUtils(
             new AssignmentProjector(new TeamProjector()),
             new LabelProjector(),
-            new JpaUserUtils(new JpaUserSpecificationMapper(), new UserProjector()),
-            new JpaTaskSpecificationMapper(new JpaSpaceUtils(new JpaSpaceSpecificationMapper()))),
+            new JpaUserUtils(new JpaUserSpecificationMapper(jpaUtils), new UserProjector()),
+            new JpaTaskSpecificationMapper(
+                new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils)), jpaUtils)),
         em,
         repositoryConfig);
   }
@@ -165,11 +174,12 @@ public final class RepositoryFactory {
       @Nonnull EntityManager em, @Nonnull JpaRepositoryConfig repositoryConfig) {
     return new JpaTeamRepository(
         new JpaTeamSpecificationMapper(
-            new JpaUserSpecificationMapper(), new JpaSpaceUtils(new JpaSpaceSpecificationMapper())),
+            new JpaUserSpecificationMapper(jpaUtils),
+            new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils))),
         new JpaTeamSortRuleMapper(),
         new TeamProjector(),
         em,
         repositoryConfig,
-        new JpaUserUtils(new JpaUserSpecificationMapper(), new UserProjector()));
+        new JpaUserUtils(new JpaUserSpecificationMapper(jpaUtils), new UserProjector()));
   }
 }

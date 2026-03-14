@@ -7,18 +7,19 @@ package org.codeberg.lorenzosm.common.application.dto.in;
 
 import jakarta.annotation.Nonnull;
 import java.util.Objects;
-import org.codeberg.lorenzosm.common.util.pagination.Cursor;
+import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
+import org.codeberg.lorenzosm.common.util.pagination.BaseCursor;
 
-public class Pagination {
+public class Pagination<E extends AbstractBaseEntity, C extends BaseCursor<E>> {
 
   public static final long DEFAULT_LIMIT = 20L;
   public static final long MAX_LIMIT = 50L;
 
-  private final Cursor cursor;
+  private final C cursor;
   private final CursorDirection cursorDirection;
   private final Long limit;
 
-  private Pagination(@Nonnull Builder builder) {
+  private Pagination(@Nonnull Builder<E, C> builder) {
     cursor = Objects.requireNonNull(builder.cursor);
     cursorDirection = Objects.requireNonNull(builder.cursorDirection);
     limit = Objects.requireNonNull(builder.limit);
@@ -30,11 +31,20 @@ public class Pagination {
     }
   }
 
-  public static Builder newBuilder(@Nonnull CursorDirection cursorDirection) {
-    return new Builder(cursorDirection);
+  public static <E extends AbstractBaseEntity, C extends BaseCursor<E>>
+      @Nonnull Builder<E, C> newBuilder(@Nonnull C cursor) {
+    return new Builder<>(cursor);
   }
 
-  public @Nonnull Cursor cursor() {
+  public static <E extends AbstractBaseEntity, C extends BaseCursor<E>>
+      @Nonnull Pagination<E, C> copyOf(@Nonnull Pagination<E, C> pagination) {
+    return Pagination.newBuilder(pagination.cursor())
+        .cursorDirection(pagination.cursorDirection())
+        .limit(pagination.limit())
+        .build();
+  }
+
+  public @Nonnull C cursor() {
     return cursor;
   }
 
@@ -43,7 +53,7 @@ public class Pagination {
   }
 
   public @Nonnull Long limit() {
-    return limit;
+    return Math.max(0L, limit);
   }
 
   public enum CursorDirection {
@@ -51,28 +61,28 @@ public class Pagination {
     PREV
   }
 
-  public static final class Builder {
+  public static final class Builder<E extends AbstractBaseEntity, C extends BaseCursor<E>> {
 
-    private final CursorDirection cursorDirection;
-    private Cursor cursor = Cursor.DEFAULT_CURSOR;
+    private final C cursor;
+    private CursorDirection cursorDirection;
     private Long limit = DEFAULT_LIMIT;
 
-    private Builder(@Nonnull CursorDirection cursorDirection) {
-      this.cursorDirection = cursorDirection;
+    private Builder(@Nonnull C cursor) {
+      this.cursor = cursor;
     }
 
-    public Builder cursor(@Nonnull Cursor cursor) {
-      this.cursor = cursor;
+    public Builder<E, C> cursorDirection(@Nonnull CursorDirection cursorDirection) {
+      this.cursorDirection = cursorDirection;
       return this;
     }
 
-    public Builder limit(@Nonnull Long limit) {
+    public Builder<E, C> limit(@Nonnull Long limit) {
       this.limit = limit;
       return this;
     }
 
-    public Pagination build() {
-      return new Pagination(this);
+    public Pagination<E, C> build() {
+      return new Pagination<>(this);
     }
   }
 }

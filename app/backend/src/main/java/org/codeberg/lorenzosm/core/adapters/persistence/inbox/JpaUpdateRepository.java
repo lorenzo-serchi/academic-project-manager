@@ -17,6 +17,7 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.services.inbox.internal.UpdateEntityDto;
 import org.codeberg.lorenzosm.core.application.services.inbox.internal.UpdateQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update;
@@ -24,7 +25,7 @@ import org.codeberg.lorenzosm.core.domain.model.inbox.UpdateRepository;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update_;
 
 @TransactionScoped
-public class JpaUpdateRepository extends JpaBaseRepository<Update>
+public class JpaUpdateRepository extends JpaBaseRepository<Update, UpdateCursor>
     implements UpdateRepository, UpdateQueryRepository {
 
   public JpaUpdateRepository(
@@ -36,7 +37,8 @@ public class JpaUpdateRepository extends JpaBaseRepository<Update>
   }
 
   @Override
-  public @Nonnull CursoredPage<UpdateEntityDto> findAll(@Nonnull Query<Update> query) {
+  public @Nonnull CursoredPage<UpdateEntityDto> findAll(
+      @Nonnull Query<Update, UpdateCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
     final CriteriaQuery<UpdateEntityDto> cq = cb.createQuery(UpdateEntityDto.class);
     final Root<Update> update = cq.from(Update.class);
@@ -50,6 +52,6 @@ public class JpaUpdateRepository extends JpaBaseRepository<Update>
             cb.selectCase().when(update.get(Update_.seenAt).isNotNull(), true).otherwise(false),
             update.get(Update_.createdAt)));
 
-    return super.findAll(update, query, cq, UpdateEntityDto::id);
+    return super.findAll(update, query, cq, u -> new UpdateCursor(u.id(), u.createdAt()));
   }
 }

@@ -21,6 +21,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.request.in.GetRequestQuery;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.services.request.RequestService;
 import org.codeberg.lorenzosm.core.domain.model.request.Request;
 import org.codeberg.lorenzosm.core.domain.model.request.RequestType;
@@ -64,10 +65,10 @@ class RequestAuthorizationService {
   }
 
   @Nonnull
-  Query<Request> authorizeList(@Nonnull Query<Request> query) {
+  Query<Request, RequestCursor> authorizeList(@Nonnull Query<Request, RequestCursor> query) {
     final Specification<Request> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<Request>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   @Nonnull

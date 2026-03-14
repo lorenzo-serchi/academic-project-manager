@@ -32,8 +32,10 @@ import org.codeberg.lorenzosm.core.adapters.rest.space.dto.GetSpaceRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.space.dto.ListSpacesRequest;
 import org.codeberg.lorenzosm.core.application.dto.space.in.CreateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
 import org.codeberg.lorenzosm.core.application.dto.space.in.UpdateSpaceCommand;
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
+import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
@@ -94,7 +96,6 @@ public class SpaceResource {
     return Response.created(location).entity(space).build();
   }
 
-  // TODO: [performance] return a SpaceSummaryDto instead (with truncated description)
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "listSpaces", summary = "List spaces matching specified filters.")
@@ -105,14 +106,14 @@ public class SpaceResource {
           @Content(
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = SpacesCursoredPageDto.class)))
-  public CursoredPageDto<SpaceDto> listSpaces(@Valid @BeanParam ListSpacesRequest request) {
-    final Query<Space> query = requestMapper.toQuery(request, subject.getId());
+  public CursoredPageDto<SpaceSummaryDto> listSpaces(@Valid @BeanParam ListSpacesRequest request) {
+    final Query<Space, SpaceCursor> query = requestMapper.toQuery(request, subject.getId());
 
     if (query == null) {
       return CursoredPageDto.emptyPage();
     }
 
-    final Query<Space> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Space, SpaceCursor> authorizedQuery = authorizationService.authorizeList(query);
 
     return spaceService.listSpaces(authorizedQuery);
   }
@@ -159,5 +160,5 @@ public class SpaceResource {
       name = "SpacesPage",
       description =
           "A cursored page of spaces. More spaces may be fetched via cursor-based pagination.")
-  abstract static class SpacesCursoredPageDto extends CursoredPageDto<SpaceDto> {}
+  abstract static class SpacesCursoredPageDto extends CursoredPageDto<SpaceSummaryDto> {}
 }

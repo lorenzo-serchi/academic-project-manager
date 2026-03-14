@@ -18,11 +18,10 @@ import jakarta.inject.Inject;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.CreateSpaceMemberRequest;
@@ -31,6 +30,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.ListSpaceMember
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.SpaceMemberSortRuleDto.SpaceMemberSortFieldDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberCursor;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSortRule;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberSortRule.SpaceMemberSortField;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
@@ -47,14 +47,14 @@ class SpaceMemberRequestMapper {
 
   private final SpaceRoleMapper spaceRoleMapper;
   private final IdMapper idMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<SpaceMember, SpaceMemberCursor> paginationRequestMapper;
   private final SortRuleMapper sortRuleMapper;
 
   @Inject
   SpaceMemberRequestMapper(
       @Nonnull SpaceRoleMapper spaceRoleMapper,
       @Nonnull IdMapper idMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<SpaceMember, SpaceMemberCursor> paginationRequestMapper,
       @Nonnull SortRuleMapper sortRuleMapper) {
     this.spaceRoleMapper = spaceRoleMapper;
     this.idMapper = idMapper;
@@ -94,8 +94,10 @@ class SpaceMemberRequestMapper {
   }
 
   @Nonnull
-  Query<SpaceMember> toQuery(@Nonnull ListSpaceMembersRequest request) {
-    final var query = Query.<SpaceMember>newBuilder();
+  Query<SpaceMember, SpaceMemberCursor> toQuery(@Nonnull ListSpaceMembersRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), SpaceMemberCursor.class));
 
     // map filters
     final SpecificationBuilder<SpaceMember> filters = SpecificationBuilder.newBuilder();
@@ -126,22 +128,18 @@ class SpaceMemberRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<SpaceMember> sortRule =
+      final SortRules<SpaceMember> sortRules =
           sortRuleMapper.toDomain(
               request.sortRules(), SpaceMemberSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<SpaceMember> mapSortRule(
+  private @Nonnull FieldSortRule<SpaceMember> mapSortRule(
       @Nonnull SpaceMemberSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final SpaceMemberSortField spaceMemberSortField =
         switch (sortFieldDto) {

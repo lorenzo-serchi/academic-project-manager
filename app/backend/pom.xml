@@ -57,6 +57,7 @@
     <!-- This is needed only until quarkus uses Jackson 3 -->
     <jackson-sealed-module.version>2.19.0.0</jackson-sealed-module.version>
     <spring-security-crypto.version>7.0.2</spring-security-crypto.version>
+    <google-crypto-tink.version>1.20.0</google-crypto-tink.version>
     <json-patch-tools.version>1.13</json-patch-tools.version>
     <zxcvbn.version>1.9.0</zxcvbn.version>
     <owasp-html-sanitizer.version>20260102.1</owasp-html-sanitizer.version>
@@ -136,6 +137,11 @@
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-database-postgresql</artifactId>
     </dependency>
+    <dependency>
+      <groupId>io.hypersistence</groupId>
+      <artifactId>hypersistence-utils-hibernate-71</artifactId>
+      <version>${hypersistence-utils.version}</version>
+    </dependency>
 
     <!-- security -->
     <dependency>
@@ -154,6 +160,11 @@
       <groupId>org.springframework.security</groupId>
       <artifactId>spring-security-crypto</artifactId>
       <version>${spring-security-crypto.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.crypto.tink</groupId>
+      <artifactId>tink</artifactId>
+      <version>${google-crypto-tink.version}</version>
     </dependency>
     <dependency>
       <groupId>com.nulab-inc</groupId>
@@ -263,12 +274,6 @@
       <groupId>net.ttddyy</groupId>
       <artifactId>datasource-proxy</artifactId>
       <version>${datasource-proxy.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>io.hypersistence</groupId>
-      <artifactId>hypersistence-utils-hibernate-71</artifactId>
-      <version>${hypersistence-utils.version}</version>
       <scope>test</scope>
     </dependency>
 
@@ -392,6 +397,14 @@
             </plugin>
           </plugins>
         </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <phase>test</phase>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -405,6 +418,7 @@
             <goals>
               <goal>check</goal>
             </goals>
+            <phase>test</phase>
           </execution>
         </executions>
       </plugin>
@@ -500,6 +514,7 @@
                 <!-- other -->
                 libphonenumber.version,
                 jackson-sealed-module.version,
+                spring-security-crypto.version,
                 spring-security-crypto.version,
                 json-patch-tools.version,
                 zxcvbn.version

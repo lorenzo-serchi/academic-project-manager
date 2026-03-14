@@ -28,6 +28,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.resource.dto.ListResourcesReque
 import org.codeberg.lorenzosm.core.application.dto.resource.in.CreateResourceCommand;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.DownloadFileQuery;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.GetResourceQuery;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.FileDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceDto;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.ResourceSummaryDto;
@@ -136,9 +137,10 @@ public class ResourceResource {
   @RateLimited(bucket = "group1")
   public CursoredPageDto<ResourceSummaryDto> listResources(
       @Valid @BeanParam ListResourcesRequest request) {
-    final Query<Resource> query = requestMapper.toQuery(request);
+    final Query<Resource, ResourceCursor> query = requestMapper.toQuery(request);
 
-    final Query<Resource> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Resource, ResourceCursor> authorizedQuery =
+        authorizationService.authorizeList(query);
 
     return resourceService.listResources(authorizedQuery);
   }

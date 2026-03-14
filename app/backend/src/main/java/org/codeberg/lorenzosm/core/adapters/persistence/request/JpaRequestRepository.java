@@ -26,6 +26,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.adapters.persistence.request.projectors.RequestProjector;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.services.request.internal.RequestQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.RequestEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
@@ -47,7 +48,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 
 @TransactionScoped
-public class JpaRequestRepository extends JpaBaseRepository<Request>
+public class JpaRequestRepository extends JpaBaseRepository<Request, RequestCursor>
     implements RequestRepository, RequestQueryRepository {
 
   private final RequestProjector requestProjector;
@@ -146,7 +147,8 @@ public class JpaRequestRepository extends JpaBaseRepository<Request>
   }
 
   @Override
-  public @Nonnull CursoredPage<RequestEntityDto> findAll(@Nonnull Query<Request> query) {
+  public @Nonnull CursoredPage<RequestEntityDto> findAll(
+      @Nonnull Query<Request, RequestCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
     final CriteriaQuery<Tuple> cq = cb.createTupleQuery();
 
@@ -154,7 +156,7 @@ public class JpaRequestRepository extends JpaBaseRepository<Request>
 
     cq.select(cb.tuple(requestProjector.project(r, cb)));
 
-    final CursoredPage<Tuple> page = super.findAll(r, query, cq, RequestProjector.getIdFunction());
+    final CursoredPage<Tuple> page = super.findAll(r, query, cq, RequestProjector::extractCursor);
 
     final List<RequestEntityDto> requests = new ArrayList<>();
     for (Tuple tuple : page.getData()) {

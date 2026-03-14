@@ -10,11 +10,12 @@ import jakarta.annotation.Nullable;
 import org.codeberg.lorenzosm.common.application.QueryRepository;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskCursor;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 
 public interface TaskQueryRepository extends QueryRepository<Task> {
 
   @Nonnull
   CursoredPage<TaskEntityDto> findAll(
-      @Nonnull Query<Task> query, @Nullable Integer statementSummaryCutoff);
+      @Nonnull Query<Task, TaskCursor> query, @Nullable Integer statementSummaryCutoff);
 }

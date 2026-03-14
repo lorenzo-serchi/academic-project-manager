@@ -30,10 +30,13 @@ import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Label> {
 
   private final JpaSpaceUtils spaceUtils;
+  private final JpaUtils jpaUtils;
 
   @Inject
-  public JpaLabelSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
+  public JpaLabelSpecificationMapper(
+      @Nonnull JpaSpaceUtils spaceUtils, @Nonnull JpaUtils jpaUtils) {
     this.spaceUtils = spaceUtils;
+    this.jpaUtils = jpaUtils;
   }
 
   @Override
@@ -70,7 +73,7 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
       final Expression<String> labelName =
           cb.lower(label.get(Label_.name).get(LabelName_.nameText));
 
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
 
       return cb.like(labelName, pattern, '#');
     };

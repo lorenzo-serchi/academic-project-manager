@@ -43,9 +43,11 @@ import org.codeberg.lorenzosm.core.domain.model.team.Team_;
 public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task> {
 
   private final JpaSpaceUtils spaceUtils;
+  private final JpaUtils jpaUtils;
 
-  public JpaTaskSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils) {
+  public JpaTaskSpecificationMapper(@Nonnull JpaSpaceUtils spaceUtils, @Nonnull JpaUtils jpaUtils) {
     this.spaceUtils = spaceUtils;
+    this.jpaUtils = jpaUtils;
   }
 
   @Override
@@ -82,7 +84,7 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
       final Expression<String> taskTitle =
           cb.lower(task.get(Task_.title).get(TaskTitle_.titleText));
 
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
 
       return cb.like(taskTitle, pattern, '#');
     };

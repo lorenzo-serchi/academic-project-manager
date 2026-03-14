@@ -13,7 +13,7 @@ public class CursoredPage<D> {
 
   private final List<D> data;
   private final int count;
-  private final Cursor nextCursor;
+  private final BaseCursor<?> nextCursor;
 
   private CursoredPage(Builder<D> builder) {
     data = List.copyOf(builder.data);
@@ -37,7 +37,7 @@ public class CursoredPage<D> {
     return count;
   }
 
-  public @Nullable Cursor nextCursor() {
+  public @Nullable BaseCursor<?> nextCursor() {
     return nextCursor;
   }
 
@@ -45,7 +45,7 @@ public class CursoredPage<D> {
 
     private List<D1> data = new ArrayList<>();
     private int count;
-    private Cursor nextCursor;
+    private BaseCursor<?> nextCursor;
 
     private Builder() {}
 
@@ -54,7 +54,7 @@ public class CursoredPage<D> {
       return this;
     }
 
-    public Builder<D1> nextCursor(@Nullable Cursor nextCursor) {
+    public Builder<D1> nextCursor(@Nullable BaseCursor<?> nextCursor) {
       this.nextCursor = nextCursor;
       return this;
     }

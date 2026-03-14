@@ -31,6 +31,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.GetSpaceMemberR
 import org.codeberg.lorenzosm.core.adapters.rest.spacemember.dto.ListSpaceMembersRequest;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.CreateSpaceMemberCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.in.GetSpaceMemberQuery;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberCursor;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
 import org.codeberg.lorenzosm.core.application.services.spacemember.SpaceMemberService;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
@@ -61,7 +62,6 @@ public class SpaceMemberResource {
     this.authorizationService = authorizationService;
     this.requestMapper = requestMapper;
   }
-
 
   @POST
   @Consumes(MediaType.APPLICATION_JSON)
@@ -104,9 +104,10 @@ public class SpaceMemberResource {
               schema = @Schema(implementation = SpaceMembersCursoredPageDto.class)))
   public CursoredPageDto<SpaceMemberDto> listSpaceMembers(
       @Valid @BeanParam ListSpaceMembersRequest request) {
-    final Query<SpaceMember> query = requestMapper.toQuery(request);
+    final Query<SpaceMember, SpaceMemberCursor> query = requestMapper.toQuery(request);
 
-    final Query<SpaceMember> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<SpaceMember, SpaceMemberCursor> authorizedQuery =
+        authorizationService.authorizeList(query);
 
     return spaceMemberService.listSpaceMembers(authorizedQuery);
   }

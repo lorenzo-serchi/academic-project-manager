@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.UserProjector;
+import org.codeberg.lorenzosm.core.application.dto.request.in.RequestCursor;
 import org.codeberg.lorenzosm.core.application.services.request.internal.dto.RequestEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.request.Request;
 import org.codeberg.lorenzosm.core.domain.model.request.RequestType;
@@ -41,6 +42,11 @@ public class RequestProjector {
 
   public static @Nonnull ToLongFunction<Tuple> getIdFunction() {
     return AbstractRequestProjector.getIdFunction();
+  }
+
+  @Nonnull
+  public static RequestCursor extractCursor(@Nonnull Tuple tuple) {
+    return AbstractRequestProjector.extractCursor(tuple);
   }
 
   public @Nonnull Selection<?>[] project(

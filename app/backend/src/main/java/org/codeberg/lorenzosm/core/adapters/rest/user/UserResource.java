@@ -30,6 +30,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.user.dto.ListUsersRequest;
 import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.user.UserService;
@@ -72,9 +73,9 @@ public class UserResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = UsersCursoredPageDto.class)))
   public CursoredPageDto<UserSummaryDto> listUsers(@Valid @BeanParam ListUsersRequest request) {
-    final Query<User> query = requestMapper.toQuery(request);
+    final Query<User, UserCursor> query = requestMapper.toQuery(request);
 
-    final Query<User> scopedQuery = authorizationService.authorizeList(query);
+    final Query<User, UserCursor> scopedQuery = authorizationService.authorizeList(query);
 
     return userService.listUsers(scopedQuery);
   }

@@ -15,17 +15,17 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.AnnouncementSortRuleDto.AnnouncementSortFieldDto;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.CreateAnnouncementRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.GetAnnouncementRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.announcement.dto.ListAnnouncementsRequest;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementSortRule;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementSortRule.AnnouncementSortField;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.CreateAnnouncementCommand;
@@ -43,12 +43,12 @@ class AnnouncementRequestMapper {
 
   private final IdMapper idMapper;
   private final SortRuleMapper sortRuleMapper;
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Announcement, AnnouncementCursor> paginationRequestMapper;
 
   AnnouncementRequestMapper(
       @Nonnull IdMapper idMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
-      @Nonnull PaginationRequestMapper paginationRequestMapper) {
+      @Nonnull PaginationRequestMapper<Announcement, AnnouncementCursor> paginationRequestMapper) {
     this.idMapper = idMapper;
     this.sortRuleMapper = sortRuleMapper;
     this.paginationRequestMapper = paginationRequestMapper;
@@ -75,8 +75,10 @@ class AnnouncementRequestMapper {
   }
 
   @Nonnull
-  Query<Announcement> toQuery(@Nonnull ListAnnouncementsRequest request) {
-    final var query = Query.<Announcement>newBuilder();
+  Query<Announcement, AnnouncementCursor> toQuery(@Nonnull ListAnnouncementsRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), AnnouncementCursor.class));
 
     // map filters
     final SpecificationBuilder<Announcement> filters = SpecificationBuilder.newBuilder();
@@ -104,22 +106,18 @@ class AnnouncementRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Announcement> sortRule =
+      final SortRules<Announcement> sortRules =
           sortRuleMapper.toDomain(
               request.sortRules(), AnnouncementSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
-
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
 
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Announcement> mapSortRule(
+  private @Nonnull FieldSortRule<Announcement> mapSortRule(
       @Nonnull AnnouncementSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final AnnouncementSortField announcementSortField =
         switch (sortFieldDto) {

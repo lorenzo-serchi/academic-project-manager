@@ -24,6 +24,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.AddAdvisorToAssi
 import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.GetAssignmentRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.ListAssignmentsRequest;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
@@ -69,9 +70,10 @@ public class AssignmentResource {
               schema = @Schema(implementation = AssignmentsCursoredPageDto.class)))
   public CursoredPageDto<AssignmentSummaryDto> listAssignments(
       @Valid @BeanParam ListAssignmentsRequest request) {
-    final Query<Assignment> query = requestMapper.toQuery(request);
+    final Query<Assignment, AssignmentCursor> query = requestMapper.toQuery(request);
 
-    final Query<Assignment> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Assignment, AssignmentCursor> authorizedQuery =
+        authorizationService.authorizeList(query);
 
     return assignmentService.listAssignments(authorizedQuery);
   }

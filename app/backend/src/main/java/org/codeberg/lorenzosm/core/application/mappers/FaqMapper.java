@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqDto;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.faq.internal.FaqEntityDto;
@@ -25,7 +26,7 @@ public class FaqMapper extends AbstractMapperImpl<FaqEntityDto, FaqSummaryDto> {
   private final LabelMapper labelMapper;
 
   @Inject
-  FaqMapper(@Nonnull CursorMapper cursorMapper, @Nonnull LabelMapper labelMapper) {
+  FaqMapper(@Nonnull CursorMapper<Faq, FaqCursor> cursorMapper, @Nonnull LabelMapper labelMapper) {
     super(cursorMapper);
     this.labelMapper = labelMapper;
   }

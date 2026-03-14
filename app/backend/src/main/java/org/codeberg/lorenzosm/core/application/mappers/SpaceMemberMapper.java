@@ -11,6 +11,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.in.SpaceMemberCursor;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.spacemember.internal.SpaceMemberEntityDto;
@@ -26,7 +27,7 @@ public class SpaceMemberMapper extends AbstractMapperImpl<SpaceMemberEntityDto, 
 
   @Inject
   SpaceMemberMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<SpaceMember, SpaceMemberCursor> cursorMapper,
       @Nonnull SpaceRoleMapper spaceRoleMapper,
       @Nonnull UserMapper userMapper) {
     super(cursorMapper);

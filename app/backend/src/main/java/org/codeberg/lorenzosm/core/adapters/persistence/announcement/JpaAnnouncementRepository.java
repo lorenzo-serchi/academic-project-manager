@@ -22,6 +22,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.services.announcement.internal.AnnouncementEntityDto;
 import org.codeberg.lorenzosm.core.application.services.announcement.internal.AnnouncementQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.announcement.Announcement;
@@ -31,7 +32,7 @@ import org.codeberg.lorenzosm.core.domain.model.announcement.Announcement_;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 
 @TransactionScoped
-public class JpaAnnouncementRepository extends JpaBaseRepository<Announcement>
+public class JpaAnnouncementRepository extends JpaBaseRepository<Announcement, AnnouncementCursor>
     implements AnnouncementQueryRepository, AnnouncementRepository {
 
   @Inject
@@ -64,7 +65,8 @@ public class JpaAnnouncementRepository extends JpaBaseRepository<Announcement>
   }
 
   @Override
-  public @Nonnull CursoredPage<AnnouncementEntityDto> findAll(@Nonnull Query<Announcement> query) {
+  public @Nonnull CursoredPage<AnnouncementEntityDto> findAll(
+      @Nonnull Query<Announcement, AnnouncementCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
     final CriteriaQuery<AnnouncementEntityDto> cq = cb.createQuery(AnnouncementEntityDto.class);
     final Root<Announcement> announcement = cq.from(Announcement.class);
@@ -78,6 +80,7 @@ public class JpaAnnouncementRepository extends JpaBaseRepository<Announcement>
             announcement.get(Announcement_.message),
             announcement.get(Announcement_.createdAt),
             announcement.get(Announcement_.modifiedAt)));
-    return super.findAll(announcement, query, cq, AnnouncementEntityDto::id);
+    return super.findAll(
+        announcement, query, cq, a -> new AnnouncementCursor(a.id(), a.createdAt()));
   }
 }

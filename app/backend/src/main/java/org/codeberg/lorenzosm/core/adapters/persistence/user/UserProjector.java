@@ -30,6 +30,7 @@ public class UserProjector {
         user.get(User_.username),
         user.get(User_.profile).get(UserProfile_.summary),
         user.get(User_.profile).get(UserProfile_.profilePicture),
-        user.get(User_.profile).get(UserProfile_.contactEmail));
+        user.get(User_.profile).get(UserProfile_.contactEmail),
+        user.get(User_.createdAt));
   }
 }

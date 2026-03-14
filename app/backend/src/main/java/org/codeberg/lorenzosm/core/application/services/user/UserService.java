@@ -13,6 +13,7 @@ import org.codeberg.lorenzosm.core.application.dto.user.in.DeleteUserCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.in.SynchronizeUserReadModelCommand;
 import org.codeberg.lorenzosm.core.application.dto.user.in.UpdateUserCommand;
+import org.codeberg.lorenzosm.core.application.dto.user.in.UserCursor;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
@@ -22,7 +23,7 @@ public interface UserService extends ApplicationService<User> {
   void syncUserReadModel(@Nonnull SynchronizeUserReadModelCommand createCommand);
 
   @Nonnull
-  CursoredPageDto<UserSummaryDto> listUsers(@Nonnull Query<User> query);
+  CursoredPageDto<UserSummaryDto> listUsers(@Nonnull Query<User, UserCursor> query);
 
   @Nonnull
   UserDto getUser(@Nonnull GetUserQuery query);

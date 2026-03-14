@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.adapters.persistence.user;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 import jakarta.persistence.criteria.Expression;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
@@ -26,6 +27,13 @@ import org.codeberg.lorenzosm.core.domain.model.user.User_;
 
 @Dependent
 public class JpaUserSpecificationMapper extends JpaBaseSpecificationMapper<User> {
+
+  private final JpaUtils jpaUtils;
+
+  @Inject
+  public JpaUserSpecificationMapper(@Nonnull JpaUtils jpaUtils) {
+    this.jpaUtils = jpaUtils;
+  }
 
   @Override
   protected @Nonnull JpaSpecification<User> toJpaSpecification(
@@ -59,7 +67,7 @@ public class JpaUserSpecificationMapper extends JpaBaseSpecificationMapper<User>
       final Expression<String> fullName =
           cb.concat(cb.concat(firstName, cb.literal(" ")), lastName);
 
-      final String pattern = JpaUtils.getSubstringPattern(s.substring(), '#', true);
+      final String pattern = jpaUtils.getSubstringPattern(s.substring(), '#', true);
 
       return cb.like(fullName, pattern, '#');
     };

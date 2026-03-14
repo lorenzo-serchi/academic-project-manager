@@ -6,13 +6,11 @@
 package org.codeberg.lorenzosm.core.application.dto.task.in;
 
 import jakarta.annotation.Nonnull;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.core.domain.model.task.Task;
 
-public record TaskSortRule(
-    @Nonnull TaskSortField sortField,
-    @Nonnull SortDirection sortDirection
-) implements SingletonSortRule<Task> {
+public record TaskSortRule(@Nonnull TaskSortField sortField, @Nonnull SortDirection sortDirection)
+    implements FieldSortRule<Task> {
 
   public enum TaskSortField implements SortField {
     MODIFIED_AT,

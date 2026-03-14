@@ -20,6 +20,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.space.in.GetSpaceQuery;
+import org.codeberg.lorenzosm.core.application.dto.space.in.SpaceCursor;
 import org.codeberg.lorenzosm.core.application.dto.space.out.SpaceDto;
 import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
@@ -63,10 +64,10 @@ class SpaceAuthorizationService {
   }
 
   @Nonnull
-  Query<Space> authorizeList(@Nonnull Query<Space> query) {
+  Query<Space, SpaceCursor> authorizeList(@Nonnull Query<Space, SpaceCursor> query) {
     final Specification<Space> authorizationFilters =
         addAuthorizationFilters(SpecificationBuilder.newBuilder());
-    return Query.<Space>newBuilder(query).filter(authorizationFilters).build();
+    return Query.newBuilder(query).filter(authorizationFilters).build();
   }
 
   void authorizeUpdate(@Nonnull SpaceDto space) {

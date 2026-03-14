@@ -17,13 +17,15 @@ import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
+import org.codeberg.lorenzosm.common.util.pagination.BaseCursor;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Inbox;
 import org.codeberg.lorenzosm.core.domain.model.inbox.InboxRepository;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update.UpdateType;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @TransactionScoped
-public class JpaInboxRepository extends JpaBaseRepository<Inbox> implements InboxRepository {
+public class JpaInboxRepository extends JpaBaseRepository<Inbox, BaseCursor<Inbox>>
+    implements InboxRepository {
 
   @Inject
   public JpaInboxRepository(@Nonnull EntityManager em, @Nonnull JpaRepositoryConfig config) {

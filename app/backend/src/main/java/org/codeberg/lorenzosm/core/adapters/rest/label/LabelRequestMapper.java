@@ -17,11 +17,10 @@ import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.FieldInclusions;
-import org.codeberg.lorenzosm.common.application.dto.in.Pagination;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
-import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SingletonSortRule;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.CreateLabelRequest;
@@ -31,6 +30,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.label.dto.LabelSortRuleDto.Labe
 import org.codeberg.lorenzosm.core.adapters.rest.label.dto.ListLabelsRequest;
 import org.codeberg.lorenzosm.core.application.dto.label.in.CreateLabelCommand;
 import org.codeberg.lorenzosm.core.application.dto.label.in.GetLabelQuery;
+import org.codeberg.lorenzosm.core.application.dto.label.in.LabelCursor;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSortRule;
 import org.codeberg.lorenzosm.core.application.dto.label.in.LabelSortRule.LabelSortField;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
@@ -44,12 +44,12 @@ import org.codeberg.lorenzosm.core.domain.model.space.exceptions.SpaceNotFoundEx
 @Dependent
 public class LabelRequestMapper {
 
-  private final PaginationRequestMapper paginationRequestMapper;
+  private final PaginationRequestMapper<Label, LabelCursor> paginationRequestMapper;
   private final SortRuleMapper sortRuleMapper;
   private final IdMapper idMapper;
 
   LabelRequestMapper(
-      @Nonnull PaginationRequestMapper paginationRequestMapper,
+      @Nonnull PaginationRequestMapper<Label, LabelCursor> paginationRequestMapper,
       @Nonnull SortRuleMapper sortRuleMapper,
       @Nonnull IdMapper idMapper) {
     this.paginationRequestMapper = paginationRequestMapper;
@@ -83,8 +83,10 @@ public class LabelRequestMapper {
   }
 
   @Nonnull
-  Query<Label> toQuery(@Nonnull ListLabelsRequest request) {
-    final var query = Query.<Label>newBuilder();
+  Query<Label, LabelCursor> toQuery(@Nonnull ListLabelsRequest request) {
+    final var query =
+        Query.newBuilder(
+            paginationRequestMapper.toQuery(request.paginationRequest(), LabelCursor.class));
 
     // map filters
     final SpecificationBuilder<Label> filters = SpecificationBuilder.newBuilder();
@@ -111,10 +113,10 @@ public class LabelRequestMapper {
 
     // map sorting
     if (!request.sortRules().isEmpty()) {
-      final SortRule<Label> sortRule =
+      final SortRules<Label> sortRules =
           sortRuleMapper.toDomain(request.sortRules(), LabelSortFieldDto.class, this::mapSortRule);
-      if (sortRule != null) {
-        query.sortBy(sortRule);
+      if (sortRules != null) {
+        query.sortBy(sortRules);
       }
     }
 
@@ -125,14 +127,10 @@ public class LabelRequestMapper {
       query.fieldInclusions(FieldInclusions.of(fieldInclusions));
     }
 
-    // map pagination
-    final Pagination pagination = paginationRequestMapper.toQuery(request.paginationRequest());
-    query.pagination(pagination);
-
     return query.build();
   }
 
-  private @Nonnull SingletonSortRule<Label> mapSortRule(
+  private @Nonnull FieldSortRule<Label> mapSortRule(
       @Nonnull LabelSortFieldDto sortFieldDto, @Nonnull SortDirection sortDirection) {
     final LabelSortField labelSortField =
         switch (sortFieldDto) {

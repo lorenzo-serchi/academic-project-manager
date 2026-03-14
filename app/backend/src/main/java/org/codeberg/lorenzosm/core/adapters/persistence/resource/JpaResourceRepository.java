@@ -33,6 +33,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.adapters.persistence.spacemember.SpaceMemberProjector;
 import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceCursor;
 import org.codeberg.lorenzosm.core.application.dto.resource.out.FileDto;
 import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.application.services.resource.internal.ResourceEntityDto;
@@ -53,7 +54,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.TaskTitle;
 import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 
 @Dependent
-public class JpaResourceRepository extends JpaBaseRepository<Resource>
+public class JpaResourceRepository extends JpaBaseRepository<Resource, ResourceCursor>
     implements ResourceRepository, ResourceQueryRepository {
 
   private final SpaceMemberProjector spaceMemberProjector;
@@ -120,7 +121,8 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
   }
 
   @Override
-  public @Nonnull CursoredPage<ResourceEntityDto> findAll(@Nonnull Query<Resource> query) {
+  public @Nonnull CursoredPage<ResourceEntityDto> findAll(
+      @Nonnull Query<Resource, ResourceCursor> query) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     final CriteriaQuery<ResourceEntityDtoPartial> cq =
@@ -145,7 +147,11 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
             spaceMemberProjector.project(resource.join(Resource_.creator), cb),
             resource.get(Resource_.createdAt)));
     final CursoredPage<ResourceEntityDtoPartial> resourcesPartial =
-        super.findAll(resource, query, cq, ResourceEntityDtoPartial::id);
+        super.findAll(
+            resource,
+            query,
+            cq,
+            r -> new ResourceCursor(r.id, r.name.getText(), r.size, r.createdAt));
 
     // fetch the labels
     final Set<Long> resourceIds =
@@ -182,7 +188,7 @@ public class JpaResourceRepository extends JpaBaseRepository<Resource>
   }
 
   public record ResourceEntityDtoPartial(
-      @Nullable Long id,
+      @Nonnull Long id,
       @Nonnull ResourceId resourceId,
       @Nonnull AssignmentId assignmentId,
       @Nonnull AssignmentScore assignmentScore,

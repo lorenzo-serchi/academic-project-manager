@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,24 +10,26 @@ import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity;
 
 public sealed interface SortRule<E extends AbstractBaseEntity> {
 
-  default @Nonnull SortRule<E> then(@Nonnull SortRule<E> next) {
-    return new ChainedSortRule<>(this, next);
-  }
+  @Nonnull
+  SortDirection sortDirection();
 
-  enum SortDirection {ASC, DESC}
+  enum SortDirection {
+    ASC,
+    DESC
+  }
 
   interface SortField {}
 
-  non-sealed interface SingletonSortRule<E extends AbstractBaseEntity> extends SortRule<E> {
+  non-sealed interface FieldSortRule<E extends AbstractBaseEntity> extends SortRule<E> {
 
     @Nonnull
     SortField sortField();
-
-    @Nonnull
-    SortDirection sortDirection();
   }
 
-  record ChainedSortRule<E extends AbstractBaseEntity>(
-      @Nonnull SortRule<E> first,
-      @Nonnull SortRule<E> second) implements SortRule<E> {}
+  // FIXME: pointless use of Type Parameter. Only reason this record is here it to support
+  // exhaustive
+  // switch statements
+  record TextSearchRelevanceSortRule<E extends AbstractBaseEntity>(
+      @Nonnull String textSearchQuery, @Nonnull SortDirection sortDirection)
+      implements SortRule<E> {}
 }

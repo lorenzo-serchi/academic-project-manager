@@ -29,6 +29,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.GetFaqRequest;
 import org.codeberg.lorenzosm.core.adapters.rest.faq.dto.ListFaqsRequest;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.AddLabelToFaqCommand;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.CreateFaqCommand;
+import org.codeberg.lorenzosm.core.application.dto.faq.in.FaqCursor;
 import org.codeberg.lorenzosm.core.application.dto.faq.in.GetFaqQuery;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqDto;
 import org.codeberg.lorenzosm.core.application.dto.faq.out.FaqSummaryDto;
@@ -111,9 +112,9 @@ public class FaqResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = FaqsCursoredPageDto.class)))
   public CursoredPageDto<FaqSummaryDto> listFaqs(@Valid @BeanParam ListFaqsRequest request) {
-    final Query<Faq> query = requestMapper.toQuery(request);
+    final Query<Faq, FaqCursor> query = requestMapper.toQuery(request);
 
-    final Query<Faq> authorizedQuery = authorizationService.authorizeList(query);
+    final Query<Faq, FaqCursor> authorizedQuery = authorizationService.authorizeList(query);
 
     return faqService.listFaqs(authorizedQuery);
   }

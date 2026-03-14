@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
+import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.dto.update.out.UpdateDto;
 import org.codeberg.lorenzosm.core.application.mappers.UpdateMapper;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;
@@ -63,7 +64,8 @@ public class DefaultInboxService implements InboxService {
   @Transactional
   @MapPersistenceExceptions
   @Override
-  public @Nonnull CursoredPageDto<UpdateDto> listUpdates(@Nonnull Query<Update> query) {
+  public @Nonnull CursoredPageDto<UpdateDto> listUpdates(
+      @Nonnull Query<Update, UpdateCursor> query) {
     final CursoredPage<UpdateEntityDto> updates = updateQueryRepository.findAll(query);
     return updateMapper.toListableAppDtos(updates);
   }

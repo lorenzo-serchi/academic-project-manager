@@ -15,7 +15,7 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMemberId;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceRole;
 
 public record SpaceMemberEntityDto(
-    @Nullable Long id,
+    @Nonnull Long id,
     @Nonnull SpaceMemberId spaceMemberId,
     @Nonnull SpaceId spaceId,
     @Nonnull SpaceRole role,

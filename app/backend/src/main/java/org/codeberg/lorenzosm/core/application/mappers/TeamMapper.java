@@ -12,6 +12,7 @@ import jakarta.inject.Inject;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.mappers.AbstractMapperImpl;
 import org.codeberg.lorenzosm.common.application.mappers.CursorMapper;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamCursor;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamDto;
 import org.codeberg.lorenzosm.core.application.dto.team.out.TeamSummaryDto;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
@@ -28,7 +29,7 @@ public class TeamMapper extends AbstractMapperImpl<TeamEntityDto, TeamSummaryDto
 
   @Inject
   TeamMapper(
-      @Nonnull CursorMapper cursorMapper,
+      @Nonnull CursorMapper<Team, TeamCursor> cursorMapper,
       @Nonnull TeamMemberMapper teamMemberMapper,
       @Nonnull UserMapper userMapper) {
     super(cursorMapper);

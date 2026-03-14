@@ -9,6 +9,7 @@ import jakarta.annotation.Nonnull;
 import org.codeberg.lorenzosm.common.application.ApplicationService;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
+import org.codeberg.lorenzosm.core.application.dto.announcement.in.AnnouncementCursor;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.CreateAnnouncementCommand;
 import org.codeberg.lorenzosm.core.application.dto.announcement.in.GetAnnouncementQuery;
 import org.codeberg.lorenzosm.core.application.dto.announcement.out.AnnouncementDto;
@@ -23,5 +24,6 @@ public interface AnnouncementService extends ApplicationService<Announcement> {
   AnnouncementDto getAnnouncement(@Nonnull GetAnnouncementQuery query);
 
   @Nonnull
-  CursoredPageDto<AnnouncementDto> listAnnouncements(@Nonnull Query<Announcement> query);
+  CursoredPageDto<AnnouncementDto> listAnnouncements(
+      @Nonnull Query<Announcement, AnnouncementCursor> query);
 }
