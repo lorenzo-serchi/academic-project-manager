@@ -5,8 +5,6 @@
 
 package org.codeberg.lorenzosm.core.application.dto.request.out;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -16,14 +14,4 @@ public enum RequestStatusDto implements ApplicationDto {
   ACCEPTED,
   DENIED,
   CANCELLED;
-
-  @JsonCreator
-  public static RequestStatusDto fromJson(String s) {
-    return s == null ? null : RequestStatusDto.valueOf(s.toUpperCase());
-  }
-
-  @JsonValue
-  public String toJson() {
-    return name().toLowerCase();
-  }
 }

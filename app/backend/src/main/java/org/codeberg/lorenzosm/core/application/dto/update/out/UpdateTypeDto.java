@@ -5,8 +5,6 @@
 
 package org.codeberg.lorenzosm.core.application.dto.update.out;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -26,14 +24,4 @@ public enum UpdateTypeDto implements ApplicationDto {
   ASSIGNMENT_MILESTONE_CREATED,
   TOPIC_CREATED,
   RESOURCE_CREATED;
-
-  @JsonCreator
-  public static UpdateTypeDto fromJson(String s) {
-    return s == null ? null : UpdateTypeDto.valueOf(s.toUpperCase());
-  }
-
-  @JsonValue
-  public String toJson() {
-    return name().toLowerCase();
-  }
 }

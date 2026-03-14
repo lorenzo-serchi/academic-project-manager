@@ -5,8 +5,6 @@
 
 package org.codeberg.lorenzosm.common.adapters.rest.dto;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Max;
@@ -45,33 +43,23 @@ public record PaginationRequest(
     @Max(value = Pagination.MAX_LIMIT, message = "{common.pagination.limit.too_big}")
     @Nonnull Long limit) {
 
-  @Schema(
-      name = "CursorDirection",
-      description = """
-        Direction in which to fetch the next page. Values:
-        \n• next - Next page.
-        \n• prev - Previous page.""")
-  public enum CursorDirectionDto {
-    NEXT,
-    PREV;
-
-    @JsonCreator
-    public static CursorDirectionDto fromJson(String s) {
-      return s == null ? null : CursorDirectionDto.valueOf(s.toUpperCase());
-    }
-
-    @JsonValue
-    public String toJson() {
-      return name().toLowerCase();
-    }
-  }
-
   public PaginationRequest {
     if (limit == null) {
       limit = Pagination.DEFAULT_LIMIT;
     }
-    if(cursorDirection == null){
+    if (cursorDirection == null) {
       cursorDirection = CursorDirectionDto.NEXT;
     }
+  }
+
+  @Schema(
+      name = "CursorDirection",
+      description = """
+          Direction in which to fetch the next page. Values:
+          \n• next - Next page.
+          \n• prev - Previous page.""")
+  public enum CursorDirectionDto {
+    NEXT,
+    PREV;
   }
 }
