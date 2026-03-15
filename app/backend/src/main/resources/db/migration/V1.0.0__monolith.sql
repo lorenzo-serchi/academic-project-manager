@@ -241,7 +241,7 @@ create table space (
     advisor_password_hash varchar(255) not null,
     candidate_password_hash varchar(255) not null,
     created_at timestamp(6) with time zone not null,
-    description varchar(500),
+    description varchar(2000),
     discoverable boolean not null,
     locked boolean not null,
     members_count bigint not null,
