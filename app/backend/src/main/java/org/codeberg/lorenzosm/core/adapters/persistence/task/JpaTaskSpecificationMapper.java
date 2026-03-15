@@ -8,8 +8,11 @@ package org.codeberg.lorenzosm.core.adapters.persistence.task;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
 import org.codeberg.lorenzosm.common.adapters.persistence.specification.JpaSpecification;
@@ -31,6 +34,7 @@ import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByT
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTaskMatchesTextSearch;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTitleContains;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
+import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.label.Label_;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
@@ -118,8 +122,15 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
   }
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByLabelIn s) {
-    return (task, cq, cb) ->
-        task.join(Task_.labels, JoinType.LEFT).get(Label_.labelId).in(s.labelIds());
+    return (task, cq, cb) -> {
+      final Subquery<Long> sq = cq.subquery(Long.class);
+      final Root<Task> taskSub = sq.correlate(task);
+      final Join<Task, Label> taskLabels = taskSub.join(Task_.labels, JoinType.LEFT);
+      return cb.equal(
+          sq.select(cb.countDistinct(taskLabels))
+              .where(taskLabels.get(Label_.labelId).in(s.labelIds())),
+          s.labelIds().size());
+    };
   }
 
   @Nonnull

@@ -53,7 +53,7 @@ public record ListTasksRequest(
     @QueryParam("label_id_in")
     @Parameter(
         description =
-            "List of label identifiers that labels assigned to the task must have their identifier be included in.")
+            "List of (identifiers of) labels that must be assigned to the tasks.")
     @Nonnull Set<String> labelIds,
 
     @QueryParam("sort")
