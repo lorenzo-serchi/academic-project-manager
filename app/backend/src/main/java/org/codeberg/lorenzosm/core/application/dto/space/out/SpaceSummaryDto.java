@@ -20,7 +20,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @JsonDeserialize(builder = Builder.class)
 public class SpaceSummaryDto implements ApplicationDto {
 
-  /** The maximum number of words for space descriptions. */
+  /** The maximum number of words for space description summary headlines. */
   public static final int DESCRIPTION_SUMMARY_HEADLINE_MAX_WORDS = 50;
 
   /** The maximum number of characters for space descriptions. */

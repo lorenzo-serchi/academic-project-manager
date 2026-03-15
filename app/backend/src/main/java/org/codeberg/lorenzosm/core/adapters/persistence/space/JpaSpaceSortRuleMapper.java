@@ -66,31 +66,27 @@ public class JpaSpaceSortRuleMapper extends JpaBaseSortRuleMapper<Space, SpaceCu
       @Nonnull Root<Space> space,
       @Nonnull SpaceCursor cursor,
       @Nonnull CriteriaBuilder cb) {
-    if (sortRule
-        instanceof SpaceSortRule(SpaceSortField sortField, SortRule.SortDirection sortDirection)) {
-      return switch (sortField) {
-        case NAME ->
-            JpaSortRule.of(
+    return switch (sortRule) {
+      case SpaceSortRule(SpaceSortField sortField, SortRule.SortDirection sortDirection) ->
+          switch (sortField) {
+            case NAME -> JpaSortRule.of(
                 space.get(Space_.name).get(SpaceName_.nameText),
                 cursor.getName(),
                 sortDirection,
                 cb);
-        case CREATED_AT ->
-            JpaSortRule.of(space.get(Space_.createdAt), cursor.getCreatedAt(), sortDirection, cb);
-        case MEMBERS_COUNT ->
-            JpaSortRule.of(
+            case CREATED_AT ->
+                JpaSortRule.of(space.get(Space_.createdAt), cursor.getCreatedAt(), sortDirection,
+                    cb);
+            case MEMBERS_COUNT -> JpaSortRule.of(
                 space.get(Space_.membersCount), cursor.getMembersCount(), sortDirection, cb);
-      };
-    } else if (sortRule
-        instanceof SortRule.TextSearchRelevanceSortRule<Space> searchRelevanceSortRule) {
-      return JpaSortRule.of(
+          };
+      case SortRule.TextSearchRelevanceSortRule<Space> searchRelevanceSortRule -> JpaSortRule.of(
           jpaUtils.getTextSearchQueryRelevance(
-              space.get(Space_.searchVector), cursor.getTextSearchQueryOrBlank(), cb),
+              space.get(Space_.searchVector), searchRelevanceSortRule.textSearchQuery(), cb),
           cursor.getRelevance(),
           searchRelevanceSortRule.sortDirection(),
           cb);
-    } else {
-      return null;
-    }
+      default -> null;
+    };
   }
 }
