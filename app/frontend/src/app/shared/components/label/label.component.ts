@@ -3,23 +3,25 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { Tag } from 'primeng/tag';
 import { HoverCardComponent } from '../hover-card/hover-card.component';
 import { Fieldset } from 'primeng/fieldset';
-import { LabelsService } from '../../../core/services/labels/labels.service';
 import { LabelSummary } from '../../model/label/label-summary';
 import { NgTemplateOutlet } from '@angular/common';
+import { Chip } from 'primeng/chip';
 
 @Component({
   selector: 'app-label',
-  imports: [Tag, HoverCardComponent, Fieldset, NgTemplateOutlet],
+  imports: [Tag, HoverCardComponent, Fieldset, NgTemplateOutlet, Chip],
   templateUrl: './label.component.html',
   styleUrl: './label.component.css',
 })
 export class LabelComponent {
   labelSummary = input.required<LabelSummary>();
   focused = signal<boolean>(false);
+  removable = input<boolean>(false);
+  removed = output<LabelSummary>();
   hoverable = input<boolean>(false);
   textColor = computed(() => {
     if (this.textColorShouldBeDark(this.labelSummary().color)) {
@@ -28,11 +30,13 @@ export class LabelComponent {
       return '#000000';
     }
   });
-  private readonly labelsService = inject(LabelsService);
+
+  onRemove() {
+    this.removed.emit(this.labelSummary());
+  }
 
   // Source - https://stackoverflow.com/a
   // Posted by SudoPlz, modified by community. See post 'Timeline' for change history
-
   // Retrieved 2026-01-27, License - CC BY-SA 4.0
   private textColorShouldBeDark(bgColor: string): boolean {
     const color = bgColor.startsWith('#') ? bgColor.substring(1, 7) : bgColor;

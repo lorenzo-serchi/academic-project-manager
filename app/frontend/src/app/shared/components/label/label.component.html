@@ -25,9 +25,11 @@
 }
 
 <ng-template #label>
-  <p-tag
+  <p-chip
       class="m-2 whitespace-nowrap"
-      [rounded]="true"
       [style]="{'color' : textColor(), 'background-color': labelSummary().color }"
-      [value]="labelSummary().name"/>
+      [label]="labelSummary().name"
+      [removable]="removable()"
+      (onRemove)="onRemove()"
+  />
 </ng-template>
