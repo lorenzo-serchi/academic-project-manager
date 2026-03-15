@@ -7,11 +7,9 @@
   <ng-template #panel>
     <app-task-search></app-task-search>
     <app-task-list
-        [dataLoading]="dataLoading()"
-        [tasks]="tasks"
-        (loadMoreTasksRequested)="loadMoreTasks($event)"
-        (loadTasksRequested)="loadTasks($event)"
-        (selectedTask)="onSelectionChange($event)">
+        [tasks]="tasks()"
+        (loadMoreTasksRequested)="loadMoreTasks()"
+        (taskSelected)="onSelectionChange($event)">
     </app-task-list>
   </ng-template>
   <ng-template #panel>

@@ -14,6 +14,8 @@ import { TaskSummary } from '../../../../shared/model/task/task-summary';
 import { Task } from '../../../../shared/model/task/task';
 import { ListTasksQuery } from '../../../../shared/model/task/list-tasks-query';
 import { Page } from '../../../../shared/model/page';
+import { TaskSortField } from '../../../../shared/model/task/task-sort-rule';
+import { SortDirection } from '../../../../shared/model/sort-direction';
 
 @Component({
   selector: 'app-space-tasks',
@@ -23,41 +25,38 @@ import { Page } from '../../../../shared/model/page';
 })
 export class SpaceTasksView implements OnInit {
   spaceId = '';
-  tasks: TaskSummary[] = [];
+  tasks = signal<TaskSummary[]>([]);
   selectedTask: Task | undefined;
-  dataLoading = signal<boolean>(true);
-  private tasksCursor: string | undefined;
+  private readonly tasksLimit = 10;
   private readonly tasksService = inject(TasksService);
   private readonly route = inject(ActivatedRoute);
-  private readonly tasksLimit = 40;
+  private readonly query: ListTasksQuery = {
+    sort: [
+      {
+        sortField: TaskSortField.ModifiedAt,
+        sortDirection: SortDirection.Desc,
+      },
+    ],
+  };
 
   ngOnInit() {
     this.spaceId = this.route.snapshot.parent?.paramMap.get('id') ?? '';
     if (!this.spaceId) throw new Error('Space id not found');
+    this.loadTasks();
   }
 
-  onSelectionChange(taskSummary: TaskSummary | undefined) {
-    if (taskSummary) {
-      this.tasksService.getTask(taskSummary.id).subscribe({
-        next: task => {
-          this.selectedTask = task;
-        },
-      });
-    } else {
-      this.selectedTask = undefined;
-    }
+  onSelectionChange(taskSummary: TaskSummary) {
+    this.tasksService.getTask(taskSummary.id).subscribe((task: Task) => (this.selectedTask = task));
   }
 
-  loadTasks(query: ListTasksQuery) {
-    this.tasks = [];
-    this.tasksCursor = undefined;
-    this._loadTasks(query);
+
+  loadTasks() {
+    this._loadTasks(this.query);
   }
 
-  loadMoreTasks(query: ListTasksQuery) {
-    if (this.tasksCursor) {
-      query.cursor = this.tasksCursor;
-      this._loadTasks(query);
+  loadMoreTasks() {
+    if (this.query.cursor) {
+      this._loadTasks(this.query);
     }
   }
 
@@ -66,9 +65,11 @@ export class SpaceTasksView implements OnInit {
     query.limit = this.tasksLimit;
     this.tasksService.listTasks(query).subscribe({
       next: (page: Page<TaskSummary>) => {
-        this.tasks.push(...(page.data ?? []));
-        this.tasksCursor = page.nextCursor;
-        this.dataLoading.set(false);
+        this.tasks.update(tasks => {
+          tasks.push(...(page.data ?? []));
+          return tasks;
+        });
+        this.query.cursor = page.nextCursor;
       },
     });
   }

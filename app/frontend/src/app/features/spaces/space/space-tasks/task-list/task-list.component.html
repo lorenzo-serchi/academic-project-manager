@@ -3,57 +3,28 @@
   ~ SPDX-License-Identifier: MIT
   -->
 
-@if (dataLoading()) {
-  <p-skeleton class="w-full h-100!"/>
-} @else {
-  <div
-      class="h-full w-full"
-      infiniteScroll
-      [infiniteScrollContainer]="'.p-datatable-table-container'"
-      (scrolled)="loadMoreTasks()"
-  >
-    <p-table
-        dataKey="id"
-        class="h-full w-full min-h-0 overflow-auto"
-        scrollHeight="100%"
-        selectionMode="single"
-        [customSort]="true"
-        [lazy]="true"
-        [rowTrackBy]="rowTrackBy"
-        [scrollable]="true"
-        [value]="tasks()"
-        (onLazyLoad)="loadTasks($event)"
-        (selectionChange)="onSelectionChange($event)">
-      <ng-template #header>
-        <tr class="flex justify-between w-full basis-full">
-          <th class="flex-1" scope="col" [pSortableColumn]="TaskSortField.Title">
-            Title
-            <p-sortIcon [field]="'Title'"></p-sortIcon>
-          </th>
-          <th class="flex-2" scope="col">
-            Labels
-          </th>
-          <th class="flex-1" scope="col">
-            Created
-          </th>
-        </tr>
+<div
+    class="h-full min-h-0 overflow-auto"
+    infinite-scroll
+    [scrollWindow]="false"
+    (scrolled)="loadMoreTasks()">
+  @for (task of tasks(); track task.id) {
+    <p-card class="m-4" [class.bg-highlight!]="task.id === selectedTask()?.id">
+      <ng-template pTemplate="header">
+        <div class="flex justify-between px-4 pt-4">
+          <button (click)="onSelectionChange(task)">
+            <span class="p-card-title cursor-pointer">{{ task.title }}</span>
+          </button>
+          <div class="w-3/4">
+            @for (l of task.labels; track l.id) {
+              <app-label
+                  [labelSummary]="l"
+                  [routerLink]="'../labels'"></app-label>
+            }
+          </div>
+        </div>
       </ng-template>
-      <!-- FIXME [ux] header and body arent aligned... and aren't responsive... -->
-      <ng-template #body let-task>
-        <tr class="flex justify-between w-full" [pSelectableRow]="task">
-          <td class="flex-1">{{ task.title }}</td>
-          <td class="flex-2">
-            <div class="flex overflow-x-auto">
-              @for (l of task.labels; track l.id) {
-                <app-label
-                    [labelSummary]="l"
-                    [routerLink]="'../labels'"></app-label>
-              }
-            </div>
-          </td>
-          <td class="flex-1">{{ task.createdAt | date }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
-  </div>
-}
+      <p [innerHTML]="task.statementSummary | dompurify"></p>
+    </p-card>
+  }
+</div>
