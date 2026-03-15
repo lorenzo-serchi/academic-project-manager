@@ -8,10 +8,12 @@ import { FormsModule } from '@angular/forms';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { AutoFocusModule } from 'primeng/autofocus';
 import { InputText } from 'primeng/inputtext';
+import { InputIcon } from 'primeng/inputicon';
+import { IconField } from 'primeng/iconfield';
 
 @Component({
   selector: 'app-space-search',
-  imports: [AutoFocusModule, FormsModule, AutoCompleteModule, InputText],
+  imports: [AutoFocusModule, FormsModule, AutoCompleteModule, InputText, InputIcon, IconField],
   templateUrl: './space-search.component.html',
   styleUrl: './space-search.component.css',
 })

@@ -4,7 +4,10 @@
   -->
 
 <form class="m-4" (ngSubmit)="onSubmit()">
-  <input
-      pInputText type="text" placeholder="Search spaces" name="searchQuery"
-      [(ngModel)]="searchQuery">
+  <p-iconfield>
+    <p-inputicon class="pi pi-search"/>
+    <input
+        pInputText type="text" placeholder="Search spaces" name="searchQuery"
+        [(ngModel)]="searchQuery">
+  </p-iconfield>
 </form>
