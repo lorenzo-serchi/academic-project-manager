@@ -17,9 +17,9 @@
           </button>
           <div class="w-3/4">
             @for (l of task.labels; track l.id) {
-              <app-label
-                  [labelSummary]="l"
-                  [routerLink]="'../labels'"></app-label>
+              <button class="cursor-pointer" (click)="addLabelFilter(l)">
+                <app-label [labelSummary]="l"></app-label>
+              </button>
             }
           </div>
         </div>

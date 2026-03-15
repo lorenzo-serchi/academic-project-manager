@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { TaskSummary } from '../../../../../shared/model/task/task-summary';
 import { Card } from 'primeng/card';
 import { DompurifyPipe } from '../../../../../core/pipes/dompurify.pipe';
+import { LabelSummary } from '../../../../../shared/model/label/label-summary';
 
 @Component({
   selector: 'app-task-list',
@@ -22,7 +23,12 @@ export class TaskListComponent {
   tasks = input.required<TaskSummary[]>();
   selectedTask = signal<TaskSummary | undefined>(undefined);
   taskSelected = output<TaskSummary>();
+  labelFilterAdded = output<LabelSummary>();
   loadMoreTasksRequested = output<void>();
+
+  addLabelFilter(label: LabelSummary) {
+    this.labelFilterAdded.emit(label);
+  }
 
   onSelectionChange(task: TaskSummary) {
     this.selectedTask.set(task);

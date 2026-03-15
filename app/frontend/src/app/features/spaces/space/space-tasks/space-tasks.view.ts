@@ -16,10 +16,12 @@ import { ListTasksQuery } from '../../../../shared/model/task/list-tasks-query';
 import { Page } from '../../../../shared/model/page';
 import { TaskSortField } from '../../../../shared/model/task/task-sort-rule';
 import { SortDirection } from '../../../../shared/model/sort-direction';
+import { LabelSummary } from '../../../../shared/model/label/label-summary';
+import { LabelComponent } from '../../../../shared/components/label/label.component';
 
 @Component({
   selector: 'app-space-tasks',
-  imports: [Splitter, TaskListComponent, TaskSearchComponent, TaskDetailComponent],
+  imports: [Splitter, TaskListComponent, TaskSearchComponent, TaskDetailComponent, LabelComponent],
   templateUrl: './space-tasks.view.html',
   styleUrl: './space-tasks.view.css',
 })
@@ -27,6 +29,7 @@ export class SpaceTasksView implements OnInit {
   spaceId = '';
   tasks = signal<TaskSummary[]>([]);
   selectedTask: Task | undefined;
+  readonly labelFilters = new Map<string, LabelSummary>();
   private readonly tasksLimit = 10;
   private readonly tasksService = inject(TasksService);
   private readonly route = inject(ActivatedRoute);
@@ -54,6 +57,28 @@ export class SpaceTasksView implements OnInit {
     this.query.text_search_query = query;
     this.tasks.set([]);
     this._loadTasks(this.query);
+  }
+
+  labelFilterAdded(label: LabelSummary) {
+    if (!this.labelFilters.has(label.id)) {
+      this.labelFilters.set(label.id, label);
+      if (this.query.label_id_in === undefined) {
+        this.query.label_id_in = [label.id];
+      } else {
+        this.query.label_id_in.push(label.id);
+      }
+      this.tasks.set([]);
+      this._loadTasks(this.query);
+    }
+  }
+
+  labelFilterRemoved(label: LabelSummary) {
+    if (this.labelFilters.has(label.id)) {
+      this.labelFilters.delete(label.id);
+      this.query.label_id_in = this.query.label_id_in?.filter(l => l !== label.id);
+      this.tasks.set([]);
+      this._loadTasks(this.query);
+    }
   }
 
   loadTasks() {
