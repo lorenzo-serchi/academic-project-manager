@@ -14,7 +14,7 @@
           [userFirstName]="user().firstName"
           [userId]="user().id">
       </app-user-avatar>
-      <span>{{ user().fullName }}</span>
+      <a [routerLink]="['/users', user().id, 'profile']">{{ user().fullName }}</a>
     </div>
   </ng-template>
   <ng-template #card>
