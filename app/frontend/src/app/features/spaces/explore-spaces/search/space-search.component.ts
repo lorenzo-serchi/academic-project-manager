@@ -3,22 +3,23 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component } from '@angular/core';
+import { Component, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AutoCompleteCompleteEvent, AutoCompleteModule } from 'primeng/autocomplete';
+import { AutoCompleteModule } from 'primeng/autocomplete';
 import { AutoFocusModule } from 'primeng/autofocus';
+import { InputText } from 'primeng/inputtext';
 
 @Component({
   selector: 'app-space-search',
-  imports: [AutoFocusModule, FormsModule, AutoCompleteModule],
+  imports: [AutoFocusModule, FormsModule, AutoCompleteModule, InputText],
   templateUrl: './space-search.component.html',
   styleUrl: './space-search.component.css',
 })
 export class SpaceSearchComponent {
-  value?: string;
-  items: string[] = ['test'];
+  querySubmitted = output<string>();
+  searchQuery: string | undefined;
 
-  search(event: AutoCompleteCompleteEvent) {
-    this.items = [...new Array(10).keys()].map(item => event.query + '-' + item);
+  onSubmit() {
+    this.querySubmitted.emit(this.searchQuery ?? '');
   }
 }

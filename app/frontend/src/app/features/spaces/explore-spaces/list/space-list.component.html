@@ -2,74 +2,23 @@
   ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
   ~ SPDX-License-Identifier: MIT
   -->
-
 <div
-    class="h-full"
-    infiniteScroll
-    [infiniteScrollContainer]="'.p-datatable-table-container'"
-    [style]="{ width: '100%', height: '100%'}"
-    (scrolled)="loadMoreSpaces()"
->
-  <p-table
-      dataKey="id"
-      scrollHeight="100%"
-      selectionMode="single"
-      class="h-full w-full min-h-0 overflow-auto"
-      [customSort]="true"
-      [lazy]="true"
-      [rowTrackBy]="rowTrackBy"
-      [scrollable]="true"
-      [value]="spaces()"
-      (onLazyLoad)="loadSpaces($event)"
-      (selectionChange)="onSelectionChange($event)"
-  >
-    <ng-template #header>
-      <tr>
-        <th scope="col" [pSortableColumn]="SpaceSortField.Name">
-          Name
-          <p-sortIcon [field]="'Name'"></p-sortIcon>
-        </th>
-        <th class="flex items-center justify-between" scope="col" style="min-width:15rem">
-          Organizer
-          <p-columnFilter
-              display="menu"
-              field="organizer"
-              matchMode="in"
-              [showAddButton]="false"
-              [showApplyButton]="false"
-              [showClearButton]="false"
-              [showMatchModes]="false" [showOperator]="false">
-            <ng-template #filter>
-              <p-multiselect optionLabel="fullName"
-                             optionValue="id"
-                             placeholder="Any professor"
-                             style="min-width: 14rem"
-                             [options]="professors()"
-                             [panelStyle]="{ minWidth: '16rem' }"
-                             (onChange)="filterByOrganizers($event.value)">
-                <ng-template #item let-option>
-                  <div class="flex items-center gap-2">
-                    <app-user-avatar
-                        avatarAlt="Professor avatar"
-                        [avatarUrl]="option.profilePictureUrl"
-                        [userFirstName]="option.firstName"
-                        [userId]="option.id"/>
-                    <span>{{ option.fullName }}</span>
-                  </div>
-                </ng-template>
-              </p-multiselect>
-            </ng-template>
-          </p-columnFilter>
-        </th>
-      </tr>
-    </ng-template>
-    <ng-template #body let-space>
-      <tr [pSelectableRow]="space">
-        <td>{{ space.name }}</td>
-        <td>
-          <app-user-card avatarAlt="Organizer avatar" [user]="space.organizer"></app-user-card>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+    class="h-full min-h-0 overflow-auto"
+    infinite-scroll
+    [scrollWindow]="false"
+    (scrolled)="loadMoreSpaces()">
+  @for (space of spaces(); track space.id) {
+    <p-card class="m-4" [class.bg-highlight!]="space.id === selectedSpace()?.id">
+      <ng-template pTemplate="header">
+        <div class="flex justify-between px-4 pt-4">
+          <button (click)="onSelectionChange(space)">
+            <span class="p-card-title cursor-pointer">{{ space.name }}</span>
+          </button>
+          <app-user-card avatarAlt="Organizer avatar" [user]="space.organizer"
+                         [avatarTriggerSize]="'normal'"></app-user-card>
+        </div>
+      </ng-template>
+      <p [innerHTML]="space.descriptionSummary | dompurify"></p>
+    </p-card>
+  }
 </div>

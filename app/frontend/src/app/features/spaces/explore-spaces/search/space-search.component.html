@@ -3,13 +3,8 @@
   ~ SPDX-License-Identifier: MIT
   -->
 
-<p-autocomplete
-    class="m-4"
-    fluid
-    placeholder="Search for keywords"
-    variant="filled"
-    [pAutoFocus]="true"
-    [showClear]="true"
-    [suggestions]="items"
-    [(ngModel)]="value"
-    (completeMethod)="search($event)"/>
+<form class="m-4" (ngSubmit)="onSubmit()">
+  <input
+      pInputText type="text" placeholder="Search spaces" name="searchQuery"
+      [(ngModel)]="searchQuery">
+</form>

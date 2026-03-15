@@ -4,16 +4,15 @@
   -->
 
 <div class="flex flex-col h-full">
-  <h1 class="text-3xl px-4 pt-4 p-text-bold">Explore spaces</h1>
-  <p-splitter class="min-h-0 m-4" [panelSizes]="[50, 50]">
+  <app-space-search
+      (querySubmitted)="applyQuery($event)"
+  ></app-space-search>
+  <p-splitter class="min-h-0" [panelSizes]="[50, 50]">
     <ng-template #panel>
-      <app-space-search></app-space-search>
-      <app-space-list [professors]="professors"
-                      [spaces]="spaces"
-                      (loadMoreProfessorsRequested)="loadMoreProfessors()"
-                      (loadMoreSpacesRequested)="loadMoreSpaces($event)"
-                      (loadSpacesRequested)="loadSpaces($event)"
-                      (spaceSelected)="onSelectionChange($event)"></app-space-list>
+      <app-space-list
+          [spaces]="spaces()"
+          (loadMoreSpacesRequested)="loadMoreSpaces()"
+          (spaceSelected)="onSelectionChange($event)"></app-space-list>
     </ng-template>
     <ng-template #panel>
       <app-space-detail [space]="selectedSpace"></app-space-detail>

@@ -6,18 +6,19 @@
 @if (space(); as s) {
   <p-panel class="flex! flex-col h-full">
     <ng-template #header>
-      <div class="w-full flex justify-between align-middle">
-        <div>
-          <div class="text-2xl">
-            {{ s.name }}
-          </div>
-          <div class="meta">
-            <small>Created {{ s.createdAt | date }}</small>
-          </div>
+      <div>
+        <div class="text-2xl">
+          {{ s.name }}
         </div>
-        <app-user-card avatarAlt="Organizer avatar" [user]="s.organizer"></app-user-card>
+        <div class="meta">
+          <small>Created {{ s.createdAt | date }}</small>
+        </div>
       </div>
     </ng-template>
+    <div class="inline-flex items-center">
+      <span class="mr-2">Organizer:</span>
+      <app-user-card avatarAlt="Organizer avatar" [user]="s.organizer"></app-user-card>
+    </div>
     <p-fieldset legend="Description">
       <div [innerHTML]="s.description"></div>
     </p-fieldset>

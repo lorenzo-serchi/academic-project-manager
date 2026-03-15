@@ -3,88 +3,77 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, inject, input, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { SplitterModule } from 'primeng/splitter';
 
 import { SpaceDetailComponent } from './detail/space-detail.component';
 import { SpaceListComponent } from './list/space-list.component';
-import { SpaceSearchComponent } from './search/space-search.component';
 import { SpacesService } from '../../../core/services/spaces/spaces.service';
-import { UsersService } from '../../../core/services/users/users.service';
-import { UserSummary } from '../../../shared/model/user/user-summary';
 import { Page } from '../../../shared/model/page';
 import { Space } from '../../../shared/model/space/space';
 import { ListSpacesQuery } from '../../../shared/model/space/list-spaces-query';
-import { UserRole } from '../../../shared/model/user/user-role';
+import { SpaceSummary } from '../../../shared/model/space/space-summary';
+import { SpaceSearchComponent } from './search/space-search.component';
+import { SpaceSortField } from '../../../shared/model/space/space-sort-rule';
+import { SortDirection } from '../../../shared/model/sort-direction';
 
 @Component({
   selector: 'app-explore-spaces',
-  imports: [SpaceSearchComponent, SpaceDetailComponent, SplitterModule, SpaceListComponent],
+  imports: [SpaceDetailComponent, SplitterModule, SpaceListComponent, SpaceSearchComponent],
   templateUrl: './explore-spaces.view.html',
   styleUrl: './explore-spaces.view.css',
 })
 export class ExploreSpacesView implements OnInit {
-  professorsInitialPage = input.required<Page<UserSummary>>();
-  spaces: Space[] = [];
-  professors: UserSummary[] = [];
+  spaces = signal<SpaceSummary[]>([]);
   selectedSpace: Space | undefined;
-  private spacesCursor: string | undefined;
-  private professorsCursor: string | undefined;
-  private readonly spacesLimit = 40;
-  private readonly professorsLimit = 10;
+  private readonly spacesLimit = 10;
   private readonly spacesService = inject(SpacesService);
-  private readonly usersService = inject(UsersService);
+  private readonly query: ListSpacesQuery = {
+    sort: [
+      {
+        sortField: SpaceSortField.CreatedAt,
+        sortDirection: SortDirection.Desc,
+      },
+    ],
+  };
 
   ngOnInit(): void {
-    this.professors = this.professorsInitialPage().data;
-    this.professorsCursor = this.professorsInitialPage().nextCursor;
+    this.loadSpaces();
   }
 
-  onSelectionChange(space: Space) {
-    this.selectedSpace = space;
+  onSelectionChange(spaceSummary: SpaceSummary) {
+    this.spacesService.getSpace(spaceSummary.id).subscribe((space: Space) => {
+      this.selectedSpace = space;
+    });
   }
 
-  loadMoreProfessors() {
-    if (this.professorsCursor) {
-      this.loadProfessors(this.professorsCursor);
+  applyQuery(query: string) {
+    this.query.cursor = undefined;
+    this.query.text_search_query = query;
+    this.spaces.set([]);
+    this._loadSpaces(this.query);
+  }
+
+  loadSpaces() {
+    this._loadSpaces(this.query);
+  }
+
+  loadMoreSpaces() {
+    if (this.query.cursor) {
+      this._loadSpaces(this.query);
     }
-  }
-
-  loadSpaces(query: ListSpacesQuery) {
-    this.spaces = [];
-    this.spacesCursor = undefined;
-    this._loadSpaces(query);
-  }
-
-  loadMoreSpaces(query: ListSpacesQuery) {
-    if (this.spacesCursor) {
-      query.cursor = this.spacesCursor;
-      this._loadSpaces(query);
-    }
-  }
-
-  private loadProfessors(nextCursor: string | undefined) {
-    this.usersService
-      .listUsers({
-        role: UserRole.Professor,
-        cursor: nextCursor,
-        limit: this.professorsLimit,
-      })
-      .subscribe({
-        next: (page: Page<UserSummary>) => {
-          this.professors = page.data;
-          this.professorsCursor = page.nextCursor;
-        },
-      });
   }
 
   private _loadSpaces(query: ListSpacesQuery) {
     query.member = false;
     query.limit = this.spacesLimit;
     this.spacesService.listSpaces(query).subscribe({
-      next: (page: Page<Space>) => {
-        this.spaces.push(...(page.data ?? []));
-        this.spacesCursor = page.nextCursor;
+      next: (page: Page<SpaceSummary>) => {
+        this.spaces.update(spaces => {
+          spaces.push(...(page.data ?? []));
+          return spaces;
+        });
+        this.query.cursor = page.nextCursor;
       },
     });
   }
