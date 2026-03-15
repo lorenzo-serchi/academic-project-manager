@@ -153,7 +153,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
   }
 
   public void addResource(@Nonnull Resource resource) {
-    if (!isFolder()) {
+    if (!_isFolder()) {
       throw ResourceException.ofOnlyAFolderCanHaveChildren();
     }
     if (this.equals(resource)) {
@@ -166,7 +166,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
       throw ResourceExistsException.ofGeneric();
     }
     resource.parentFolder = this;
-    resource.path = ResourcePath.from(this, resource.isFolder());
+    resource.path = ResourcePath.from(this, resource._isFolder());
     childResources.put(resource.resourceId, resource);
   }
 
@@ -195,7 +195,11 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
     return assignment;
   }
 
-  public final boolean isFolder() {
+  public boolean isFolder() {
+    return _isFolder();
+  }
+
+  private boolean _isFolder() {
     return folder;
   }
 
