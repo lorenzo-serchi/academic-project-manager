@@ -65,6 +65,11 @@ export interface ListTasks$Params {
   space_id_in?: Array<string>;
 
 /**
+ * Text search query used to filter, rank, and order results by. Takes precedence on any other sort rule.
+ */
+  text_search_query?: string;
+
+/**
  * Title of the tasks must contain the given substring (case-insensitive).
  */
   title_contains?: string;
@@ -83,6 +88,7 @@ export function listTasks(http: HttpClient, rootUrl: string, params?: ListTasks$
     rb.query('published', params.published, {});
     rb.query('sort', params.sort, {});
     rb.query('space_id_in', params.space_id_in, {});
+    rb.query('text_search_query', params.text_search_query, {});
     rb.query('title_contains', params.title_contains, {});
   }
 

@@ -7,6 +7,7 @@ import { PaginationDirection } from '../pagination-direction';
 import { TaskSortRule } from './task-sort-rule';
 
 export interface ListTasksQuery {
+  text_search_query?: string;
   archived?: boolean;
   assigned?: boolean;
   drafted?: boolean;

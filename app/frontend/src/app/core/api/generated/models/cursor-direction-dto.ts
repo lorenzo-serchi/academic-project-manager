@@ -11,6 +11,6 @@
  * • prev - Previous page.
  */
 export enum CursorDirectionDto {
-  Next = 'next',
-  Prev = 'prev'
+  Next = 'NEXT',
+  Prev = 'PREV'
 }

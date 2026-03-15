@@ -75,6 +75,7 @@ export class TaskMapper {
   toDto(query: ListTasksQuery | undefined): ListTasks$Params | undefined {
     if (query === undefined) return undefined;
     return {
+      text_search_query: query.text_search_query,
       archived: query.archived,
       assigned: query.assigned,
       drafted: query.drafted,

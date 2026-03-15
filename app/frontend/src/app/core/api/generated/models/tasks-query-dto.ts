@@ -17,5 +17,6 @@ export interface TasksQueryDto {
   published?: boolean;
   sortRules?: Array<TaskSortRuleDto>;
   spaceIds?: Array<string>;
+  textSearchQuery?: string;
   titleContains?: string;
 }

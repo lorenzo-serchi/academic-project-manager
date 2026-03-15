@@ -2723,6 +2723,9 @@
         "description" : "Query to list tasks.",
         "type" : "object",
         "properties" : {
+          "textSearchQuery" : {
+            "type" : "string"
+          },
           "spaceIds" : {
             "type" : "array",
             "uniqueItems" : true,
@@ -5390,6 +5393,13 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }, {
+          "description" : "Text search query used to filter, rank, and order results by. Takes precedence on any other sort rule.",
+          "name" : "text_search_query",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
           }
         }, {
           "description" : "Title of the tasks must contain the given substring (case-insensitive).",

@@ -31,7 +31,7 @@ export interface ListLabels$Params {
   has_parent?: boolean;
 
 /**
- * Identifiers of the labels to inslude.
+ * Identifiers of the labels to include.
  */
   id_in?: Array<string>;
 

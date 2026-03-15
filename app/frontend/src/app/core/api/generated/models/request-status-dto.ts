@@ -7,8 +7,8 @@
  * Status of a request.
  */
 export enum RequestStatusDto {
-  Pending = 'pending',
-  Accepted = 'accepted',
-  Denied = 'denied',
-  Cancelled = 'cancelled'
+  Pending = 'PENDING',
+  Accepted = 'ACCEPTED',
+  Denied = 'DENIED',
+  Cancelled = 'CANCELLED'
 }
