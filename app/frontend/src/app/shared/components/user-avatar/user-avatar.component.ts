@@ -17,6 +17,7 @@ export class UserAvatarComponent {
   public readonly avatarAlt = input.required<string>();
   public readonly userId = input.required<string | undefined>();
   public readonly userFirstName = input.required<string | undefined>();
+  public readonly size = input<'normal' | 'large' | 'xlarge' | undefined>('large');
 
   getFirstLetter(): string {
     const userFirstName = this.userFirstName() ?? '';

@@ -20,4 +20,5 @@ export class UserCardComponent {
   focused = signal<boolean>(false);
   public readonly avatarAlt = input.required<string>();
   public readonly user = input.required<UserSummary>();
+  public readonly avatarTriggerSize = input<'normal' | 'large' | 'xlarge' | undefined>('large');
 }

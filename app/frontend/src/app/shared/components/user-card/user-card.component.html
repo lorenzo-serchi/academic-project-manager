@@ -12,7 +12,9 @@
           [avatarAlt]="avatarAlt()"
           [avatarUrl]="user().profilePictureUrl"
           [userFirstName]="user().firstName"
-          [userId]="user().id">
+          [userId]="user().id"
+          [size]="avatarTriggerSize()"
+      >
       </app-user-avatar>
       <a [routerLink]="['/users', user().id, 'profile']">{{ user().fullName }}</a>
     </div>

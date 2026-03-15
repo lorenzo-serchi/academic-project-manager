@@ -1,28 +1,27 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
 @if (avatarUrl()) {
   <p-avatar
-      image="{{avatarUrl()}}"
       class="mr-2"
       shape="circle"
-      size="large"/>
+      [image]="avatarUrl()"
+      [size]="size()"/>
 } @else {
   @if (userId()) {
     <p-avatar
-        label="{{getFirstLetter()}}"
         class="mr-2"
         shape="circle"
-        size="large"
+        [size]="size()"
+        [label]="getFirstLetter()"
         [style]="{ 'background-color': getAvatarColor(), color: '#1a2551' }"/>
   } @else {
     <p-avatar
         class="mr-2"
         label="?"
         shape="circle"
-        size="large"
+        [size]="size()"
         [style]="{ 'background-color': getAvatarColor(), color: '#1a2551' }"/>
   }
-}<!--
-  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
-  ~ SPDX-License-Identifier: MIT
-  -->
-
-
+}
