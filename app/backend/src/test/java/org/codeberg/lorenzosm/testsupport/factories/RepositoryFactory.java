@@ -158,7 +158,7 @@ public final class RepositoryFactory {
     return new JpaTaskRepository(
         new JpaTaskSpecificationMapper(
             new JpaSpaceUtils(new JpaSpaceSpecificationMapper(jpaUtils)), jpaUtils),
-        new JpaTaskSortRuleMapper(),
+        new JpaTaskSortRuleMapper(jpaUtils),
         new TaskProjector(jpaUtils),
         new JpaTaskUtils(
             new AssignmentProjector(new TeamProjector()),

@@ -12,6 +12,7 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Root;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseSortRuleMapper;
+import org.codeberg.lorenzosm.common.adapters.persistence.JpaUtils;
 import org.codeberg.lorenzosm.common.adapters.persistence.order.JpaSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
@@ -25,6 +26,12 @@ import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 
 @Dependent
 public class JpaTaskSortRuleMapper extends JpaBaseSortRuleMapper<Task, TaskCursor> {
+
+  private final JpaUtils jpaUtils;
+
+  public JpaTaskSortRuleMapper(@Nonnull JpaUtils jpaUtils) {
+    this.jpaUtils = jpaUtils;
+  }
 
   @Override
   protected @Nonnull Expression<?> mapField(
@@ -47,20 +54,27 @@ public class JpaTaskSortRuleMapper extends JpaBaseSortRuleMapper<Task, TaskCurso
       @Nonnull Root<Task> task,
       @Nonnull TaskCursor cursor,
       @Nonnull CriteriaBuilder cb) {
-    if (sortRule
-        instanceof TaskSortRule(TaskSortField sortField, SortRule.SortDirection sortDirection)) {
-      return switch (sortField) {
-        case MODIFIED_AT ->
-            JpaSortRule.of(task.get(Task_.modifiedAt), cursor.getModifiedAt(), sortDirection, cb);
-        case TITLE ->
-            JpaSortRule.of(
-                task.get(Task_.title).get(TaskTitle_.titleText),
-                cursor.getTitle(),
-                sortDirection,
-                cb);
-      };
-    } else {
-      return null;
-    }
+    return switch (sortRule) {
+      case TaskSortRule(TaskSortField sortField, SortRule.SortDirection sortDirection) ->
+          switch (sortField) {
+            case MODIFIED_AT ->
+                JpaSortRule.of(
+                    task.get(Task_.modifiedAt), cursor.getModifiedAt(), sortDirection, cb);
+            case TITLE ->
+                JpaSortRule.of(
+                    task.get(Task_.title).get(TaskTitle_.titleText),
+                    cursor.getTitle(),
+                    sortDirection,
+                    cb);
+          };
+      case SortRule.TextSearchRelevanceSortRule<Task> searchRelevanceSortRule ->
+          JpaSortRule.of(
+              jpaUtils.getTextSearchQueryRelevance(
+                  task.get(Task_.searchVector), searchRelevanceSortRule.textSearchQuery(), cb),
+              cursor.getRelevance(),
+              searchRelevanceSortRule.sortDirection(),
+              cb);
+      default -> null;
+    };
   }
 }

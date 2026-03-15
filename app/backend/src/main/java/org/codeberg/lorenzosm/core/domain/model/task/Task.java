@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.domain.model.task;
 
 import static org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventFactory.taskLabelAdded;
 
+import io.hypersistence.utils.hibernate.type.search.PostgreSQLTSVectorType;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.AttributeOverride;
@@ -44,6 +45,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.events.TaskEvent;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskException;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
+import org.hibernate.annotations.Type;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"title", "space_id"}))
@@ -127,6 +129,15 @@ public class Task extends AggregateRoot<TaskId, TaskEvent> {
   @Embedded
   @AttributeOverride(name = UserId_.ID, column = @Column(name = "creator_user_id_ext"))
   private @NotNull UserId creatorUserId;
+
+  // FIXME [portability] using Hibernate-specific annotation
+  @Type(PostgreSQLTSVectorType.class)
+  @Column(
+      name = "search_vector",
+      columnDefinition = "tsvector",
+      insertable = false,
+      updatable = false)
+  private String searchVector;
 
   protected Task() {}
 

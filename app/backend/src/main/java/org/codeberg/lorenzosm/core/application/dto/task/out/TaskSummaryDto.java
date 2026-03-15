@@ -23,7 +23,10 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @JsonDeserialize(builder = TaskSummaryDto.Builder.class)
 public class TaskSummaryDto implements ApplicationDto {
 
-  /** The cutoff length for statements. */
+  /** The maximum number of words for task statement summary headlines. */
+  public static final int STATEMENT_SUMMARY_HEADLINE_MAX_WORDS = 50;
+
+  /** The maximum number of characters for task statements. */
   public static final int STATEMENT_SUMMARY_CUTOFF = 500;
 
   @Schema(description = "Identifier of the task.", readOnly = true)

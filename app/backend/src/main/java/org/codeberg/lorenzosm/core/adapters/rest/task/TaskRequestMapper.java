@@ -10,6 +10,7 @@ import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecificat
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskArchivedStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskAssignedStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskDraftedStatusIs;
+import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskMatchesTextSearchQuery;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskPublishedStatusIs;
 import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.taskTitleContains;
 
@@ -21,6 +22,7 @@ import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.FieldSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRule.SortDirection;
+import org.codeberg.lorenzosm.common.application.dto.in.SortRule.TextSearchRelevanceSortRule;
 import org.codeberg.lorenzosm.common.application.dto.in.SortRules;
 import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
@@ -104,6 +106,14 @@ class TaskRequestMapper {
     final var query =
         Query.newBuilder(
             paginationRequestMapper.toQuery(request.paginationRequest(), TaskCursor.class));
+
+    // map search query
+    if (request.textSearchQuery() != null) {
+      query
+          .textSearchQuery(request.textSearchQuery())
+          .filter(taskMatchesTextSearchQuery(request.textSearchQuery()))
+          .sortBy(new TextSearchRelevanceSortRule<>(request.textSearchQuery(), SortDirection.DESC));
+    }
 
     // map filters
     final SpecificationBuilder<Task> filters = SpecificationBuilder.newBuilder();

@@ -135,15 +135,33 @@ public class JpaTaskRepository extends JpaBaseRepository<Task, TaskCursor>
 
   @Override
   public @Nonnull CursoredPage<TaskEntityDto> findAll(
-      @Nonnull Query<Task, TaskCursor> query, @Nullable Integer statementSummaryCutoff) {
+      @Nonnull Query<Task, TaskCursor> query,
+      int statementSummaryHeadlineMaxWords,
+      int statementSummaryCutoff) {
     final CriteriaBuilder cb = em.getCriteriaBuilder();
 
     // fetch the page of tasks with a partial projection (mitigates cartesian explosion)
     final CriteriaQuery<TaskEntityDtoPartial> cq = cb.createQuery(TaskEntityDtoPartial.class);
     final Root<Task> task = cq.from(Task.class);
-    cq.select(taskProjector.project(task, statementSummaryCutoff, cb));
+    cq.select(
+        taskProjector.project(
+            task,
+            statementSummaryHeadlineMaxWords,
+            statementSummaryCutoff,
+            query.textSearchQuery(),
+            cb));
     final CursoredPage<TaskEntityDtoPartial> tasksPartial =
-        super.findAll(task, query, cq, t -> new TaskCursor(t.id, t.modifiedAt, t.title.getText()));
+        super.findAll(
+            task,
+            query,
+            cq,
+            t ->
+                new TaskCursor(
+                    t.id,
+                    t.textSearchRelevance,
+                    query.textSearchQuery(),
+                    t.modifiedAt,
+                    t.title.getText()));
 
     // fetch the labels
     final Set<Long> taskIds =
@@ -195,6 +213,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task, TaskCursor>
       @Nonnull Instant modifiedAt,
       @Nullable Long assignmentId,
       @Nonnull SpaceId spaceId,
-      @Nonnull SpaceName spaceName)
+      @Nonnull SpaceName spaceName,
+      @Nonnull Double textSearchRelevance)
       implements EntityDto {}
 }

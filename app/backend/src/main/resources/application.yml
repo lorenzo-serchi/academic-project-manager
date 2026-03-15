@@ -42,7 +42,6 @@ quarkus:
           # fair use (5 r/s)
           - permitted-uses: 60
             period: 5M
-
 "%test":
   quarkus:
     datasource:
@@ -79,7 +78,6 @@ quarkus:
     test:
       continuous-testing: enabled
 "%dev":
-
   kafka:
     bootstrap:
       servers: localhost:9092
@@ -124,7 +122,6 @@ quarkus:
     flyway:
       baseline-on-migrate: true
       migrate-at-start: true
-
 # TODO: make an acceptable production config
 "%prod":
   kafka:

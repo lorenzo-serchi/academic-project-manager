@@ -28,6 +28,7 @@ import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByS
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.BySpaceWhereUserIsOrganizer;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTaskIdIn;
+import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTaskMatchesTextSearch;
 import org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecification.ByTitleContains;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.core.domain.model.label.Label_;
@@ -69,6 +70,7 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
         case BySpaceWhereUserIsOrganizer bySpaceWhereUserIsOrganizer ->
             toJpa(bySpaceWhereUserIsOrganizer);
         case ByTaskIdIn byTaskIdIn -> toJpa(byTaskIdIn);
+        case ByTaskMatchesTextSearch byTaskMatchesTextSearch -> toJpa(byTaskMatchesTextSearch);
       };
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
@@ -155,5 +157,11 @@ public class JpaTaskSpecificationMapper extends JpaBaseSpecificationMapper<Task>
 
   private @Nonnull JpaSpecification<Task> toJpa(@Nonnull ByTaskIdIn s) {
     return (task, cq, cb) -> task.get(Task_.taskId).in(s.ids());
+  }
+
+  @Nonnull
+  JpaSpecification<Task> toJpa(@Nonnull ByTaskMatchesTextSearch s) {
+    return (task, cq, cb) ->
+        jpaUtils.getTextSearchPredicate(task.get(Task_.searchVector), s.value(), cb);
   }
 }

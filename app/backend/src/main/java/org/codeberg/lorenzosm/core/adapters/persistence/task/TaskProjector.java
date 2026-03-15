@@ -33,17 +33,25 @@ public class TaskProjector {
   @Nonnull
   Selection<TaskEntityDtoPartial> project(
       @Nonnull From<?, Task> task,
-      @Nullable Integer statementSummaryCutoff,
+      int statementSummaryHeadlineMaxWords,
+      int statementSummaryCutoff,
+      @Nullable String textSearchQuery,
       @Nonnull CriteriaBuilder cb) {
     return cb.construct(
         TaskEntityDtoPartial.class,
         task.get(AbstractBaseEntity_.id),
         task.get(Task_.taskId),
         task.get(Task_.title),
-        jpaUtils.truncateWithEllipsis(
-            task.get(Task_.statement).get(TaskStatement_.statementText),
-            statementSummaryCutoff,
-            cb),
+        textSearchQuery != null
+            ? jpaUtils.highlightMatchingText(
+                task.get(Task_.statement).get(TaskStatement_.statementText),
+                textSearchQuery,
+                statementSummaryHeadlineMaxWords,
+                cb)
+            : jpaUtils.truncateWithEllipsis(
+                task.get(Task_.statement).get(TaskStatement_.statementText),
+                statementSummaryCutoff,
+                cb),
         task.get(Task_.drafted),
         task.get(Task_.createdAt),
         task.get(Task_.modifiedAt),
@@ -51,6 +59,10 @@ public class TaskProjector {
         // the DB id of the assignment to fetch the assignments themselves though...
         task.join(Task_.assignment, JoinType.LEFT).get(AbstractBaseEntity_.id),
         task.join(Task_.space).get(Space_.spaceId),
-        task.join(Task_.space).get(Space_.name));
+        task.join(Task_.space).get(Space_.name),
+        textSearchQuery != null
+            ? jpaUtils.getTextSearchQueryRelevance(
+                task.get(Task_.searchVector), textSearchQuery, cb)
+            : cb.nullLiteral(Double.class));
   }
 }

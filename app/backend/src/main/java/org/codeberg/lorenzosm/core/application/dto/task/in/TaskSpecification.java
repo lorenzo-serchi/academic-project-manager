@@ -16,6 +16,11 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface TaskSpecification extends LeafSpecification<Task> {
 
+  static @Nonnull ByTaskMatchesTextSearch taskMatchesTextSearchQuery(
+      @Nonnull String textSearchQuery) {
+    return new ByTaskMatchesTextSearch(textSearchQuery);
+  }
+
   static BySpaceIdIn spaceOfTaskHasIdIn(@Nonnull Set<SpaceId> spaceIds) {
     return new BySpaceIdIn(spaceIds);
   }
@@ -120,6 +125,8 @@ public sealed interface TaskSpecification extends LeafSpecification<Task> {
   static BySpaceWhereUserIsMember userIsMemberOfSpaceOfTask(@Nonnull UserId userId) {
     return new BySpaceWhereUserIsMember(userId);
   }
+
+  record ByTaskMatchesTextSearch(@Nonnull String value) implements TaskSpecification {}
 
   record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements TaskSpecification {}
 

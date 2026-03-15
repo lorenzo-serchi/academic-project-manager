@@ -17,8 +17,13 @@ public final class TaskCursor extends BaseCursor<Task> {
 
   public TaskCursor() {}
 
-  public TaskCursor(long id, @Nullable Instant modifiedAt, @Nullable String title) {
-    super(id);
+  public TaskCursor(
+      long id,
+      @Nullable Double textSearchRelevance,
+      @Nullable String textSearchQuery,
+      @Nullable Instant modifiedAt,
+      @Nullable String title) {
+    super(id, textSearchRelevance, textSearchQuery);
     this.modifiedAt = modifiedAt;
     this.title = title;
   }

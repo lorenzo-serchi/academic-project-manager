@@ -19,6 +19,12 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 @Schema(name = "TasksQuery", description = "Query to list tasks.")
 public record ListTasksRequest(
 
+    @QueryParam("text_search_query")
+    @Parameter(
+        description =
+            "Text search query used to filter, rank, and order results by. Takes precedence on any other sort rule.")
+    @Nullable String textSearchQuery,
+
     @QueryParam("space_id_in")
     @Parameter(description = "Identifiers of the spaces that the tasks must belong to.")
     @Nonnull Set<String> spaceIds,
