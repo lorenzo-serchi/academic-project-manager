@@ -3,5 +3,8 @@
   ~ SPDX-License-Identifier: MIT
   -->
 
-<!-- TODO -->
-<p>task-search works! (TODO)</p>
+<form class="m-4" (ngSubmit)="onSubmit()">
+  <input
+      pInputText type="text" placeholder="Search tasks" name="searchQuery"
+      [(ngModel)]="searchQuery">
+</form>

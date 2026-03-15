@@ -3,12 +3,21 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component } from '@angular/core';
+import { Component, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { InputText } from 'primeng/inputtext';
 
 @Component({
   selector: 'app-task-search',
-  imports: [],
+  imports: [FormsModule, InputText],
   templateUrl: './task-search.component.html',
   styleUrl: './task-search.component.css',
 })
-export class TaskSearchComponent {}
+export class TaskSearchComponent {
+  querySubmitted = output<string>();
+  searchQuery: string | undefined;
+
+  onSubmit() {
+    this.querySubmitted.emit(this.searchQuery ?? '');
+  }
+}

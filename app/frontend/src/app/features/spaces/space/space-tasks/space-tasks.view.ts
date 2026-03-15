@@ -49,6 +49,12 @@ export class SpaceTasksView implements OnInit {
     this.tasksService.getTask(taskSummary.id).subscribe((task: Task) => (this.selectedTask = task));
   }
 
+  applyQuery(query: string) {
+    this.query.cursor = undefined;
+    this.query.text_search_query = query;
+    this.tasks.set([]);
+    this._loadTasks(this.query);
+  }
 
   loadTasks() {
     this._loadTasks(this.query);

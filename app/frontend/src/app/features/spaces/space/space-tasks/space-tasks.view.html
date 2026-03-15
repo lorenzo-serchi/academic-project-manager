@@ -3,16 +3,20 @@
   ~ SPDX-License-Identifier: MIT
   -->
 
-<p-splitter class="min-h-0 h-full" [panelSizes]="[50, 50]">
-  <ng-template #panel>
-    <app-task-search></app-task-search>
-    <app-task-list
-        [tasks]="tasks()"
-        (loadMoreTasksRequested)="loadMoreTasks()"
-        (taskSelected)="onSelectionChange($event)">
-    </app-task-list>
-  </ng-template>
-  <ng-template #panel>
-    <app-task-detail [task]="selectedTask"></app-task-detail>
-  </ng-template>
-</p-splitter>
+<div class="flex flex-col h-full">
+  <app-task-search
+      (querySubmitted)="applyQuery($event)">
+  </app-task-search>
+  <p-splitter class="min-h-0 h-full" [panelSizes]="[50, 50]">
+    <ng-template #panel>
+      <app-task-list
+          [tasks]="tasks()"
+          (loadMoreTasksRequested)="loadMoreTasks()"
+          (taskSelected)="onSelectionChange($event)">
+      </app-task-list>
+    </ng-template>
+    <ng-template #panel>
+      <app-task-detail [task]="selectedTask"></app-task-detail>
+    </ng-template>
+  </p-splitter>
+</div>
