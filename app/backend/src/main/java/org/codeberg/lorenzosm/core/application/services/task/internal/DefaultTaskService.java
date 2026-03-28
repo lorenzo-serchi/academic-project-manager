@@ -46,6 +46,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.events.TaskEventPublisher;
 import org.codeberg.lorenzosm.core.domain.model.task.exceptions.TaskNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.User;
 import org.codeberg.lorenzosm.core.domain.model.user.UserRepository;
+import org.codeberg.lorenzosm.core.domain.services.RequestDomainService;
 import org.codeberg.lorenzosm.core.domain.services.TaskDomainService;
 
 @Dependent
@@ -62,6 +63,7 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
   private final TaskMapper taskMapper;
   private final TaskEventPublisher eventPublisher;
   private final AssignmentMapper assignmentMapper;
+  private final RequestDomainService requestDomainService;
 
   @Inject
   public DefaultTaskService(
@@ -75,7 +77,8 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
       @Nonnull TaskQueryRepository taskQueryRepository,
       @Nonnull TaskMapper taskMapper,
       @Nonnull TaskEventPublisher eventPublisher,
-      @Nonnull AssignmentMapper assignmentMapper) {
+      @Nonnull AssignmentMapper assignmentMapper,
+      @Nonnull RequestDomainService requestDomainService) {
     super(taskQueryRepository);
     this.labelRepository = labelRepository;
     this.labelMapper = labelMapper;
@@ -88,6 +91,7 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
     this.taskMapper = taskMapper;
     this.eventPublisher = eventPublisher;
     this.assignmentMapper = assignmentMapper;
+    this.requestDomainService = requestDomainService;
   }
 
   @Transactional
@@ -122,7 +126,12 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
 
     taskRepository.add(task);
 
-    return taskMapper.toAppDto(task, creator, creator.getUser(), space, labels, null);
+    // determine if the user can request the task
+    final boolean userCanRequest =
+        requestDomainService.isTaskRequestableByUser(task, createCommand.creatorUserId());
+
+    return taskMapper.toAppDto(
+        task, creator, creator.getUser(), space, labels, null, userCanRequest);
   }
 
   @Transactional
@@ -177,9 +186,19 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
     final Set<Label> labels =
         labelRepository.findOfTask(task.getTaskId(), NoLoadStrategy.instance());
 
+    // determine if the user can request the task
+    final boolean userCanRequest =
+        requestDomainService.isTaskRequestableByUser(task, query.userId());
+
     final SpaceMember taskCreator = task.getCreator();
     return taskMapper.toAppDto(
-        task, taskCreator, taskCreator.getUser(), task.getSpace(), labels, assignmentSummaryDto);
+        task,
+        taskCreator,
+        taskCreator.getUser(),
+        task.getSpace(),
+        labels,
+        assignmentSummaryDto,
+        userCanRequest);
   }
 
   @Transactional

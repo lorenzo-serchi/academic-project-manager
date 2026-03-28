@@ -17,6 +17,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @Dependent
 public class AssignmentDomainService {
@@ -62,6 +63,7 @@ public class AssignmentDomainService {
       throw AssignmentException.ofAdvisorAssignmentsLimitReached(
           advisorThatCannotAdvise.get().getUserId());
     }
+    assertTaskIsAssignable(task);
     if (!team.isVerified()) {
       throw AssignmentException.ofUnverifiedTeamUnassignable();
     }
@@ -77,9 +79,33 @@ public class AssignmentDomainService {
     }
   }
 
+  private void assertAssignabilityCondition(@Nonnull Task task, @Nonnull UserId userId) {
+    assertTaskIsAssignable(task);
+    if (task.isDrafted() && !task.getCreatorUserId().equals(userId)) {
+      throw AssignmentException.ofDraftedTaskUnassignable();
+    }
+    if (!teamRepository.isUserLeaderOfVerifiedAndUnassignedTeam(
+        task.getSpace().getSpaceId(), userId)) {
+      throw AssignmentException.ofUserIsNotLeaderOfVerifiedAndUnassignedTeam();
+    }
+  }
+
+  private void assertTaskIsAssignable(@Nonnull Task task) {
+    if (task.isAssigned()) {
+      throw AssignmentException.ofAssignedTaskUnassignable();
+    }
+  }
+
   public void assertAssignability(
       @Nonnull Task task, @Nonnull Team team, @Nonnull Set<SpaceMember> spaceMembers) {
     assertAssignabilityCondition(task, team, spaceMembers);
+  }
+
+  /**
+   * Usage note: the task should be loaded eagerly alongside its space (its spaceId is required).
+   */
+  public void assertAssignability(@Nonnull Task task, @Nonnull UserId userId) {
+    assertAssignabilityCondition(task, userId);
   }
 
   // TODO: updateProgress, grade, publish, ...

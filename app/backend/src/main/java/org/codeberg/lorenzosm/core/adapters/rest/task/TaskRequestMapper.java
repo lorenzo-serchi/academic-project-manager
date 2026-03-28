@@ -17,6 +17,7 @@ import static org.codeberg.lorenzosm.core.application.dto.task.in.TaskSpecificat
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.PaginationRequestMapper;
 import org.codeberg.lorenzosm.common.adapters.rest.mappers.SortRuleMapper;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
@@ -94,11 +95,11 @@ class TaskRequestMapper {
   }
 
   @Nonnull
-  GetTaskQuery toQuery(@Nonnull GetTaskRequest request) {
+  GetTaskQuery toQuery(@Nonnull GetTaskRequest request, @Nonnull LoggedUser subject) {
     final TaskId taskId =
         idMapper.toDomainThrowingOnInvalid(
             request.taskId(), TaskId::of, TaskNotFoundException::new);
-    return new GetTaskQuery(taskId, request.includeAssignment());
+    return new GetTaskQuery(taskId, request.includeAssignment(), subject.getId());
   }
 
   @Nonnull

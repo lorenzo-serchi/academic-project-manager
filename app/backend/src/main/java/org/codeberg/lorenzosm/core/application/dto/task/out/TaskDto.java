@@ -67,6 +67,9 @@ public class TaskDto implements ApplicationDto {
   @NotNull(message = "{task.dto.labels.required}")
   private final Set<LabelSummaryDto> labels;
 
+  @Schema(description = "Whether the user can request the task.", readOnly = true)
+  private final @NotNull Boolean userCanRequest;
+
   private TaskDto(@Nonnull Builder builder) {
     id = builder.id;
     spaceId = builder.spaceId;
@@ -79,6 +82,7 @@ public class TaskDto implements ApplicationDto {
     creator = builder.creator;
     assignment = builder.assignment;
     labels = Set.copyOf(builder.labels);
+    userCanRequest = builder.userCanRequest;
   }
 
   public static Builder newBuilder() {
@@ -129,6 +133,10 @@ public class TaskDto implements ApplicationDto {
     return labels;
   }
 
+  public @Nonnull Boolean getUserCanRequest() {
+    return userCanRequest;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof TaskDto taskDto)) return false;
@@ -142,7 +150,8 @@ public class TaskDto implements ApplicationDto {
         && Objects.equals(modifiedAt, taskDto.modifiedAt)
         && Objects.equals(creator, taskDto.creator)
         && Objects.equals(assignment, taskDto.assignment)
-        && Objects.equals(labels, taskDto.labels);
+        && Objects.equals(labels, taskDto.labels)
+        && Objects.equals(userCanRequest, taskDto.userCanRequest);
   }
 
   @Override
@@ -158,7 +167,8 @@ public class TaskDto implements ApplicationDto {
         modifiedAt,
         creator,
         assignment,
-        labels);
+        labels,
+        userCanRequest);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -175,6 +185,7 @@ public class TaskDto implements ApplicationDto {
     private SpaceMemberDto creator;
     private AssignmentSummaryDto assignment;
     private Set<LabelSummaryDto> labels = new HashSet<>();
+    private Boolean userCanRequest;
 
     private Builder() {}
 
@@ -230,6 +241,11 @@ public class TaskDto implements ApplicationDto {
 
     public Builder labels(@Nonnull Set<LabelSummaryDto> labels) {
       this.labels = labels;
+      return this;
+    }
+
+    public Builder userCanRequest(@Nonnull Boolean userCanRequest) {
+      this.userCanRequest = userCanRequest;
       return this;
     }
 

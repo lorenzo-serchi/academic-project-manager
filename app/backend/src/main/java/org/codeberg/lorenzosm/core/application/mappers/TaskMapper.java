@@ -54,7 +54,8 @@ public class TaskMapper extends AbstractMapperImpl<TaskEntityDto, TaskSummaryDto
       @Nonnull User taskCreatorUser,
       @Nonnull Space space,
       @Nonnull Set<Label> taskLabels,
-      @Nullable AssignmentSummaryDto assignmentSummaryDto) {
+      @Nullable AssignmentSummaryDto assignmentSummaryDto,
+      boolean userCanRequest) {
     final var tasks =
         TaskDto.newBuilder()
             .id(task.getTaskId().asString())
@@ -66,7 +67,8 @@ public class TaskMapper extends AbstractMapperImpl<TaskEntityDto, TaskSummaryDto
             .createdAt(task.getCreatedAt())
             .modifiedAt(task.getModifiedAt())
             .creator(spaceMemberMapper.toAppDto(taskCreator, taskCreatorUser, space.getSpaceId()))
-            .assignment(assignmentSummaryDto);
+            .assignment(assignmentSummaryDto)
+            .userCanRequest(userCanRequest);
 
     // map labels
     final Set<LabelSummaryDto> labelSummaryDtos = new HashSet<>();

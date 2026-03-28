@@ -38,6 +38,7 @@ import org.codeberg.lorenzosm.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.core.domain.model.task.TaskRepository;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @Dependent
 public class RequestDomainService {
@@ -98,6 +99,16 @@ public class RequestDomainService {
             .orElseThrow(RequestException::ofUnreviewableRequestDueToViolatedInvariant);
     team.verify();
     request.accept(reviewer);
+  }
+
+  public boolean isTaskRequestableByUser(@Nonnull Task task, @Nullable UserId userId) {
+    if (userId == null) return false;
+    try {
+      assignmentDomainService.assertAssignability(task, userId);
+    } catch (AssignmentException e) {
+      return false;
+    }
+    return true;
   }
 
   public TaskAssignmentRequest createTaskAssignmentRequest(

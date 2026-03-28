@@ -10,6 +10,8 @@ import java.util.Optional;
 import org.codeberg.lorenzosm.common.domain.model.repositories.BaseRepository;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public interface TeamRepository extends BaseRepository<Team> {
 
@@ -19,4 +21,6 @@ public interface TeamRepository extends BaseRepository<Team> {
       @Nonnull AssignmentId assignmentId, @Nonnull EntityLoadStrategy<Team> loadStrategy);
 
   boolean isTeamAssigned(@Nonnull TeamId teamId);
+
+  boolean isUserLeaderOfVerifiedAndUnassignedTeam(@Nonnull SpaceId spaceId, @Nonnull UserId userId);
 }

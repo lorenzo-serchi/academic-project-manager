@@ -68,6 +68,11 @@ public class AssignmentException extends DomainException {
         AssignmentError.ADVISOR_ASSIGNMENTS_LIMIT_REACHED, userId.asString());
   }
 
+  public static AssignmentException ofUserIsNotLeaderOfVerifiedAndUnassignedTeam() {
+    return new AssignmentException(
+        AssignmentError.USER_IS_NOT_LEADER_OF_VERIFIED_AND_UNASSIGNED_TEAM);
+  }
+
   public @Nonnull AssignmentError assignmentError() {
     return assignmentError;
   }
@@ -105,7 +110,11 @@ public class AssignmentException extends DomainException {
     ADVISOR_ALREADY_ADDED("assignment.advisor_already_added"),
 
     /** The advisor cannot advise on anymore assignments, as their limit has been reached. */
-    ADVISOR_ASSIGNMENTS_LIMIT_REACHED("assignment.advisor_assignments_limit_reached");
+    ADVISOR_ASSIGNMENTS_LIMIT_REACHED("assignment.advisor_assignments_limit_reached"),
+
+    /** The user is not a leader of a verified and unassigned team in the same space of the task. */
+    USER_IS_NOT_LEADER_OF_VERIFIED_AND_UNASSIGNED_TEAM(
+        "assignment.user_is_not_leader_of_verified_and_unassigned_team");
 
     private final String errorId;
 

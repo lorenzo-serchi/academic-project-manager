@@ -33,6 +33,7 @@ import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntity
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamQueryRepository;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamId;
 import org.codeberg.lorenzosm.core.domain.model.team.TeamRepository;
@@ -108,6 +109,27 @@ public class JpaTeamRepository extends JpaBaseRepository<Team, TeamCursor>
                 """,
             Long.class)
         .setParameter("teamId", teamId)
+        .getSingleResult()
+        > 0;
+  }
+
+  @Override
+  public boolean isUserLeaderOfVerifiedAndUnassignedTeam(
+      @Nonnull SpaceId spaceId, @Nonnull UserId userId) {
+    return em.createQuery("""
+            SELECT COUNT(t)
+            FROM Team t JOIN t.space s
+            WHERE s.spaceId = :spaceId
+              AND t.leaderUserId = :userId
+              AND t.verified = TRUE
+              AND NOT EXISTS (
+                SELECT a
+                FROM Assignment a
+                WHERE a.team = t
+              )
+            """, Long.class)
+        .setParameter("spaceId", spaceId)
+        .setParameter("userId", userId)
         .getSingleResult()
         > 0;
   }

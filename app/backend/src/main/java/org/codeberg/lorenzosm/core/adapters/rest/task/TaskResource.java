@@ -22,6 +22,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriBuilder;
 import java.net.URI;
 import java.util.Set;
+import org.codeberg.lorenzosm.common.adapters.rest.auth.LoggedUser;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.adapters.rest.task.dto.AddLabelToTaskRequest;
@@ -54,15 +55,18 @@ public class TaskResource {
   private final TaskService taskService;
   private final TaskAuthorizationService authorizationService;
   private final TaskRequestMapper requestMapper;
+  private final LoggedUser subject;
 
   @Inject
   TaskResource(
       @Nonnull TaskService taskService,
       @Nonnull TaskAuthorizationService authorizationService,
-      @Nonnull TaskRequestMapper requestMapper) {
+      @Nonnull TaskRequestMapper requestMapper,
+      @Nonnull LoggedUser subject) {
     this.taskService = taskService;
     this.authorizationService = authorizationService;
     this.requestMapper = requestMapper;
+    this.subject = subject;
   }
 
   @POST
@@ -116,7 +120,7 @@ public class TaskResource {
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(operationId = "getTask", summary = "Retrieve a task by id.")
   public TaskDto getTask(@Valid @BeanParam GetTaskRequest request) {
-    final GetTaskQuery query = requestMapper.toQuery(request);
+    final GetTaskQuery query = requestMapper.toQuery(request, subject);
 
     final GetTaskQuery authorizedQuery = authorizationService.authorizeGet(query);
 
