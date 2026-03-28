@@ -9,6 +9,7 @@ import io.quarkiverse.bucket4j.runtime.RateLimited;
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -50,7 +51,7 @@ public class InboxResource {
   @Operation(
       operationId = "getUpdates",
       description = "Retrieve updates in the authenticated user's inbox.")
-  public CursoredPageDto<UpdateDto> getUpdates(@Valid ListUpdatesRequest request) {
+  public CursoredPageDto<UpdateDto> getUpdates(@Valid @BeanParam ListUpdatesRequest request) {
     final UserId subjectId = authorizationService.authorizeGetUpdates();
     final Query<Update, UpdateCursor> query = requestMapper.toQuery(request, subjectId);
     return inboxService.listUpdates(query);
