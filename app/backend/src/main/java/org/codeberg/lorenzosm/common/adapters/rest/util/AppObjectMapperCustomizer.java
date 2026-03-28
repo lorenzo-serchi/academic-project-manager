@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.common.adapters.rest.util;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.cfg.EnumFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -31,5 +32,7 @@ public class AppObjectMapperCustomizer implements ObjectMapperCustomizer {
     mapper.configOverride(List.class).setSetterInfo(JsonSetter.Value.forValueNulls(Nulls.AS_EMPTY));
     // to serialize enums to lowercase
     mapper.configure(EnumFeature.WRITE_ENUMS_TO_LOWERCASE, true);
+    // to deserialize enums in a case-insensitive way
+    mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS, true);
   }
 }
