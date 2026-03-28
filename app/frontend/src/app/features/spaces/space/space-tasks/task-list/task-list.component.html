@@ -12,7 +12,7 @@
     <p-card class="m-4" [class.bg-highlight!]="task.id === selectedTask()?.id">
       <ng-template pTemplate="header">
         <div class="flex justify-between px-4 pt-4">
-          <button (click)="onSelectionChange(task)">
+          <button (click)="toggleSelection(task)">
             <span class="p-card-title cursor-pointer">{{ task.title }}</span>
           </button>
           <div class="w-3/4">

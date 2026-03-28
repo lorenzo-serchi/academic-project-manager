@@ -26,7 +26,7 @@ import { LabelComponent } from '../../../../shared/components/label/label.compon
   styleUrl: './space-tasks.view.css',
 })
 export class SpaceTasksView implements OnInit {
-  spaceId = '';
+  spaceId = signal('');
   tasks = signal<TaskSummary[]>([]);
   selectedTask: Task | undefined;
   readonly labelFilters = new Map<string, LabelSummary>();
@@ -43,13 +43,19 @@ export class SpaceTasksView implements OnInit {
   };
 
   ngOnInit() {
-    this.spaceId = this.route.snapshot.parent?.paramMap.get('id') ?? '';
+    this.spaceId.set(this.route.snapshot.parent?.paramMap.get('id') ?? '');
     if (!this.spaceId) throw new Error('Space id not found');
     this.loadTasks();
   }
 
-  onSelectionChange(taskSummary: TaskSummary) {
-    this.tasksService.getTask(taskSummary.id).subscribe((task: Task) => (this.selectedTask = task));
+  onSelectionChange(taskSummary: TaskSummary | undefined) {
+    if (taskSummary === undefined) {
+      this.selectedTask = undefined;
+    } else {
+      this.tasksService
+        .getTask(taskSummary.id)
+        .subscribe((task: Task) => (this.selectedTask = task));
+    }
   }
 
   applyQuery(query: string) {
@@ -92,7 +98,7 @@ export class SpaceTasksView implements OnInit {
   }
 
   private _loadTasks(query: ListTasksQuery) {
-    query.space_id_in = [this.spaceId];
+    query.space_id_in = [this.spaceId()];
     query.limit = this.tasksLimit;
     this.tasksService.listTasks(query).subscribe({
       next: (page: Page<TaskSummary>) => {

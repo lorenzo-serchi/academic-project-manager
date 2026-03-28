@@ -7,7 +7,7 @@
   <app-space-search
       (querySubmitted)="applyQuery($event)"
   ></app-space-search>
-  <p-splitter class="min-h-0" [panelSizes]="[50, 50]">
+  <p-splitter class="min-h-0 h-full" [panelSizes]="[50, 50]">
     <ng-template #panel>
       <app-space-list
           [spaces]="spaces()"

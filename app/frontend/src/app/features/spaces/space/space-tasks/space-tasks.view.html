@@ -26,7 +26,10 @@
       </app-task-list>
     </ng-template>
     <ng-template #panel>
-      <app-task-detail [task]="selectedTask"></app-task-detail>
+      <app-task-detail
+          [task]="selectedTask"
+          [spaceId]="spaceId()"
+      ></app-task-detail>
     </ng-template>
   </p-splitter>
 </div>
