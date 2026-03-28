@@ -53,6 +53,9 @@ public abstract sealed class CreateRequestReq
 
   static final String DISCRIMINATOR_KEY = "type";
 
+  @Schema(description = "Type of the request.", required = true)
+  private String type;
+
   @Schema(description = "Message of the request.", required = true)
   @NotBlank(message = "{request.create.message.blank}")
   @Size(max = RequestMessage.MAX_TEXT_LENGTH, message = "{request.create.message.too_long}")
