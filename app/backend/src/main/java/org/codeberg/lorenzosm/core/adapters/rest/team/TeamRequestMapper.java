@@ -9,6 +9,8 @@ import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecificat
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsCreatedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamIsCreatedBefore;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamMemberFullNameContains;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.teamVerifiedStatusIs;
+import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsTeamLeader;
 import static org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.userIsTeamMember;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
@@ -157,6 +159,16 @@ class TeamRequestMapper {
       } else {
         return null;
       }
+    }
+    if (request.requesterIsLeader() != null) {
+      if (userId != null) {
+        filters.and(userIsTeamLeader(userId));
+      } else {
+        return null;
+      }
+    }
+    if (request.verified() != null) {
+      filters.and(teamVerifiedStatusIs(request.verified()));
     }
 
     query.filter(filters.build());

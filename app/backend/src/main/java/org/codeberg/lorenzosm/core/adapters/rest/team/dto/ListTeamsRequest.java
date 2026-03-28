@@ -21,7 +21,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 public record ListTeamsRequest(
 
     @QueryParam("space_id_in")
-    @Parameter(description = "Identifiers of the spaces that the tasks must belong to.")
+    @Parameter(description = "Identifiers of the spaces that the teams must belong to.")
     @Nonnull Set<String> spaceIds,
 
     @QueryParam("member_name_contains")
@@ -39,8 +39,18 @@ public record ListTeamsRequest(
 
     @QueryParam("member")
     @Parameter(
-        description = "Only teams in which the authenticated user is a member of are listed.")
+        description = "Only teams in which the authenticated user is a member are listed.")
     @Nullable Boolean requesterIsMember,
+
+    @QueryParam("leader")
+    @Parameter(
+        description = "Only teams in which the authenticated user is the leader are listed.")
+    @Nullable Boolean requesterIsLeader,
+
+    @QueryParam("verified")
+    @Parameter(
+        description = "Only verified teams are listed.")
+    @Nullable Boolean verified,
 
     @QueryParam("sort")
     @Parameter(

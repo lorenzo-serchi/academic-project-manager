@@ -44,6 +44,10 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
     return new ByMemberOfTeam(userId);
   }
 
+  static @Nonnull ByLeaderOfTeam userIsTeamLeader(@Nonnull UserId userId) {
+    return new ByLeaderOfTeam(userId);
+  }
+
   static @Nonnull ByDiscoverable teamIsDiscoverable() {
     return new ByDiscoverable(true);
   }
@@ -61,6 +65,10 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
     return new BySpaceWhereUserIsMember(userId);
   }
 
+  static @Nonnull ByVerified teamVerifiedStatusIs(boolean value) {
+    return new ByVerified(value);
+  }
+
   record ByTeamIdIn(@Nonnull Set<TeamId> teamIds) implements TeamSpecification {}
 
   record BySpaceIdIn(@Nonnull Set<SpaceId> spaceIds) implements TeamSpecification {}
@@ -73,9 +81,13 @@ public sealed interface TeamSpecification extends LeafSpecification<Team> {
 
   record ByMemberOfTeam(@Nonnull UserId userId) implements TeamSpecification {}
 
+  record ByLeaderOfTeam(@Nonnull UserId userId) implements TeamSpecification {}
+
   record ByDiscoverable(boolean value) implements TeamSpecification {}
 
   record BySpaceWhereUserIsOrganizer(@Nonnull UserId userId) implements TeamSpecification {}
 
   record BySpaceWhereUserIsMember(@Nonnull UserId userId) implements TeamSpecification {}
+
+  record ByVerified(boolean value) implements TeamSpecification {}
 }

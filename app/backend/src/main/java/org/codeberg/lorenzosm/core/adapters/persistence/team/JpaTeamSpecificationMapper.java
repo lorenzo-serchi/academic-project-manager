@@ -21,12 +21,14 @@ import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByCreatedAfterOrAt;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByCreatedBefore;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByDiscoverable;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByLeaderOfTeam;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByMemberFullNameContains;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByMemberOfTeam;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.BySpaceIdIn;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.BySpaceWhereUserIsMember;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.BySpaceWhereUserIsOrganizer;
 import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByTeamIdIn;
+import org.codeberg.lorenzosm.core.application.dto.team.in.TeamSpecification.ByVerified;
 import org.codeberg.lorenzosm.core.domain.model.space.Space_;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember_;
 import org.codeberg.lorenzosm.core.domain.model.team.Team;
@@ -61,6 +63,8 @@ public class JpaTeamSpecificationMapper extends JpaBaseSpecificationMapper<Team>
         case BySpaceWhereUserIsMember bySpaceWhereUserIsMember -> toJpa(bySpaceWhereUserIsMember);
         case BySpaceWhereUserIsOrganizer bySpaceWhereUserIsOrganizer ->
             toJpa(bySpaceWhereUserIsOrganizer);
+        case ByLeaderOfTeam byLeaderOfTeam -> toJpa(byLeaderOfTeam);
+        case ByVerified byVerified -> toJpa(byVerified);
       };
     } else {
       throw new IllegalStateException("Unexpected value: " + spec);
@@ -109,6 +113,10 @@ public class JpaTeamSpecificationMapper extends JpaBaseSpecificationMapper<Team>
     return (team, cq, cb) -> cb.equal(team.join(Team_.members).get(TeamMember_.userId), s.userId());
   }
 
+  private @Nonnull JpaSpecification<Team> toJpa(@Nonnull ByLeaderOfTeam s) {
+    return (team, cq, cb) -> cb.equal(team.get(Team_.leaderUserId), s.userId());
+  }
+
   private @Nonnull JpaSpecification<Team> toJpa(@Nonnull BySpaceWhereUserIsMember s) {
     return (team, cq, cb) ->
         team.get(Team_.space).in(spaceUtils.getSpacesWhereUserIsMember(s.userId(), cq, cb));
@@ -117,5 +125,9 @@ public class JpaTeamSpecificationMapper extends JpaBaseSpecificationMapper<Team>
   private @Nonnull JpaSpecification<Team> toJpa(@Nonnull BySpaceWhereUserIsOrganizer s) {
     return (team, cq, cb) ->
         team.get(Team_.space).in(spaceUtils.getSpacesWhereUserIsOrganizer(s.userId(), cq, cb));
+  }
+
+  private @Nonnull JpaSpecification<Team> toJpa(@Nonnull ByVerified s) {
+    return (team, cq, cb) -> team.get(Team_.verified).equalTo(s.value());
   }
 }
