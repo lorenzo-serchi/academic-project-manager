@@ -22,4 +22,9 @@ export interface TaskAssignmentRequestCreationDto {
    * Identifier of the team to which the task will be assigned.
    */
   teamId: string;
+
+  /**
+   * Type of the request.
+   */
+  type: string;
 }

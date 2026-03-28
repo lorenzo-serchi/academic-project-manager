@@ -13,7 +13,9 @@ export interface TeamsQueryDto {
   createdBefore?: string;
   memberFullNameContains?: string;
   paginationRequest?: PaginationDto;
+  requesterIsLeader?: boolean;
   requesterIsMember?: boolean;
   sortRules?: Array<TeamSortRuleDto>;
   spaceIds?: Array<string>;
+  verified?: boolean;
 }

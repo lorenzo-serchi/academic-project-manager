@@ -40,7 +40,7 @@ export interface ListTasks$Params {
   drafted?: boolean;
 
 /**
- * List of label identifiers that labels assigned to the task must have their identifier be included in.
+ * List of (identifiers of) labels that must be assigned to the tasks.
  */
   label_id_in?: Array<string>;
 

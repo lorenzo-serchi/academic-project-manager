@@ -53,6 +53,7 @@ export class TaskMapper {
       createdAt: new Date(taskDto.createdAt),
       modifiedAt: new Date(taskDto.modifiedAt),
       labels: taskDto.labels.map(label => this.labelMapper.toDomainSummary(label)),
+      userCanRequest: taskDto.userCanRequest,
     };
   }
 

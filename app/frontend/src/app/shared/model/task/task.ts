@@ -19,4 +19,5 @@ export interface Task {
   createdAt: Date;
   modifiedAt: Date;
   labels: LabelSummary[];
+  userCanRequest: boolean;
 }

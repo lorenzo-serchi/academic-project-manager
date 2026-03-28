@@ -65,4 +65,9 @@ export interface TaskDto {
    * Title of the task.
    */
   title: string;
+
+  /**
+   * Whether the user can request the task.
+   */
+  userCanRequest: boolean;
 }

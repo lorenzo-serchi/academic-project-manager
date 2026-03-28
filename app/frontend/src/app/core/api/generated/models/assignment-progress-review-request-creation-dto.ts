@@ -17,4 +17,9 @@ export interface AssignmentProgressReviewRequestCreationDto {
    * Message of the request.
    */
   message: string;
+
+  /**
+   * Type of the request.
+   */
+  type: string;
 }

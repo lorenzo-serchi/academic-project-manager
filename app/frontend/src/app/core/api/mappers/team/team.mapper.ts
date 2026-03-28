@@ -71,6 +71,8 @@ export class TeamMapper {
       created_after: query.created_after?.toISOString(),
       created_before: query.created_before?.toISOString(),
       member: query.member,
+      leader: query.leader,
+      verified: query.verified,
       member_name_contains: query.member_name_contains,
       space_id_in: query.space_id_in,
       sort: this.toSortRuleDto(query.sort),

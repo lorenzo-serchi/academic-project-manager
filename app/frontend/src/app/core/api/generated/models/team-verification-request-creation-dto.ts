@@ -17,4 +17,9 @@ export interface TeamVerificationRequestCreationDto {
    * Identifier of the team to verify.
    */
   teamId: string;
+
+  /**
+   * Type of the request.
+   */
+  type: string;
 }

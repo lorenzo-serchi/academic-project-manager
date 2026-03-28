@@ -317,8 +317,12 @@
       "AssignmentProgressReviewRequestCreation" : {
         "description" : "Payload to create a request for a review of the progress of the assignment. Directed to the space organizer. Type (case-sensitive) is: assignment_progress_review",
         "type" : "object",
-        "required" : [ "message", "assignmentId" ],
+        "required" : [ "type", "message", "assignmentId" ],
         "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "Type of the request."
+          },
           "message" : {
             "type" : "string",
             "description" : "Message of the request.",
@@ -1348,8 +1352,12 @@
           }
         },
         "type" : "object",
-        "required" : [ "message" ],
+        "required" : [ "type", "message" ],
         "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "Type of the request."
+          },
           "message" : {
             "type" : "string",
             "description" : "Message of the request.",
@@ -2334,7 +2342,7 @@
       "Task" : {
         "description" : "A task in a space.",
         "type" : "object",
-        "required" : [ "id", "spaceId", "spaceName", "title", "statement", "drafted", "createdAt", "modifiedAt", "creator", "labels" ],
+        "required" : [ "id", "spaceId", "spaceName", "title", "statement", "drafted", "createdAt", "modifiedAt", "creator", "labels", "userCanRequest" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -2399,6 +2407,11 @@
               "$ref" : "#/components/schemas/LabelSummary"
             },
             "description" : "Labels added to the task."
+          },
+          "userCanRequest" : {
+            "type" : "boolean",
+            "description" : "Whether the user can request the task.",
+            "readOnly" : true
           }
         }
       },
@@ -2486,8 +2499,12 @@
       "TaskAssignmentRequestCreation" : {
         "description" : "Payload to create a task assignment request. Directed to the space organizer. Type (case-sensitive) is: task_assignment",
         "type" : "object",
-        "required" : [ "message", "teamId", "taskId" ],
+        "required" : [ "type", "message", "teamId", "taskId" ],
         "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "Type of the request."
+          },
           "message" : {
             "type" : "string",
             "description" : "Message of the request.",
@@ -2941,8 +2958,12 @@
       "TeamJoinRequestCreation" : {
         "description" : "Payload to create a request to join a team. Directed to the team leader. Type (case-sensitive) is: team_join",
         "type" : "object",
-        "required" : [ "message", "teamId" ],
+        "required" : [ "type", "message", "teamId" ],
         "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "Type of the request."
+          },
           "message" : {
             "type" : "string",
             "description" : "Message of the request.",
@@ -3194,8 +3215,12 @@
       "TeamVerificationRequestCreation" : {
         "description" : "Payload to create a team verification request. Directed to the space organizer. Type (case-sensitive) is: team_verification",
         "type" : "object",
-        "required" : [ "message", "teamId" ],
+        "required" : [ "type", "message", "teamId" ],
         "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "Type of the request."
+          },
           "message" : {
             "type" : "string",
             "description" : "Message of the request.",
@@ -3301,6 +3326,12 @@
             "examples" : [ "2022-03-10T16:15:50Z" ]
           },
           "requesterIsMember" : {
+            "type" : "boolean"
+          },
+          "requesterIsLeader" : {
+            "type" : "boolean"
+          },
+          "verified" : {
             "type" : "boolean"
           },
           "sortRules" : {
@@ -5345,7 +5376,7 @@
             "type" : "boolean"
           }
         }, {
-          "description" : "List of label identifiers that labels assigned to the task must have their identifier be included in.",
+          "description" : "List of (identifiers of) labels that must be assigned to the tasks.",
           "name" : "label_id_in",
           "in" : "query",
           "schema" : {
@@ -5569,6 +5600,13 @@
             } ]
           }
         }, {
+          "description" : "Only teams in which the authenticated user is the leader are listed.",
+          "name" : "leader",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "description" : "Limit for the number of results.",
           "name" : "limit",
           "in" : "query",
@@ -5580,7 +5618,7 @@
             "default" : "20"
           }
         }, {
-          "description" : "Only teams in which the authenticated user is a member of are listed.",
+          "description" : "Only teams in which the authenticated user is a member are listed.",
           "name" : "member",
           "in" : "query",
           "schema" : {
@@ -5604,7 +5642,7 @@
             }
           }
         }, {
-          "description" : "Identifiers of the spaces that the tasks must belong to.",
+          "description" : "Identifiers of the spaces that the teams must belong to.",
           "name" : "space_id_in",
           "in" : "query",
           "schema" : {
@@ -5613,6 +5651,13 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }, {
+          "description" : "Only verified teams are listed.",
+          "name" : "verified",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
           }
         } ],
         "responses" : {

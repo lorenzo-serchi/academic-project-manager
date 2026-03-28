@@ -22,4 +22,9 @@ export interface TeamJoinRequestCreationDto {
    * Identifier of the team.
    */
   teamId: string;
+
+  /**
+   * Type of the request.
+   */
+  type: string;
 }

@@ -36,12 +36,17 @@ export interface ListTeams$Params {
   direction?: CursorDirectionDto & any;
 
 /**
+ * Only teams in which the authenticated user is the leader are listed.
+ */
+  leader?: boolean;
+
+/**
  * Limit for the number of results.
  */
   limit?: number;
 
 /**
- * Only teams in which the authenticated user is a member of are listed.
+ * Only teams in which the authenticated user is a member are listed.
  */
   member?: boolean;
 
@@ -56,9 +61,14 @@ export interface ListTeams$Params {
   sort?: Array<TeamSortRuleDto>;
 
 /**
- * Identifiers of the spaces that the tasks must belong to.
+ * Identifiers of the spaces that the teams must belong to.
  */
   space_id_in?: Array<string>;
+
+/**
+ * Only verified teams are listed.
+ */
+  verified?: boolean;
 }
 
 export function listTeams(http: HttpClient, rootUrl: string, params?: ListTeams$Params, context?: HttpContext): Observable<StrictHttpResponse<TeamsPageDto>> {
@@ -68,11 +78,13 @@ export function listTeams(http: HttpClient, rootUrl: string, params?: ListTeams$
     rb.query('created_before', params.created_before, {});
     rb.query('cursor', params.cursor, {});
     rb.query('direction', params.direction, {});
+    rb.query('leader', params.leader, {});
     rb.query('limit', params.limit, {});
     rb.query('member', params.member, {});
     rb.query('member_name_contains', params.member_name_contains, {});
     rb.query('sort', params.sort, {});
     rb.query('space_id_in', params.space_id_in, {});
+    rb.query('verified', params.verified, {});
   }
 
   return http.request(

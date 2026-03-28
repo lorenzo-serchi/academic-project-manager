@@ -10,6 +10,8 @@ export interface ListTeamsQuery {
   created_after?: Date;
   created_before?: Date;
   member?: boolean;
+  leader?: boolean;
+  verified?: boolean;
   member_name_contains?: string;
   space_id_in?: string[];
   sort?: TeamSortRule[];
