@@ -8,10 +8,11 @@ import { FormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { IconField } from 'primeng/iconfield';
 import { InputIcon } from 'primeng/inputicon';
+import { AutoFocus } from 'primeng/autofocus';
 
 @Component({
   selector: 'app-task-search',
-  imports: [FormsModule, InputText, IconField, InputIcon],
+  imports: [FormsModule, InputText, IconField, InputIcon, AutoFocus],
   templateUrl: './task-search.component.html',
   styleUrl: './task-search.component.css',
 })

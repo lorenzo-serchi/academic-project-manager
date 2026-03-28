@@ -7,7 +7,7 @@
   <p-iconfield>
     <p-inputicon class="pi pi-search"/>
     <input
-        pInputText type="text" placeholder="Search tasks" name="searchQuery"
+        pInputText type="text" placeholder="Search tasks" name="searchQuery" [pAutoFocus]="true"
         [(ngModel)]="searchQuery">
   </p-iconfield>
 </form>
