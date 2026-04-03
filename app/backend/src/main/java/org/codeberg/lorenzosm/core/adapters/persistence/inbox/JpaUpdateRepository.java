@@ -8,21 +8,27 @@ package org.codeberg.lorenzosm.core.adapters.persistence.inbox;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import jakarta.transaction.TransactionScoped;
+import java.util.Optional;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
+import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.services.inbox.internal.UpdateEntityDto;
 import org.codeberg.lorenzosm.core.application.services.inbox.internal.UpdateQueryRepository;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update;
+import org.codeberg.lorenzosm.core.domain.model.inbox.UpdateId;
 import org.codeberg.lorenzosm.core.domain.model.inbox.UpdateRepository;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update_;
+import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 @TransactionScoped
 public class JpaUpdateRepository extends JpaBaseRepository<Update, UpdateCursor>
@@ -34,6 +40,27 @@ public class JpaUpdateRepository extends JpaBaseRepository<Update, UpdateCursor>
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config) {
     super(updateSpecificationMapper, updateSortRuleMapper, Update.class, em, config);
+  }
+
+  @Override
+  public Optional<Update> findByIdForUser(
+      @Nonnull UpdateId updateId, @Nonnull UserId userId, @Nonnull EntityLoadStrategy<Update> loadStrategy) {
+    final TypedQuery<Update> q =
+        em.createQuery("""
+                    SELECT u
+                    FROM Update u
+                    WHERE u.updateId = :updateId
+                      AND u.userId = :userId
+                    """, Update.class)
+            .setParameter("updateId", updateId)
+            .setParameter("userId", userId);
+    Update update = null;
+    try {
+      update = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
+    } catch (NoResultException ignored) {
+      // method returns a nullable Optional
+    }
+    return Optional.ofNullable(update);
   }
 
   @Override

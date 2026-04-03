@@ -81,6 +81,10 @@ public class Update extends AggregateRoot<UpdateId, DomainEvent<UpdateId>> {
     }
   }
 
+  public boolean isSeen(){
+    return seenAt != null;
+  }
+
   public @Nonnull UpdateId getUpdateId() {
     return updateId;
   }
@@ -89,7 +93,7 @@ public class Update extends AggregateRoot<UpdateId, DomainEvent<UpdateId>> {
     return type;
   }
 
-  public @Nonnull Object getPayload() {
+  public @Nonnull String getPayload() {
     return payload;
   }
 

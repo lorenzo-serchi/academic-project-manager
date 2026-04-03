@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
+import java.util.Objects;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -63,6 +64,22 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
   @Override
   public @Nonnull String getType() {
     return TYPE;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof StudentJoinedSpaceUpdatePayloadDto)) return false;
+    StudentJoinedSpaceUpdatePayloadDto that = (StudentJoinedSpaceUpdatePayloadDto) o;
+    return Objects.equals(student, that.student)
+        && Objects.equals(spaceMemberId, that.spaceMemberId)
+        && role == that.role
+        && Objects.equals(spaceName, that.spaceName)
+        && Objects.equals(spaceId, that.spaceId);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(student, spaceMemberId, role, spaceName, spaceId);
   }
 
   @JsonPOJOBuilder(withPrefix = "")

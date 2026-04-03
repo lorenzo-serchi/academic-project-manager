@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
+import java.util.Objects;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -56,6 +57,20 @@ public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadD
 
   public @NotNull String getSpaceName() {
     return spaceName;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof TaskActionRequestedUpdatePayloadDto that)) return false;
+    return Objects.equals(requester, that.requester)
+        && Objects.equals(requestId, that.requestId)
+        && Objects.equals(taskTitle, that.taskTitle)
+        && Objects.equals(spaceName, that.spaceName);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(requester, requestId, taskTitle, spaceName);
   }
 
   @JsonPOJOBuilder(withPrefix = "")

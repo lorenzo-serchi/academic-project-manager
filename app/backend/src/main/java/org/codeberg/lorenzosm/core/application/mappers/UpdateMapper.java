@@ -31,6 +31,16 @@ public class UpdateMapper extends AbstractMapperImpl<UpdateEntityDto, UpdateDto>
     this.updateTypeMapper = updateTypeMapper;
   }
 
+  public @Nonnull UpdateDto toDto(@Nonnull Update update) {
+    return UpdateDto.newBuilder()
+        .id(update.getUpdateId().asString())
+        .seen(update.isSeen())
+        .createdAt(update.getCreatedAt())
+        .type(updateTypeMapper.toDto(update.getType()))
+        .payload(updatePayloadMapper.toDto(update.getPayload()))
+        .build();
+  }
+
   @Override
   public @Nonnull UpdateDto toListableAppDto(@Nonnull UpdateEntityDto entityDto) {
     return UpdateDto.newBuilder()

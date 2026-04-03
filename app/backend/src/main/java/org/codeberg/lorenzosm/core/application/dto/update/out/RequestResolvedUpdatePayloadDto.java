@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
+import java.util.Objects;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestStatusDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -51,6 +52,19 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
   @Override
   public @Nonnull String getType() {
     return TYPE;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof RequestResolvedUpdatePayloadDto that)) return false;
+    return Objects.equals(requester, that.requester)
+        && Objects.equals(requestId, that.requestId)
+        && status == that.status;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(requester, requestId, status);
   }
 
   @JsonPOJOBuilder(withPrefix = "")

@@ -32,6 +32,12 @@ class InboxAuthorizationService {
   }
 
   @Nonnull
+  UserId authorizeChangeUpdate() {
+    authzUtils.ensureAuthenticated();
+    return subject.getIdNonNull();
+  }
+
+  @Nonnull
   UserId authorizeGetUpdates() {
     authzUtils.ensureAuthenticated();
     return subject.getIdNonNull();

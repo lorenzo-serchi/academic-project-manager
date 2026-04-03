@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
+import java.util.Objects;
 import org.codeberg.lorenzosm.core.application.dto.update.out.AssignmentProgressReviewedUpdatePayloadDto.Builder;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -55,6 +56,20 @@ public final class AssignmentProgressReviewedUpdatePayloadDto implements UpdateP
   @Override
   public @Nonnull String getType() {
     return TYPE;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof AssignmentProgressReviewedUpdatePayloadDto that)) return false;
+    return progress == that.progress
+        && Objects.equals(reviewId, that.reviewId)
+        && Objects.equals(taskTitle, that.taskTitle)
+        && Objects.equals(assignmentId, that.assignmentId);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(reviewId, taskTitle, assignmentId, progress);
   }
 
   public static final class Builder {
