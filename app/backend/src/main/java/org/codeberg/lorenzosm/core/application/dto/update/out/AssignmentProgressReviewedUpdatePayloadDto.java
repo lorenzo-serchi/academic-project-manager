@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.core.application.dto.update.out;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.annotation.Nonnull;
+import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.core.application.dto.update.out.AssignmentProgressReviewedUpdatePayloadDto.Builder;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -33,15 +34,15 @@ public final class AssignmentProgressReviewedUpdatePayloadDto implements UpdateP
     return new Builder();
   }
 
-  public String getReviewId() {
+  public @NotNull String getReviewId() {
     return reviewId;
   }
 
-  public String getTaskTitle() {
+  public @NotNull String getTaskTitle() {
     return taskTitle;
   }
 
-  public byte getProgress() {
+  public @NotNull Byte getProgress() {
     return progress;
   }
 
@@ -58,12 +59,12 @@ public final class AssignmentProgressReviewedUpdatePayloadDto implements UpdateP
 
     private Builder() {}
 
-    public Builder reviewId(String reviewId) {
+    public Builder reviewId(@Nonnull String reviewId) {
       this.reviewId = reviewId;
       return this;
     }
 
-    public Builder taskTitle(String taskTitle) {
+    public Builder taskTitle(@Nonnull String taskTitle) {
       this.taskTitle = taskTitle;
       return this;
     }

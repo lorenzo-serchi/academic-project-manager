@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
+import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -41,19 +42,19 @@ public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadD
     return TYPE;
   }
 
-  public UserSummaryDto getRequester() {
+  public @NotNull UserSummaryDto getRequester() {
     return requester;
   }
 
-  public String getRequestId() {
+  public @NotNull String getRequestId() {
     return requestId;
   }
 
-  public String getTaskTitle() {
+  public @NotNull String getTaskTitle() {
     return taskTitle;
   }
 
-  public String getSpaceName() {
+  public @NotNull String getSpaceName() {
     return spaceName;
   }
 

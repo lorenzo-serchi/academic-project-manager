@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
+import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -37,19 +38,19 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
     return new Builder();
   }
 
-  public UserSummaryDto getStudent() {
+  public @NotNull UserSummaryDto getStudent() {
     return student;
   }
 
-  public String getSpaceMemberId() {
+  public @NotNull String getSpaceMemberId() {
     return spaceMemberId;
   }
 
-  public SpaceRoleDto getRole() {
+  public @NotNull SpaceRoleDto getRole() {
     return role;
   }
 
-  public String getSpaceName() {
+  public @NotNull String getSpaceName() {
     return spaceName;
   }
 
@@ -68,22 +69,22 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
 
     private Builder() {}
 
-    public Builder student(UserSummaryDto student) {
+    public Builder student(@Nonnull UserSummaryDto student) {
       this.student = student;
       return this;
     }
 
-    public Builder spaceMemberId(String spaceMemberId) {
+    public Builder spaceMemberId(@Nonnull String spaceMemberId) {
       this.spaceMemberId = spaceMemberId;
       return this;
     }
 
-    public Builder role(SpaceRoleDto role) {
+    public Builder role(@Nonnull SpaceRoleDto role) {
       this.role = role;
       return this;
     }
 
-    public Builder spaceName(String spaceName) {
+    public Builder spaceName(@Nonnull String spaceName) {
       this.spaceName = spaceName;
       return this;
     }

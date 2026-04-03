@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
+import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestStatusDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -35,15 +36,15 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
     return new Builder();
   }
 
-  public UserSummaryDto getRequester() {
+  public @NotNull UserSummaryDto getRequester() {
     return requester;
   }
 
-  public String getRequestId() {
+  public @NotNull String getRequestId() {
     return requestId;
   }
 
-  public RequestStatusDto getStatus() {
+  public @NotNull RequestStatusDto getStatus() {
     return status;
   }
 
@@ -61,12 +62,12 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
 
     private Builder() {}
 
-    public Builder requester(UserSummaryDto requester) {
+    public Builder requester(@Nonnull UserSummaryDto requester) {
       this.requester = requester;
       return this;
     }
 
-    public Builder requestId(String requestId) {
+    public Builder requestId(@Nonnull String requestId) {
       this.requestId = requestId;
       return this;
     }

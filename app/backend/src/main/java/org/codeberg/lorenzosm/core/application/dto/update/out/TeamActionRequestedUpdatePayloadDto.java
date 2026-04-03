@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
+import jakarta.validation.constraints.NotNull;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -39,15 +40,15 @@ public final class TeamActionRequestedUpdatePayloadDto implements UpdatePayloadD
     return TYPE;
   }
 
-  public String getRequestId() {
+  public @NotNull String getRequestId() {
     return requestId;
   }
 
-  public String getSpaceName() {
+  public @NotNull String getSpaceName() {
     return spaceName;
   }
 
-  public UserSummaryDto getRequester() {
+  public @NotNull UserSummaryDto getRequester() {
     return requester;
   }
 
@@ -60,17 +61,17 @@ public final class TeamActionRequestedUpdatePayloadDto implements UpdatePayloadD
 
     private Builder() {}
 
-    public Builder requester(UserSummaryDto requester) {
+    public Builder requester(@Nonnull UserSummaryDto requester) {
       this.requester = requester;
       return this;
     }
 
-    public Builder requestId(String requestId) {
+    public Builder requestId(@Nonnull String requestId) {
       this.requestId = requestId;
       return this;
     }
 
-    public Builder spaceName(String spaceName) {
+    public Builder spaceName(@Nonnull String spaceName) {
       this.spaceName = spaceName;
       return this;
     }

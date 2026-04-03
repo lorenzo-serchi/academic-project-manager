@@ -21,11 +21,13 @@ public class UpdateDto implements ApplicationDto {
   private final @NotNull String id;
 
   @Schema(description = "Whether the update has been marked as seen.", readOnly = true)
-  private final boolean seen;
+  private final @NotNull Boolean seen;
 
   @Schema(description = "Date when the update occurred.", readOnly = true)
   private final @NotNull Instant createdAt;
 
+  // FIXME: having the type separate from the payload puts unnecessary coupling on client to match
+  // 'update type' with 'payload type'
   @Schema(description = "Type of the update.", readOnly = true)
   private final @NotNull UpdateTypeDto type;
 
