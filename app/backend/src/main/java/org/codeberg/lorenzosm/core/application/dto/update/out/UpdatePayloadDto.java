@@ -40,9 +40,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
       @DiscriminatorMapping(
           value = TeamActionRequestedUpdatePayloadDto.TYPE,
           schema = TeamActionRequestedUpdatePayloadDto.class),
-      @DiscriminatorMapping(
-          value = TeamAssignedUpdatePayloadDto.TYPE,
-          schema = TeamAssignedUpdatePayloadDto.class),
     },
     oneOf = {
       AssignmentProgressReviewedUpdatePayloadDto.class,
@@ -50,8 +47,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
       StatusUpdatePayloadDto.class,
       StudentJoinedSpaceUpdatePayloadDto.class,
       TaskActionRequestedUpdatePayloadDto.class,
-      TeamActionRequestedUpdatePayloadDto.class,
-      TeamAssignedUpdatePayloadDto.class
+      TeamActionRequestedUpdatePayloadDto.class
     })
 public sealed interface UpdatePayloadDto extends ApplicationDto
     permits AssignmentProgressReviewedUpdatePayloadDto,
@@ -59,8 +55,7 @@ public sealed interface UpdatePayloadDto extends ApplicationDto
         StatusUpdatePayloadDto,
         StudentJoinedSpaceUpdatePayloadDto,
         TaskActionRequestedUpdatePayloadDto,
-        TeamActionRequestedUpdatePayloadDto,
-        TeamAssignedUpdatePayloadDto {
+        TeamActionRequestedUpdatePayloadDto {
 
   String DISCRIMINATOR_KEY = "type";
 

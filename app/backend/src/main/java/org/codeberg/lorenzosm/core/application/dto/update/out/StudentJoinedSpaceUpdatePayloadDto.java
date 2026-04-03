@@ -26,12 +26,14 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
   private final String spaceMemberId;
   private final SpaceRoleDto role;
   private final String spaceName;
+  private final String spaceId;
 
   private StudentJoinedSpaceUpdatePayloadDto(Builder builder) {
     student = builder.student;
     spaceMemberId = builder.spaceMemberId;
     role = builder.role;
     spaceName = builder.spaceName;
+    spaceId = builder.spaceId;
   }
 
   public static Builder newBuilder() {
@@ -54,6 +56,10 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
     return spaceName;
   }
 
+  public @NotNull String getSpaceId() {
+    return spaceId;
+  }
+
   @Override
   public @Nonnull String getType() {
     return TYPE;
@@ -66,6 +72,7 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
     private String spaceMemberId;
     private SpaceRoleDto role;
     private String spaceName;
+    private String spaceId;
 
     private Builder() {}
 
@@ -86,6 +93,11 @@ public final class StudentJoinedSpaceUpdatePayloadDto implements UpdatePayloadDt
 
     public Builder spaceName(@Nonnull String spaceName) {
       this.spaceName = spaceName;
+      return this;
+    }
+
+    public Builder spaceId(@Nonnull String spaceId) {
+      this.spaceId = spaceId;
       return this;
     }
 

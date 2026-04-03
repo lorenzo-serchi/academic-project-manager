@@ -86,6 +86,7 @@ public class AssignmentProgressReviewEventSubscriber {
             AssignmentProgressReviewedUpdatePayloadDto.newBuilder()
                 .reviewId(assignmentProgressReviewed.aggregateId())
                 .taskTitle(taskTitle)
+                .assignmentId(assignmentId.asString())
                 .progress(assignmentProgressReviewed.payload().progress())
                 .build());
 
