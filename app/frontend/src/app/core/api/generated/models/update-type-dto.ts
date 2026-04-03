@@ -7,18 +7,18 @@
  * Represents the type of update.
  */
 export enum UpdateTypeDto {
-  TeamVerificationRequested = 'TEAM_VERIFICATION_REQUESTED',
-  TaskAssignmentRequested = 'TASK_ASSIGNMENT_REQUESTED',
-  AssignmentProgressReviewRequested = 'ASSIGNMENT_PROGRESS_REVIEW_REQUESTED',
-  TeamJoinRequested = 'TEAM_JOIN_REQUESTED',
-  RequestDenied = 'REQUEST_DENIED',
-  RequestAccepted = 'REQUEST_ACCEPTED',
-  RequestCancelled = 'REQUEST_CANCELLED',
-  TeamVerified = 'TEAM_VERIFIED',
-  TeamAssigned = 'TEAM_ASSIGNED',
-  AssignmentProgressReviewed = 'ASSIGNMENT_PROGRESS_REVIEWED',
-  StudentJoinedSpace = 'STUDENT_JOINED_SPACE',
-  AssignmentMilestoneCreated = 'ASSIGNMENT_MILESTONE_CREATED',
-  TopicCreated = 'TOPIC_CREATED',
-  ResourceCreated = 'RESOURCE_CREATED'
+  TeamVerificationRequested = 'team_verification_requested',
+  TaskAssignmentRequested = 'task_assignment_requested',
+  AssignmentProgressReviewRequested = 'assignment_progress_review_requested',
+  TeamJoinRequested = 'team_join_requested',
+  RequestDenied = 'request_denied',
+  RequestAccepted = 'request_accepted',
+  RequestCancelled = 'request_cancelled',
+  TeamVerified = 'team_verified',
+  AssignmentCreated = 'assignment_created',
+  AssignmentProgressReviewed = 'assignment_progress_reviewed',
+  StudentJoinedSpace = 'student_joined_space',
+  AssignmentMilestoneCreated = 'assignment_milestone_created',
+  TopicCreated = 'topic_created',
+  ResourceCreated = 'resource_created'
 }

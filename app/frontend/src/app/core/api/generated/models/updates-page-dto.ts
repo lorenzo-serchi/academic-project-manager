@@ -5,9 +5,9 @@
 import { UpdateDto } from '../models/update-dto';
 
 /**
- * Page of data. Enables fetching more via cursor-based pagination.
+ * A cursored page of updates. More updates may be fetched via cursor-based pagination.
  */
-export interface CursoredPage2Dto {
+export interface UpdatesPageDto {
 
   /**
    * Count of the number of elements in the page.

@@ -8,7 +8,7 @@ import { UpdateTargetTypeDto } from '../models/update-target-type-dto';
  * Contains information about how to locate the change. Data may be stale.
  */
 export interface StatusUpdatePayloadDto {
-  targetId?: string;
-  targetType?: UpdateTargetTypeDto;
+  targetId: string;
+  targetType: UpdateTargetTypeDto;
   type?: string;
 }

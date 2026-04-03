@@ -13,7 +13,7 @@ import { InstantDto } from '../../models/instant-dto';
 import { RequestSortRuleDto } from '../../models/request-sort-rule-dto';
 import { RequestsPageDto } from '../../models/requests-page-dto';
 import { RequestStatusDto } from '../../models/request-status-dto';
-import { RequestTypeDtoDto } from '../../models/request-type-dto-dto';
+import { RequestTypeDto } from '../../models/request-type-dto';
 
 export interface ListRequests$Params {
 
@@ -80,7 +80,7 @@ export interface ListRequests$Params {
 /**
  * Type of the request.
  */
-  type?: RequestTypeDtoDto;
+  type?: RequestTypeDto;
 }
 
 export function listRequests(http: HttpClient, rootUrl: string, params?: ListRequests$Params, context?: HttpContext): Observable<StrictHttpResponse<RequestsPageDto>> {

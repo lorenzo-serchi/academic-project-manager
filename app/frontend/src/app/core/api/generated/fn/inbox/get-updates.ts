@@ -8,14 +8,45 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { CursoredPage2Dto } from '../../models/cursored-page-2-dto';
+import { CursorDirectionDto } from '../../models/cursor-direction-dto';
+import { UpdatesPageDto } from '../../models/updates-page-dto';
 
 export interface GetUpdates$Params {
+  created_after?: string;
+  created_before?: string;
+
+/**
+ * Cursor to resume pagination from.
+ */
+  cursor?: string;
+
+/**
+ * Direction in which to fetch the next page.
+ */
+  direction?: CursorDirectionDto & any;
+
+/**
+ * Limit for the number of results.
+ */
+  limit?: number;
+  seen?: boolean;
+  sort?: {
+};
+  type?: {
+};
 }
 
-export function getUpdates(http: HttpClient, rootUrl: string, params?: GetUpdates$Params, context?: HttpContext): Observable<StrictHttpResponse<CursoredPage2Dto>> {
+export function getUpdates(http: HttpClient, rootUrl: string, params?: GetUpdates$Params, context?: HttpContext): Observable<StrictHttpResponse<UpdatesPageDto>> {
   const rb = new RequestBuilder(rootUrl, getUpdates.PATH, 'get');
   if (params) {
+    rb.query('created_after', params.created_after, {});
+    rb.query('created_before', params.created_before, {});
+    rb.query('cursor', params.cursor, {});
+    rb.query('direction', params.direction, {});
+    rb.query('limit', params.limit, {});
+    rb.query('seen', params.seen, {});
+    rb.query('sort', params.sort, {});
+    rb.query('type', params.type, {});
   }
 
   return http.request(
@@ -23,7 +54,7 @@ export function getUpdates(http: HttpClient, rootUrl: string, params?: GetUpdate
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<CursoredPage2Dto>;
+      return r as StrictHttpResponse<UpdatesPageDto>;
     })
   );
 }

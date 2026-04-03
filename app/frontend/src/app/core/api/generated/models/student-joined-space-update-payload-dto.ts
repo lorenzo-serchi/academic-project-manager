@@ -9,9 +9,10 @@ import { UserSummaryDto } from '../models/user-summary-dto';
  * Contains information about a student joining a space. Data may be stale.
  */
 export interface StudentJoinedSpaceUpdatePayloadDto {
-  role?: SpaceRoleDto;
-  spaceMemberId?: string;
-  spaceName?: string;
-  student?: UserSummaryDto;
+  role: SpaceRoleDto;
+  spaceId: string;
+  spaceMemberId: string;
+  spaceName: string;
+  student: UserSummaryDto;
   type?: string;
 }

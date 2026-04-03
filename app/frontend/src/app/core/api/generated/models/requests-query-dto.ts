@@ -5,7 +5,7 @@
 import { PaginationDto } from '../models/pagination-dto';
 import { RequestSortRuleDto } from '../models/request-sort-rule-dto';
 import { RequestStatusDto } from '../models/request-status-dto';
-import { RequestTypeDtoDto } from '../models/request-type-dto-dto';
+import { RequestTypeDto } from '../models/request-type-dto';
 
 /**
  * Query to list requests.
@@ -21,5 +21,5 @@ export interface RequestsQueryDto {
   sortRules?: Array<RequestSortRuleDto>;
   spaceIds?: Array<string>;
   status?: RequestStatusDto;
-  type?: RequestTypeDtoDto;
+  type?: RequestTypeDto;
 }

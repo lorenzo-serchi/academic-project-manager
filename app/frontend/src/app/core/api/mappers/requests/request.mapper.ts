@@ -4,14 +4,14 @@ import { RequestCreation } from '../../../../shared/model/request-creation';
 import { RequestDto } from '../../generated/models/request-dto';
 import { AppRequest } from '../../../../shared/model/request/app-request';
 import { UserMapper } from '../user/user.mapper';
-import { RequestStatusDto } from '../../generated/models/request-status-dto';
-import { RequestStatus } from '../../../../shared/model/request/request-status';
+import { RequestStatusMapper } from './request-status.mapper';
 
 @Injectable({
   providedIn: 'root',
 })
 export class RequestMapper {
   private readonly userMapper = inject(UserMapper);
+  private readonly requestStatusMapper = inject(RequestStatusMapper);
 
   toTaskAssignmentRequestCreationDto(requestCreation: RequestCreation): CreateRequest$Params {
     return {
@@ -33,21 +33,8 @@ export class RequestMapper {
       message: requestDto.message,
       requester: this.userMapper.toDomainSummary(requestDto.requester),
       spaceId: requestDto.spaceId,
-      status: this.toRequestStatus(requestDto.status),
+      status: this.requestStatusMapper.toDomain(requestDto.status),
       createdAt: new Date(requestDto.createdAt),
     };
-  }
-
-  private toRequestStatus(requestStatusDto: RequestStatusDto): RequestStatus {
-    switch (requestStatusDto) {
-      case RequestStatusDto.Pending:
-        return RequestStatus.Pending;
-      case RequestStatusDto.Accepted:
-        return RequestStatus.Accepted;
-      case RequestStatusDto.Denied:
-        return RequestStatus.Denied;
-      case RequestStatusDto.Cancelled:
-        return RequestStatus.Cancelled;
-    }
   }
 }

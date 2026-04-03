@@ -385,9 +385,16 @@ components:
           type: string
         taskTitle:
           type: string
+        assignmentId:
+          type: string
         progress:
           type: integer
           format: int8
+      required:
+      - reviewId
+      - taskTitle
+      - assignmentId
+      - progress
     AssignmentQuery:
       description: Query to fetch an assignment.
       type: object
@@ -589,27 +596,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ResourceSummary"
-          description: Data of the page.
-          readOnly: true
-        count:
-          type: integer
-          format: int32
-          description: Count of the number of elements in the page.
-          readOnly: true
-        nextCursor:
-          type: string
-          description: Cursor to fetch the next page.
-          readOnly: true
-    CursoredPage2:
-      description: Page of data. Enables fetching more via cursor-based pagination.
-      type: object
-      required:
-      - data
-      properties:
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/Update"
           description: Data of the page.
           readOnly: true
         count:
@@ -894,6 +880,28 @@ components:
           items:
             $ref: "#/components/schemas/Violation"
           description: List of validation constraint violations that occurred
+    Inbox:
+      description: Represents information about a user's inbox.
+      type: object
+      required:
+      - id
+      - updatePreferences
+      - unseenUpdatesCount
+      properties:
+        id:
+          type: string
+          description: Identifier of the inbox.
+          readOnly: true
+        updatePreferences:
+          description: Rules that determine which updates the inbox accepts.
+          readOnly: true
+          type: object
+          $ref: "#/components/schemas/UpdatePreferences"
+        unseenUpdatesCount:
+          type: integer
+          format: int32
+          description: Total number of updates yet to be marked as seen in the inbox.
+          readOnly: true
     Instant:
       type: string
       format: date-time
@@ -1257,6 +1265,10 @@ components:
           type: string
         status:
           $ref: "#/components/schemas/RequestStatus"
+      required:
+      - requester
+      - requestId
+      - status
     RequestReview:
       description: Represents the review performed for a request.
       type: object
@@ -1309,8 +1321,8 @@ components:
       description: The type of decision made for a request.
       type: string
       enum:
-      - ACCEPT
-      - DENY
+      - accept
+      - deny
     RequestSortField:
       description: |-
         Available fields to sort requests by. Values (case-insensitive):
@@ -1329,17 +1341,18 @@ components:
       description: Status of a request.
       type: string
       enum:
-      - PENDING
-      - ACCEPTED
-      - DENIED
-      - CANCELLED
-    RequestTypeDto:
+      - pending
+      - accepted
+      - denied
+      - cancelled
+    RequestType:
+      description: The type of request.
       type: string
       enum:
-      - ASSIGNMENT_PROGRESS_REVIEW
-      - TEAM_JOIN
-      - TASK_ASSIGNMENT
-      - TEAM_VERIFICATION
+      - assignment_progress_review
+      - team_join
+      - task_assignment
+      - team_verification
     RequestsPage:
       description: A cursored page of requests. More requests may be fetched via cursor-based
         pagination.
@@ -1388,7 +1401,7 @@ components:
           examples:
           - 2022-03-10T16:15:50Z
         type:
-          $ref: "#/components/schemas/RequestTypeDto"
+          $ref: "#/components/schemas/RequestType"
         status:
           $ref: "#/components/schemas/RequestStatus"
         reviewed:
@@ -1939,9 +1952,9 @@ components:
       description: Role of a space member.
       type: string
       enum:
-      - ORGANIZER
-      - ADVISOR
-      - CANDIDATE
+      - organizer
+      - advisor
+      - candidate
     SpaceSortField:
       description: |-
         Available fields to sort spaces by. Values (case-insensitive):
@@ -2113,6 +2126,9 @@ components:
           type: string
         targetType:
           $ref: "#/components/schemas/UpdateTargetType"
+      required:
+      - targetId
+      - targetType
     StudentJoinedSpaceUpdatePayload:
       description: Contains information about a student joining a space. Data may
         be stale.
@@ -2128,6 +2144,14 @@ components:
           $ref: "#/components/schemas/SpaceRole"
         spaceName:
           type: string
+        spaceId:
+          type: string
+      required:
+      - student
+      - spaceMemberId
+      - role
+      - spaceName
+      - spaceId
     Task:
       description: A task in a space.
       type: object
@@ -2217,6 +2241,11 @@ components:
           type: string
         spaceName:
           type: string
+      required:
+      - requester
+      - requestId
+      - taskTitle
+      - spaceName
     TaskAssignmentRequest:
       description: "Represents a task assignment request in a space. Type (case-sensitive)\
         \ is: task_assignment"
@@ -2597,19 +2626,10 @@ components:
           type: string
         spaceName:
           type: string
-    TeamAssignedUpdatePayload:
-      description: Contains information about a team being assigned to a task. Data
-        may be stale.
-      type: object
-      properties:
-        type:
-          type: string
-        teamId:
-          type: string
-        taskTitle:
-          type: string
-        assignmentId:
-          type: string
+      required:
+      - requester
+      - requestId
+      - spaceName
     TeamCreation:
       description: Payload to create a team.
       type: object
@@ -3050,11 +3070,12 @@ components:
         paginationRequest:
           $ref: "#/components/schemas/Pagination"
     Update:
+      type: object
       description: Represents a persistent notification about something noteworthy
         that occurred in the application.
-      type: object
       required:
       - id
+      - seen
       - createdAt
       - type
       - payload
@@ -3094,7 +3115,6 @@ components:
       - $ref: "#/components/schemas/StudentJoinedSpaceUpdatePayload"
       - $ref: "#/components/schemas/TaskActionRequestedUpdatePayload"
       - $ref: "#/components/schemas/TeamActionRequestedUpdatePayload"
-      - $ref: "#/components/schemas/TeamAssignedUpdatePayload"
       description: Payload for an update containing additional (possibly stale) information.
       discriminator:
         propertyName: type
@@ -3105,10 +3125,33 @@ components:
           student_joined_space_payload: "#/components/schemas/StudentJoinedSpaceUpdatePayload"
           task_action_requested_payload: "#/components/schemas/TaskActionRequestedUpdatePayload"
           team_action_requested_payload: "#/components/schemas/TeamActionRequestedUpdatePayload"
-          team_assigned_payload: "#/components/schemas/TeamAssignedUpdatePayload"
       properties:
         type:
           type: string
+    UpdatePreferences:
+      type: object
+      description: Represents preferences about which updates a user's inbox receives.
+      required:
+      - studentJoinedSpace
+      - milestoneCreated
+      - topicCreated
+      - resourceCreated
+      properties:
+        studentJoinedSpace:
+          type: boolean
+          description: "Students joining one of the user's spaces. Valid for: professors"
+        milestoneCreated:
+          type: boolean
+          description: "Milestones in assignments the user is participating in. Valid\
+            \ for: students and professors"
+        topicCreated:
+          type: boolean
+          description: "Topics created in assignments the user is participating in.\
+            \ Valid for: students and professors"
+        resourceCreated:
+          type: boolean
+          description: "Resources created in assignments the user is participating\
+            \ in. Valid for: students and professors"
     UpdateSortField:
       description: |-
         Available fields to sort updates by. Values (case-insensitive):
@@ -3131,20 +3174,42 @@ components:
       description: Represents the type of update.
       type: string
       enum:
-      - TEAM_VERIFICATION_REQUESTED
-      - TASK_ASSIGNMENT_REQUESTED
-      - ASSIGNMENT_PROGRESS_REVIEW_REQUESTED
-      - TEAM_JOIN_REQUESTED
-      - REQUEST_DENIED
-      - REQUEST_ACCEPTED
-      - REQUEST_CANCELLED
-      - TEAM_VERIFIED
-      - TEAM_ASSIGNED
-      - ASSIGNMENT_PROGRESS_REVIEWED
-      - STUDENT_JOINED_SPACE
-      - ASSIGNMENT_MILESTONE_CREATED
-      - TOPIC_CREATED
-      - RESOURCE_CREATED
+      - team_verification_requested
+      - task_assignment_requested
+      - assignment_progress_review_requested
+      - team_join_requested
+      - request_denied
+      - request_accepted
+      - request_cancelled
+      - team_verified
+      - assignment_created
+      - assignment_progress_reviewed
+      - student_joined_space
+      - assignment_milestone_created
+      - topic_created
+      - resource_created
+    UpdatesPage:
+      description: A cursored page of updates. More updates may be fetched via cursor-based
+        pagination.
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Update"
+          description: Data of the page.
+          readOnly: true
+        count:
+          type: integer
+          format: int32
+          description: Count of the number of elements in the page.
+          readOnly: true
+        nextCursor:
+          type: string
+          description: Cursor to fetch the next page.
+          readOnly: true
     UpdatesQuery:
       description: Query to fetch updates in an inbox.
       type: object
@@ -3272,9 +3337,9 @@ components:
       description: A role of a user.
       type: string
       enum:
-      - ADMIN
-      - PROFESSOR
-      - STUDENT
+      - admin
+      - professor
+      - student
     UserSortField:
       description: |-
         Available fields to sort users by. Values (case-insensitive):
@@ -3828,10 +3893,10 @@ paths:
                 uniqueItems: true
                 items:
                   $ref: "#/components/schemas/LabelSummary"
-  /api/v1/inbox/updates:
+  /api/v1/inbox:
     get:
-      description: Retrieve updates in the authenticated user's inbox.
-      operationId: getUpdates
+      description: Retrieve the authenticated user's inbox.
+      operationId: getInbox
       tags:
       - inbox
       responses:
@@ -3840,7 +3905,77 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CursoredPage2"
+                $ref: "#/components/schemas/Inbox"
+  /api/v1/inbox/updates:
+    get:
+      description: Retrieve updates in the authenticated user's inbox.
+      operationId: getUpdates
+      tags:
+      - inbox
+      parameters:
+      - name: created_after
+        in: query
+        schema:
+          description: Date (inclusive) after which the updates must have occurred.
+          format: date-time
+          type: string
+          examples:
+          - 2022-03-10T16:15:50Z
+      - name: created_before
+        in: query
+        schema:
+          description: Date (exclusive) before which the updates must have occurred.
+          format: date-time
+          type: string
+          examples:
+          - 2022-03-10T16:15:50Z
+      - description: Cursor to resume pagination from.
+        name: cursor
+        in: query
+        schema:
+          type: string
+          pattern: "^(?:[A-Za-z0-9-_]{4})*(?:[A-Za-z0-9-_]{3}=|[A-Za-z0-9-_]{2}==)?$"
+      - description: Direction in which to fetch the next page.
+        name: direction
+        in: query
+        schema:
+          allOf:
+          - $ref: "#/components/schemas/CursorDirection"
+          - default: NEXT
+      - description: Limit for the number of results.
+        name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          maximum: 50
+          minimum: 0
+          default: "20"
+      - name: seen
+        in: query
+        schema:
+          description: Whether updates must be marked as seen.
+          type: boolean
+      - name: sort
+        in: query
+        schema:
+          description: "Sorting rules to apply to the data. Latest value is chosen\
+            \ for a sort field, if multiple exist. Order of application is also determined\
+            \ by the latest occurrence."
+          type: object
+          default: created_at:desc
+      - name: type
+        in: query
+        schema:
+          description: Whether updates must have the given type.
+          type: object
+      responses:
+        "200":
+          description: The requested page of updates.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdatesPage"
   /api/v1/labels:
     get:
       summary: List labels matching specified filters.
@@ -4044,7 +4179,7 @@ paths:
         name: type
         in: query
         schema:
-          $ref: "#/components/schemas/RequestTypeDto"
+          $ref: "#/components/schemas/RequestType"
       responses:
         "200":
           description: The requested page of requests.

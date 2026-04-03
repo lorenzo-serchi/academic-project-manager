@@ -8,9 +8,9 @@ import { UserSummaryDto } from '../models/user-summary-dto';
  * Contains information about a request that involves a task. Data may be stale.
  */
 export interface TaskActionRequestedUpdatePayloadDto {
-  requestId?: string;
-  requester?: UserSummaryDto;
-  spaceName?: string;
-  taskTitle?: string;
+  requestId: string;
+  requester: UserSummaryDto;
+  spaceName: string;
+  taskTitle: string;
   type?: string;
 }

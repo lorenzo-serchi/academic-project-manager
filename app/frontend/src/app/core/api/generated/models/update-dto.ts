@@ -28,7 +28,7 @@ export interface UpdateDto {
   /**
    * Whether the update has been marked as seen.
    */
-  seen?: boolean;
+  seen: boolean;
 
   /**
    * Type of the update.

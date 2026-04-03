@@ -11,14 +11,46 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
-import { CursoredPage2Dto } from '../models/cursored-page-2-dto';
+import { getInbox } from '../fn/inbox/get-inbox';
+import { GetInbox$Params } from '../fn/inbox/get-inbox';
 import { getUpdates } from '../fn/inbox/get-updates';
 import { GetUpdates$Params } from '../fn/inbox/get-updates';
+import { InboxDto } from '../models/inbox-dto';
+import { UpdatesPageDto } from '../models/updates-page-dto';
 
 @Injectable({ providedIn: 'root' })
 export class InboxApi extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `getInbox()` */
+  static readonly GetInboxPath = '/api/v1/inbox';
+
+  /**
+   * Retrieve the authenticated user's inbox.
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getInbox()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getInbox$Response(params?: GetInbox$Params, context?: HttpContext): Observable<StrictHttpResponse<InboxDto>> {
+    return getInbox(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Retrieve the authenticated user's inbox.
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getInbox$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getInbox(params?: GetInbox$Params, context?: HttpContext): Observable<InboxDto> {
+    return this.getInbox$Response(params, context).pipe(
+      map((r: StrictHttpResponse<InboxDto>): InboxDto => r.body)
+    );
   }
 
   /** Path part for operation `getUpdates()` */
@@ -32,7 +64,7 @@ export class InboxApi extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getUpdates$Response(params?: GetUpdates$Params, context?: HttpContext): Observable<StrictHttpResponse<CursoredPage2Dto>> {
+  getUpdates$Response(params?: GetUpdates$Params, context?: HttpContext): Observable<StrictHttpResponse<UpdatesPageDto>> {
     return getUpdates(this.http, this.rootUrl, params, context);
   }
 
@@ -44,9 +76,9 @@ export class InboxApi extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getUpdates(params?: GetUpdates$Params, context?: HttpContext): Observable<CursoredPage2Dto> {
+  getUpdates(params?: GetUpdates$Params, context?: HttpContext): Observable<UpdatesPageDto> {
     return this.getUpdates$Response(params, context).pipe(
-      map((r: StrictHttpResponse<CursoredPage2Dto>): CursoredPage2Dto => r.body)
+      map((r: StrictHttpResponse<UpdatesPageDto>): UpdatesPageDto => r.body)
     );
   }
 

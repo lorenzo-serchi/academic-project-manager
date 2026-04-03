@@ -7,7 +7,7 @@
  * Role of a space member.
  */
 export enum SpaceRoleDto {
-  Organizer = 'ORGANIZER',
-  Advisor = 'ADVISOR',
-  Candidate = 'CANDIDATE'
+  Organizer = 'organizer',
+  Advisor = 'advisor',
+  Candidate = 'candidate'
 }

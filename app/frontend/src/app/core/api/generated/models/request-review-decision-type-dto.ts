@@ -7,6 +7,6 @@
  * The type of decision made for a request.
  */
 export enum RequestReviewDecisionTypeDto {
-  Accept = 'ACCEPT',
-  Deny = 'DENY'
+  Accept = 'accept',
+  Deny = 'deny'
 }

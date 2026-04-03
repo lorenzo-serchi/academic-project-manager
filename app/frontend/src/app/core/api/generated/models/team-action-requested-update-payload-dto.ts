@@ -8,8 +8,8 @@ import { UserSummaryDto } from '../models/user-summary-dto';
  * Contains information about a request that involves a team. Data may be stale.
  */
 export interface TeamActionRequestedUpdatePayloadDto {
-  requestId?: string;
-  requester?: UserSummaryDto;
-  spaceName?: string;
+  requestId: string;
+  requester: UserSummaryDto;
+  spaceName: string;
   type?: string;
 }

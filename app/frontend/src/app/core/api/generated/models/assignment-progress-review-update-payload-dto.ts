@@ -7,8 +7,9 @@
  * Contains information about a new assignment progress review. Data may be stale.
  */
 export interface AssignmentProgressReviewUpdatePayloadDto {
-  progress?: number;
-  reviewId?: string;
-  taskTitle?: string;
+  assignmentId: string;
+  progress: number;
+  reviewId: string;
+  taskTitle: string;
   type?: string;
 }

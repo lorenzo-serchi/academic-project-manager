@@ -9,8 +9,8 @@ import { UserSummaryDto } from '../models/user-summary-dto';
  * Contains information about the resolution of a request. Data may be stale.
  */
 export interface RequestResolvedUpdatePayloadDto {
-  requestId?: string;
-  requester?: UserSummaryDto;
-  status?: RequestStatusDto;
+  requestId: string;
+  requester: UserSummaryDto;
+  status: RequestStatusDto;
   type?: string;
 }

@@ -7,7 +7,7 @@
  * A role of a user.
  */
 export enum UserRoleDto {
-  Admin = 'ADMIN',
-  Professor = 'PROFESSOR',
-  Student = 'STUDENT'
+  Admin = 'admin',
+  Professor = 'professor',
+  Student = 'student'
 }

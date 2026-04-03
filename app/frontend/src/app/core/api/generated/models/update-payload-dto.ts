@@ -8,9 +8,8 @@ import { StatusUpdatePayloadDto } from '../models/status-update-payload-dto';
 import { StudentJoinedSpaceUpdatePayloadDto } from '../models/student-joined-space-update-payload-dto';
 import { TaskActionRequestedUpdatePayloadDto } from '../models/task-action-requested-update-payload-dto';
 import { TeamActionRequestedUpdatePayloadDto } from '../models/team-action-requested-update-payload-dto';
-import { TeamAssignedUpdatePayloadDto } from '../models/team-assigned-update-payload-dto';
 
 /**
  * Payload for an update containing additional (possibly stale) information.
  */
-export type UpdatePayloadDto = (AssignmentProgressReviewUpdatePayloadDto | RequestResolvedUpdatePayloadDto | StatusUpdatePayloadDto | StudentJoinedSpaceUpdatePayloadDto | TaskActionRequestedUpdatePayloadDto | TeamActionRequestedUpdatePayloadDto | TeamAssignedUpdatePayloadDto);
+export type UpdatePayloadDto = (AssignmentProgressReviewUpdatePayloadDto | RequestResolvedUpdatePayloadDto | StatusUpdatePayloadDto | StudentJoinedSpaceUpdatePayloadDto | TaskActionRequestedUpdatePayloadDto | TeamActionRequestedUpdatePayloadDto);
