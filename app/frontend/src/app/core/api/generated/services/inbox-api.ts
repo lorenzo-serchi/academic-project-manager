@@ -11,11 +11,14 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { changeUpdate } from '../fn/inbox/change-update';
+import { ChangeUpdate$Params } from '../fn/inbox/change-update';
 import { getInbox } from '../fn/inbox/get-inbox';
 import { GetInbox$Params } from '../fn/inbox/get-inbox';
 import { getUpdates } from '../fn/inbox/get-updates';
 import { GetUpdates$Params } from '../fn/inbox/get-updates';
 import { InboxDto } from '../models/inbox-dto';
+import { UpdateDto } from '../models/update-dto';
 import { UpdatesPageDto } from '../models/updates-page-dto';
 
 @Injectable({ providedIn: 'root' })
@@ -79,6 +82,39 @@ export class InboxApi extends BaseService {
   getUpdates(params?: GetUpdates$Params, context?: HttpContext): Observable<UpdatesPageDto> {
     return this.getUpdates$Response(params, context).pipe(
       map((r: StrictHttpResponse<UpdatesPageDto>): UpdatesPageDto => r.body)
+    );
+  }
+
+  /** Path part for operation `changeUpdate()` */
+  static readonly ChangeUpdatePath = '/api/v1/inbox/updates/{id}';
+
+  /**
+   * Change an 'update' by id.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `changeUpdate()` instead.
+   *
+   * This method sends `application/merge-patch+json` and handles request body of type `application/merge-patch+json`.
+   */
+  changeUpdate$Response(params: ChangeUpdate$Params, context?: HttpContext): Observable<StrictHttpResponse<UpdateDto>> {
+    return changeUpdate(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Change an 'update' by id.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `changeUpdate$Response()` instead.
+   *
+   * This method sends `application/merge-patch+json` and handles request body of type `application/merge-patch+json`.
+   */
+  changeUpdate(params: ChangeUpdate$Params, context?: HttpContext): Observable<UpdateDto> {
+    return this.changeUpdate$Response(params, context).pipe(
+      map((r: StrictHttpResponse<UpdateDto>): UpdateDto => r.body)
     );
   }
 

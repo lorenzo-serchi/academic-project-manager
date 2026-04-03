@@ -3087,7 +3087,6 @@ components:
         seen:
           type: boolean
           description: Whether the update has been marked as seen.
-          readOnly: true
         createdAt:
           type: string
           format: date-time
@@ -3976,6 +3975,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UpdatesPage"
+  /api/v1/inbox/updates/{id}:
+    patch:
+      summary: Change an 'update' by id.
+      operationId: changeUpdate
+      tags:
+      - inbox
+      parameters:
+      - description: Identifier of the update.
+        required: true
+        name: id
+        in: path
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonMergePatch"
+              description: Patch to apply.
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Update"
   /api/v1/labels:
     get:
       summary: List labels matching specified filters.
