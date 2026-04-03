@@ -125,6 +125,7 @@ create table inbox (
     inbox_id_ext uuid not null unique,
     user_id_ext varchar(255),
     user_id bigint not null unique,
+    unseen_updates_count integer not null,
     primary key (id)
 );
 

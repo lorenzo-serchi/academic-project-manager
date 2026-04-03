@@ -10,8 +10,10 @@ import static java.util.Collections.emptySet;
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.TransactionScoped;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaBaseRepository;
@@ -33,6 +35,25 @@ public class JpaInboxRepository extends JpaBaseRepository<Inbox, BaseCursor<Inbo
   }
 
   @Override
+  public Optional<Inbox> findOfUser(
+      @Nonnull UserId userId, @Nonnull EntityLoadStrategy<Inbox> loadStrategy) {
+    final TypedQuery<Inbox> q =
+        em.createQuery("""
+                SELECT i
+                FROM Inbox i
+                WHERE i.userId = :userId
+                """, Inbox.class)
+            .setParameter("userId", userId);
+    Inbox inbox = null;
+    try {
+      inbox = super.applyLoadStrategy(q, loadStrategy).getSingleResult();
+    } catch (NoResultException ignored) {
+      // method returns a nullable Optional
+    }
+    return Optional.ofNullable(inbox);
+  }
+
+  @Override
   public @Nonnull Set<Inbox> findForUsersListeningForUpdateType(
       @Nonnull Set<UserId> userIds,
       @Nonnull UpdateType updateType,
@@ -42,13 +63,12 @@ public class JpaInboxRepository extends JpaBaseRepository<Inbox, BaseCursor<Inbo
     }
     final TypedQuery<Inbox> q =
         em.createQuery("""
-                    SELECT i
-                    FROM Inbox i
-                    WHERE i.user.userId IN :userIds
-                      AND KEY(i.updatePreferences) = :updateType
-                      AND VALUE(i.updatePreferences) = TRUE
-                    """,
-                Inbox.class)
+                SELECT i
+                FROM Inbox i
+                WHERE i.user.userId IN :userIds
+                  AND KEY(i.updatePreferences) = :updateType
+                  AND VALUE(i.updatePreferences) = TRUE
+                """, Inbox.class)
             .setParameter("userIds", userIds)
             .setParameter("updateType", updateType);
     return super.applyLoadStrategy(q, loadStrategy).getResultStream().collect(Collectors.toSet());

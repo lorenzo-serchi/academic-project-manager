@@ -17,12 +17,16 @@ import jakarta.ws.rs.core.MediaType;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.adapters.rest.inbox.dto.ListUpdatesRequest;
+import org.codeberg.lorenzosm.core.application.dto.inbox.out.InboxDto;
 import org.codeberg.lorenzosm.core.application.dto.update.in.UpdateCursor;
 import org.codeberg.lorenzosm.core.application.dto.update.out.UpdateDto;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/inbox")
@@ -43,6 +47,14 @@ public class InboxResource {
     this.requestMapper = requestMapper;
     this.authorizationService = authorizationService;
     this.inboxService = inboxService;
+  }
+
+  @GET
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(operationId = "getInbox", description = "Retrieve the authenticated user's inbox.")
+  public InboxDto getInbox() {
+    final UserId subjectId = authorizationService.authorizeGetUpdates();
+    return inboxService.getInbox(subjectId);
   }
 
   @GET

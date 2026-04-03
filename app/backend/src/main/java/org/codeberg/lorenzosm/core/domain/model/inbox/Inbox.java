@@ -35,9 +35,13 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId_;
 
 @Entity
 @NamedEntityGraph(name = Inbox.WITH_USER, attributeNodes = @NamedAttributeNode(value = "user"))
+@NamedEntityGraph(
+    name = Inbox.WITH_PREFERENCES,
+    attributeNodes = @NamedAttributeNode(value = "updatePreferences"))
 public class Inbox extends AggregateRoot<InboxId, DomainEvent<InboxId>> {
 
   static final String WITH_USER = "graph.Inbox.withUser";
+  static final String WITH_PREFERENCES = "graph.Inbox.withPreferences";
 
   private static final Map<UpdateType, Boolean> DEFAULT_UPDATE_PREFERENCES;
 
@@ -68,6 +72,8 @@ public class Inbox extends AggregateRoot<InboxId, DomainEvent<InboxId>> {
   @Column(name = "enabled")
   private @NotNull Map<UpdateType, Boolean> updatePreferences;
 
+  private int unseenUpdatesCount;
+
   protected Inbox() {}
 
   public Inbox(@Nonnull InboxId inboxId, @Nonnull User user) {
@@ -75,6 +81,7 @@ public class Inbox extends AggregateRoot<InboxId, DomainEvent<InboxId>> {
     this.user = Objects.requireNonNull(user);
     this.userId = user.getUserId();
     this.updatePreferences = new EnumMap<>(DEFAULT_UPDATE_PREFERENCES);
+    this.unseenUpdatesCount = 0;
   }
 
   public void setPreference(@Nonnull UpdateType preference, boolean value) {
@@ -95,6 +102,18 @@ public class Inbox extends AggregateRoot<InboxId, DomainEvent<InboxId>> {
 
   public @Nonnull Map<UpdateType, Boolean> getUpdatePreferences() {
     return Map.copyOf(updatePreferences);
+  }
+
+  public int getUnseenUpdatesCount() {
+    return unseenUpdatesCount;
+  }
+
+  public void increaseUnseenUpdates() {
+    this.unseenUpdatesCount++;
+  }
+
+  public void decreaseUnseenUpdates() {
+    this.unseenUpdatesCount--;
   }
 
   @Override
@@ -122,7 +141,10 @@ public class Inbox extends AggregateRoot<InboxId, DomainEvent<InboxId>> {
 
   public enum LoadStrategy implements EntityLoadStrategy<Inbox> {
     /** Load the inbox alongside the user. */
-    LOAD_WITH_USER(WITH_USER);
+    LOAD_WITH_USER(WITH_USER),
+
+    /** Load the inbox alongside its preferences. */
+    LOAD_WITH_PREFERENCES(WITH_PREFERENCES);
 
     private final String strategyId;
 
