@@ -10,7 +10,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "RequestReviewDecisionType",
-    description = "The type of decision made for a request.")
+    description = "The type of decision made for a request.",
+    enumeration = {"accept", "deny"})
 public enum RequestReviewDecisionTypeDto implements ApplicationDto {
   ACCEPT,
   DENY
