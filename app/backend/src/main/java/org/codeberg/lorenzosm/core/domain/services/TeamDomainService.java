@@ -28,7 +28,7 @@ public class TeamDomainService {
       throw TeamException.ofCannotCreateTeamInLockedSpace();
     }
     if (creator.getRole() != SpaceRole.CANDIDATE) {
-      throw TeamException.ofCreatorSpaceRoleForbidden(creator.getRole(), SpaceRole.CANDIDATE);
+      throw TeamException.ofCreatorSpaceRoleForbidden(SpaceRole.CANDIDATE, creator.getRole());
     }
 
     return TeamFactory.initializeTeam(space, creator)
