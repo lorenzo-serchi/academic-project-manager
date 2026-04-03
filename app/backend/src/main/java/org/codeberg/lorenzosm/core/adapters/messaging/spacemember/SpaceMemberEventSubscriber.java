@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.util.UserIdUtils;
 import org.codeberg.lorenzosm.core.adapters.messaging.spacemember.dto.SpaceMemberCreatedDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
+import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
 import org.codeberg.lorenzosm.core.application.dto.update.out.StudentJoinedSpaceUpdatePayloadDto;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.mappers.UpdatePayloadMapper;
@@ -83,32 +84,35 @@ class SpaceMemberEventSubscriber {
   }
 
   void dispatchToInbox(@Nonnull SpaceMemberCreatedDto spaceMemberCreated) {
-    final SpaceId spaceId =
-        idMapper.toDomainThrowingOnInvalid(
-            spaceMemberCreated.payload().spaceId(), SpaceId::of, SpaceNotFoundException::new);
-    final UserId organizerUserId = userIdUtils.getForOrganizerOfSpace(spaceId);
+    if (spaceMemberCreated.payload().role() != SpaceRoleDto.ORGANIZER) {
+      final SpaceId spaceId =
+          idMapper.toDomainThrowingOnInvalid(
+              spaceMemberCreated.payload().spaceId(), SpaceId::of, SpaceNotFoundException::new);
+      final UserId organizerUserId = userIdUtils.getForOrganizerOfSpace(spaceId);
 
-    final UserId spaceMemberUserId =
-        idMapper.toDomainThrowingOnInvalid(
-            spaceMemberCreated.payload().userId(), UserId::of, UserNotFoundException::new);
+      final UserId spaceMemberUserId =
+          idMapper.toDomainThrowingOnInvalid(
+              spaceMemberCreated.payload().userId(), UserId::of, UserNotFoundException::new);
 
-    final String payload =
-        updatePayloadMapper.toDomain(
-            StudentJoinedSpaceUpdatePayloadDto.newBuilder()
-                .student(userService.getUserSummary(new GetUserQuery(spaceMemberUserId)))
-                .spaceMemberId(spaceMemberCreated.aggregateId())
-                .role(spaceMemberCreated.payload().role())
-                .spaceName(spaceMemberCreated.payload().spaceName())
-                .build());
+      final String payload =
+          updatePayloadMapper.toDomain(
+              StudentJoinedSpaceUpdatePayloadDto.newBuilder()
+                  .student(userService.getUserSummary(new GetUserQuery(spaceMemberUserId)))
+                  .spaceMemberId(spaceMemberCreated.aggregateId())
+                  .role(spaceMemberCreated.payload().role())
+                  .spaceName(spaceMemberCreated.payload().spaceName())
+                  .spaceId(spaceId.asString())
+                  .build());
 
-    final var createUpdateCmd =
-        CreateUpdateCommand.newBuilder()
-            .updateType(UpdateType.STUDENT_JOINED_SPACE)
-            .payload(payload)
-            .targetUserId(organizerUserId)
-            .createdAt(spaceMemberCreated.timestamp())
-            .build();
-    inboxService.addUpdate(createUpdateCmd);
+      final var createUpdateCmd =
+          CreateUpdateCommand.newBuilder()
+              .updateType(UpdateType.STUDENT_JOINED_SPACE)
+              .payload(payload)
+              .targetUserId(organizerUserId)
+              .createdAt(spaceMemberCreated.timestamp())
+              .build();
+      inboxService.addUpdate(createUpdateCmd);
+    }
   }
 
   // TODO: implement decreaseSpaceMembersCount for when a space member leaves the space.
