@@ -44,7 +44,6 @@ import { DompurifyPipe } from '../../../../core/pipes/dompurify.pipe';
 })
 export class SpaceListComponent {
   spaces = input.required<SpaceSummary[]>();
-  professors = input<UserSummary[]>([]);
   selectedSpace = signal<SpaceSummary | undefined>(undefined);
   spaceSelected = output<SpaceSummary>();
   loadMoreSpacesRequested = output<void>();

@@ -13,7 +13,6 @@ import { ForbiddenView } from './shared/components/forbidden/forbidden-view.comp
 import { ProjectView } from './features/project/project-view.component';
 import { joinedSpacesResolver } from './features/spaces/joined-spaces/joined-spaces.resolver';
 import { JoinedSpacesView } from './features/spaces/joined-spaces/joined-spaces.view';
-import { professorsResolver } from './features/spaces/explore-spaces/professors.resolver';
 import { SpaceHomeView } from './features/spaces/space/space-home/space-home.view';
 import { SpaceTasksView } from './features/spaces/space/space-tasks/space-tasks.view';
 import { SpaceTeamsView } from './features/spaces/space/space-teams/space-teams.view';
@@ -60,9 +59,6 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: {
           roles: [UserRole.Student, UserRole.Professor, UserRole.Admin, UserRole.Anonymous],
-        },
-        resolve: {
-          professorsInitialPage: professorsResolver,
         },
       },
       {
