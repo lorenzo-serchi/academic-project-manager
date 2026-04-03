@@ -51,9 +51,22 @@ public class InboxResource {
   @Operation(
       operationId = "getUpdates",
       description = "Retrieve updates in the authenticated user's inbox.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The requested page of updates.",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = UpdatesCursoredPageDto.class)))
   public CursoredPageDto<UpdateDto> getUpdates(@Valid @BeanParam ListUpdatesRequest request) {
     final UserId subjectId = authorizationService.authorizeGetUpdates();
     final Query<Update, UpdateCursor> query = requestMapper.toQuery(request, subjectId);
     return inboxService.listUpdates(query);
   }
+
+  @Schema(
+      name = "UpdatesPage",
+      description =
+          "A cursored page of updates. More updates may be fetched via cursor-based pagination.")
+  abstract static class UpdatesCursoredPageDto extends CursoredPageDto<UpdateDto> {}
 }
