@@ -37,12 +37,12 @@ public class TeamEventMapper implements DomainEventMapper<TeamId, TeamEvent, Tea
     };
   }
 
-  private @Nonnull TeamCreatedDto serializeEvent(@Nonnull TeamCreated teamAssigned) {
-    final var payload = new TeamCreatedDto.Payload(teamAssigned.spaceId().asString());
+  private @Nonnull TeamCreatedDto serializeEvent(@Nonnull TeamCreated teamCreated) {
+    final var payload = new TeamCreatedDto.Payload(teamCreated.spaceId().asString());
     return new TeamCreatedDto(
-        teamAssigned.id(),
-        teamAssigned.timestamp(),
-        teamAssigned.aggregateId().asString(),
+        teamCreated.id(),
+        teamCreated.timestamp(),
+        teamCreated.aggregateId().asString(),
         payload);
   }
 

@@ -15,8 +15,8 @@ public class ResourceNotFoundException extends EntityNotFoundException {
 
   private static final String MESSAGE_ID = "resource.not_found";
 
-  public ResourceNotFoundException(@Nonnull String entityId) {
-    super(MESSAGE_ID, entityId);
+  public ResourceNotFoundException(@Nonnull String resourceId) {
+    super(MESSAGE_ID, resourceId);
   }
 
   public ResourceNotFoundException(@Nonnull ResourceId resourceId) {
