@@ -18,6 +18,7 @@ import { SpaceRole } from '../../model/space-member/space-role';
 import { Button } from 'primeng/button';
 import { Panel } from 'primeng/panel';
 import { RelativeTimePipe } from '../../../core/pipes/relative-time.pipe';
+import { AssignmentCreatedPayload } from '../../model/inbox/payloads/assignment-created-payload';
 
 interface Notification {
   title: string;
@@ -44,36 +45,20 @@ export class NotificationComponent {
 
   private toNotification(update: Update): Notification | undefined {
     switch (update.type) {
-      case UpdateType.TeamVerificationRequested: {
-        const payload = update.payload as TeamActionRequestedPayload;
+      case UpdateType.AssignmentCreated: {
+        const payload = update.payload as AssignmentCreatedPayload;
         return {
-          title: 'A team requested verification',
+          title: 'Assignment created',
           message:
-            payload.requester.fullName +
-            ' requested verification of their team in the space ' +
-            payload.spaceName +
-            '.',
-          icon: PrimeIcons.QUESTION_CIRCLE,
-          seen: update.seen,
-          createdAt: update.createdAt,
-          routerLink: '/requests/' + payload.requestId,
-        };
-      }
-      case UpdateType.TaskAssignmentRequested: {
-        const payload = update.payload as TaskActionRequestedPayload;
-        return {
-          title: 'Task assignment requested',
-          message:
-            payload.requester.fullName +
-            ' requested the task ' +
+            'You were assigned to the task ' +
             payload.taskTitle +
             ' in the space ' +
             payload.spaceName +
             '.',
-          icon: PrimeIcons.QUESTION_CIRCLE,
+          icon: PrimeIcons.BRIEFCASE,
           seen: update.seen,
           createdAt: update.createdAt,
-          routerLink: '/requests/' + payload.requestId,
+          routerLink: '/assignments/' + payload.assignmentId,
         };
       }
       case UpdateType.AssignmentProgressReviewRequested: {
@@ -87,30 +72,16 @@ export class NotificationComponent {
           routerLink: '/assignments/' + payload.assignmentId,
         };
       }
-      case UpdateType.TeamJoinRequested: {
-        const payload = update.payload as TeamActionRequestedPayload;
+      case UpdateType.AssignmentProgressReviewed: {
+        const payload = update.payload as AssignmentProgressReviewedPayload;
         return {
-          title: 'Someone wants to join your team',
+          title: 'Assignment progress reviewed',
           message:
-            payload.requester.fullName +
-            ' would like to join your team in the space ' +
-            payload.spaceName,
-          icon: PrimeIcons.QUESTION_CIRCLE,
+            'Your assignment progress for the task ' + payload.taskTitle + ' has been reviewed',
+          icon: PrimeIcons.PERCENTAGE,
           seen: update.seen,
           createdAt: update.createdAt,
-          routerLink: '/requests/' + payload.requestId,
-        };
-      }
-      // TODO: implement a more descriptive message (e.g., reason of denial, ...)
-      case UpdateType.RequestDenied: {
-        const payload = update.payload as RequestResolvedPayload;
-        return {
-          title: 'Request denied',
-          message: 'One of your requests  in the space ' + payload.spaceName + ' has been denied.',
-          icon: PrimeIcons.BAN,
-          seen: update.seen,
-          createdAt: update.createdAt,
-          routerLink: '/requests/' + payload.requestId,
+          routerLink: '/assignments/' + payload.assignmentId,
         };
       }
       // TODO: implement a more descriptive message (e.g., who accepted, type of request, ...)
@@ -137,29 +108,16 @@ export class NotificationComponent {
           routerLink: '/requests/' + payload.requestId,
         };
       }
-      // TODO: implement a more descriptive message (e.g., which space the team belongs to)
-      case UpdateType.TeamVerified: {
-        // FIXME [maintainability]: the matching of 'update type' to 'payload type' is brittle
-        const payload = update.payload as TeamStatusPayload;
+      // TODO: implement a more descriptive message (e.g., reason of denial, ...)
+      case UpdateType.RequestDenied: {
+        const payload = update.payload as RequestResolvedPayload;
         return {
-          title: 'Your team was verified',
-          message: 'Your team in the space ' + payload.spaceName + ' has been verified.',
-          icon: PrimeIcons.USERS,
+          title: 'Request denied',
+          message: 'One of your requests  in the space ' + payload.spaceName + ' has been denied.',
+          icon: PrimeIcons.BAN,
           seen: update.seen,
           createdAt: update.createdAt,
-          routerLink: '/spaces/' + payload.spaceId + '/teams/' + payload.teamId,
-        };
-      }
-      case UpdateType.AssignmentProgressReviewed: {
-        const payload = update.payload as AssignmentProgressReviewedPayload;
-        return {
-          title: 'Assignment progress reviewed',
-          message:
-            'Your assignment progress for the task ' + payload.taskTitle + 'has been reviewed',
-          icon: PrimeIcons.PERCENTAGE,
-          seen: update.seen,
-          createdAt: update.createdAt,
-          routerLink: '/assignments/' + payload.assignmentId,
+          routerLink: '/requests/' + payload.requestId,
         };
       }
       case UpdateType.StudentJoinedSpace: {
@@ -188,6 +146,65 @@ export class NotificationComponent {
           routerLink: '/spaces/' + payload.spaceId + '/members',
         };
       }
+      case UpdateType.TaskAssignmentRequested: {
+        const payload = update.payload as TaskActionRequestedPayload;
+        return {
+          title: 'Task assignment requested',
+          message:
+            payload.requester.fullName +
+            ' requested the task ' +
+            payload.taskTitle +
+            ' in the space ' +
+            payload.spaceName +
+            '.',
+          icon: PrimeIcons.QUESTION_CIRCLE,
+          seen: update.seen,
+          createdAt: update.createdAt,
+          routerLink: '/requests/' + payload.requestId,
+        };
+      }
+      case UpdateType.TeamJoinRequested: {
+        const payload = update.payload as TeamActionRequestedPayload;
+        return {
+          title: 'Someone wants to join your team',
+          message:
+            payload.requester.fullName +
+            ' would like to join your team in the space ' +
+            payload.spaceName,
+          icon: PrimeIcons.QUESTION_CIRCLE,
+          seen: update.seen,
+          createdAt: update.createdAt,
+          routerLink: '/requests/' + payload.requestId,
+        };
+      }
+      case UpdateType.TeamVerificationRequested: {
+        const payload = update.payload as TeamActionRequestedPayload;
+        return {
+          title: 'A team requested verification',
+          message:
+            payload.requester.fullName +
+            ' requested verification of their team in the space ' +
+            payload.spaceName +
+            '.',
+          icon: PrimeIcons.QUESTION_CIRCLE,
+          seen: update.seen,
+          createdAt: update.createdAt,
+          routerLink: '/requests/' + payload.requestId,
+        };
+      }
+      // TODO: implement a more descriptive message (e.g., which space the team belongs to)
+      case UpdateType.TeamVerified: {
+        // FIXME [maintainability]: the matching of 'update type' to 'payload type' is brittle
+        const payload = update.payload as TeamStatusPayload;
+        return {
+          title: 'Your team has been verified',
+          message: 'Your team in the space ' + payload.spaceName + ' has been verified.',
+          icon: PrimeIcons.VERIFIED,
+          seen: update.seen,
+          createdAt: update.createdAt,
+          routerLink: '/spaces/' + payload.spaceId + '/teams/' + payload.teamId,
+        };
+      }
       case UpdateType.AssignmentMilestoneCreated:
         // TODO
         break;
@@ -197,9 +214,6 @@ export class NotificationComponent {
       case UpdateType.ResourceCreated:
         // TODO
         break;
-      case UpdateType.AssignmentCreated: {
-        break;
-      }
     }
     // FIXME use a logger instead
     console.error('[notification] Unhandled update type: ' + update.type);

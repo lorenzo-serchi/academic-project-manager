@@ -9,8 +9,10 @@ import { RequestResolvedPayload } from './request-resolved-payload';
 import { TeamStatusPayload } from './team-status-payload';
 import { StudentJoinedSpacePayload } from './student-joined-space-payload';
 import { TeamActionRequestedPayload } from './team-action-requested-payload';
+import { AssignmentCreatedPayload } from './assignment-created-payload';
 
 export type UpdatePayload =
+  | AssignmentCreatedPayload
   | AssignmentProgressReviewedPayload
   | RequestResolvedPayload
   | TeamStatusPayload
