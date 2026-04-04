@@ -35,6 +35,7 @@ interface Notification {
   styleUrl: './notification.component.css',
 })
 export class NotificationComponent {
+  viewed = output<Update>();
   closed = output<Update>();
   readonly update = input.required<Update>();
   readonly notification = computed<Notification | undefined>(() =>
@@ -203,6 +204,10 @@ export class NotificationComponent {
     // FIXME use a logger instead
     console.error('[notification] Unhandled update type: ' + update.type);
     return undefined;
+  }
+
+  protected onViewed(update: Update) {
+    this.viewed.emit(update);
   }
 
   protected onClosed(update: Update) {

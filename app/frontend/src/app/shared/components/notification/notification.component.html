@@ -5,7 +5,12 @@
         <div class="flex items-center gap-2 px-2 whitespace-nowrap">
           <span style="font-size: 1.5rem" class="mr-4" [class]="n.icon"></span>
           <div>
-            <a class="font-bold" [routerLink]="n.routerLink">{{ n.title }}</a>
+            <a class="font-bold"
+               [routerLink]="n.routerLink"
+               (click)="onViewed(update())"
+            >
+              {{ n.title }}
+            </a>
             <div
                 class="text-surface-500 dark:text-surface-400">{{ n.createdAt | relativeTime }}
             </div>
