@@ -52,10 +52,14 @@ import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
 @NamedEntityGraph(
     name = Request.WITH_REQUESTER,
     attributeNodes = @NamedAttributeNode(value = "requester", subgraph = "requesterUser"))
+@NamedEntityGraph(
+    name = Request.WITH_SPACE,
+    attributeNodes = @NamedAttributeNode(value = "space"))
 public abstract class Request extends AggregateRoot<RequestId, RequestEvent> {
 
   static final String PLAN_1 = "graph.Request.plan1";
   static final String WITH_REQUESTER = "graph.Request.withRequester";
+  static final String WITH_SPACE = "graph.Request.withSpace";
 
   @Embedded
   private @NotNull RequestId requestId;
@@ -210,7 +214,9 @@ public abstract class Request extends AggregateRoot<RequestId, RequestEvent> {
     /** Load the request alongside the requester (and user), reviewer (and user), and the space. */
     LOAD_PLAN_1(PLAN_1),
 
-    LOAD_WITH_REQUESTER(WITH_REQUESTER);
+    LOAD_WITH_REQUESTER(WITH_REQUESTER),
+
+    LOAD_WITH_SPACE(WITH_SPACE);
 
     private final String strategyId;
 

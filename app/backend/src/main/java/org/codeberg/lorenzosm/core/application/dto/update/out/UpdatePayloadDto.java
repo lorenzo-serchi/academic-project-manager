@@ -29,8 +29,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
           value = RequestResolvedUpdatePayloadDto.TYPE,
           schema = RequestResolvedUpdatePayloadDto.class),
       @DiscriminatorMapping(
-          value = StatusUpdatePayloadDto.TYPE,
-          schema = StatusUpdatePayloadDto.class),
+          value = TeamStatusUpdatePayloadDto.TYPE,
+          schema = TeamStatusUpdatePayloadDto.class),
       @DiscriminatorMapping(
           value = StudentJoinedSpaceUpdatePayloadDto.TYPE,
           schema = StudentJoinedSpaceUpdatePayloadDto.class),
@@ -44,7 +44,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     oneOf = {
       AssignmentProgressReviewedUpdatePayloadDto.class,
       RequestResolvedUpdatePayloadDto.class,
-      StatusUpdatePayloadDto.class,
+      TeamStatusUpdatePayloadDto.class,
       StudentJoinedSpaceUpdatePayloadDto.class,
       TaskActionRequestedUpdatePayloadDto.class,
       TeamActionRequestedUpdatePayloadDto.class
@@ -52,7 +52,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public sealed interface UpdatePayloadDto extends ApplicationDto
     permits AssignmentProgressReviewedUpdatePayloadDto,
         RequestResolvedUpdatePayloadDto,
-        StatusUpdatePayloadDto,
+    TeamStatusUpdatePayloadDto,
         StudentJoinedSpaceUpdatePayloadDto,
         TaskActionRequestedUpdatePayloadDto,
         TeamActionRequestedUpdatePayloadDto {

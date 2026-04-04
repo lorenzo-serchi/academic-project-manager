@@ -26,11 +26,15 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
   private final UserSummaryDto requester;
   private final String requestId;
   private final RequestStatusDto status;
+  private final String spaceId;
+  private final String spaceName;
 
   private RequestResolvedUpdatePayloadDto(Builder builder) {
     requester = builder.requester;
     requestId = builder.requestId;
     status = builder.status;
+    spaceId = builder.spaceId;
+    spaceName = builder.spaceName;
   }
 
   public static Builder newBuilder() {
@@ -54,17 +58,27 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
     return TYPE;
   }
 
+  public @Nonnull String getSpaceName() {
+    return spaceName;
+  }
+
+  public @Nonnull String getSpaceId() {
+    return spaceId;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof RequestResolvedUpdatePayloadDto that)) return false;
     return Objects.equals(requester, that.requester)
         && Objects.equals(requestId, that.requestId)
-        && status == that.status;
+        && status == that.status
+        && Objects.equals(spaceId, that.spaceId)
+        && Objects.equals(spaceName, that.spaceName);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(requester, requestId, status);
+    return Objects.hash(requester, requestId, status, spaceId, spaceName);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -73,6 +87,8 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
     private UserSummaryDto requester;
     private String requestId;
     private RequestStatusDto status;
+    private String spaceId;
+    private String spaceName;
 
     private Builder() {}
 
@@ -86,8 +102,18 @@ public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
       return this;
     }
 
-    public Builder status(RequestStatusDto status) {
+    public Builder status(@Nonnull RequestStatusDto status) {
       this.status = status;
+      return this;
+    }
+
+    public Builder spaceId(@Nonnull String spaceId) {
+      this.spaceId = spaceId;
+      return this;
+    }
+
+    public Builder spaceName(@Nonnull String spaceName) {
+      this.spaceName = spaceName;
       return this;
     }
 

@@ -246,7 +246,16 @@ public class RequestEventSubscriber {
         idMapper.toDomainThrowingOnInvalid(
             requestEvent.payload().requesterUserId(), UserId::of, UserNotFoundException::new);
 
+    // FIXME what is the point of fetching info about the requester if it gets dispatch to them...
     final UserSummaryDto requester = fetchUserSummary(requestEvent.payload().requesterUserId());
+
+    final RequestId requestId =
+        idMapper.toDomainThrowingOnInvalid(
+            requestEvent.aggregateId(), RequestId::of, RequestNotFoundException::new);
+    final Request request =
+        requestRepository
+            .findById(Request.class, requestId, Request.LoadStrategy.LOAD_WITH_SPACE)
+            .orElseThrow(() -> new RequestNotFoundException(requestId));
 
     final String payload =
         updatePayloadMapper.toDomain(
@@ -254,6 +263,8 @@ public class RequestEventSubscriber {
                 .requester(requester)
                 .requestId(requestEvent.aggregateId())
                 .status(status)
+                .spaceId(request.getSpace().getSpaceId().asString())
+                .spaceName(request.getSpace().getName().getText())
                 .build());
 
     final var createUpdateCmd =
