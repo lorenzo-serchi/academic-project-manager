@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.application.dto.update.out.payloads;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
@@ -72,6 +73,7 @@ public final class AssignmentProgressReviewedUpdatePayloadDto implements UpdateP
     return Objects.hash(reviewId, taskTitle, assignmentId, progress);
   }
 
+  @JsonPOJOBuilder(withPrefix = "")
   public static final class Builder {
 
     private String reviewId;
