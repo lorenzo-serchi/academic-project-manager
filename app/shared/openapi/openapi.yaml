@@ -238,6 +238,25 @@ components:
           - 2022-03-10T16:15:50Z
           description: Creation date of the assignment.
           readOnly: true
+    AssignmentCreatedUpdatePayload:
+      description: Contains information about a new assignment. Data may be stale.
+      type: object
+      properties:
+        type:
+          type: string
+        taskTitle:
+          type: string
+        assignmentId:
+          type: string
+        spaceId:
+          type: string
+        spaceName:
+          type: string
+      required:
+      - taskTitle
+      - assignmentId
+      - spaceId
+      - spaceName
     AssignmentProgressReviewRequest:
       description: "Represents a request for an assignment progress review in a space.\
         \ Type (case-sensitive) is: assignment_progress_review"
@@ -3115,6 +3134,7 @@ components:
     UpdatePayload:
       type: object
       oneOf:
+      - $ref: "#/components/schemas/AssignmentCreatedUpdatePayload"
       - $ref: "#/components/schemas/AssignmentProgressReviewUpdatePayload"
       - $ref: "#/components/schemas/RequestResolvedUpdatePayload"
       - $ref: "#/components/schemas/StatusUpdatePayload"
@@ -3125,6 +3145,7 @@ components:
       discriminator:
         propertyName: type
         mapping:
+          assignment_created_payload: "#/components/schemas/AssignmentCreatedUpdatePayload"
           assignment_progress_reviewed_payload: "#/components/schemas/AssignmentProgressReviewUpdatePayload"
           request_resolved_payload: "#/components/schemas/RequestResolvedUpdatePayload"
           team_status_changed_payload: "#/components/schemas/StatusUpdatePayload"

@@ -24,6 +24,7 @@ import { UserMapper } from '../user/user.mapper';
 import { RequestStatusMapper } from '../requests/request-status.mapper';
 import { SpaceRoleMapper } from '../space-member/space-role.mapper';
 import { UpdateTypeMapper } from './update-type.mapper';
+import { AssignmentCreatedUpdatePayloadDto } from '../../generated/models/assignment-created-update-payload-dto';
 
 @Injectable({
   providedIn: 'root',
@@ -71,7 +72,15 @@ export class UpdateMapper {
   // FIXME [maintainability] the 'type' of the updates are hardcoded as I couldn't find a way
   // to generate it with the API stub generator (ng-openapi-gen)
   private mapUpdatePayload(updatePayload: UpdatePayloadDto): UpdatePayload | undefined {
-    if (updatePayload.type === 'assignment_progress_reviewed_payload') {
+    if (updatePayload.type === 'assignment_created_payload') {
+      const dto = updatePayload as AssignmentCreatedUpdatePayloadDto;
+      return {
+        assignmentId: dto.assignmentId,
+        taskTitle: dto.taskTitle,
+        spaceId: dto.spaceId,
+        spaceName: dto.spaceName,
+      };
+    } else if (updatePayload.type === 'assignment_progress_reviewed_payload') {
       const dto = updatePayload as AssignmentProgressReviewUpdatePayloadDto;
       return {
         reviewId: dto.reviewId,
@@ -85,13 +94,6 @@ export class UpdateMapper {
         requestId: dto.requestId,
         requester: this.userMapper.toDomainSummary(dto.requester),
         status: this.requestStatusMapper.toDomain(dto.status),
-        spaceId: dto.spaceId,
-        spaceName: dto.spaceName,
-      };
-    } else if (updatePayload.type === 'team_status_payload') {
-      const dto = updatePayload as StatusUpdatePayloadDto;
-      return {
-        teamId: dto.teamId,
         spaceId: dto.spaceId,
         spaceName: dto.spaceName,
       };
@@ -117,6 +119,13 @@ export class UpdateMapper {
       return {
         requestId: dto.requestId,
         requester: this.userMapper.toDomainSummary(dto.requester),
+        spaceName: dto.spaceName,
+      };
+    } else if (updatePayload.type === 'team_status_changed_payload') {
+      const dto = updatePayload as StatusUpdatePayloadDto;
+      return {
+        teamId: dto.teamId,
+        spaceId: dto.spaceId,
         spaceName: dto.spaceName,
       };
     } else {

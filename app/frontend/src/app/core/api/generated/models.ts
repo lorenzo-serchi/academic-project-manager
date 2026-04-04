@@ -12,6 +12,7 @@ export type { AnnouncementsPageDto } from './models/announcements-page-dto';
 export type { AnnouncementsQueryDto } from './models/announcements-query-dto';
 export type { AssignFaqLabelDto } from './models/assign-faq-label-dto';
 export type { AssignmentDto } from './models/assignment-dto';
+export type { AssignmentCreatedUpdatePayloadDto } from './models/assignment-created-update-payload-dto';
 export type { AssignmentProgressReviewRequestDto } from './models/assignment-progress-review-request-dto';
 export type { AssignmentProgressReviewRequestCreationDto } from './models/assignment-progress-review-request-creation-dto';
 export type { AssignmentProgressReviewRequestReviewDto } from './models/assignment-progress-review-request-review-dto';
