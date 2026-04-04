@@ -98,14 +98,13 @@ public class InboxResource {
   @Operation(operationId = "changeUpdate", summary = "Change an 'update' by id.")
   public UpdateDto changeUpdate(
       @PathParam("id")
-          @Parameter(description = "Identifier of the update.", required = true)
-          @NotBlank(message = "{update.update_id.blank}")
-          @Nonnull
-          String updateIdString,
+      @Parameter(description = "Identifier of the update.", required = true)
+      @NotBlank(message = "{update.update_id.blank}")
+      @Nonnull String updateIdString,
+
       @Schema(description = "Patch to apply.", required = true)
-          @NotNull(message = "{common.patch.body.required}")
-          @Nonnull
-          JsonMergePatch jsonMergePatch) {
+      @NotNull(message = "{common.patch.body.required}")
+      @Nonnull JsonMergePatch jsonMergePatch) {
     final UpdateId updateId =
         idMapper.toDomainThrowingOnInvalid(
             updateIdString, UpdateId::of, UpdateNotFoundException::new);
