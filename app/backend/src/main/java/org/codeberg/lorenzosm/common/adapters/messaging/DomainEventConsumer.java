@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -42,10 +42,28 @@ public class DomainEventConsumer {
 
   // TODO: listen to all other topics too
 
-  @Incoming(Aggregates.USER)
+  @Incoming(Aggregates.ANNOUNCEMENT)
   @Blocking
-  public void onUserEvent(String payload) {
-    onEvent(payload, UserEventDto.class);
+  public void onAnnouncementEvent(String payload) {
+    onEvent(payload, AnnouncementEventDto.class);
+  }
+
+  @Incoming(Aggregates.ASSIGNMENT)
+  @Blocking
+  public void onAssignmentEvent(String payload) {
+    onEvent(payload, AssignmentEventDto.class);
+  }
+
+  @Incoming(Aggregates.ASSIGNMENT_PROGRESS_REVIEW)
+  @Blocking
+  public void onAssignmentProgressReviewEvent(String payload) {
+    onEvent(payload, AssignmentProgressReviewEventDto.class);
+  }
+
+  @Incoming(Aggregates.REQUEST)
+  @Blocking
+  public void onRequestEvent(String payload) {
+    onEvent(payload, RequestEventDto.class);
   }
 
   @Incoming(Aggregates.SPACE)
@@ -58,12 +76,6 @@ public class DomainEventConsumer {
   @Blocking
   public void onSpaceMemberEvent(String payload) {
     onEvent(payload, SpaceMemberEventDto.class);
-  }
-
-  @Incoming(Aggregates.ASSIGNMENT)
-  @Blocking
-  public void onAssignmentEvent(String payload) {
-    onEvent(payload, AssignmentEventDto.class);
   }
 
   @Incoming(Aggregates.TASK)
@@ -84,22 +96,10 @@ public class DomainEventConsumer {
     onEvent(payload, TopicEventDto.class);
   }
 
-  @Incoming(Aggregates.REQUEST)
+  @Incoming(Aggregates.USER)
   @Blocking
-  public void onRequestEvent(String payload) {
-    onEvent(payload, RequestEventDto.class);
-  }
-
-  @Incoming(Aggregates.ASSIGNMENT_PROGRESS_REVIEW)
-  @Blocking
-  public void onAssignmentProgressReviewEvent(String payload) {
-    onEvent(payload, AssignmentProgressReviewEventDto.class);
-  }
-
-  @Incoming(Aggregates.ANNOUNCEMENT)
-  @Blocking
-  public void onAnnouncementEvent(String payload) {
-    onEvent(payload, AnnouncementEventDto.class);
+  public void onUserEvent(String payload) {
+    onEvent(payload, UserEventDto.class);
   }
 
   // FIXME: there is no version check on the event (check that it is version 1)
