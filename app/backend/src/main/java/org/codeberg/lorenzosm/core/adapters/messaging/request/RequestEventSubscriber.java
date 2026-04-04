@@ -26,9 +26,9 @@ import org.codeberg.lorenzosm.core.adapters.messaging.request.dto.TeamJoinReques
 import org.codeberg.lorenzosm.core.adapters.messaging.request.dto.TeamVerificationRequestedDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
 import org.codeberg.lorenzosm.core.application.dto.request.out.RequestStatusDto;
-import org.codeberg.lorenzosm.core.application.dto.update.out.RequestResolvedUpdatePayloadDto;
-import org.codeberg.lorenzosm.core.application.dto.update.out.TaskActionRequestedUpdatePayloadDto;
-import org.codeberg.lorenzosm.core.application.dto.update.out.TeamActionRequestedUpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.RequestResolvedUpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.TaskActionRequestedUpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.TeamActionRequestedUpdatePayloadDto;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.codeberg.lorenzosm.core.application.mappers.UpdatePayloadMapper;

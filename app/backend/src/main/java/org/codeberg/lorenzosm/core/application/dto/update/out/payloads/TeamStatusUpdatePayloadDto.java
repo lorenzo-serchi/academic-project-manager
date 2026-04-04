@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.application.dto.update.out;
+package org.codeberg.lorenzosm.core.application.dto.update.out.payloads;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -11,7 +11,7 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
-import org.codeberg.lorenzosm.core.application.dto.update.out.TaskActionRequestedUpdatePayloadDto.Builder;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.TaskActionRequestedUpdatePayloadDto.Builder;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(

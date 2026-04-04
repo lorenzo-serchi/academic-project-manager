@@ -17,7 +17,7 @@ import org.codeberg.lorenzosm.common.util.UserIdUtils;
 import org.codeberg.lorenzosm.core.adapters.messaging.spacemember.dto.SpaceMemberCreatedDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceRoleDto;
-import org.codeberg.lorenzosm.core.application.dto.update.out.StudentJoinedSpaceUpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.StudentJoinedSpaceUpdatePayloadDto;
 import org.codeberg.lorenzosm.core.application.dto.user.in.GetUserQuery;
 import org.codeberg.lorenzosm.core.application.mappers.UpdatePayloadMapper;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;

@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
 import org.codeberg.lorenzosm.common.application.exceptions.ApplicationException;
-import org.codeberg.lorenzosm.core.application.dto.update.out.UpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.UpdatePayloadDto;
 
 @Dependent
 public class UpdatePayloadMapper {

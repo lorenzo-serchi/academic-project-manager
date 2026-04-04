@@ -16,7 +16,7 @@ import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrateg
 import org.codeberg.lorenzosm.common.util.UserIdUtils;
 import org.codeberg.lorenzosm.core.adapters.messaging.progressreview.event.AssignmentProgressReviewCreatedDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
-import org.codeberg.lorenzosm.core.application.dto.update.out.AssignmentProgressReviewedUpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.AssignmentProgressReviewedUpdatePayloadDto;
 import org.codeberg.lorenzosm.core.application.mappers.UpdatePayloadMapper;
 import org.codeberg.lorenzosm.core.application.services.assignment.AssignmentService;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;

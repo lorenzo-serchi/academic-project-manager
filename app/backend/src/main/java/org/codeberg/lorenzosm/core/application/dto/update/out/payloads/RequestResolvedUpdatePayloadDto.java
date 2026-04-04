@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.application.dto.update.out;
+package org.codeberg.lorenzosm.core.application.dto.update.out.payloads;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -11,36 +11,34 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
+import org.codeberg.lorenzosm.core.application.dto.request.out.RequestStatusDto;
 import org.codeberg.lorenzosm.core.application.dto.user.out.UserSummaryDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
-    name = "TaskActionRequestedUpdatePayload",
-    description = "Contains information about a request that involves a task. Data may be stale.")
-@JsonTypeName(TaskActionRequestedUpdatePayloadDto.TYPE)
-@JsonDeserialize(builder = TaskActionRequestedUpdatePayloadDto.Builder.class)
-public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadDto {
+    name = "RequestResolvedUpdatePayload",
+    description = "Contains information about the resolution of a request. Data may be stale.")
+@JsonTypeName(RequestResolvedUpdatePayloadDto.TYPE)
+@JsonDeserialize(builder = RequestResolvedUpdatePayloadDto.Builder.class)
+public final class RequestResolvedUpdatePayloadDto implements UpdatePayloadDto {
 
-  static final String TYPE = "task_action_requested_payload";
+  static final String TYPE = "request_resolved_payload";
   private final UserSummaryDto requester;
   private final String requestId;
-  private final String taskTitle;
+  private final RequestStatusDto status;
+  private final String spaceId;
   private final String spaceName;
 
-  private TaskActionRequestedUpdatePayloadDto(Builder builder) {
+  private RequestResolvedUpdatePayloadDto(Builder builder) {
     requester = builder.requester;
     requestId = builder.requestId;
-    taskTitle = builder.taskTitle;
+    status = builder.status;
+    spaceId = builder.spaceId;
     spaceName = builder.spaceName;
   }
 
   public static Builder newBuilder() {
     return new Builder();
-  }
-
-  @Override
-  public @Nonnull String getType() {
-    return TYPE;
   }
 
   public @NotNull UserSummaryDto getRequester() {
@@ -51,26 +49,36 @@ public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadD
     return requestId;
   }
 
-  public @NotNull String getTaskTitle() {
-    return taskTitle;
+  public @NotNull RequestStatusDto getStatus() {
+    return status;
   }
 
-  public @NotNull String getSpaceName() {
+  @Override
+  public @Nonnull String getType() {
+    return TYPE;
+  }
+
+  public @Nonnull String getSpaceName() {
     return spaceName;
+  }
+
+  public @Nonnull String getSpaceId() {
+    return spaceId;
   }
 
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof TaskActionRequestedUpdatePayloadDto that)) return false;
+    if (!(o instanceof RequestResolvedUpdatePayloadDto that)) return false;
     return Objects.equals(requester, that.requester)
         && Objects.equals(requestId, that.requestId)
-        && Objects.equals(taskTitle, that.taskTitle)
+        && status == that.status
+        && Objects.equals(spaceId, that.spaceId)
         && Objects.equals(spaceName, that.spaceName);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(requester, requestId, taskTitle, spaceName);
+    return Objects.hash(requester, requestId, status, spaceId, spaceName);
   }
 
   @JsonPOJOBuilder(withPrefix = "")
@@ -78,7 +86,8 @@ public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadD
 
     private UserSummaryDto requester;
     private String requestId;
-    private String taskTitle;
+    private RequestStatusDto status;
+    private String spaceId;
     private String spaceName;
 
     private Builder() {}
@@ -93,8 +102,13 @@ public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadD
       return this;
     }
 
-    public Builder taskTitle(@Nonnull String taskTitle) {
-      this.taskTitle = taskTitle;
+    public Builder status(@Nonnull RequestStatusDto status) {
+      this.status = status;
+      return this;
+    }
+
+    public Builder spaceId(@Nonnull String spaceId) {
+      this.spaceId = spaceId;
       return this;
     }
 
@@ -103,8 +117,8 @@ public final class TaskActionRequestedUpdatePayloadDto implements UpdatePayloadD
       return this;
     }
 
-    public TaskActionRequestedUpdatePayloadDto build() {
-      return new TaskActionRequestedUpdatePayloadDto(this);
+    public RequestResolvedUpdatePayloadDto build() {
+      return new RequestResolvedUpdatePayloadDto(this);
     }
   }
 }

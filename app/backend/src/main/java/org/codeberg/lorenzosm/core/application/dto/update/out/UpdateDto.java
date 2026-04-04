@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Objects;
 import org.codeberg.lorenzosm.common.application.dto.out.ApplicationDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.UpdatePayloadDto;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.core.application.dto.update.out;
+package org.codeberg.lorenzosm.core.application.dto.update.out.payloads;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -22,6 +22,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     description = "Payload for an update containing additional (possibly stale) information.",
     discriminatorProperty = UpdatePayloadDto.DISCRIMINATOR_KEY,
     discriminatorMapping = {
+      @DiscriminatorMapping(
+          value = AssignmentCreatedPayloadDto.TYPE,
+          schema = AssignmentCreatedPayloadDto.class),
       @DiscriminatorMapping(
           value = AssignmentProgressReviewedUpdatePayloadDto.TYPE,
           schema = AssignmentProgressReviewedUpdatePayloadDto.class),
@@ -42,6 +45,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
           schema = TeamActionRequestedUpdatePayloadDto.class),
     },
     oneOf = {
+      AssignmentCreatedPayloadDto.class,
       AssignmentProgressReviewedUpdatePayloadDto.class,
       RequestResolvedUpdatePayloadDto.class,
       TeamStatusUpdatePayloadDto.class,
@@ -50,12 +54,13 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
       TeamActionRequestedUpdatePayloadDto.class
     })
 public sealed interface UpdatePayloadDto extends ApplicationDto
-    permits AssignmentProgressReviewedUpdatePayloadDto,
+    permits AssignmentCreatedPayloadDto,
+        AssignmentProgressReviewedUpdatePayloadDto,
         RequestResolvedUpdatePayloadDto,
-    TeamStatusUpdatePayloadDto,
         StudentJoinedSpaceUpdatePayloadDto,
         TaskActionRequestedUpdatePayloadDto,
-        TeamActionRequestedUpdatePayloadDto {
+        TeamActionRequestedUpdatePayloadDto,
+        TeamStatusUpdatePayloadDto {
 
   String DISCRIMINATOR_KEY = "type";
 

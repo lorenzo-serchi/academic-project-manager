@@ -14,7 +14,7 @@ import org.codeberg.lorenzosm.common.application.mappers.IdMapper;
 import org.codeberg.lorenzosm.common.util.UserIdUtils;
 import org.codeberg.lorenzosm.core.adapters.messaging.team.dto.TeamVerifiedDto;
 import org.codeberg.lorenzosm.core.application.dto.inbox.in.CreateUpdateCommand;
-import org.codeberg.lorenzosm.core.application.dto.update.out.TeamStatusUpdatePayloadDto;
+import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.TeamStatusUpdatePayloadDto;
 import org.codeberg.lorenzosm.core.application.mappers.UpdatePayloadMapper;
 import org.codeberg.lorenzosm.core.application.services.inbox.InboxService;
 import org.codeberg.lorenzosm.core.domain.model.inbox.Update.UpdateType;
