@@ -138,7 +138,6 @@ export { UpdateSortFieldDto } from './models/update-sort-field-dto';
 export type { UpdateSortRuleDto } from './models/update-sort-rule-dto';
 export type { UpdatesPageDto } from './models/updates-page-dto';
 export type { UpdatesQueryDto } from './models/updates-query-dto';
-export { UpdateTargetTypeDto } from './models/update-target-type-dto';
 export { UpdateTypeDto } from './models/update-type-dto';
 export type { UserDto } from './models/user-dto';
 export type { UserDeletionDto } from './models/user-deletion-dto';

@@ -1394,6 +1394,12 @@
           },
           "status" : {
             "$ref" : "#/components/schemas/RequestStatus"
+          },
+          "spaceId" : {
+            "type" : "string"
+          },
+          "spaceName" : {
+            "type" : "string"
           }
         },
         "required" : [ "requester", "requestId", "status" ]
@@ -2314,14 +2320,17 @@
           "type" : {
             "type" : "string"
           },
-          "targetId" : {
+          "teamId" : {
             "type" : "string"
           },
-          "targetType" : {
-            "$ref" : "#/components/schemas/UpdateTargetType"
+          "spaceId" : {
+            "type" : "string"
+          },
+          "spaceName" : {
+            "type" : "string"
           }
         },
-        "required" : [ "targetId", "targetType" ]
+        "required" : [ "teamId", "spaceId", "spaceName" ]
       },
       "StudentJoinedSpaceUpdatePayload" : {
         "description" : "Contains information about a student joining a space. Data may be stale.",
@@ -3394,7 +3403,7 @@
           "mapping" : {
             "assignment_progress_reviewed_payload" : "#/components/schemas/AssignmentProgressReviewUpdatePayload",
             "request_resolved_payload" : "#/components/schemas/RequestResolvedUpdatePayload",
-            "status_changed_payload" : "#/components/schemas/StatusUpdatePayload",
+            "team_status_changed_payload" : "#/components/schemas/StatusUpdatePayload",
             "student_joined_space_payload" : "#/components/schemas/StudentJoinedSpaceUpdatePayload",
             "task_action_requested_payload" : "#/components/schemas/TaskActionRequestedUpdatePayload",
             "team_action_requested_payload" : "#/components/schemas/TeamActionRequestedUpdatePayload"
@@ -3439,10 +3448,6 @@
         "description" : "Sorting rule to order updates by.",
         "format" : "sort_field:sort_direction",
         "examples" : [ "created_at:desc" ]
-      },
-      "UpdateTargetType" : {
-        "type" : "string",
-        "enum" : [ "TEAM" ]
       },
       "UpdateType" : {
         "description" : "Represents the type of update.",

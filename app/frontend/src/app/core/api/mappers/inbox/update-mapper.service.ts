@@ -5,8 +5,6 @@ import { ListUpdatesQuery } from '../../../../shared/model/inbox/list-updates-qu
 import { GetUpdates$Params } from '../../generated/fn/inbox/get-updates';
 import { UpdatesPageDto } from '../../generated/models/updates-page-dto';
 import { UpdateDto } from '../../generated/models/update-dto';
-import { UpdateTypeDto } from '../../generated/models/update-type-dto';
-import { UpdateType } from '../../../../shared/model/inbox/update-type';
 import { PaginationMapper } from '../pagination.mapper';
 import { UpdateSortRuleDto } from '../../generated/models/update-sort-rule-dto';
 import { UpdateSortField, UpdateSortRule } from '../../../../shared/model/inbox/update-sort-rule';
@@ -20,12 +18,10 @@ import {
   TeamActionRequestedUpdatePayloadDto,
   UpdatePayloadDto,
   UpdateSortFieldDto,
-  UpdateTargetTypeDto,
 } from '../../generated/models';
 import { UpdatePayload } from '../../../../shared/model/inbox/payloads/update-payload';
 import { UserMapper } from '../user/user.mapper';
 import { RequestStatusMapper } from '../requests/request-status.mapper';
-import { UpdateTargetType } from '../../../../shared/model/inbox/update-target-type';
 import { SpaceRoleMapper } from '../space-member/space-role.mapper';
 import { UpdateTypeMapper } from './update-type.mapper';
 
@@ -89,12 +85,15 @@ export class UpdateMapper {
         requestId: dto.requestId,
         requester: this.userMapper.toDomainSummary(dto.requester),
         status: this.requestStatusMapper.toDomain(dto.status),
+        spaceId: dto.spaceId,
+        spaceName: dto.spaceName,
       };
-    } else if (updatePayload.type === 'status_payload') {
+    } else if (updatePayload.type === 'team_status_payload') {
       const dto = updatePayload as StatusUpdatePayloadDto;
       return {
-        targetId: dto.targetId,
-        targetType: this.mapStatusUpdateTargetType(dto.targetType),
+        teamId: dto.teamId,
+        spaceId: dto.spaceId,
+        spaceName: dto.spaceName,
       };
     } else if (updatePayload.type === 'student_joined_space_payload') {
       const dto = updatePayload as StudentJoinedSpaceUpdatePayloadDto;
@@ -122,13 +121,6 @@ export class UpdateMapper {
       };
     } else {
       return undefined;
-    }
-  }
-
-  private mapStatusUpdateTargetType(targetTypeDto: UpdateTargetTypeDto): UpdateTargetType {
-    switch (targetTypeDto) {
-      case UpdateTargetTypeDto.Team:
-        return UpdateTargetType.Team;
     }
   }
 

@@ -11,6 +11,8 @@ import { UserSummaryDto } from '../models/user-summary-dto';
 export interface RequestResolvedUpdatePayloadDto {
   requestId: string;
   requester: UserSummaryDto;
+  spaceId?: string;
+  spaceName?: string;
   status: RequestStatusDto;
   type?: string;
 }
