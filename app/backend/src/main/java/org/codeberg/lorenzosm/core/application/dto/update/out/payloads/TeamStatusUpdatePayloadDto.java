@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -11,14 +11,13 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
-import org.codeberg.lorenzosm.core.application.dto.update.out.payloads.TaskActionRequestedUpdatePayloadDto.Builder;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Schema(
     name = "StatusUpdatePayload",
     description = "Contains information about how to locate the change. Data may be stale.")
 @JsonTypeName(TeamStatusUpdatePayloadDto.TYPE)
-@JsonDeserialize(builder = Builder.class)
+@JsonDeserialize(builder = TeamStatusUpdatePayloadDto.Builder.class)
 public final class TeamStatusUpdatePayloadDto implements UpdatePayloadDto {
 
   static final String TYPE = "team_status_changed_payload";
