@@ -1,0 +1,28 @@
+@if (notification(); as n) {
+  <div class="flex items-center px-3 py-2 hover:bg-emphasis w-full">
+    <p-panel class="w-full">
+      <ng-template #header>
+        <div class="flex items-center gap-2 px-2 whitespace-nowrap">
+          <span style="font-size: 1.5rem" class="mr-4" [class]="n.icon"></span>
+          <div>
+            <a class="font-bold" [routerLink]="n.routerLink">{{ n.title }}</a>
+            <div
+                class="text-surface-500 dark:text-surface-400">{{ n.createdAt | relativeTime }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template #footer>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+        </div>
+      </ng-template>
+      <ng-template #icons>
+        <p-button icon="pi pi-times" severity="info" [rounded]="true" [text]="true"
+                  (onClick)="onClosed(update())"/>
+      </ng-template>
+      <p class="m-0">
+        {{ n.message }}
+      </p>
+    </p-panel>
+  </div>
+}
