@@ -166,7 +166,7 @@ download the OpenAPI schema and import it there.
 There is no seeded data at startup. Quarkus runs Hibernate's [hbm2ddl](https://vladmihalcea.com/hibernate-hbm2ddl-auto-schema/) to drop and create the 
 schema in PostgreSQL when it starts up. 
 
-To add some data while Quarkus is running, follow the steps **exactly** in this order:
+To add some data while Quarkus is running, do the following:
 
 - Run 
   [user-seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/docker/keycloak/init/seed-users.py)
@@ -225,13 +225,10 @@ docker compose logs -f kafka-connect
 Missing features, in order of priority:
 
 - [ ] Setting update preferences.
-- [ ] Marking updates as read.
-- [ ] Efficient keyword based search.
-- [ ] Topics and messages.
-- [ ] Milestones.
-- [ ] FAQs.
-- [ ] Projects.
-- [ ] Model seen status of announcements for each user
+- [ ] Topics and messages (API).
+- [ ] Milestones (API).
+- [ ] Projects (API).
+- [ ] Model 'seen' status of announcements for each user
 - [ ] Allow clients to select which fields to include in representation
 - [ ] Observability infrastructure for logs, traces, and metrics of the system.
 

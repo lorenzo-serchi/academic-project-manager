@@ -36,15 +36,11 @@ to [localhost:4200](http://localhost:4200/).
 
 Some of the features planned next:
 
-- [ ] Keyword based search for spaces, tasks, space members, teams, labels, etc... (e.g., using
-  BM25 - yet to implement in backend).
-- [ ] Ability to search for professors in 'Explore spaces' view, and infinite scroll
+- [ ] Keyword based search for space members, teams, labels, etc... 
 - [ ] 'Space team-details' view
-- [ ] 'Space task-details' view
 - [ ] 'Task editor' view
 - [ ] Initial assignment view (homepage, resources, and discussions)
 - [ ] 'Space FAQ-detail' view
-- [ ] Notifications (Updates): clickable dropdown next to avatar in top-bar
 - [ ] Requests view
 - [ ] User profile
 - [ ] 'Dashboard' view
@@ -53,7 +49,6 @@ and other improvements:
 
 - [ ] Responsiveness
 - [ ] i18n
-- [ ] Use a custom scrollbar instead of native browser one
 
 ### Issues
 
