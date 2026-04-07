@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.core.adapters.rest.resource;
 
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceAssignmentScoreIsGreaterThanOrEqualTo;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceAssignmentScoreIsLessThan;
+import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceBelongsToAssignmentWithIdIn;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceHasLabelIn;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceIsCreatedAfterOrAt;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceIsCreatedBefore;
@@ -14,7 +15,9 @@ import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSp
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceMediaTypeIs;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceNameContains;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceParentFolderIs;
+import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourcePathIs;
 import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourcePublishedStatusIs;
+import static org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.resourceRootStateIs;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -53,6 +56,7 @@ import org.codeberg.lorenzosm.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceData;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceId;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceName;
+import org.codeberg.lorenzosm.core.domain.model.resource.ResourcePath;
 import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
@@ -163,11 +167,28 @@ class ResourceRequestMapper {
     // map filters
     final SpecificationBuilder<Resource> filters = SpecificationBuilder.newBuilder();
 
+    if (!request.assignmentIds().isEmpty()) {
+      final Set<AssignmentId> assignmentIds =
+          idMapper.toDomainSkippingInvalid(request.assignmentIds(), AssignmentId::of);
+      filters.and(resourceBelongsToAssignmentWithIdIn(assignmentIds));
+    }
     if (request.mediaType() != null) {
       filters.and(resourceMediaTypeIs(request.mediaType().toString()));
     }
     if (request.nameContains() != null) {
       filters.and(resourceNameContains(request.nameContains()));
+    }
+    if (request.path() != null) {
+      final String normalizedPath = request.path().toLowerCase().trim();
+      final StringBuilder resourcePath = new StringBuilder();
+      if (!normalizedPath.startsWith("/")) {
+        resourcePath.append("/");
+      }
+      resourcePath.append(normalizedPath);
+      if (!normalizedPath.endsWith("/")) {
+        resourcePath.append("/");
+      }
+      filters.and(resourcePathIs(ResourcePath.of(resourcePath.toString(), true)));
     }
     if (request.parentFolderId() != null) {
       final ResourceId parentFolderId =
@@ -175,6 +196,9 @@ class ResourceRequestMapper {
       if (parentFolderId != null) {
         filters.and(resourceParentFolderIs(parentFolderId));
       }
+    }
+    if (request.rootOnly() != null) {
+      filters.and(resourceRootStateIs(request.rootOnly()));
     }
     if (request.published() != null) {
       filters.and(resourcePublishedStatusIs(request.published()));

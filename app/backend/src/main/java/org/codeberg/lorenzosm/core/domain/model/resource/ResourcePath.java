@@ -10,7 +10,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.util.Objects;
+import org.codeberg.lorenzosm.core.domain.model.resource.exceptions.ResourceException;
 
 @Embeddable
 public class ResourcePath {
@@ -28,18 +31,37 @@ public class ResourcePath {
     this.pathText = Objects.requireNonNull(pathText);
   }
 
-  public static @Nonnull ResourcePath from(@Nonnull Resource parentFolder, boolean folder) {
-    final StringBuilder pathBuilder =
-        new StringBuilder()
-            .append(parentFolder.getPathNonNull().pathText)
-            .append(parentFolder.getName().getText());
-    if (folder) {
+  public static @Nonnull ResourcePath of(@Nonnull String pathString, boolean folder) {
+    final Path path;
+    try {
+      path = Path.of(pathString);
+    } catch (InvalidPathException e) {
+      throw ResourceException.ofInvalidResourcePath();
+    }
+    final StringBuilder pathBuilder = new StringBuilder().append(path);
+    if (folder && !path.endsWith("/")) {
       pathBuilder.append("/");
     }
     return new ResourcePath(pathBuilder.toString());
   }
 
+  public static @Nonnull ResourcePath from(@Nonnull Resource parentFolder) {
+    return new ResourcePath(
+        parentFolder.getPathNonNull().pathText + parentFolder.getName().getText() + '/');
+  }
+
   public @Nonnull String getText() {
     return pathText;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof ResourcePath that)) return false;
+    return Objects.equals(pathText, that.pathText);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hashCode(pathText);
   }
 }

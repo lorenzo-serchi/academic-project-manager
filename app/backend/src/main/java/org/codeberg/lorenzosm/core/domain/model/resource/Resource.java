@@ -166,7 +166,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
       throw ResourceExistsException.ofGeneric();
     }
     resource.parentFolder = this;
-    resource.path = ResourcePath.from(this, resource._isFolder());
+    resource.path = ResourcePath.from(this);
     childResources.put(resource.resourceId, resource);
   }
 
@@ -359,7 +359,7 @@ public class Resource extends AggregateRoot<ResourceId, DomainEvent<ResourceId>>
 
     public Resource build() {
       if (parentFolder != null) {
-        this.path = ResourcePath.from(parentFolder, folder);
+        this.path = ResourcePath.from(parentFolder);
       }
       return new Resource(this);
       // TODO: raise event

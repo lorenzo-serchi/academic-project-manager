@@ -95,6 +95,7 @@ public class DefaultDomainErrorMapper implements DomainErrorMapper {
           Map.entry(
               ResourceError.RESOURCE_CANNOT_HAVE_MULTIPLE_PARENTS, "resources/multiple-parents"),
           Map.entry(ResourceError.FOLDER_CANNOT_HAVE_DATA, "resources/folder-cannot-have-data"),
+          Map.entry(ResourceError.INVALID_RESOURCE_PATH, "resources/invalid-path"),
           Map.entry(ResourceError.INVALID_RESOURCE_NAME, "resources/invalid-name"),
           Map.entry(
               ResourceError.ONLY_A_FOLDER_CAN_HAVE_CHILDREN,

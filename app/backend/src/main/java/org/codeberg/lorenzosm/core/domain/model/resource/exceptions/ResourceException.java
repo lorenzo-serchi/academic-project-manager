@@ -41,6 +41,10 @@ public class ResourceException extends DomainException {
     return new ResourceException(ResourceError.INVALID_RESOURCE_NAME, name, invalidSequence);
   }
 
+  public static @Nonnull ResourceException ofInvalidResourcePath(){
+    return new ResourceException(ResourceError.INVALID_RESOURCE_PATH);
+  }
+
   public static @Nonnull ResourceException ofOnlyAFolderCanHaveChildren() {
     return new ResourceException(ResourceError.ONLY_A_FOLDER_CAN_HAVE_CHILDREN);
   }
@@ -62,6 +66,8 @@ public class ResourceException extends DomainException {
     FOLDER_CANNOT_HAVE_DATA("resource.folder_cannot_have_data"),
 
     INVALID_RESOURCE_NAME("resource.resource_name.invalid"),
+
+    INVALID_RESOURCE_PATH("resource.resource_path.invalid"),
 
     ONLY_A_FOLDER_CAN_HAVE_CHILDREN("resource.only_a_folder_can_have_children"),
 

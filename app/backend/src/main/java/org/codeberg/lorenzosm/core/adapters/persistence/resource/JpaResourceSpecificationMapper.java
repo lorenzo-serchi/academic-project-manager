@@ -15,6 +15,7 @@ import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecif
 import org.codeberg.lorenzosm.core.adapters.persistence.assignment.JpaAssignmentUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.space.JpaSpaceUtils;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByAssignmentIdIn;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByAssignmentWhereUserIsAdvisor;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByAssignmentWhereUserIsTeamMember;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByCreatedAfterOrAt;
@@ -23,9 +24,11 @@ import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecifica
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByMediaType;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByNameContains;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByParentFolderIs;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByPath;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByPublished;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByResourceIdIn;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByResourceLabelIn;
+import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByRootOnly;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByScoreGreaterThanOrEqualTo;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.ByScoreLessThan;
 import org.codeberg.lorenzosm.core.application.dto.resource.in.ResourceSpecification.BySpaceWhereUserIsMember;
@@ -60,10 +63,13 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
       @Nonnull LeafSpecification<Resource> specification) {
     if (specification instanceof ResourceSpecification resourceSpecification) {
       return switch (resourceSpecification) {
+        case ByAssignmentIdIn byAssignmentIdIn -> toJpa(byAssignmentIdIn);
         case ByResourceIdIn byResourceIdIn -> toJpa(byResourceIdIn);
         case ByMediaType byMediaType -> toJpa(byMediaType);
         case ByNameContains byNameContains -> toJpa(byNameContains);
+        case ByPath byPath -> toJpa(byPath);
         case ByParentFolderIs byParentFolderIs -> toJpa(byParentFolderIs);
+        case ByRootOnly byRootOnly -> toJpa(byRootOnly);
         case ByPublished byPublished -> toJpa(byPublished);
         case ByCreator byCreator -> toJpa(byCreator);
         case ByResourceLabelIn byResourceLabelIn -> toJpa(byResourceLabelIn);
@@ -85,6 +91,11 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
     }
   }
 
+  private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByAssignmentIdIn s) {
+    return (resource, cq, cb) ->
+        resource.join(Resource_.assignment).get(Assignment_.assignmentId).in(s.ids());
+  }
+
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByResourceIdIn s) {
     return (resource, cq, cb) -> resource.get(Resource_.resourceId).in(s.ids());
   }
@@ -103,10 +114,19 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
     };
   }
 
+  private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByPath s) {
+    return (resource, cq, cb) -> cb.equal(resource.get(Resource_.path), s.path());
+  }
+
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByParentFolderIs s) {
     return (resource, cq, cb) ->
         cb.equal(
             resource.join(Resource_.parentFolder).get(Resource_.resourceId), s.parentFolderId());
+  }
+
+  private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByRootOnly s) {
+    return (resource, cq, cb) ->
+        s.value() ? resource.get(Resource_.parentFolder).isNull() : cb.conjunction();
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByCreatedAfterOrAt s) {

@@ -22,6 +22,10 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 @Schema(name = "ResourcesQuery", description = "Query to list resources.")
 public record ListResourcesRequest(
 
+    @QueryParam("assignment_in")
+    @Parameter(description = "Identifiers of assignments the resources must belong to.")
+    @Nonnull Set<String> assignmentIds,
+
     @QueryParam("media_type")
     @Parameter(description = "Media type of the resource (according to RFC 6338).")
     @Nullable MimeType mediaType,
@@ -32,9 +36,17 @@ public record ListResourcesRequest(
             "Name of the resource must contain the given substring. Filtering is case-insensitive.")
     @Nullable String nameContains,
 
+    @QueryParam("path")
+    @Parameter(description = "The resources must be a direct child of the given path.")
+    @Nullable String path,
+
     @QueryParam("parent_folder")
     @Parameter(description = "The parent folder must have the given identifier.")
     @Nullable String parentFolderId,
+
+    @QueryParam("root_only")
+    @Parameter(description = "Only root-level resources (i.e., those with no parents) are included.")
+    @Nullable Boolean rootOnly,
 
     @QueryParam("published")
     @Parameter(description = "The resource must belong to a published assignment.")
@@ -50,7 +62,7 @@ public record ListResourcesRequest(
         description = "Date (exclusive) before which the resource must have been created.")
     @Nullable Instant createdBefore,
 
-    @QueryParam("creator")
+    @QueryParam("creator_user_id")
     @Parameter(description = "User identifier that the creator of the resource must have.")
     @Nullable String creatorUserId,
 

@@ -10,12 +10,19 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Set;
 import org.codeberg.lorenzosm.common.application.dto.in.Specification.LeafSpecification;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
 import org.codeberg.lorenzosm.core.domain.model.label.LabelId;
 import org.codeberg.lorenzosm.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.core.domain.model.resource.ResourceId;
+import org.codeberg.lorenzosm.core.domain.model.resource.ResourcePath;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 public sealed interface ResourceSpecification extends LeafSpecification<Resource> {
+
+  static @Nonnull ByAssignmentIdIn resourceBelongsToAssignmentWithIdIn(
+      @Nonnull Set<AssignmentId> ids) {
+    return new ByAssignmentIdIn(ids);
+  }
 
   static @Nonnull ByResourceIdIn resourceIdIs(@Nonnull ResourceId id) {
     return new ByResourceIdIn(Set.of(id));
@@ -33,8 +40,17 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
     return new ByNameContains(substring);
   }
 
+
+  static @Nonnull ByPath resourcePathIs(@Nonnull ResourcePath path) {
+    return new ByPath(path);
+  }
+
   static @Nonnull ByParentFolderIs resourceParentFolderIs(@Nonnull ResourceId parentFolderId) {
     return new ByParentFolderIs(parentFolderId);
+  }
+
+  static @Nonnull ByRootOnly resourceRootStateIs(boolean value){
+    return new ByRootOnly(value);
   }
 
   static @Nonnull ByCreatedAfterOrAt resourceIsCreatedAfterOrAt(@Nonnull Instant instant) {
@@ -94,13 +110,19 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
     return new ByAssignmentWhereUserIsAdvisor(userId);
   }
 
+  record ByAssignmentIdIn(@Nonnull Set<AssignmentId> ids) implements ResourceSpecification {}
+
   record ByResourceIdIn(@Nonnull Set<ResourceId> ids) implements ResourceSpecification {}
 
   record ByMediaType(@Nonnull String mediaType) implements ResourceSpecification {}
 
   record ByNameContains(@Nonnull String substring) implements ResourceSpecification {}
 
+  record ByPath(@Nonnull ResourcePath path) implements ResourceSpecification {}
+
   record ByParentFolderIs(@Nonnull ResourceId parentFolderId) implements ResourceSpecification {}
+
+  record ByRootOnly(boolean value) implements ResourceSpecification {}
 
   record ByCreatedAfterOrAt(@Nonnull Instant instant) implements ResourceSpecification {}
 
