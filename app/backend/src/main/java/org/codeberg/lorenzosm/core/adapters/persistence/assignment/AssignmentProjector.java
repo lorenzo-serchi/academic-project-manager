@@ -14,6 +14,7 @@ import org.codeberg.lorenzosm.common.domain.model.AbstractBaseEntity_;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.TeamProjector;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment_;
+import org.codeberg.lorenzosm.core.domain.model.task.Task_;
 
 @Dependent
 public class AssignmentProjector {
@@ -35,6 +36,8 @@ public class AssignmentProjector {
         AssignmentEntityDtoPartial.class,
         assignment.get(AbstractBaseEntity_.id),
         assignment.get(Assignment_.assignmentId),
+        assignment.join(Assignment_.task).get(AbstractBaseEntity_.id),
+        assignment.join(Assignment_.task).get(Task_.title),
         teamProjector.project(assignment.join(Assignment_.team), cb),
         assignment.get(Assignment_.progress),
         assignment.get(Assignment_.score),

@@ -31,7 +31,7 @@ public class TaskProjector {
 
   /** Selects basic fields of a task. Joins on assignment to fetch the assignment DB id. */
   @Nonnull
-  Selection<TaskEntityDtoPartial> project(
+  public Selection<TaskEntityDtoPartial> project(
       @Nonnull From<?, Task> task,
       int statementSummaryHeadlineMaxWords,
       int statementSummaryCutoff,

@@ -5,6 +5,8 @@
 
 package org.codeberg.lorenzosm.core.adapters.persistence.assignment;
 
+import static java.util.Collections.emptySet;
+
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.Dependent;
@@ -26,11 +28,13 @@ import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
+import org.codeberg.lorenzosm.core.adapters.persistence.task.JpaTaskUtils;
 import org.codeberg.lorenzosm.core.adapters.persistence.team.JpaTeamRepository.TeamEntityDtoPartial;
 import org.codeberg.lorenzosm.core.adapters.persistence.user.JpaUserUtils;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentEntityDto;
 import org.codeberg.lorenzosm.core.application.services.assignment.internal.AssignmentQueryRepository;
+import org.codeberg.lorenzosm.core.application.services.label.internal.LabelEntityDto;
 import org.codeberg.lorenzosm.core.application.services.team.internal.TeamEntityDto;
 import org.codeberg.lorenzosm.core.application.services.user.internal.UserEntityDto;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
@@ -44,6 +48,7 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment, Assig
 
   private final AssignmentProjector assignmentProjector;
   private final JpaUserUtils userUtils;
+  private final JpaTaskUtils taskUtils;
 
   @Inject
   JpaAssignmentRepository(
@@ -52,10 +57,12 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment, Assig
       @Nonnull EntityManager em,
       @Nonnull JpaRepositoryConfig config,
       @Nonnull AssignmentProjector assignmentProjector,
-      @Nonnull JpaUserUtils userUtils) {
+      @Nonnull JpaUserUtils userUtils,
+      @Nonnull JpaTaskUtils taskUtils) {
     super(specificationMapper, sortRuleMapper, Assignment.class, em, config);
     this.assignmentProjector = assignmentProjector;
     this.userUtils = userUtils;
+    this.taskUtils = taskUtils;
   }
 
   @Override
@@ -123,7 +130,18 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment, Assig
             cq,
             a ->
                 new AssignmentCursor(
-                    a.id(), a.progress().getPercentage(), a.createdAt(), a.score().getValue()));
+                    a.id(),
+                    a.progress().getPercentage(),
+                    a.createdAt(),
+                    a.lastActiveAt(),
+                    a.score().getValue()));
+
+    // fetch the labels
+    final Set<Long> taskIds =
+        assignmentsPartial.getData().stream()
+            .map(AssignmentEntityDtoPartial::id)
+            .collect(Collectors.toSet());
+    final Map<Long, Set<LabelEntityDto>> taskLabels = taskUtils.getTaskLabels(taskIds, em);
 
     // fetch the leader user information in another query
     final Set<UserId> leaderUserIds =
@@ -138,10 +156,12 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment, Assig
     for (AssignmentEntityDtoPartial assignmentPartial : assignmentsPartial.getData()) {
       final TeamEntityDtoPartial teamPartial = assignmentPartial.assignedTeam();
       final UserEntityDto leader = leaderUsers.get(teamPartial.leaderUserId());
+      final Set<LabelEntityDto> labels = taskLabels.get(assignmentPartial.taskId());
       assignments.add(
           new AssignmentEntityDto(
               assignmentPartial.id(),
               assignmentPartial.assignmentId(),
+              assignmentPartial.taskTitle(),
               new TeamEntityDto(
                   teamPartial.id(),
                   teamPartial.teamId(),
@@ -154,7 +174,8 @@ public class JpaAssignmentRepository extends JpaBaseRepository<Assignment, Assig
               assignmentPartial.progress(),
               assignmentPartial.score(),
               assignmentPartial.published(),
-              assignmentPartial.lastActiveAt()));
+              assignmentPartial.lastActiveAt(),
+              labels != null ? labels : emptySet()));
     }
 
     return CursoredPage.<AssignmentEntityDto>newBuilder()

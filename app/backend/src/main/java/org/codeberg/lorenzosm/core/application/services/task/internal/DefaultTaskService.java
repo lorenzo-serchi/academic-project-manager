@@ -178,7 +178,8 @@ public class DefaultTaskService extends AbstractApplicationService<Task> impleme
                 .orElse(null);
 
         assignmentSummaryDto =
-            assignmentMapper.toSummaryAppDto(assignment, assignment.getTeam(), teamLeaderUser);
+            assignmentMapper.toSummaryAppDto(
+                assignment, task, assignment.getTeam(), null, teamLeaderUser);
       }
     }
 

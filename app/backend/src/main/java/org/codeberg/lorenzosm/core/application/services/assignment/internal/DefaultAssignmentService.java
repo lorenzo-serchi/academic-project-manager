@@ -83,33 +83,7 @@ public class DefaultAssignmentService extends AbstractApplicationService<Assignm
         assignmentRepository
             .findById(query.assignmentId(), LoadStrategy.LOAD_WITH_TEAM_AND_TASK_AND_ADVISORS)
             .orElseThrow(() -> new AssignmentNotFoundException(query.assignmentId()));
-
-    final Set<SpaceMember> advisors = assignment.getAdvisors();
-    final Set<UserId> advisorUserIds =
-        advisors.stream().map(SpaceMember::getUserId).collect(Collectors.toSet());
-    final Team team = assignment.getTeam();
-    final Set<UserId> teamMemberUserIds =
-        team.getMembers().stream().map(TeamMember::getUserId).collect(Collectors.toSet());
-
-    // load the team member and advisor users with another query
-    final Set<User> users =
-        userRepository.findByIds(
-            Stream.concat(advisorUserIds.stream(), teamMemberUserIds.stream())
-                .collect(Collectors.toSet()),
-            NoLoadStrategy.instance());
-
-    return assignmentMapper.toAppDto(
-        assignment,
-        assignment.getTask(),
-        assignment.getTeam(),
-        assignment.getAdvisors(),
-        users.stream()
-            .filter(u -> advisorUserIds.contains(u.getUserId()))
-            .collect(Collectors.toSet()),
-        assignment.getTeam().getMembers(),
-        users.stream()
-            .filter(u -> teamMemberUserIds.contains(u.getUserId()))
-            .collect(Collectors.toSet()));
+    return toDto(assignment);
   }
 
   @Transactional
@@ -172,5 +146,38 @@ public class DefaultAssignmentService extends AbstractApplicationService<Assignm
             .findById(assignmentId, NoLoadStrategy.instance())
             .orElseThrow(() -> new AssignmentNotFoundException(assignmentId));
     assignment.removePendingReviewRequest();
+  }
+
+  /**
+   * <Strong>Performance note</Strong>: the assignment is assumed to have been loaded alongside its
+   * team (with its members), task, and advisors.
+   */
+  private @Nonnull AssignmentDto toDto(@Nonnull Assignment assignment) {
+    final Set<SpaceMember> advisors = assignment.getAdvisors();
+    final Set<UserId> advisorUserIds =
+        advisors.stream().map(SpaceMember::getUserId).collect(Collectors.toSet());
+    final Team team = assignment.getTeam();
+    final Set<UserId> teamMemberUserIds =
+        team.getMembers().stream().map(TeamMember::getUserId).collect(Collectors.toSet());
+
+    // load the team member and advisor users with another query
+    final Set<User> users =
+        userRepository.findByIds(
+            Stream.concat(advisorUserIds.stream(), teamMemberUserIds.stream())
+                .collect(Collectors.toSet()),
+            NoLoadStrategy.instance());
+
+    return assignmentMapper.toAppDto(
+        assignment,
+        assignment.getTask(),
+        assignment.getTeam(),
+        assignment.getAdvisors(),
+        users.stream()
+            .filter(u -> advisorUserIds.contains(u.getUserId()))
+            .collect(Collectors.toSet()),
+        assignment.getTeam().getMembers(),
+        users.stream()
+            .filter(u -> teamMemberUserIds.contains(u.getUserId()))
+            .collect(Collectors.toSet()));
   }
 }

@@ -203,7 +203,7 @@ public class JpaTaskRepository extends JpaBaseRepository<Task, TaskCursor>
   }
 
   /** A partial task projection with basic fields and including only the DB id of the assignment. */
-  record TaskEntityDtoPartial(
+  public record TaskEntityDtoPartial(
       @Nonnull Long id,
       @Nonnull TaskId taskId,
       @Nonnull TaskTitle title,

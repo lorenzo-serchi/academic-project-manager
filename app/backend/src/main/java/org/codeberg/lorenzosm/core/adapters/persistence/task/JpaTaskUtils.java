@@ -139,6 +139,7 @@ public class JpaTaskUtils {
                   return new AssignmentEntityDto(
                       assignmentPartial.id(),
                       assignmentPartial.assignmentId(),
+                      assignmentPartial.taskTitle(),
                       new TeamEntityDto(
                           teamEntityDtoPartial.id(),
                           teamEntityDtoPartial.teamId(),
@@ -151,7 +152,8 @@ public class JpaTaskUtils {
                       assignmentPartial.progress(),
                       assignmentPartial.score(),
                       assignmentPartial.published(),
-                      assignmentPartial.lastActiveAt());
+                      assignmentPartial.lastActiveAt(),
+                      null);
                 }));
   }
 
