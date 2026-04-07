@@ -17,6 +17,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.datafaker.Faker;
 import org.codeberg.lorenzosm.common.adapters.persistence.JpaRepositoryConfig;
+import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
 import org.codeberg.lorenzosm.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.core.domain.model.spacemember.SpaceMember;
@@ -30,6 +32,7 @@ import org.codeberg.lorenzosm.testsupport.factories.DomainServiceFactory;
 import org.codeberg.lorenzosm.testsupport.factories.RepositoryFactory;
 import org.codeberg.lorenzosm.testsupport.testdata.FakerFactory;
 import org.codeberg.lorenzosm.testsupport.testdata.generators.TaskGenerator;
+import org.instancio.Instancio;
 import org.instancio.junit.InstancioExtension;
 
 /**
@@ -120,7 +123,10 @@ public class TaskSeeder {
                   .filter(SpaceMember::canAdvise)
                   .filter(a -> faker.bool().bool())
                   .collect(Collectors.toSet());
-          assignmentDomainService.assignTask(spaceTask, assignedTeam, assignedAdvisors);
+          final Assignment assignment =
+              assignmentDomainService.assignTask(spaceTask, assignedTeam, assignedAdvisors);
+          // set a random progress
+          assignment.updateProgress(Instancio.of(AssignmentProgress.class).create());
         }
       }
       tasks.addAll(spaceTasks);

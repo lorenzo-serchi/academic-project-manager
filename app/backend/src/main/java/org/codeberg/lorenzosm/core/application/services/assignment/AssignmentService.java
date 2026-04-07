@@ -13,6 +13,7 @@ import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.UpdateAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
@@ -31,6 +32,8 @@ public interface AssignmentService extends ApplicationService<Assignment> {
 
   @Nonnull
   Set<SpaceMemberDto> addAdvisorToAssignment(@Nonnull AddAdvisorToAssignmentCommand command);
+
+  @Nonnull AssignmentDto updateAssignment(@Nonnull UpdateAssignmentCommand command);
 
   void setPendingReview(@Nonnull AssignmentId assignmentId, @Nonnull RequestId requestId);
 

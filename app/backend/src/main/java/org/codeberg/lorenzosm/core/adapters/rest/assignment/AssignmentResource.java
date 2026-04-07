@@ -5,13 +5,16 @@
 
 package org.codeberg.lorenzosm.core.adapters.rest.assignment;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -26,6 +29,7 @@ import org.codeberg.lorenzosm.core.adapters.rest.assignment.dto.ListAssignmentsR
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.UpdateAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
@@ -106,6 +110,29 @@ public class AssignmentResource {
     authorizationService.authorizeAddAdvisorToAssignment(command);
 
     return assignmentService.addAdvisorToAssignment(command);
+  }
+
+  // TODO: use JSON-P instead of com.github.fge.jsonpatch.JsonMergePatch
+  @PATCH
+  @Path("/{id}")
+  @Consumes("application/merge-patch+json")
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(operationId = "updateAssignment", summary = "Update an assignment by id.")
+  public AssignmentDto updateAssignment(
+      @PathParam("id")
+      @Parameter(description = "Identifier of the assignment.", required = true)
+      @NotBlank(message = "{assignment.update.space_id.blank}")
+      @Nonnull String assignmentId,
+
+      @Schema(description = "Patch to apply.", required = true)
+      @NotNull(message = "{common.patch.body.required}")
+      @Nonnull JsonMergePatch jsonMergePatch) {
+    final AssignmentDto assignment = getAssignment(new GetAssignmentRequest(assignmentId));
+    final UpdateAssignmentCommand update = requestMapper.toCommand(assignment, jsonMergePatch);
+
+    authorizationService.authorizeUpdate(assignment);
+
+    return assignmentService.updateAssignment(update);
   }
 
   @Schema(

@@ -18,10 +18,12 @@ import org.codeberg.lorenzosm.common.application.annotations.MapPersistenceExcep
 import org.codeberg.lorenzosm.common.application.dto.in.Query;
 import org.codeberg.lorenzosm.common.application.dto.out.CursoredPageDto;
 import org.codeberg.lorenzosm.common.domain.model.repositories.EntityLoadStrategy.NoLoadStrategy;
+import org.codeberg.lorenzosm.common.util.Update;
 import org.codeberg.lorenzosm.common.util.pagination.CursoredPage;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
+import org.codeberg.lorenzosm.core.application.dto.assignment.in.UpdateAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentSummaryDto;
 import org.codeberg.lorenzosm.core.application.dto.spacemember.out.SpaceMemberDto;
@@ -31,7 +33,9 @@ import org.codeberg.lorenzosm.core.application.services.assignment.AssignmentSer
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment.LoadStrategy;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentId;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentProgress;
 import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentRepository;
+import org.codeberg.lorenzosm.core.domain.model.assignment.AssignmentScore;
 import org.codeberg.lorenzosm.core.domain.model.assignment.events.AssignmentEventPublisher;
 import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentNotFoundException;
 import org.codeberg.lorenzosm.core.domain.model.request.RequestId;
@@ -124,6 +128,38 @@ public class DefaultAssignmentService extends AbstractApplicationService<Assignm
       advisorsDtos.add(advisorDto);
     }
     return advisorsDtos;
+  }
+
+  @Transactional
+  @MapPersistenceExceptions
+  @Override
+  public @Nonnull AssignmentDto updateAssignment(@Nonnull UpdateAssignmentCommand updateCommand) {
+    final Assignment assignment =
+        assignmentRepository
+            .findById(
+                updateCommand.assignmentId(), LoadStrategy.LOAD_WITH_TEAM_AND_TASK_AND_ADVISORS)
+            .orElseThrow(() -> new AssignmentNotFoundException(updateCommand.assignmentId()));
+
+    final Update<AssignmentProgress> progressUpdate = updateCommand.progress();
+    if (progressUpdate != null) {
+      assignment.updateProgress(progressUpdate.getNonNull());
+    }
+
+    final Update<AssignmentScore> scoreUpdate = updateCommand.score();
+    if (scoreUpdate != null) {
+      assignment.grade(scoreUpdate.getNonNull());
+    }
+
+    final Update<Boolean> publishedUpdate = updateCommand.published();
+    if (publishedUpdate != null) {
+      if (publishedUpdate.getNonNull()) {
+        assignment.publish();
+      } else {
+        assignment.unPublish();
+      }
+    }
+
+    return toDto(assignment);
   }
 
   @Transactional

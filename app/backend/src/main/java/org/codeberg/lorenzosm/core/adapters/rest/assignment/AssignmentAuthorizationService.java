@@ -13,6 +13,8 @@ import static org.codeberg.lorenzosm.core.application.dto.assignment.in.Assignme
 import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsAssignedCandidate;
 import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsMemberOfSpaceOfAssignment;
 import static org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentSpecification.userIsOrganizerOfSpaceOfAssignment;
+import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceIdIs;
+import static org.codeberg.lorenzosm.core.application.dto.space.in.SpaceSpecification.spaceOrganizerHasUserId;
 
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.Dependent;
@@ -26,9 +28,13 @@ import org.codeberg.lorenzosm.common.application.dto.in.SpecificationBuilder;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AddAdvisorToAssignmentCommand;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.AssignmentCursor;
 import org.codeberg.lorenzosm.core.application.dto.assignment.in.GetAssignmentQuery;
+import org.codeberg.lorenzosm.core.application.dto.assignment.out.AssignmentDto;
 import org.codeberg.lorenzosm.core.application.services.assignment.AssignmentService;
+import org.codeberg.lorenzosm.core.application.services.space.SpaceService;
 import org.codeberg.lorenzosm.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.core.domain.model.assignment.exceptions.AssignmentNotFoundException;
+import org.codeberg.lorenzosm.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.core.domain.model.space.SpaceId;
 import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 
 // TODO: [security] extract to OPA, SpiceDB, or any other more manageable/performant solution.
@@ -36,6 +42,7 @@ import org.codeberg.lorenzosm.core.domain.model.user.UserId;
 class AssignmentAuthorizationService {
 
   private final AssignmentService assignmentService;
+  private final SpaceService spaceService;
   private final LoggedUser subject;
   private final AuthzUtils authzUtils;
 
@@ -43,9 +50,11 @@ class AssignmentAuthorizationService {
   AssignmentAuthorizationService(
       @Nonnull LoggedUser subject,
       @Nonnull AssignmentService assignmentService,
+      @Nonnull SpaceService spaceService,
       @Nonnull AuthzUtils authzUtils) {
     this.assignmentService = assignmentService;
     this.subject = subject;
+    this.spaceService = spaceService;
     this.authzUtils = authzUtils;
   }
 
@@ -74,6 +83,17 @@ class AssignmentAuthorizationService {
       throw new AssignmentNotFoundException(query.assignmentId());
     }
     return query;
+  }
+
+  void authorizeUpdate(@Nonnull AssignmentDto assignment) {
+    authzUtils.ensureAuthenticated();
+    final UserId subjectId = subject.getIdNonNull();
+    final SpaceId spaceId = SpaceId.of(assignment.getTeam().getSpaceId());
+    final Specification<Space> subjectIsOrganizerOfSpace =
+        spaceIdIs(spaceId).and(spaceOrganizerHasUserId(subjectId));
+    if (!spaceService.existsToSatisfy(subjectIsOrganizerOfSpace)) {
+      throw new ForbiddenException();
+    }
   }
 
   @Nonnull

@@ -162,7 +162,7 @@ public class Assignment extends AggregateRoot<AssignmentId, AssignmentEvent> {
             advisors.stream().map(SpaceMember::getUserId).collect(Collectors.toSet())));
   }
 
-  boolean updateProgress(@Nonnull AssignmentProgress progress) {
+  public boolean updateProgress(@Nonnull AssignmentProgress progress) {
     if (hasEnded()) {
       throw AssignmentException.ofEndedAssignmentUnmodifiable();
     }
@@ -188,6 +188,10 @@ public class Assignment extends AggregateRoot<AssignmentId, AssignmentEvent> {
       throw AssignmentException.ofActiveAssignmentNotPublishable();
     }
     published = true;
+  }
+
+  public void unPublish() {
+    published = false;
   }
 
   public void addAdvisor(@Nonnull SpaceMember advisor) {
