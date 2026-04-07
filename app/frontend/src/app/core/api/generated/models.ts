@@ -29,7 +29,6 @@ export type { AssignmentSummaryDto } from './models/assignment-summary-dto';
 export type { AssignTaskLabelDto } from './models/assign-task-label-dto';
 export { CursorDirectionDto } from './models/cursor-direction-dto';
 export type { CursoredPageDto } from './models/cursored-page-dto';
-export type { CursoredPage1Dto } from './models/cursored-page-1-dto';
 export type { DownloadFileQueryDto } from './models/download-file-query-dto';
 export type { FaqDto } from './models/faq-dto';
 export type { FaqCreationDto } from './models/faq-creation-dto';

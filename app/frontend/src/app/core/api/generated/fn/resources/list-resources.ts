@@ -17,6 +17,11 @@ import { ResourcesPageDto } from '../../models/resources-page-dto';
 export interface ListResources$Params {
 
 /**
+ * Identifiers of assignments the resources must belong to.
+ */
+  assignment_in?: Array<string>;
+
+/**
  * Date (inclusive) after which the resource must have been created.
  */
   created_after?: InstantDto;
@@ -29,7 +34,7 @@ export interface ListResources$Params {
 /**
  * User identifier that the creator of the resource must have.
  */
-  creator?: string;
+  creator_user_id?: string;
 
 /**
  * Cursor to resume pagination from.
@@ -67,9 +72,19 @@ export interface ListResources$Params {
   parent_folder?: string;
 
 /**
+ * The resources must be a direct child of the given path.
+ */
+  path?: string;
+
+/**
  * The resource must belong to a published assignment.
  */
   published?: boolean;
+
+/**
+ * Only root-level resources (i.e., those with no parents) are included.
+ */
+  root_only?: boolean;
 
 /**
  * The value of the score given to the assignment the resource belongs to must be greater (or equal) than the given one.
@@ -90,9 +105,10 @@ export interface ListResources$Params {
 export function listResources(http: HttpClient, rootUrl: string, params?: ListResources$Params, context?: HttpContext): Observable<StrictHttpResponse<ResourcesPageDto>> {
   const rb = new RequestBuilder(rootUrl, listResources.PATH, 'get');
   if (params) {
+    rb.query('assignment_in', params.assignment_in, {});
     rb.query('created_after', params.created_after, {});
     rb.query('created_before', params.created_before, {});
-    rb.query('creator', params.creator, {});
+    rb.query('creator_user_id', params.creator_user_id, {});
     rb.query('cursor', params.cursor, {});
     rb.query('direction', params.direction, {});
     rb.query('label_in', params.label_in, {});
@@ -100,7 +116,9 @@ export function listResources(http: HttpClient, rootUrl: string, params?: ListRe
     rb.query('media_type', params.media_type, {});
     rb.query('name_contains', params.name_contains, {});
     rb.query('parent_folder', params.parent_folder, {});
+    rb.query('path', params.path, {});
     rb.query('published', params.published, {});
+    rb.query('root_only', params.root_only, {});
     rb.query('score_gte', params.score_gte, {});
     rb.query('score_lt', params.score_lt, {});
     rb.query('sort', params.sort, {});

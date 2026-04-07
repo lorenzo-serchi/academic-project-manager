@@ -49,7 +49,7 @@ export interface AssignmentDto {
   /**
    * Score given to the assignment.
    */
-  score?: AssignmentScoreDto;
+  score: AssignmentScoreDto;
 
   /**
    * Identifier of the task this is an assignment of.

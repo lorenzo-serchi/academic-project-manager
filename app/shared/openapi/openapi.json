@@ -187,7 +187,7 @@
       "Assignment" : {
         "description" : "A task assignment in a space.",
         "type" : "object",
-        "required" : [ "id", "taskId", "taskTitle", "team", "advisors", "progress", "published", "lastActiveAt", "createdAt" ],
+        "required" : [ "id", "taskId", "taskTitle", "team", "advisors", "progress", "score", "published", "lastActiveAt", "createdAt" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -235,7 +235,6 @@
           },
           "score" : {
             "description" : "Score given to the assignment.",
-            "readOnly" : true,
             "type" : "object",
             "$ref" : "#/components/schemas/AssignmentScore"
           },
@@ -480,7 +479,7 @@
       "AssignmentSortField" : {
         "description" : "Available fields to sort assignment by. Values (case-insensitive):\n\n• progress - Progress of the assignment.\n\n• created_at- Date the assigned was created.\n\n• score - Score of the assignment.",
         "type" : "string",
-        "enum" : [ "PROGRESS", "ASSIGNED_AT", "SCORE" ]
+        "enum" : [ "PROGRESS", "ASSIGNED_AT", "LAST_ACTIVE_AT", "SCORE" ]
       },
       "AssignmentSortRule" : {
         "description" : "Sorting rule to order assignments by.",
@@ -491,11 +490,16 @@
       "AssignmentSummary" : {
         "type" : "object",
         "description" : "Essential information of a task assignment.",
-        "required" : [ "id", "team", "progress", "published", "lastActiveAt" ],
+        "required" : [ "id", "taskTitle", "team", "progress", "published", "lastActiveAt" ],
         "properties" : {
           "id" : {
             "type" : "string",
             "description" : "Identifier of the assignment.",
+            "readOnly" : true
+          },
+          "taskTitle" : {
+            "type" : "string",
+            "description" : "Title of the associated task.",
             "readOnly" : true
           },
           "team" : {
@@ -526,6 +530,15 @@
             "format" : "date-time",
             "examples" : [ "2022-03-10T16:15:50Z" ],
             "description" : "Last active date of the assignment.",
+            "readOnly" : true
+          },
+          "labels" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/LabelSummary"
+            },
+            "description" : "Labels added to the associated task.",
             "readOnly" : true
           }
         }
@@ -637,32 +650,6 @@
           "data" : {
             "type" : "array",
             "items" : { },
-            "description" : "Data of the page.",
-            "readOnly" : true
-          },
-          "count" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "Count of the number of elements in the page.",
-            "readOnly" : true
-          },
-          "nextCursor" : {
-            "type" : "string",
-            "description" : "Cursor to fetch the next page.",
-            "readOnly" : true
-          }
-        }
-      },
-      "CursoredPage1" : {
-        "type" : "object",
-        "description" : "Page of data. Enables fetching more via cursor-based pagination.",
-        "required" : [ "data" ],
-        "properties" : {
-          "data" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ResourceSummary"
-            },
             "description" : "Data of the page.",
             "readOnly" : true
           },
@@ -1671,9 +1658,30 @@
           },
           "childrenResources" : {
             "description" : "Children resources of the folder. Limit per page is set to 20.",
-            "readOnly" : true,
             "type" : "object",
-            "$ref" : "#/components/schemas/CursoredPage1"
+            "required" : [ "data" ],
+            "properties" : {
+              "data" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/ResourceSummary"
+                },
+                "description" : "Data of the page.",
+                "readOnly" : true
+              },
+              "count" : {
+                "type" : "integer",
+                "format" : "int32",
+                "description" : "Count of the number of elements in the page.",
+                "readOnly" : true
+              },
+              "nextCursor" : {
+                "type" : "string",
+                "description" : "Cursor to fetch the next page.",
+                "readOnly" : true
+              }
+            },
+            "readOnly" : true
           }
         }
       },
@@ -1818,7 +1826,7 @@
         }
       },
       "ResourcesPage" : {
-        "description" : "A cursored page of resources. More spaces may be fetched via cursor-based pagination.",
+        "description" : "Children resources of the folder. Limit per page is set to 20.",
         "type" : "object",
         "required" : [ "data" ],
         "properties" : {
@@ -1841,20 +1849,34 @@
             "description" : "Cursor to fetch the next page.",
             "readOnly" : true
           }
-        }
+        },
+        "readOnly" : true
       },
       "ResourcesQuery" : {
         "description" : "Query to list resources.",
         "type" : "object",
         "properties" : {
+          "assignmentIds" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
           "mediaType" : {
             "$ref" : "#/components/schemas/MimeType"
           },
           "nameContains" : {
             "type" : "string"
           },
+          "path" : {
+            "type" : "string"
+          },
           "parentFolderId" : {
             "type" : "string"
+          },
+          "rootOnly" : {
+            "type" : "boolean"
           },
           "published" : {
             "type" : "boolean"
@@ -4126,6 +4148,44 @@
       }
     },
     "/api/v1/assignments/{id}" : {
+      "patch" : {
+        "summary" : "Update an assignment by id.",
+        "operationId" : "updateAssignment",
+        "tags" : [ "assignments" ],
+        "parameters" : [ {
+          "description" : "Identifier of the assignment.",
+          "required" : true,
+          "name" : "id",
+          "in" : "path",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/merge-patch+json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JsonMergePatch",
+                "description" : "Patch to apply."
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Assignment"
+                }
+              }
+            }
+          }
+        }
+      },
       "get" : {
         "description" : "Fetch an assignment by id.",
         "operationId" : "getAssignment",
@@ -4906,6 +4966,17 @@
         "operationId" : "listResources",
         "tags" : [ "resources" ],
         "parameters" : [ {
+          "description" : "Identifiers of assignments the resources must belong to.",
+          "name" : "assignment_in",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
           "description" : "Date (inclusive) after which the resource must have been created.",
           "name" : "created_after",
           "in" : "query",
@@ -4921,7 +4992,7 @@
           }
         }, {
           "description" : "User identifier that the creator of the resource must have.",
-          "name" : "creator",
+          "name" : "creator_user_id",
           "in" : "query",
           "schema" : {
             "type" : "string"
@@ -4989,8 +5060,22 @@
             "type" : "string"
           }
         }, {
+          "description" : "The resources must be a direct child of the given path.",
+          "name" : "path",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "description" : "The resource must belong to a published assignment.",
           "name" : "published",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Only root-level resources (i.e., those with no parents) are included.",
+          "name" : "root_only",
           "in" : "query",
           "schema" : {
             "type" : "boolean"

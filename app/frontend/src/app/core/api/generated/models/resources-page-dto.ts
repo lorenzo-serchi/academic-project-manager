@@ -5,7 +5,7 @@
 import { ResourceSummaryDto } from '../models/resource-summary-dto';
 
 /**
- * A cursored page of resources. More spaces may be fetched via cursor-based pagination.
+ * Children resources of the folder. Limit per page is set to 20.
  */
 export interface ResourcesPageDto {
 

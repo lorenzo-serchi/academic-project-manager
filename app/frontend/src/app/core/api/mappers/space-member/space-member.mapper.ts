@@ -83,7 +83,7 @@ export class SpaceMemberMapper {
     };
   }
 
-  private toDomainSummary(spaceMemberSummaryDto: SpaceMemberSummaryDto): SpaceMemberSummary {
+  toDomainSummary(spaceMemberSummaryDto: SpaceMemberSummaryDto): SpaceMemberSummary {
     return {
       id: spaceMemberSummaryDto.id,
       role: this.spaceRoleMapper.toDomain(spaceMemberSummaryDto.role),

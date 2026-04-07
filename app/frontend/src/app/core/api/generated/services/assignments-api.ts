@@ -20,6 +20,8 @@ import { GetAssignment$Params } from '../fn/assignments/get-assignment';
 import { listAssignments } from '../fn/assignments/list-assignments';
 import { ListAssignments$Params } from '../fn/assignments/list-assignments';
 import { SpaceMemberDto } from '../models/space-member-dto';
+import { updateAssignment } from '../fn/assignments/update-assignment';
+import { UpdateAssignment$Params } from '../fn/assignments/update-assignment';
 
 @Injectable({ providedIn: 'root' })
 export class AssignmentsApi extends BaseService {
@@ -81,6 +83,39 @@ export class AssignmentsApi extends BaseService {
    */
   getAssignment(params: GetAssignment$Params, context?: HttpContext): Observable<AssignmentDto> {
     return this.getAssignment$Response(params, context).pipe(
+      map((r: StrictHttpResponse<AssignmentDto>): AssignmentDto => r.body)
+    );
+  }
+
+  /** Path part for operation `updateAssignment()` */
+  static readonly UpdateAssignmentPath = '/api/v1/assignments/{id}';
+
+  /**
+   * Update an assignment by id.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateAssignment()` instead.
+   *
+   * This method sends `application/merge-patch+json` and handles request body of type `application/merge-patch+json`.
+   */
+  updateAssignment$Response(params: UpdateAssignment$Params, context?: HttpContext): Observable<StrictHttpResponse<AssignmentDto>> {
+    return updateAssignment(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Update an assignment by id.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateAssignment$Response()` instead.
+   *
+   * This method sends `application/merge-patch+json` and handles request body of type `application/merge-patch+json`.
+   */
+  updateAssignment(params: UpdateAssignment$Params, context?: HttpContext): Observable<AssignmentDto> {
+    return this.updateAssignment$Response(params, context).pipe(
       map((r: StrictHttpResponse<AssignmentDto>): AssignmentDto => r.body)
     );
   }

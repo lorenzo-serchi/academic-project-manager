@@ -15,5 +15,6 @@
 export enum AssignmentSortFieldDto {
   Progress = 'PROGRESS',
   AssignedAt = 'ASSIGNED_AT',
+  LastActiveAt = 'LAST_ACTIVE_AT',
   Score = 'SCORE'
 }

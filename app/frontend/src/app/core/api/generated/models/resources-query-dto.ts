@@ -10,6 +10,7 @@ import { ResourceSortRuleDto } from '../models/resource-sort-rule-dto';
  * Query to list resources.
  */
 export interface ResourcesQueryDto {
+  assignmentIds?: Array<string>;
   createdAfterOrAt?: string;
   createdBefore?: string;
   creatorUserId?: string;
@@ -18,7 +19,9 @@ export interface ResourcesQueryDto {
   nameContains?: string;
   paginationRequest?: PaginationDto;
   parentFolderId?: string;
+  path?: string;
   published?: boolean;
+  rootOnly?: boolean;
   scoreGreaterThanOrEqual?: number;
   scoreLessThan?: number;
   sortRules?: Array<ResourceSortRuleDto>;
