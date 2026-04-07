@@ -90,7 +90,8 @@ public class ResourceDto implements ApplicationDto {
           "Children resources of the folder. Limit per page is set to "
               + CHILDREN_RESOURCES_LIMIT
               + ".",
-      readOnly = true)
+      readOnly = true,
+      implementation = ResourcesCursoredPageDto.class)
   private final @NotNull CursoredPageDto<ResourceSummaryDto> childrenResources;
 
   private ResourceDto(Builder builder) {
