@@ -16,6 +16,7 @@ public record AssignmentSortRule(
   public enum AssignmentSortField implements SortField {
     PROGRESS,
     ASSIGNED_AT,
+    LAST_ACTIVE_AT,
     SCORE,
   }
 }

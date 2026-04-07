@@ -152,6 +152,7 @@ public class AssignmentRequestMapper {
         switch (sortFieldDto) {
           case PROGRESS -> AssignmentSortField.PROGRESS;
           case ASSIGNED_AT -> AssignmentSortField.ASSIGNED_AT;
+          case LAST_ACTIVE_AT -> AssignmentSortField.LAST_ACTIVE_AT;
           case SCORE -> AssignmentSortField.SCORE;
         };
     return new AssignmentSortRule(spaceSortField, sortDirection);

@@ -36,6 +36,7 @@ public class JpaAssignmentSortRuleMapper
       return switch (assignmentSortField) {
         case PROGRESS -> assignment.get(Assignment_.progress).get(AssignmentProgress_.percentage);
         case ASSIGNED_AT -> assignment.get(Assignment_.createdAt);
+        case LAST_ACTIVE_AT -> assignment.get(Assignment_.lastActiveAt);
         // FIXME: honors column has no stable order
         case SCORE -> assignment.get(Assignment_.score).get(AssignmentScore_.value);
       };
@@ -63,6 +64,9 @@ public class JpaAssignmentSortRuleMapper
         case ASSIGNED_AT ->
             JpaSortRule.of(
                 assignment.get(Assignment_.createdAt), cursor.getAssignedAt(), sortDirection, cb);
+        case LAST_ACTIVE_AT ->
+          JpaSortRule.of(
+              assignment.get(Assignment_.lastActiveAt), cursor.getLastActiveAt(), sortDirection, cb);
         case SCORE ->
             JpaSortRule.of(
                 assignment.get(Assignment_.score).get(AssignmentScore_.value),

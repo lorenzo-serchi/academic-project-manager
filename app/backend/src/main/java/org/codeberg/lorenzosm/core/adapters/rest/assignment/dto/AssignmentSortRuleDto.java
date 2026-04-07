@@ -30,9 +30,9 @@ public record AssignmentSortRuleDto(
           \n• created_at- Date the assigned was created.
           \n• score - Score of the assignment.""")
   public enum AssignmentSortFieldDto implements SortFieldDto {
-    // TODO: define semantics for unassigned tasks
     PROGRESS,
     ASSIGNED_AT,
+    LAST_ACTIVE_AT,
     SCORE,
   }
 }

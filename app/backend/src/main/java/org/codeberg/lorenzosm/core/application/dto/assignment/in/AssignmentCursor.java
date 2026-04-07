@@ -15,6 +15,7 @@ public final class AssignmentCursor extends BaseCursor<Assignment> {
 
   private Byte progressPercentage;
   private Instant assignedAt;
+  private Instant lastActiveAt;
   private BigDecimal scoreValue;
 
   public AssignmentCursor() {}
@@ -23,10 +24,12 @@ public final class AssignmentCursor extends BaseCursor<Assignment> {
       long id,
       @Nullable Byte progressPercentage,
       @Nullable Instant assignedAt,
+      @Nullable Instant lastActiveAt,
       @Nullable BigDecimal scoreValue) {
     super(id);
     this.progressPercentage = progressPercentage;
     this.assignedAt = assignedAt;
+    this.lastActiveAt = lastActiveAt;
     this.scoreValue = scoreValue;
   }
 
@@ -36,6 +39,10 @@ public final class AssignmentCursor extends BaseCursor<Assignment> {
 
   public @Nullable Instant getAssignedAt() {
     return assignedAt;
+  }
+
+  public @Nullable Instant getLastActiveAt() {
+    return lastActiveAt;
   }
 
   public @Nullable BigDecimal getScoreValue() {
