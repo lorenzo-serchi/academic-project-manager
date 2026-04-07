@@ -10,6 +10,7 @@ import { Space } from '../../../shared/model/space/space';
 
 export const spaceResolver: ResolveFn<Space> = route => {
   const spacesService = inject(SpacesService);
-  const spaceId = route.paramMap.get('id')!;
+  // FIXME: find a more robust way to handle 'null'
+  const spaceId = route.paramMap.get('id') ?? '';
   return spacesService.getSpace(spaceId);
 };

@@ -23,7 +23,15 @@ import { SpaceMembersView } from './features/spaces/space/space-members/space-me
 import { SpaceLabelsView } from './features/spaces/space/space-labels/space-labels.view';
 import { spaceLabelsResolver } from './features/spaces/space/space-labels/space-labels.resolver';
 import { UserRole } from './shared/model/user/user-role';
+import { AssignmentComponent } from './features/assignment/assignment.component';
+import { assignmentResolver } from './features/assignment/assignment.resolver';
+import { SpaceAssignmentsComponent } from './features/spaces/space/space-assignments/space-assignments.component';
+import { AssignmentHomeComponent } from './features/assignment/assignment-home/assignment-home.component';
+import { AssignmentResourcesComponent } from './features/assignment/assignment-resources/assignment-resources.component';
+import { AssignmentTopicsComponent } from './features/assignment/assignment-topics/assignment-topics.component';
+import { resourcesResolver } from './features/assignment/assignment-resources/resources.resolver';
 
+// TODO [accessibility] add page titles
 export const routes: Routes = [
   {
     path: '',
@@ -33,6 +41,44 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         redirectTo: 'spaces/explore',
+      },
+      {
+        path: 'assignments/:id',
+        component: AssignmentComponent,
+        canActivate: [roleGuard],
+        data: {
+          roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
+        },
+        resolve: {
+          assignment: assignmentResolver,
+        },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'home',
+          },
+          {
+            path: 'home',
+            component: AssignmentHomeComponent,
+          },
+          {
+            path: 'resources',
+            children: [
+              {
+                path: '**',
+                component: AssignmentResourcesComponent,
+                resolve: {
+                  resources: resourcesResolver,
+                },
+              },
+            ],
+          },
+          {
+            path: 'topics',
+            component: AssignmentTopicsComponent,
+          },
+        ],
       },
       {
         path: 'dashboard',
@@ -84,6 +130,10 @@ export const routes: Routes = [
           {
             path: 'tasks',
             component: SpaceTasksView,
+          },
+          {
+            path: 'assignments',
+            component: SpaceAssignmentsComponent,
           },
           {
             path: 'members',

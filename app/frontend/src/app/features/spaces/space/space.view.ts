@@ -26,8 +26,13 @@ export class SpaceView {
     },
     {
       routerLink: './tasks',
-      icon: PrimeIcons.BRIEFCASE,
+      icon: PrimeIcons.FILE,
       label: 'Tasks',
+    },
+    {
+      routerLink: './assignments',
+      icon: PrimeIcons.BRIEFCASE,
+      label: 'Assignments',
     },
     {
       routerLink: './members',

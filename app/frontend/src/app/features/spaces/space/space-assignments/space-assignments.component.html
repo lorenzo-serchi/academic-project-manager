@@ -1,0 +1,85 @@
+<p-table #dt1
+         stripedRows
+         lazy="true"
+         dataKey="id"
+         [value]="assignments()"
+         (onLazyLoad)="loadAssignments()"
+>
+  <ng-template #header>
+    <tr>
+      <th
+          pSortableColumn="taskTitle"
+          style="min-width:15rem">
+        <div class="flex items-center justify-between">
+          Title
+          <p-sortIcon field="code"/>
+        </div>
+      </th>
+      <th style="min-width:15rem">
+        <div class="flex items-center justify-between">
+          Team Members
+        </div>
+      </th>
+      <th style="min-width:15rem">
+        <div class="flex items-center justify-between">
+          Advisors
+        </div>
+      </th>
+      <th style="min-width:10rem">
+        <div class="flex items-center justify-between">
+          Last Active
+          <p-columnFilter type="date" field="date" display="menu"></p-columnFilter>
+        </div>
+      </th>
+      <th style="min-width:10rem">
+        <div class="flex items-center justify-between">
+          Progress
+          <p-slider class="m-4" [range]="true" [(ngModel)]="progressRange"
+                    (onSlideEnd)="setProgressFilter()"/>
+          <div class="flex items-center px-2">
+            @if (!progressRange) {
+              <span>0</span>
+            } @else {
+              <span>{{ progressRange[0] }} - {{ progressRange[1] }}</span>
+            }
+          </div>
+        </div>
+      </th>
+      <th style="min-width:15rem">
+        <div class="flex items-center justify-between">
+          Labels
+        </div>
+      </th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-assignment>
+    <tr>
+      <td>
+        {{ assignment.taskTitle }}
+      </td>
+      <td>
+      </td>
+      <td>
+      </td>
+      <td>
+        {{ assignment.lastActiveAt | relativeTime }}
+      </td>
+      <td>
+        <p-progressbar [value]="assignment.progress" [showValue]="false"/>
+      </td>
+      <td>
+      </td>
+      <td>
+        <a pButton [routerLink]="'/assignments/' + assignment.id">
+          <i class="pi pi-arrow-right"></i>
+        </a>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7">No assignments found.</td>
+    </tr>
+  </ng-template>
+</p-table>

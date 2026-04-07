@@ -44,6 +44,7 @@ export class SpaceTasksView implements OnInit {
 
   ngOnInit() {
     this.spaceId.set(this.route.snapshot.parent?.paramMap.get('id') ?? '');
+    // TODO improve UX on error
     if (!this.spaceId) throw new Error('Space id not found');
     this.loadTasks();
   }

@@ -1,0 +1,35 @@
+<div class="m-4">
+  <p-panel [showHeader]="false">
+    <div class="flex justify-between items-center">
+      <p-breadcrumb [model]="pathSegments" [home]="home"/>
+      <p-menu #menu [model]="contextualMenuItems" [popup]="true"/>
+      <p-button icon="pi pi-ellipsis-v" [text]="true" (onClick)="menu.toggle($event)"/>
+    </div>
+    <div class="grid grid-cols-4 gap-2">
+      @for (resource of resources().data; track resource.id) {
+        <div>
+          <i class="pi" [ngClass]="getIconForResource(resource)"></i>
+          @if (resource.folder) {
+            <p-button link [label]="resource.name" [routerLink]="resource.name"/>
+          } @else {
+            <p-button link [label]="resource.name"
+                      (onClick)="downloadFile(resource)"/>
+          }
+        </div>
+        <div>
+          @if (resource.creator.user) {
+            <app-user-card [user]="resource.creator.user"
+                           [avatarTriggerSize]="'normal'"
+                           [avatarAlt]="'Resource creator avatar'"></app-user-card>
+          }
+        </div>
+        <div>
+          {{ resource.size | prettyBytes }}
+        </div>
+        <div>
+          {{ resource.createdAt | relativeTime }}
+        </div>
+      }
+    </div>
+  </p-panel>
+</div>
