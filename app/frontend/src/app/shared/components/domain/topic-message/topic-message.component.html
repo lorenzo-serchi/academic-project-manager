@@ -1,0 +1,82 @@
+<p-fieldset [toggleable]="true">
+  <ng-template #header>
+    <app-user-card [avatarAlt]="'Message creator avatar'" [user]="message().creator.user!" />
+    &middot;
+    @if (message().modifiedAt?.getTime() === message().createdAt.getTime()) {
+      {{ message().createdAt | relativeTime }}
+    } @else {
+      modified {{ message().modifiedAt | relativeTime }}
+    }
+  </ng-template>
+  <p>{{ message().text }}</p>
+  @if (topic().capabilities?.userCanPost) {
+    <div class="mt-4">
+      <p-button
+        #replyButton
+        label="Reply"
+        variant="outlined"
+        (onClick)="replyFormActive() ? setParentMessage(undefined) : setParentMessage(message())"
+        [rounded]="true"
+        [severity]="replyFormActive() ? 'secondary' : 'primary'"
+      >
+        <i class="material-symbols-outlined">
+          {{ replyFormActive() ? MaterialSymbol.Close : MaterialSymbol.Send }}
+        </i>
+      </p-button>
+      <!-- FIXME [maintainability] max chars should be set in MessagesService and used here. not hardcoded -->
+      <!-- FIXME use @if instead of class.hidden -->
+      <div class="animate-duration-300 mt-4" [class.hidden]="!replyFormActive()">
+        <form class="flex w-full gap-4" (ngSubmit)="submitReply()">
+          <div class="flex w-full flex-col gap-1">
+            <div class="flex w-full gap-4">
+              <textarea
+                #text="ngModel"
+                class="w-full"
+                maxlength="255"
+                name="messageText"
+                pTextarea
+                placeholder="Compose a message (max. 255 characters)"
+                required
+                rows="2"
+                type="text"
+                [(ngModel)]="messageText"
+              ></textarea>
+              <p-button
+                type="submit"
+                variant="outlined"
+                [disabled]="text.invalid"
+                [pt]="{ root: 'w-full' }"
+                [severity]="text.invalid ? 'secondary' : 'primary'"
+              >
+                <i class="material-symbols-outlined">{{ MaterialSymbol.Send }}</i>
+              </p-button>
+            </div>
+            @if (text.invalid && submitted()) {
+              <p-message severity="error" size="small" variant="simple">
+                @if (text.hasError('required')) {
+                  Message text is required.
+                }
+                @if (text.hasError('maxlength')) {
+                  Message text cannot exceed 255 characters.
+                }
+              </p-message>
+            }
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+  @for (reply of replies(); track reply.id) {
+    <app-message [answerable]="answerable()" [message]="reply" [topic]="topic()" />
+  }
+  @if (missingReplies() > 0) {
+    <div class="flex">
+      <button class="m-auto" pButton severity="secondary" text (click)="loadMoreReplies()">
+        <i class="material-symbols-outlined" pButtonIcon>{{ MaterialSymbol.Add }}</i>
+        <span pButtonLabel
+          >{{ missingReplies() }} more {{ missingReplies() > 1 ? 'replies' : 'reply' }}</span
+        >
+      </button>
+    </div>
+  }
+</p-fieldset>

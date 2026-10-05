@@ -1,0 +1,123 @@
+<app-dialog
+  (hidden)="resetForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [focusOnShow]="false"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <span class="text-2xl">Space settings</span>
+  </ng-template>
+  <form
+    class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 items-center"
+    id="space-update-form"
+    [formGroup]="spaceUpdateForm"
+  >
+    <label class="form_field__name" for="name">Name</label>
+    <p-iftalabel class="form_field__input w-full">
+      <label for="name"> {{ spaceName.value.length }}/{{ nameMaxLength }} </label>
+      <input #spaceName class="w-full text-left" formControlName="name" id="name" pInputText />
+    </p-iftalabel>
+
+    <div class="form_field__label">
+      <label class="form_field__name" for="discoverable-switch">Discoverable</label>
+      <span class="form_field__help" id="discoverable-help">
+        Whether the space is discoverable by users that aren't members.
+      </span>
+    </div>
+    <p-toggle-switch
+      aria-describedby="discoverable-help"
+      class="form_field__input"
+      formControlName="discoverable"
+      id="discoverable-switch"
+    />
+
+    <div class="form_field__label">
+      <label class="form_field__name" for="locked-switch">Locked</label>
+      <span class="form_field__help" id="locked-help">
+        Locked spaces cannot be joined by users.
+      </span>
+    </div>
+    <p-toggle-switch
+      aria-describedby="locked-help"
+      class="form_field__input"
+      formControlName="locked"
+      id="locked-switch"
+    />
+
+    <label class="form_field__name" for="advisorPassword">Advisor password</label>
+    <div class="form_field__input w-full">
+      <p-password
+        class="w-full"
+        fluid
+        formControlName="advisorPassword"
+        id="advisorPassword"
+        placeholder="••••••••••••••••••••••••"
+        showClear="true"
+        toggleMask="true"
+      />
+      @if (
+        spaceUpdateForm.controls.advisorPassword.invalid &&
+        (spaceUpdateForm.controls.advisorPassword.touched || spaceUpdateFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (spaceUpdateForm.controls.advisorPassword.hasError('required')) {
+            Advisor password is required.
+          }
+        </p-message>
+      }
+    </div>
+
+    <label class="form_field__name" for="candidatePassword">Candidate password</label>
+    <div class="form_field__input w-full">
+      <p-password
+        class="w-full"
+        fluid
+        formControlName="candidatePassword"
+        id="candidatePassword"
+        placeholder="••••••••••••••••••••••••"
+        showClear="true"
+        toggleMask="true"
+      />
+      @if (
+        spaceUpdateForm.controls.candidatePassword.invalid &&
+        (spaceUpdateForm.controls.candidatePassword.touched || spaceUpdateFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (spaceUpdateForm.controls.candidatePassword.hasError('required')) {
+            Candidate password is required.
+          }
+        </p-message>
+      }
+    </div>
+
+    <!-- FIXME [maintainability] uncomment this code (requires backend functionality first) -->
+    <!--    <div class="form_field__label">-->
+    <!--      <label class="form_field__name" for="allow-task-proposals-switch">Task proposals</label>-->
+    <!--      <span class="form_field__help" id="allow-task-proposals-help">-->
+    <!--        Determines whether leaders of verified teams can request to be assigned to one of their-->
+    <!--        drafted tasks.-->
+    <!--      </span>-->
+    <!--    </div>-->
+    <!--    <p-toggle-switch-->
+    <!--      class="form_field__input"-->
+    <!--      formControlName="allow-task-proposals"-->
+    <!--      id="allow-task-proposals-switch"-->
+    <!--      aria-describedby="allow-task-proposals-help"-->
+    <!--    />-->
+  </form>
+
+  <ng-template #footer>
+    <div class="flex w-full">
+      <button
+        class="ml-auto"
+        form="space-update-form"
+        outlined
+        pButton
+        type="submit"
+        (click)="saveSettings()"
+      >
+        Save
+      </button>
+    </div>
+  </ng-template>
+</app-dialog>

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import Keycloak from 'keycloak-js';
 import {
   KEYCLOAK_EVENT_SIGNAL,
@@ -12,27 +12,31 @@ import {
   typeEventArgs,
 } from 'keycloak-angular';
 import { firstValueFrom } from 'rxjs';
-import { UsersService } from '../users/users.service';
-import { User } from '../../../shared/model/user/User';
-import { UserRole } from '../../../shared/model/user/user-role';
+import { User } from '../../../types/domain/user/user';
+import { UserRole } from '../../../types/domain/user/user-role';
+import { UserService } from '../../../api/services/user/user.service';
+import { UserFetchOptionalField } from '../../../api/services/user/query/user-fetch-optional-field';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private readonly _authenticated = signal(false);
-  private readonly _roles = signal(new Set<UserRole>([UserRole.Anonymous]));
-  private readonly _user = signal<User | undefined>(undefined);
-  private readonly keycloak = inject(Keycloak);
-  private readonly usersService = inject(UsersService);
   readonly authenticated = this._authenticated.asReadonly();
+  private readonly _roles = signal(new Set<UserRole>());
   readonly roles = this._roles.asReadonly();
+  private readonly _user = signal<User | undefined>(undefined);
   readonly user = this._user.asReadonly();
+  private readonly keycloak = inject(Keycloak);
+  readonly accountManagementUrl = computed(() =>
+    this._authenticated() ? this.keycloak.createAccountUrl() : undefined,
+  );
+  private readonly userService = inject(UserService);
 
   constructor() {
     const keycloakSignal = inject(KEYCLOAK_EVENT_SIGNAL);
 
-    // FIXME [style] is using 'computed()' preferred here?
+    // FIXME [code-style] is using 'computed()' preferred here?
     effect(() => {
       const keycloakEvent = keycloakSignal();
       if (keycloakEvent.type === KeycloakEventType.Ready) {
@@ -46,23 +50,37 @@ export class AuthService {
       }
     });
 
-    // FIXME [style] is using 'computed()' preferred here?
+    // FIXME [code-style] is using 'computed()' preferred here?
     effect(() => {
       if (this._authenticated()) {
         const userId = this.keycloak.subject ?? '';
-        firstValueFrom(this.usersService.getUser(userId)).then(user => {
+        firstValueFrom(
+          this.userService.getUser({
+            id: userId,
+            fetchOptions: {
+              fieldsToInclude: [UserFetchOptionalField.Capabilities],
+            },
+          }),
+        ).then(user => {
           this._user.set(user);
         });
         this._roles.set(new Set(this.mapKeycloakRoles(this.keycloak.realmAccess?.roles ?? [])));
       } else {
         this._user.set(undefined);
-        this._roles.set(new Set([UserRole.Anonymous]));
       }
     });
   }
 
-  goToAccountManagement() {
-    if (this._authenticated()) this.keycloak.accountManagement();
+  public createLoginUrl(): Promise<string> {
+    return this.keycloak.createLoginUrl();
+  }
+
+  public createSignupUrl(): Promise<string> {
+    return this.keycloak.createRegisterUrl();
+  }
+
+  getAccountManagementUrl(): string | undefined {
+    return this.accountManagementUrl();
   }
 
   hasAnyRole(roles: UserRole[]): boolean {

@@ -1,0 +1,55 @@
+<!-- credit to PrimeNg's theme switcher -->
+<div class="config-panel-content w-sm md:w-md">
+  <div class="config-panel-colors">
+    <span class="config-panel-label">Primary</span>
+    <div>
+      @for (primaryColor of primaryColorPalettes(); track primaryColor.color) {
+        <button
+          (click)="updateColors('primary', primaryColor, $event)"
+          [ngClass]="{ 'active-color': primaryColor.color === selectedPrimaryColor() }"
+          [style]="{
+            'background-color': primaryColor.palette[500],
+          }"
+          [title]="primaryColor.color"
+        ></button>
+      }
+    </div>
+  </div>
+
+  <div class="config-panel-colors">
+    <span class="config-panel-label">Surface</span>
+    <div>
+      @for (surfaceColor of surfaceColorPalettes(); track surfaceColor.color) {
+        <button
+          (click)="updateColors('surface', surfaceColor, $event)"
+          [ngClass]="{
+            'active-color': selectedSurfaceColor()
+              ? selectedSurfaceColor() === surfaceColor.color
+              : darkThemeActive()
+                ? surfaceColor.color === 'zinc'
+                : surfaceColor.color === 'slate',
+          }"
+          [style]="{
+            'background-color': surfaceColor.palette[500],
+          }"
+          [title]="surfaceColor.color"
+        ></button>
+      }
+    </div>
+  </div>
+
+  <div class="flex">
+    <div class="flex-1">
+      <div class="config-panel-settings">
+        <span class="config-panel-label">Ripple</span>
+        <p-toggleswitch [(ngModel)]="rippleActive" />
+      </div>
+    </div>
+    <div class="flex-1">
+      <div class="config-panel-settings items-end">
+        <span class="config-panel-label">RTL</span>
+        <p-toggleswitch (ngModelChange)="onRTLChange($event)" [ngModel]="rtlActive" />
+      </div>
+    </div>
+  </div>
+</div>

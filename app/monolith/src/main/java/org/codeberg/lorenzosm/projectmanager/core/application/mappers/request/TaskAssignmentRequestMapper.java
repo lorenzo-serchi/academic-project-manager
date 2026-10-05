@@ -1,0 +1,73 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.core.application.mappers.request;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.util.Objects;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.RequestDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.TaskAssignmentRequestDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.review.TaskAssignmentRequestReviewDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.query.dto.request.TaskAssignmentRequestEntityDto;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.TaskAssignmentRequest;
+
+@ApplicationScoped
+public final class TaskAssignmentRequestMapper {
+
+  private final RequestMapper requestMapper;
+
+  @Inject
+  public TaskAssignmentRequestMapper(@Nonnull RequestMapper requestMapper) {
+    this.requestMapper = requestMapper;
+  }
+
+  /**
+   * <strong>Performance notes</strong>: {@code request} is expected to be loaded with its {@code
+   * team}, {@code task}, and {@code assignment}.
+   */
+  @SuppressWarnings("unchecked")
+  public <B extends RequestDto.Builder<B>> @Nonnull B toAppDtoBuilder(
+      @Nonnull TaskAssignmentRequest request) {
+    return (B)
+        TaskAssignmentRequestDto.newBuilder()
+            .teamId(request.getTeam().getTeamId().toString())
+            .taskId(request.getTask().getTaskId().toString())
+            .taskTitle(request.getTask().getTitle().getText())
+            .review(
+                request.isReviewed()
+                    ? requestMapper
+                        .mapCommonFieldsOfReview(
+                            TaskAssignmentRequestReviewDto.newBuilder()
+                                .assignmentId(
+                                    Objects.requireNonNull(request.getAssignment())
+                                        .getAssignmentId()
+                                        .toString()),
+                            request)
+                        .build()
+                    : null);
+  }
+
+  @SuppressWarnings("unchecked")
+  public <B extends RequestDto.Builder<B>> @Nonnull B toAppDtoBuilder(
+      @Nonnull TaskAssignmentRequestEntityDto entityDto) {
+    return (B)
+        TaskAssignmentRequestDto.newBuilder()
+            .teamId(entityDto.teamId().toString())
+            .taskId(entityDto.taskId().toString())
+            .taskTitle(entityDto.taskTitle().getText())
+            .review(
+                entityDto.reviewedAt() != null
+                    ? requestMapper
+                        .mapCommonFieldsOfReview(
+                            TaskAssignmentRequestReviewDto.newBuilder()
+                                .assignmentId(
+                                    Objects.requireNonNull(entityDto.assignmentId()).toString()),
+                            entityDto)
+                        .build()
+                    : null);
+  }
+}

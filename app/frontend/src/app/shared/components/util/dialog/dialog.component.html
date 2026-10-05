@@ -1,0 +1,25 @@
+<p-dialog
+  #dialog
+  maximizable="true"
+  (onHide)="onHide()"
+  (onMaximize)="onMaximize($event)"
+  (visibleChange)="visibleChange.emit($event)"
+  [dismissableMask]="true"
+  [focusOnShow]="focusOnShow()"
+  [modal]="true"
+  [pt]="{
+    root: 'md:mx-24! md:w-192!',
+    pcMaximizeButton: {
+      root: maximizable() ? '' : 'hidden!',
+    },
+  }"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <ng-container [ngTemplateOutlet]="headerRef()"></ng-container>
+  </ng-template>
+  <ng-content />
+  <ng-template #footer>
+    <ng-container [ngTemplateOutlet]="footerRef()"></ng-container>
+  </ng-template>
+</p-dialog>

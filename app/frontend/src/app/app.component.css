@@ -4,6 +4,8 @@
  */
 
 :host {
-  display: block;
-  height: 100vh;
+  display: flex;
+  flex: auto;
+  width: 100%;
+  min-height: inherit;
 }

@@ -1,0 +1,106 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="flex flex-col gap-4 p-4 w-full h-full">
+  <header class="flex items-center flex-wrap gap-4">
+    <div class="flex max-md:flex-wrap gap-4 w-full justify-between">
+      <div class="flex gap-4">
+        <app-search-bar
+          class="min-w-48 w-full"
+          (querySubmitted)="applyTextSearchQuery($event)"
+          [placeholder]="'Search tasks'"
+        ></app-search-bar>
+        <p-floatlabel variant="on">
+          <p-select
+            class="min-w-48"
+            inputId="sort_criteria"
+            placeholder="Sort by creation date"
+            (onChange)="applySortCriteria($event)"
+            [ngModel]="selectedSortRule().sortField"
+            [options]="sortingOptions"
+          />
+          <label for="sort_criteria">Sort by</label>
+        </p-floatlabel>
+      </div>
+      @if (userCanCreateTasks()) {
+        <p-button
+          class="whitespace-nowrap"
+          label="Create a task"
+          variant="outlined"
+          (onClick)="taskCreationFormVisible = true"
+        >
+          <i class="material-symbols-outlined">{{ MaterialSymbol.Add2 }}</i>
+        </p-button>
+      }
+    </div>
+    @for (taskStatusFilter of availableTaskStatusFilters(); track taskStatusFilter) {
+      <p-button
+        rounded
+        (onClick)="applyStatusFilter(taskStatusFilter)"
+        [outlined]="activeTaskStatusFilter() !== taskStatusFilter"
+      >
+        <span>{{ taskStatusFilter }}</span>
+        @let taskStatusStat = getTaskStats(taskStatusFilter);
+        @if (taskStatusStat !== undefined && taskStatusStat > 0) {
+          <p-badge [value]="getTaskStats(taskStatusFilter)"></p-badge>
+        }
+      </p-button>
+    }
+    @for (label of labelsFilteringBy(); track label.id) {
+      <app-label
+        type="actionable"
+        (actionPerformed)="removeLabelFilter(label)"
+        [actionIcon]="MaterialSymbol.Close"
+        [label]="label"
+      />
+    }
+  </header>
+
+  <div class="flex flex-col gap-4 h-full" infinite-scroll (scrolled)="loadMoreTasks()">
+    @for (task of tasks(); track task.id) {
+      <!-- FIXME [accessibility] card has low contrast with background in dark mode -->
+      <p-card [class.bg-highlight!]="task.id === selectedTask()?.id">
+        <ng-template pTemplate="header">
+          <div class="flex justify-between px-4 pt-4">
+            <div class="flex items-center gap-4">
+              @if (splitView()) {
+                <button class="p-card-title cursor-pointer" (click)="toggleSelection(task)">
+                  {{ task.title }}
+                </button>
+              } @else {
+                <a [routerLink]="task.id">
+                  <span class="p-card-title cursor-pointer">{{ task.title }}</span>
+                </a>
+              }
+              @if (task.status === TaskStatus.Drafted) {
+                <div class="flex text-sm items-center text-muted-color">
+                  <i class="material-symbols-outlined">{{ MaterialSymbol.Draft }}</i>
+                  <span>(draft)</span>
+                </div>
+              }
+            </div>
+            <div class="flex max-w-3/4 gap-2">
+              @for (label of task.labels?.items; track label.id) {
+                <button class="cursor-pointer" (click)="addLabelFilter(label)">
+                  <app-label [label]="label" />
+                </button>
+              }
+            </div>
+          </div>
+        </ng-template>
+        <p [innerHTML]="task.statement | dompurify"></p>
+      </p-card>
+    } @empty {
+      <div class="flex justify-around my-auto">
+        <p-panel header="No tasks found">
+          <p>Try removing some of the filters</p>
+        </p-panel>
+      </div>
+    }
+  </div>
+</div>
+@if (userCanCreateTasks()) {
+  <app-task-creation-dialog [(visible)]="taskCreationFormVisible" />
+}

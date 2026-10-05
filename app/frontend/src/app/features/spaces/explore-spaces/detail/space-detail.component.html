@@ -3,98 +3,115 @@
   ~ SPDX-License-Identifier: MIT
   -->
 
-@if (space(); as s) {
-  <p-panel class="flex! flex-col h-full" [pt]="{ contentContainer: 'overflow-auto min-h-0' }">
-    <ng-template #header>
-      <div>
-        <div class="text-2xl">
-          {{ s.name }}
-        </div>
-        <div class="meta">
-          <small>Created {{ s.createdAt | date }}</small>
-        </div>
-      </div>
-    </ng-template>
+@if (space(); as space) {
+  <header class="flex flex-col pt-4 px-4">
+    <h1 class="text-2xl">
+      {{ space.name }}
+    </h1>
+    <div class="text-muted-color">
+      <small>Created {{ space.createdAt | date }}</small>
+    </div>
+    @if (space.locked) {
+      <app-chip class="mt-2" label="Locked" severity="danger" [icon]="MaterialSymbol.Lock" />
+    }
+  </header>
+  <div class="flex flex-col gap-4 p-4">
     <div class="inline-flex items-center">
       <span class="mr-2">Organizer:</span>
-      <app-user-card avatarAlt="Organizer avatar" [user]="s.organizer"></app-user-card>
+      <app-user-card avatarAlt="Organizer avatar" [user]="space.organizer!"></app-user-card>
     </div>
     <p-fieldset legend="Description">
-      <div [innerHTML]="s.description"></div>
+      <div class="whitespace-pre-wrap" [innerHTML]="space.description"></div>
     </p-fieldset>
-    @if (rolesService.isStudent()) {
-      <ng-template #footer>
-        <div class="flex flex-wrap justify-around items-center right-0 left-0 bottom-0">
-          <p-fieldset legend="Join as Candidate">
-            <form [formGroup]="candidateForm" (ngSubmit)="submitCandidateForm()">
-              <p-fluid>
-                <div class="flex justify-between items-center my-4">
-                  <label class="shrink-0 m-4" for="candidatePassword">Candidate Password</label>
-                  <p-password
-                      formControlName="password"
-                      inputId="candidatePassword"
-                      [feedback]="false"
-                      [toggleMask]="true"
-                  />
-                </div>
-                <button pButton severity="secondary" type="submit"
-                        [disabled]="candidateForm.invalid">
-                  <span pButtonLabel>Submit</span>
-                </button>
-              </p-fluid>
-            </form>
-          </p-fieldset>
-          <p-fieldset legend="Join as Advisor">
-            <form class="flex flex-col justify-between" [formGroup]="advisorForm"
-                  (ngSubmit)="submitAdvisorForm()">
-              <div class="w-full grid grid-cols-[1fr_1fr] gap-x-4 gap-y-3 items-center">
-                <label class="shrink-0 m-4" for="advisorPassword">Advisor password</label>
+    @if (userCanJoin()) {
+      <div class="right-0 bottom-0 left-0 flex flex-wrap items-center justify-around gap-8">
+        <p-fieldset legend="Join as Candidate">
+          <form (ngSubmit)="submitCandidateForm()" [formGroup]="candidateForm">
+            <p-fluid>
+              <div class="my-4 flex items-center justify-between">
+                <label class="m-4 shrink-0" for="candidatePassword">Candidate Password</label>
                 <p-password
-                    formControlName="password"
-                    inputId="advisorPassword"
-                    [feedback]="false"
-                    [toggleMask]="true"
+                  feedback="false"
+                  formControlName="password"
+                  inputId="candidatePassword"
+                  showClear="true"
+                  toggleMask="true"
                 />
-                <label class="shrink-0 m-4" for="maxAdvisableTasks">Maximum advisable tasks</label>
-                <p-input-number
-                    buttonLayout="horizontal"
-                    class="my-4"
-                    formControlName="maxAdvisableTasks"
-                    inputId="maxAdvisableTasks"
-                    spinnerMode="vertical"
-                    [inputStyle]="{ width: '3rem' }"
-                    [showButtons]="true"
-                >
-                  <ng-template #incrementbuttonicon>
-                    <span class="pi pi-plus"></span>
-                  </ng-template>
-                  <ng-template #decrementbuttonicon>
-                    <span class="pi pi-minus"></span>
-                  </ng-template>
-                </p-input-number>
               </div>
-              <button pButton severity="secondary" type="submit" [disabled]="advisorForm.invalid">
+              <button
+                outlined
+                pButton
+                type="submit"
+                [disabled]="candidateForm.invalid"
+                [severity]="candidateForm.invalid ? 'secondary' : 'primary'"
+              >
                 <span pButtonLabel>Submit</span>
               </button>
-            </form>
-          </p-fieldset>
-        </div>
-      </ng-template>
-    } @else if (rolesService.isAdmin()) {
-      <div class="flex">
-        <a class="ml-auto mt-4" pButton type="button" [routerLink]="['/spaces', s.id]">
-          <i class="pi pi-eye"></i>
-          View Space
-        </a>
+            </p-fluid>
+          </form>
+        </p-fieldset>
+        <p-fieldset legend="Join as Advisor">
+          <form
+            class="flex flex-col justify-between"
+            (ngSubmit)="submitAdvisorForm()"
+            [formGroup]="advisorForm"
+          >
+            <div class="grid w-full grid-cols-[1fr_1fr] items-center gap-x-4 gap-y-3">
+              <label class="m-4 shrink-0" for="advisorPassword">Advisor password</label>
+              <p-password
+                feedback="false"
+                formControlName="password"
+                inputId="advisorPassword"
+                showClear="true"
+                toggleMask="true"
+              />
+              <label class="m-4 shrink-0" for="maxAdvisableTasks">Maximum advisable tasks</label>
+              <p-input-number
+                buttonLayout="horizontal"
+                class="my-4"
+                formControlName="maxAdvisableTasks"
+                inputId="maxAdvisableTasks"
+                [inputStyle]="{ width: '3rem' }"
+                [showButtons]="true"
+              >
+                <ng-template #incrementbuttonicon>
+                  <span class="material-symbols-outlined">{{ MaterialSymbol.Add }}</span>
+                </ng-template>
+                <ng-template #decrementbuttonicon>
+                  <span class="material-symbols-outlined">{{ MaterialSymbol.Remove }}</span>
+                </ng-template>
+              </p-input-number>
+            </div>
+            <button
+              outlined
+              pButton
+              type="submit"
+              [disabled]="advisorForm.invalid"
+              [severity]="advisorForm.invalid ? 'secondary' : 'primary'"
+            >
+              <span pButtonLabel>Submit</span>
+            </button>
+          </form>
+        </p-fieldset>
       </div>
+    } @else if (userMustAuthenticate()) {
+      <app-logged-out-banner>
+        <ng-template #text>
+          <span>You must be logged in to interact with spaces</span>
+        </ng-template>
+      </app-logged-out-banner>
+    } @else if (cannotJoinBecauseOfLockedSpace()) {
+      <app-banner>
+        <ng-template #content> Cannot join a locked space </ng-template>
+      </app-banner>
+    } @else if (userCanViewSpace()) {
+      <a pButton [routerLink]="['/spaces', space.id]">View space</a>
     }
-  </p-panel>
+  </div>
 } @else {
-  <div class="flex justify-around items-center h-full">
-    <p-panel class="m-4" header="No space selected">
+  <div class="flex items-center justify-around">
+    <div class="m-4">
       <span>Select a space from the list to view its details here.</span>
-    </p-panel>
+    </div>
   </div>
 }
-
-

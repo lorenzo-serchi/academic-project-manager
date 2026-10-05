@@ -1,0 +1,88 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="flex flex-col w-full gap-4 p-4">
+  <header class="flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <app-search-bar
+        (querySubmitted)="applyTextSearchQuery($event)"
+        [placeholder]="'Search teams'"
+      />
+      <p-floatlabel variant="on">
+        <p-select
+          class="min-w-48"
+          inputId="sort_criteria"
+          placeholder="Sort by creation date"
+          (onChange)="applySortCriteria($event)"
+          [(ngModel)]="activeSortField"
+          [options]="availableSortingFields"
+        />
+        <label for="sort_criteria">Sort by</label>
+      </p-floatlabel>
+    </div>
+    @if (userCanCreateTeam()) {
+      <p-button
+        class="whitespace-nowrap"
+        label="Create a team"
+        variant="outlined"
+        (onClick)="teamCreationFormVisible.set(true)"
+      >
+        <i class="material-symbols-outlined">{{ MaterialSymbol.Add2 }}</i>
+      </p-button>
+    }
+  </header>
+
+  <div infiniteScroll (scrolled)="loadMoreTeams()">
+    @if (teams().length > 0) {
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (team of teams(); track team.id) {
+          <p-card>
+            <ng-template #header>
+              <div class="px-4 pt-4">
+                <div class="flex items-center justify-between gap-4">
+                  <a class="truncate text-[1.25rem] font-medium" [routerLink]="[team.id]"
+                    >#{{ team.id.slice(0, 8) }}</a
+                  >
+                  <div class="flex items-center gap-4">
+                    @if (team.verified) {
+                      <i class="material-symbols-outlined" pTooltip="Team is verified">{{
+                        MaterialSymbol.Verified
+                      }}</i>
+                    }
+                    <div class="flex items-center">
+                      <span class="material-symbols-outlined">{{ MaterialSymbol.Group }}</span>
+                      <span class="ml-1">{{ team.membersCount }}</span>
+                    </div>
+                  </div>
+                </div>
+                @if (team.leader; as teamLeader) {
+                  <div class="flex items-center gap-2">
+                    <span class="text-muted-color">lead by </span>
+                    <app-user-card
+                      [avatarAlt]="'Team leader avatar'"
+                      [includeAvatarInTrigger]="false"
+                      [user]="teamLeader"
+                    />
+                  </div>
+                }
+              </div>
+            </ng-template>
+          </p-card>
+        }
+      </div>
+    } @else {
+      <div class="m-4 flex justify-around">
+        <p>No teams found</p>
+      </div>
+    }
+  </div>
+</div>
+
+@if (userCanCreateTeam()) {
+  <app-team-creation-dialog
+    (teamCreated)="onTeamCreated($event)"
+    [(visible)]="teamCreationFormVisible"
+  />
+}

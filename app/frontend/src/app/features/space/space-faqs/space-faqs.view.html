@@ -1,0 +1,43 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div infiniteScroll (scrolled)="loadMoreFaqs()">
+  <p-accordion [multiple]="true">
+    @for (faq of faqs; track faq.id) {
+      <p-accordion-panel [value]="faq.id">
+        <p-accordion-header>
+          <div class="flex flex-col">
+            <div class="flex items-center">
+              <span class="mr-4 font-bold">{{ faq.question }}</span>
+              &middot;
+              <span class="text-surface-500 dark:text-surface-400 ml-4"
+                >Last updated {{ faq.modifiedAt | date }}</span
+              >
+            </div>
+            <div class="flex gap-2">
+              <!-- FIXME [bug] make sure to fetch labels optional field-->
+              @for (label of faq?.labels?.items; track label.id) {
+                <app-label [label]="label" [routerLink]="'../labels'"></app-label>
+              }
+            </div>
+          </div>
+        </p-accordion-header>
+        <p-accordion-content>
+          <span>{{ faq.answer }}</span>
+          <a class="text-surface-500 dark:text-surface-400 mt-4 ml-auto" [routerLink]="[faq.id]">
+            View more
+          </a>
+        </p-accordion-content>
+      </p-accordion-panel>
+    }
+  </p-accordion>
+  @if (faqs.length === 0) {
+    <div class="flex justify-around">
+      <p-panel header="No FAQs found">
+        <p>There aren't any FAQs in this space.</p>
+      </p-panel>
+    </div>
+  }
+</div>

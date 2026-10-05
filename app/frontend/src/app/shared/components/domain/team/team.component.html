@@ -1,0 +1,139 @@
+@if (team(); as team) {
+  <!-- FIXME [responsiveness] limit size on xl (before set to w-full) -->
+  <div class="flex flex-col p-4 pt-8 lg:px-8">
+    <div class="flex items-center justify-between gap-4">
+      <div class="py-2 text-2xl">Team #{{ team.id.slice(0, 8) }}</div>
+      <span
+        pTooltip="Cannot join a verified team."
+        [tooltipDisabled]="
+          (!userCanRequestTeamJoin() || teamJoinRequestCreated()) &&
+          userCannotRequestTeamJoinDueToVerifiedTeam()
+        "
+      >
+        <p-button
+          class="px-4"
+          label="Join"
+          outlined
+          (onClick)="showTeamJoinForm()"
+          [disabled]="!userCanRequestTeamJoin() || teamJoinRequestCreated()"
+        />
+      </span>
+      @if (userCanRequestTeamVerification()) {
+        <p-button
+          class="px-4"
+          label="Request verification"
+          outlined
+          (onClick)="this.teamVerificationFormVisible.set(true)"
+        />
+      }
+    </div>
+    @if (teamJoinRequests().length > 0) {
+      <div class="flex flex-col gap-4 p-4">
+        @for (teamJoinRequest of teamJoinRequests(); track teamJoinRequest.id) {
+          <app-request (afterAction)="reloadRequests()" [appRequest]="teamJoinRequest" />
+        }
+      </div>
+    }
+    <div class="gap-2 py-4">
+      @if (teamLeader(); as teamLeader) {
+        <div class="flex items-center gap-4">
+          Leader:
+          <app-user-card [avatarAlt]="'Team leader avatar'" [user]="teamLeader" />
+        </div>
+        <div class="flex items-center pt-4">
+          Verified:
+          @if (userCanVerify()) {
+            <p-button severity="contrast" text (onClick)="verifyTeam()">
+              <i class="material-symbols-outlined">{{
+                team.verified ? MaterialSymbol.Verified : MaterialSymbol.VerifiedOff
+              }}</i>
+            </p-button>
+          } @else {
+            <!-- FIXME [ui] this has slightly different size than p-button -->
+            <span class="flex items-center px-3 py-1">
+              <i
+                class="material-symbols-outlined"
+                [pTooltip]="'Verified ' + (team.verifiedAt | relativeTime)"
+                [pt]="{ root: 'max-w-fit!', text: 'whitespace-nowrap!' }"
+                [tooltipDisabled]="!team.verified"
+              >
+                {{ team.verified ? MaterialSymbol.Verified : MaterialSymbol.VerifiedOff }}
+              </i>
+            </span>
+          }
+        </div>
+        <div class="flex items-center pt-4">
+          Discoverable:
+          <!-- FIXME [accessibility] hide icon to aria, and show pTooltip + aria label-->
+          @if (
+            (!team.discoverable && team.capabilities?.canShow) ||
+            (team.discoverable && team.capabilities?.canHide)
+          ) {
+            <p-button severity="contrast" text (onClick)="toggleTeamDiscoverability()">
+              <i class="material-symbols-outlined flex items-center">{{
+                team.discoverable ? MaterialSymbol.Visibility : MaterialSymbol.VisibilityOff
+              }}</i>
+            </p-button>
+          } @else {
+            <!-- FIXME [ui] this has slightly different size than p-button -->
+            <span class="flex items-center px-3 py-1">
+              <i class="material-symbols-outlined">{{
+                team.discoverable ? MaterialSymbol.Visibility : MaterialSymbol.VisibilityOff
+              }}</i>
+            </span>
+          }
+        </div>
+        <div class="flex items-center gap-4 py-4">
+          Publishing consent:
+          <!-- FIXME [bug] make sure to fetch the publishing consent (optional field) -->
+          <i
+            class="material-symbols-outlined"
+            [pTooltip]="
+              team?.publishingConsent
+                ? 'All members have given their consent'
+                : 'Not all members have given their consent'
+            "
+          >
+            {{ team?.publishingConsent ? MaterialSymbol.Check : MaterialSymbol.Close }}
+          </i>
+        </div>
+        <p-card>
+          <!-- FIXME [ux] first value should be selected... -->
+          <p-tabs scrollable value="0" [pt]="{ root: 'w-[90%]' }">
+            <p-tablist [pt]="{ activeBar: 'h-[2px]!' }">
+              @for (member of team.members?.items; track member.user.id) {
+                <p-tab [value]="$index">
+                  <app-user-card
+                    [avatarAlt]="member.user.fullName + ' avatar'"
+                    [interactive]="false"
+                    [user]="member.user"
+                  />
+                </p-tab>
+              }
+            </p-tablist>
+            <p-tabpanels>
+              @for (member of team.members?.items; track member.user.id) {
+                <p-tabpanel [value]="$index">
+                  <div class="gap-4 pt-4">
+                    Publishing consent:
+                    <i class="material-symbols-outlined">{{
+                      member.publishingConsent ? MaterialSymbol.Check : MaterialSymbol.Close
+                    }}</i>
+                  </div>
+                  <div class="pt-4">Joined: {{ member.createdAt | relativeTime }}</div>
+                </p-tabpanel>
+              }
+            </p-tabpanels>
+          </p-tabs>
+        </p-card>
+      }
+    </div>
+  </div>
+
+  @if (userCanRequestTeamJoin()) {
+    <app-team-join-request-creation-dialog
+      (teamJoinRequestCreated)="teamJoinRequestCreated.set(true)"
+      [team]="team"
+    />
+  }
+}

@@ -1,0 +1,28 @@
+<p-menu
+  #menu
+  (onBlur)="onBlur.emit($event)"
+  (onFocus)="onFocus.emit($event)"
+  (onHide)="onHide.emit($event)"
+  (onShow)="onShow.emit($event)"
+  [model]="model()"
+  [popup]="popup()"
+>
+  <ng-template #item let-item>
+    @if (item.url) {
+      <a class="p-menu-item-link" pRipple [class]="item.linkClass" [href]="item.url">
+        <span class="p-menu-item-icon material-symbols-outlined">{{ item.icon }}</span>
+        <span class="p-menu-item-label">{{ item.label }}</span>
+      </a>
+    } @else if (item.routerLink) {
+      <a class="p-menu-item-link" pRipple [class]="item.linkClass" [routerLink]="item.routerLink">
+        <span class="p-menu-item-icon material-symbols-outlined">{{ item.icon }}</span>
+        <span class="p-menu-item-label">{{ item.label }}</span>
+      </a>
+    } @else {
+      <button class="menu-item" pRipple>
+        <span class="p-menu-item-icon material-symbols-outlined">{{ item.icon }}</span>
+        <span class="p-menu-item-label">{{ item.label }}</span>
+      </button>
+    }
+  </ng-template>
+</p-menu>

@@ -1,0 +1,85 @@
+<div class="xl:w-7xl">
+  <header class="flex items-center flex-wrap py-4 gap-4">
+    <!-- TODO [feature] add 'inline text filters', such as 'score:30L', 'score:>20', 'is:graded',
+    'is:active', 'is:archived', 'active:@today', 'active:@today-3d', 'active:@today-3m',
+    'assignee:<space-member>', 'sort:<field>:[asc|desc]' (show popup with suggestions).
+    Add a help button that explains this syntax.
+    Make the existence of the feature apparent by including search filters beforehand (e.g., for
+    assignments 'is:active')
+    To implement: parse it by looking for (and removing from the query) words with '<key>:<value>',
+    where key is from a known set (remaining ones are ignored pippo:<string>). Leftover text is the
+    search query.
+    Add warning message below search bar if syntax is incorrect, listing errors, plus highlight the
+    value as being incorrect.
+    Label filters can be added also visually via the Labels dropdown button.
+    Labels should be styled in the search bar too.
+    Implement this across the application in most search bars.
+     -->
+    <app-search-bar
+      class="inline-block w-sm"
+      (querySubmitted)="onTextSearchQuerySubmitted($event)"
+      [placeholder]="'Search assignments'"
+    ></app-search-bar>
+    <!-- FIXME [ux] do not display added labels here (quickly becomes cluttered). Keep in dropdown,
+    in top section ('Selected labels') -->
+    @for (label of labelsFilteredBy(); track label.id) {
+      <app-label
+        type="actionable"
+        (actionPerformed)="removeLabelFilter(label)"
+        [actionIcon]="MaterialSymbol.Close"
+        [label]="label"
+      ></app-label>
+    }
+    <!-- FIXME instead of 'Add Label' call it 'Labels' and make it a dropdown selection -->
+    <button class="whitespace-nowrap" outlined pButton rounded (click)="showLabelsPopover($event)">
+      <i class="material-symbols-outlined">{{ MaterialSymbol.Add2 }}</i>
+      Add label
+    </button>
+    <p-popover #labelsPopover>
+      <app-label-search
+        (labelClicked)="addLabelFilter($event)"
+        (searchQueryChanged)="onAvailableLabelsToFilterBySearchQueryChange($event)"
+        [labels]="availableLabelsToFilterBy()"
+      />
+    </p-popover>
+  </header>
+  <p-fieldset legend="Active assignments" toggleable="true">
+    <div infiniteScroll (scrolled)="loadMoreActiveAssignments()">
+      @if (activeAssignments().length > 0) {
+        <div class="grid grid-cols-1 gap-4 p-2 xl:grid-cols-2">
+          @for (assignment of activeAssignments(); track assignment.id) {
+            <p-card>
+              <ng-template #header>
+                <div class="flex items-center justify-between px-5 pt-5">
+                  <div>
+                    <!-- FIXME [bug] [ux] overflow on the assignment task title does not do ellipsis.
+                    It overflows outside-->
+                    <a
+                      class="truncate text-[1.25rem] font-medium"
+                      showDelay="1000"
+                      [pTooltip]="assignment.task?.title"
+                      [routerLink]="['/assignments/', assignment.id]"
+                      >{{ assignment.task?.title }}</a
+                    >
+                    <p class="text-muted-color text-sm">
+                      last active {{ assignment.lastActiveAt | relativeTime }}
+                    </p>
+                  </div>
+                  <p-knob size="85" [(ngModel)]="assignment.progress" />
+                </div>
+              </ng-template>
+              <span
+                class="line-clamp-3"
+                [innerHTML]="assignment.task?.statement | dompurify"
+              ></span>
+            </p-card>
+          }
+        </div>
+      } @else {
+        <div class="m-4 flex justify-around">
+          <p>No active assignments found</p>
+        </div>
+      }
+    </div>
+  </p-fieldset>
+</div>

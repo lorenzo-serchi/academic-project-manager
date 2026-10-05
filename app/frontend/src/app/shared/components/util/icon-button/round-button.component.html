@@ -1,0 +1,17 @@
+<p-button
+  rounded
+  (onBlur)="onBlur.emit($event)"
+  (onClick)="onClick.emit($event)"
+  (onFocus)="onFocus.emit($event)"
+  [ariaLabel]="ariaLabel()"
+  [disabled]="disabled()"
+  [dt]="dt()"
+  [pt]="_pt()"
+  [severity]="severity()"
+  [size]="size()"
+  [styleClass]="styleClass()"
+  [style]="style()"
+  [text]="text()"
+>
+  <ng-content />
+</p-button>

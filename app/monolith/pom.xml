@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="http://maven.apache.org/POM/4.0.0"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.codeberg.lorenzosm.project-manager</groupId>
+  <artifactId>monolith</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <!-- quarkus -->
+    <quarkus.platform.group-id>io.quarkus</quarkus.platform.group-id>
+    <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
+    <quarkus.platform.version>3.39.5</quarkus.platform.version>
+    <quarkus.debezium-outbox.version>3.6.3.Final</quarkus.debezium-outbox.version>
+    <quarkus.resteasy-problem.version>3.33.2</quarkus.resteasy-problem.version>
+    <quarkus.bucket4j.version>1.0.7</quarkus.bucket4j.version>
+
+    <!-- performance testing -->
+    <datasource-proxy.version>1.11.0</datasource-proxy.version>
+    <hypersistence-utils.version>3.16.0</hypersistence-utils.version>
+    <p6spy.version>3.9.1</p6spy.version>
+
+    <!-- functionality testing -->
+    <archunit.version>1.5.1</archunit.version>
+    <rest-assured.version>5.5.7</rest-assured.version>
+    <mockito.version>5.24.0</mockito.version>
+    <assertj.version>3.27.7</assertj.version>
+    <testcontainers-junit-jupiter.version>1.21.4</testcontainers-junit-jupiter.version>
+    <testcontainers-postgresql.version>1.21.4</testcontainers-postgresql.version>
+    <surefire-plugin.version>3.6.0</surefire-plugin.version>
+    <datafaker.version>2.7.0</datafaker.version>
+    <apache-commons-statistics.version>1.3</apache-commons-statistics.version>
+    <apache-commons-rng-simple.version>1.7</apache-commons-rng-simple.version>
+
+    <!-- plugins -->
+    <compiler-plugin.version>3.16.0</compiler-plugin.version>
+    <license-plugin.version>2.7.1</license-plugin.version>
+    <spotbugs-plugin.version>4.9.8.2</spotbugs-plugin.version>
+    <findsecbugs-plugin.version>1.12.0</findsecbugs-plugin.version>
+    <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
+    <dependency-check-plugin.version>12.2.2</dependency-check-plugin.version>
+    <smallrye-open-api-plugin.version>4.4.0-alpha4</smallrye-open-api-plugin.version>
+    <versions-plugin.version>2.22.0</versions-plugin.version>
+
+    <!-- other -->
+    <libphonenumber.version>9.0.40</libphonenumber.version>
+    <apache-tika.version>3.2.3</apache-tika.version>
+    <apache-commons-io.version>2.22.0</apache-commons-io.version>
+    <!-- This is needed only until quarkus uses Jackson 3 -->
+    <jackson-sealed-module.version>2.19.0.0</jackson-sealed-module.version>
+    <classgraph.version>4.8.196</classgraph.version>
+    <bouncy-castle.version>1.85.2</bouncy-castle.version>
+    <google-crypto-tink.version>1.23.0</google-crypto-tink.version>
+    <json-patch-tools.version>1.13</json-patch-tools.version>
+    <zxcvbn.version>1.9.0</zxcvbn.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>${quarkus.platform.group-id}</groupId>
+        <artifactId>${quarkus.platform.artifact-id}</artifactId>
+        <version>${quarkus.platform.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tika</groupId>
+        <artifactId>tika-bom</artifactId>
+        <version>${apache-tika.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- api -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-rest-jackson</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-openapi</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.sigpwned</groupId>
+      <artifactId>jackson-modules-java17-sealed-classes</artifactId>
+      <version>${jackson-sealed-module.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-cbor</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkiverse.httpproblem</groupId>
+      <artifactId>quarkus-http-problem</artifactId>
+      <version>${quarkus.resteasy-problem.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkiverse.bucket4j</groupId>
+      <artifactId>quarkus-bucket4j</artifactId>
+      <version>${quarkus.bucket4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.java-json-tools</groupId>
+      <artifactId>json-patch</artifactId>
+      <version>${json-patch-tools.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.classgraph</groupId>
+      <artifactId>classgraph</artifactId>
+      <version>${classgraph.version}</version>
+    </dependency>
+
+    <!-- persistence -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-hibernate-orm</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-jdbc-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-flyway</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.hypersistence</groupId>
+      <artifactId>hypersistence-utils-hibernate-71</artifactId>
+      <version>${hypersistence-utils.version}</version>
+    </dependency>
+
+    <!-- security -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-oidc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-keycloak-admin-rest-client</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-jwt</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>${bouncy-castle.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.crypto.tink</groupId>
+      <artifactId>tink</artifactId>
+      <version>${google-crypto-tink.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.nulab-inc</groupId>
+      <artifactId>zxcvbn</artifactId>
+      <version>${zxcvbn.version}</version>
+    </dependency>
+
+    <!-- messaging -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-messaging-kafka</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.debezium</groupId>
+      <artifactId>debezium-quarkus-outbox</artifactId>
+      <version>${quarkus.debezium-outbox.version}</version>
+    </dependency>
+
+    <!-- deployment -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-container-image-docker</artifactId>
+    </dependency>
+
+    <!-- other -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-scheduler</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.googlecode.libphonenumber</groupId>
+      <artifactId>libphonenumber</artifactId>
+      <version>${libphonenumber.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tika</groupId>
+      <artifactId>tika-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tika</groupId>
+      <artifactId>tika-parsers-standard-package</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>${apache-commons-io.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-hibernate-validator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-config-yaml</artifactId>
+    </dependency>
+
+    <!-- testing (common) -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-junit</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${testcontainers-junit-jupiter.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- testing (api) -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- testing (security) -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-test-keycloak-server</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- testing (persistence) -->
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${testcontainers-postgresql.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>p6spy</groupId>
+      <artifactId>p6spy</artifactId>
+      <version>${p6spy.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.ttddyy</groupId>
+      <artifactId>datasource-proxy</artifactId>
+      <version>${datasource-proxy.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- testing (architecture) -->
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <version>${archunit.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- testing (data-generation) -->
+    <dependency>
+      <groupId>net.datafaker</groupId>
+      <artifactId>datafaker</artifactId>
+      <version>${datafaker.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-statistics-distribution</artifactId>
+      <version>${apache-commons-statistics.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-rng-simple</artifactId>
+      <version>${apache-commons-rng-simple.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-rng-client-api</artifactId>
+      <version>${apache-commons-rng-simple.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>${quarkus.platform.group-id}</groupId>
+        <artifactId>quarkus-maven-plugin</artifactId>
+        <version>${quarkus.platform.version}</version>
+        <extensions>true</extensions>
+        <executions>
+          <execution>
+            <goals>
+              <goal>build</goal>
+              <goal>generate-code</goal>
+              <goal>generate-code-tests</goal>
+              <goal>native-image-agent</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${compiler-plugin.version}</version>
+        <configuration>
+          <parameters>true</parameters>
+          <compilerArgs>
+            <arg>-Xmaxerrs</arg>
+            <arg>2000</arg>
+          </compilerArgs>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.hibernate.orm</groupId>
+              <artifactId>hibernate-processor</artifactId>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire-plugin.version}</version>
+        <configuration>
+          <systemPropertyVariables>
+            <junit.jupiter.displayname.generator.default>
+              org.junit.jupiter.api.DisplayNameGenerator$ReplaceUnderscores
+            </junit.jupiter.displayname.generator.default>
+            <native.image.path>${project.build.directory}/${project.build.finalName}-runner
+            </native.image.path>
+            <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+            <maven.home>${maven.home}</maven.home>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>${surefire-plugin.version}</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <systemPropertyVariables>
+            <native.image.path>${project.build.directory}/${project.build.finalName}-runner
+            </native.image.path>
+            <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+            <maven.home>${maven.home}</maven.home>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <!-- checks for vulnerabilities in dependencies -->
+      <plugin>
+        <groupId>org.owasp</groupId>
+        <artifactId>dependency-check-maven</artifactId>
+        <version>${dependency-check-plugin.version}</version>
+        <configuration>
+          <assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
+          <failBuildOnCVSS>4</failBuildOnCVSS>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>${checkstyle-plugin.version}</version>
+        <configuration>
+          <configLocation>google_checks.xml</configLocation>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <phase>test</phase>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>license-maven-plugin</artifactId>
+        <version>${license-plugin.version}</version>
+        <configuration>
+          <licenseName>mit</licenseName>
+          <organizationName>Lorenzo Serchi</organizationName>
+          <inceptionYear>2025</inceptionYear>
+        </configuration>
+        <executions>
+          <execution>
+            <id>add-third-party-licences</id>
+            <goals>
+              <goal>add-third-party</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>src/main/resources/META-INF</outputDirectory>
+              <thirdPartyFilename>THIRD_PARTY</thirdPartyFilename>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- automatically updates dependencies, and displays missing ones to manually update. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>versions-maven-plugin</artifactId>
+        <version>${versions-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>update-quarkus</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>update-properties</goal>
+            </goals>
+            <configuration>
+              <allowMinorUpdates>false</allowMinorUpdates>
+              <includeProperties>
+                <!-- quarkus -->
+                quarkus.platform.version,
+                quarkus.debezium-outbox.version,
+                quarkus.resteasy-problem.version,
+                quarkus.bucket4j.version
+              </includeProperties>
+            </configuration>
+          </execution>
+          <execution>
+            <id>update-other-dependencies</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>update-properties</goal>
+            </goals>
+            <configuration>
+              <allowMajorUpdates>false</allowMajorUpdates>
+              <includeProperties>
+                <!-- performance testing -->
+                datasource-proxy.version,
+                hypersistence-utils.version,
+                p6spy.version,
+                <!-- functionality testing -->
+                archunit.version,
+                rest-assured.version,
+                mockito.version,
+                assertj.version,
+                testcontainers-junit-jupiter.version,
+                testcontainers-postgresql.version,
+                surefire-plugin.version,
+                datafaker.version,
+                apache-commons-statistics.version,
+                apache-commons-rng-simple.version,
+                <!-- plugins -->
+                compiler-plugin.version,
+                license-plugin.version,
+                spotbugs-plugin.version,
+                findsecbugs-plugin.version,
+                checkstyle-plugin.version,
+                dependency-check-plugin.version,
+                smallrye-open-api-plugin.version,
+                versions-plugin.version,
+                <!-- other -->
+                libphonenumber.version,
+                apache-tika.version
+                apache-commons-io.version
+                jackson-sealed-module.version,
+                classgraph.version,
+                bouncy-castle.version
+                google-crypto-tink.version
+                json-patch-tools.version,
+                zxcvbn.version
+              </includeProperties>
+            </configuration>
+          </execution>
+          <execution>
+            <id>display missing updates</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>display-property-updates</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>native</id>
+      <activation>
+        <property>
+          <name>native</name>
+        </property>
+      </activation>
+      <properties>
+        <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
+        <skipITs>false</skipITs>
+        <quarkus.native.enabled>true</quarkus.native.enabled>
+      </properties>
+    </profile>
+  </profiles>
+</project>

@@ -3,6 +3,66 @@
  * SPDX-License-Identifier: MIT
  */
 
-@import "tailwindcss";
-@import "tailwindcss-primeui";
-@import "primeicons/primeicons.css";
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --small-icon-size: 1.5rem;
+  --medium-icon-size: 2rem;
+  --large-icon-size: 2.5rem;
+}
+
+html {
+  height: 100%;
+  overflow: auto;
+  scrollbar-color: var(--color-surface-300) var(--color-surface-0);
+  scrollbar-width: thin;
+}
+
+body {
+  display: flex;
+  min-height: 100%;
+}
+
+/* FIXME [ui] this breaks last breadcrumb */
+a > span {
+  text-decoration: underline;
+}
+
+a:not(:has(i)) {
+  text-decoration: underline;
+}
+
+a:has(i) {
+  text-decoration: none;
+}
+
+.p-menu .p-menu-item-link {
+  text-decoration: underline;
+}
+
+.p-menubar .p-menubar-item-link {
+  text-decoration: underline;
+}
+
+.p-menu .p-menu-item {
+  text-decoration: none;
+}
+
+.p-tooltip .p-tooltip-text {
+  min-width: 5rem;
+}
+
+.p-button.p-rounded-button {
+  padding: 0.5rem;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 300,
+    'GRAD' 0,
+    'opsz' 24;
+}

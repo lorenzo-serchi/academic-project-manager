@@ -1,0 +1,81 @@
+/*
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.util.testdata.generators;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.time.Instant;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
+import org.codeberg.lorenzosm.projectmanager.core.domain.services.SpaceDomainService;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.models.SpaceModel;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.HomogeneousPoissonTimeProcess;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.ModelGenerator;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.distributions.TimeDistribution;
+
+@ApplicationScoped
+public class SpaceGenerator {
+
+  // parameters
+  private static final int SPACES_PER_PROFESSOR_AVG = 7;
+
+  // distributions
+  private static final Function<TimeRange, HomogeneousPoissonTimeProcess> SPACE_CREATION_PROCESS =
+      timeRange -> HomogeneousPoissonTimeProcess.of(SPACES_PER_PROFESSOR_AVG, timeRange);
+
+  private final SpaceDomainService spaceDomainService;
+
+  @Inject
+  SpaceGenerator(@Nonnull SpaceDomainService spaceDomainService) {
+    this.spaceDomainService = spaceDomainService;
+  }
+
+  public @Nonnull Set<Space> generateSpaces(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel) {
+    return doGenerateSpaces(professor, spaceModel, AppModel.getDefaultSpaceCreationRange());
+  }
+
+  public @Nonnull Set<Space> generateSpaces(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel, @Nonnull TimeRange timeRange) {
+    return doGenerateSpaces(professor, spaceModel, timeRange);
+  }
+
+  public @Nonnull Space generateSpace(@Nonnull User professor, @Nonnull SpaceModel spaceModel) {
+    return doGenerateSpace(
+        professor,
+        spaceModel,
+        TimeDistribution.ofUniform(AppModel.getDefaultSpaceCreationRange().getDuration())
+            .sampleInstant(AppModel.getDefaultSpaceCreationRange().start()));
+  }
+
+  private @Nonnull Set<Space> doGenerateSpaces(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel, @Nonnull TimeRange timeRange) {
+    return SPACE_CREATION_PROCESS
+        .apply(timeRange)
+        .mapInstants(createdAt -> doGenerateSpace(professor, spaceModel, createdAt))
+        .collect(Collectors.toSet());
+  }
+
+  private @Nonnull Space doGenerateSpace(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel, @Nonnull Instant createdAt) {
+    final ModelGenerator<SpaceModel> modelGenerator = ModelGenerator.fromModel(spaceModel);
+    return spaceDomainService.createSpace(
+        modelGenerator.generateField(SpaceModel::name),
+        modelGenerator.generateField(SpaceModel::candidatePassword),
+        modelGenerator.generateField(SpaceModel::advisorPassword),
+        modelGenerator.generateField(SpaceModel::description),
+        modelGenerator.generateField(SpaceModel::locked),
+        modelGenerator.generateField(SpaceModel::discoverable),
+        professor,
+        createdAt);
+  }
+}

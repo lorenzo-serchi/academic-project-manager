@@ -1,0 +1,103 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.core.application.dto.space.out.stats;
+
+import jakarta.annotation.Nonnull;
+import org.codeberg.lorenzosm.projectmanager.common.application.dto.out.ApplicationDto;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+@Schema(
+    name = "SpaceTasksStatistics",
+    description = "Represents statistics about tasks in a space.")
+public final class SpaceTasksStatisticsDto implements ApplicationDto {
+
+  @Schema(description = "Number of drafted tasks in the space.", required = true)
+  private final int drafted;
+
+  @Schema(description = "Number of tasks available to be assigned in the space.", required = true)
+  private final int available;
+
+  @Schema(description = "Number of tasks requested by teams in the space.", required = true)
+  private final int requested;
+
+  @Schema(description = "Number of tasks assigned to teams in the space.", required = true)
+  private final int assigned;
+
+  @Schema(description = "Total number of tasks in the space.", required = true)
+  private final int total;
+
+  private SpaceTasksStatisticsDto(@Nonnull Builder builder) {
+    drafted = builder.drafted;
+    available = builder.available;
+    requested = builder.requested;
+    assigned = builder.assigned;
+    total = builder.total;
+  }
+
+  public static @Nonnull Builder newBuilder() {
+    return new Builder();
+  }
+
+  public int getDrafted() {
+    return drafted;
+  }
+
+  public int getAvailable() {
+    return available;
+  }
+
+  public int getRequested() {
+    return requested;
+  }
+
+  public int getAssigned() {
+    return assigned;
+  }
+
+  public int getTotal() {
+    return total;
+  }
+
+  public static final class Builder {
+
+    private int drafted;
+    private int available;
+    private int requested;
+    private int assigned;
+    private int total;
+
+    private Builder() {}
+
+    public Builder drafted(int drafted) {
+      this.drafted = drafted;
+      return this;
+    }
+
+    public Builder available(int available) {
+      this.available = available;
+      return this;
+    }
+
+    public Builder requested(int requested) {
+      this.requested = requested;
+      return this;
+    }
+
+    public Builder assigned(int assigned) {
+      this.assigned = assigned;
+      return this;
+    }
+
+    public Builder total(int total) {
+      this.total = total;
+      return this;
+    }
+
+    public @Nonnull SpaceTasksStatisticsDto build() {
+      return new SpaceTasksStatisticsDto(this);
+    }
+  }
+}

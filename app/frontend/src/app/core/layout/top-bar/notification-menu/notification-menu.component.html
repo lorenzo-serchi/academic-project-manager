@@ -1,0 +1,34 @@
+@if (user()) {
+  <div class="flex">
+    <a
+      class="ml-auto"
+      routerLink="/settings/notifications"
+      (click)="onNavigate()"
+      (keydown.enter)="onNavigate()"
+    >
+      <i class="material-symbols-outlined">{{ MaterialSymbol.Settings }}</i>
+    </a>
+  </div>
+  @if (updates().length > 0) {
+    <div
+      class="max-h-128 w-lg"
+      infinite-scroll
+      (scrolled)="loadMoreUpdates()"
+      [scrollWindow]="false"
+    >
+      @for (update of updates(); track update.id) {
+        <div class="notification">
+          <app-notification
+            (dismissed)="markUpdateAsSeen(update)"
+            (viewed)="onViewed(update)"
+            [update]="update"
+          ></app-notification>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="flex w-lg">
+      <span class="m-auto block text-center">No new notifications</span>
+    </div>
+  }
+}

@@ -1,0 +1,113 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<!-- TODO [ui] Add some indication of who the organizer is -->
+@if (space(); as space) {
+  <div class="flex justify-around w-full">
+    <div class="flex justify-around flex-auto">
+      <div class="flex flex-col gap-4 w-full xl:w-7xl">
+        <p-fieldset collapsed="true" legend="Description" [toggleable]="true">
+          @if (isChangingDescription) {
+            <textarea
+              aria-label="Space description"
+              autoResize="true"
+              class="w-full"
+              pTextarea
+              [(ngModel)]="updatedDescription"
+            ></textarea>
+          } @else {
+            <p class="p-3 whitespace-pre-wrap" [innerHTML]="space.description"></p>
+          }
+          @if (userCanChangeDescription()) {
+            <div class="mt-4 flex">
+              <div class="ml-auto">
+                @if (isChangingDescription) {
+                  <p-button
+                    label="Cancel"
+                    outlined
+                    severity="secondary"
+                    (onClick)="stopChangingDescription()"
+                  >
+                    <i class="material-symbols-outlined">{{ MaterialSymbol.EditOff }}</i>
+                  </p-button>
+                  <p-button class="ml-4" label="Save" outlined (onClick)="updateDescription()">
+                    <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowForward }}</i>
+                  </p-button>
+                } @else {
+                  <p-button label="Edit" outlined (onClick)="startChangingDescription()">
+                    <i class="material-symbols-outlined">{{ MaterialSymbol.Edit }}</i>
+                  </p-button>
+                }
+              </div>
+            </div>
+          }
+        </p-fieldset>
+        <p-fieldset class="min-h-0" legend="Announcements" toggleable="true">
+          <div class="my-4 flex flex-col gap-4">
+            <div class="flex justify-between">
+              <div class="flex gap-2">
+                <p-button
+                  label="7 days"
+                  (onClick)="applyAnnouncementAgeFilter(7)"
+                  [severity]="announcementAgeDays === 7 ? 'primary' : 'secondary'"
+                />
+                <p-button
+                  label="1 month"
+                  (onClick)="applyAnnouncementAgeFilter(31)"
+                  [severity]="announcementAgeDays === 31 ? 'primary' : 'secondary'"
+                />
+                <p-button
+                  label="6 months"
+                  (onClick)="applyAnnouncementAgeFilter(6 * 31)"
+                  [severity]="announcementAgeDays === 6 * 31 ? 'primary' : 'secondary'"
+                />
+              </div>
+              @if (userCanCreateAnnouncements()) {
+                <button outlined pButton (click)="announcementCreationFormVisible.set(true)">
+                  <span>Create an announcement</span>
+                  <i class="material-symbols-outlined">{{ MaterialSymbol.Campaign }}</i>
+                </button>
+              }
+            </div>
+            <div infiniteScroll (scrolled)="loadMoreAnnouncements()">
+              <p-accordion [multiple]="true">
+                @for (announcement of announcements(); track announcement.id) {
+                  <p-accordion-panel [value]="announcement.id">
+                    <p-accordion-header>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold">{{ announcement.title }}</span>
+                        &middot;
+                        <span class="text-surface-500 dark:text-surface-400 text-xs">{{
+                          announcement.createdAt | relativeTime
+                        }}</span>
+                      </div>
+                    </p-accordion-header>
+                    <p-accordion-content>
+                      <span>{{ announcement.message }}</span>
+                    </p-accordion-content>
+                  </p-accordion-panel>
+                }
+              </p-accordion>
+              @if (announcements().length === 0) {
+                <div class="flex items-center justify-around">
+                  <p>No announcements found</p>
+                </div>
+              }
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+
+  @if (userCanCreateAnnouncements()) {
+    <app-announcement-creation-dialog
+      (announcementCreated)="onAnnouncementCreated()"
+      (visibleChange)="announcementCreationFormVisible.set($event)"
+      [spaceId]="space.id"
+      [visible]="announcementCreationFormVisible()"
+    />
+  }
+}

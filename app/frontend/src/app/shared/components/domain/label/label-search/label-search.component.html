@@ -1,0 +1,21 @@
+<!-- TODO [feature] allow selection of multiple labels in menu... -->
+<!-- TODO [feature] show selected labels in menu at top... -->
+<input
+  aria-label="Search labels"
+  class="w-full"
+  pInputText
+  placeholder="Search labels"
+  type="text"
+  (ngModelChange)="onSearchQueryChanged($event)"
+  [(ngModel)]="searchQuery"
+  [pAutoFocus]="true"
+/>
+@if (labels().length > 0) {
+  <div class="flex flex-col gap-2 p-2">
+    @for (label of labels(); track label.id) {
+      <app-label (clicked)="onLabelClicked(label)" [label]="label" [type]="'clickable'" />
+    }
+  </div>
+} @else {
+  <p>No labels found</p>
+}

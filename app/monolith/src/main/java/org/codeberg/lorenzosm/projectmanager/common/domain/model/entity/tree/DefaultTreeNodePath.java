@@ -1,0 +1,120 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.tree;
+
+import io.hypersistence.utils.hibernate.type.basic.PostgreSQLLTreeType;
+import jakarta.annotation.Nonnull;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotNull;
+import java.util.Objects;
+import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.tree.exceptions.TreeException;
+import org.codeberg.lorenzosm.projectmanager.common.util.validation.Validate;
+import org.hibernate.annotations.Type;
+
+/** see <a href="https://www.postgresql.org/docs/current/ltree.html">PostgreSQL ltree</a> */
+@Embeddable
+public class DefaultTreeNodePath implements TreeNodePath {
+
+  public static final int MAX_LENGTH = 65535;
+  private static final char SEPARATOR = '.';
+
+  @Max(value = MAX_LENGTH)
+  @Type(PostgreSQLLTreeType.class)
+  @Column(name = "path", columnDefinition = "ltree", length = MAX_LENGTH)
+  private @NotNull String pathText;
+
+  protected DefaultTreeNodePath() {}
+
+  private DefaultTreeNodePath(@Nonnull DefaultTreeNodePathBuilder<?, ?> builder) {
+    pathText = builder.pathText;
+    Validate.that(pathText.length())
+        .isLessThan(MAX_LENGTH)
+        .orElseThrow(() -> TreeException.ofNodePathLengthLimitReached(MAX_LENGTH));
+  }
+
+  public static @Nonnull DefaultTreeNodePath ofEmpty() {
+    return new DefaultTreeNodePathBuilder<>().build();
+  }
+
+  public static @Nonnull DefaultTreeNodePath of(@Nonnull String pathText) {
+    return new DefaultTreeNodePathBuilder<>(pathText).build();
+  }
+
+  public static <P extends TreeNodePath, N extends TreeNodeName>
+      @Nonnull DefaultTreeNodePathBuilder<P, N> from(@Nonnull String pathText) {
+    return new DefaultTreeNodePathBuilder<>(pathText);
+  }
+
+  public static <P extends TreeNodePath, N extends TreeNodeName>
+      @Nonnull DefaultTreeNodePathBuilder<P, N> from(@Nonnull P path) {
+    return new DefaultTreeNodePathBuilder<>(path);
+  }
+
+  public static <T extends TreeNode<T>>
+      @Nonnull DefaultTreeNodePathBuilder<TreeNodePath, TreeNodeName> from(@Nonnull T parent) {
+    return new DefaultTreeNodePathBuilder<>(parent.getFullPath());
+  }
+
+  public @Nonnull String getText(char externalSeparator) {
+    return pathText.replace(SEPARATOR, externalSeparator);
+  }
+
+  @Override
+  public @Nonnull String getText() {
+    return pathText;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hashCode(pathText);
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (!(o instanceof DefaultTreeNodePath that)) return false;
+    return Objects.equals(pathText, that.pathText);
+  }
+
+  @Override
+  public String toString() {
+    return pathText;
+  }
+
+  public static final class DefaultTreeNodePathBuilder<
+      P extends TreeNodePath, N extends TreeNodeName> {
+
+    private final StringBuilder pathTextBuilder;
+    private String pathText;
+
+    private DefaultTreeNodePathBuilder() {
+      this.pathTextBuilder = new StringBuilder();
+    }
+
+    private DefaultTreeNodePathBuilder(@Nonnull String pathText) {
+      this.pathTextBuilder = new StringBuilder(pathText);
+    }
+
+    private DefaultTreeNodePathBuilder(@Nonnull N name) {
+      this.pathTextBuilder = new StringBuilder(name.getText());
+    }
+
+    private DefaultTreeNodePathBuilder(@Nonnull P path) {
+      this.pathTextBuilder = new StringBuilder(path.getText());
+    }
+
+    public @Nonnull DefaultTreeNodePathBuilder<P, N> append(@Nonnull N name) {
+      pathTextBuilder.append(SEPARATOR).append(name.getText());
+      return this;
+    }
+
+    public @Nonnull DefaultTreeNodePath build() {
+      pathText = pathTextBuilder.toString();
+      return new DefaultTreeNodePath(this);
+    }
+  }
+}

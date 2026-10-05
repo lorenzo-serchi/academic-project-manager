@@ -1,0 +1,149 @@
+@if (task(); as task) {
+  <header class="py-4">
+    <div class="flex items-center text-2xl">
+      @if (isChangingTaskTitle) {
+        <input
+          aria-label="Task title"
+          fluid
+          pInputText
+          style="font-size: inherit"
+          (keydown.enter)="updateTitle()"
+          [(ngModel)]="updatedTaskTitle"
+          [maxlength]="taskTitleMaxLength"
+          [pAutoFocus]="isChangingTaskTitle"
+        />
+        <p-button severity="contrast" text (onClick)="updateTitle()">
+          <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowForward }}</i>
+        </p-button>
+      } @else {
+        <span class="my-auto inline-block">{{ updatedTaskTitle }}</span>
+        @if (userCanChangeTaskTitle()) {
+          <p-button
+            ariaLabel="Edit task title"
+            pTooltip="Edit task title"
+            severity="contrast"
+            text
+            (onClick)="startEditingTitle()"
+          >
+            <i class="material-symbols-outlined">{{ MaterialSymbol.Edit }}</i>
+          </p-button>
+        }
+      }
+    </div>
+    <span class="text-sm text-muted-color">
+      created {{ task.createdAt | relativeTime }} by
+      <app-user-card [includeAvatarInTrigger]="false" [user]="task.creator!.user!" />
+    </span>
+    @if (taskRequests().length > 0) {
+      <div class="flex flex-col gap-4 p-4">
+        @for (request of taskRequests(); track request.id) {
+          <app-request (afterAction)="reload()" [appRequest]="request" />
+        }
+      </div>
+    }
+  </header>
+
+  <div class="flex flex-col gap-2 p-2">
+    <div class="flex items-center gap-4">
+      Labels:
+      <div class="flex gap-2">
+        @if (userCanRemoveLabelsFromTask()) {
+          @for (label of task.labels?.items; track label.id) {
+            <app-label
+              type="actionable"
+              (actionPerformed)="removeLabelFromTask(label)"
+              [actionIcon]="MaterialSymbol.Close"
+              [label]="label"
+            />
+          }
+          @if (userCanAddLabelsToTask()) {
+            <p-button
+              ariaLabel="Assign labels"
+              outlined
+              pTooltip="Assign labels"
+              rounded
+              size="small"
+              (onClick)="showAssignableLabels($event)"
+              [pt]="{ root: 'p-2!' }"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.Add2 }}</i>
+            </p-button>
+            <p-popover #labelsPopover>
+              <app-label-search (labelClicked)="addLabelToTask($event)" [labels]="labels()" />
+            </p-popover>
+          }
+        } @else {
+          @if (task.labels?.count === 0) {
+            <span class="text-muted-color text-sm">no labels</span>
+          } @else {
+            @for (label of task.labels?.items; track label.id) {
+              <app-label [label]="label" />
+            }
+          }
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <span>Drafted:</span>
+      <p-toggle-switch
+        (onChange)="updateDraftedStatus($event)"
+        [disabled]="
+          (task.status === TaskStatus.Drafted && !userCanUnDraftTask()) ||
+          (task.status !== TaskStatus.Drafted && !userCanDraftTask())
+        "
+        [ngModel]="task.status === TaskStatus.Drafted"
+      />
+    </div>
+
+    <p-fieldset legend="Statement" toggleable="true">
+      @if (isChangingTaskStatement) {
+        <textarea
+          aria-label="Task statement"
+          autoResize="true"
+          class="w-full"
+          pTextarea
+          [(ngModel)]="updatedTaskStatement"
+        ></textarea>
+      } @else {
+        <p class="p-3 whitespace-pre-wrap" [innerHTML]="task.statement"></p>
+      }
+      @if (userCanChangeTaskStatement()) {
+        <div class="mt-4 flex">
+          <div class="ml-auto">
+            @if (isChangingTaskStatement) {
+              <p-button
+                label="Cancel"
+                outlined
+                severity="secondary"
+                (onClick)="stopChangingTaskStatement()"
+              >
+                <i class="material-symbols-outlined">{{ MaterialSymbol.EditOff }}</i>
+              </p-button>
+              <p-button class="ml-4" label="Save" outlined (onClick)="updateStatement()">
+                <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowForward }}</i>
+              </p-button>
+            } @else {
+              <p-button label="Edit" outlined (onClick)="startChangingTaskStatement()">
+                <i class="material-symbols-outlined">{{ MaterialSymbol.Edit }}</i>
+              </p-button>
+            }
+          </div>
+        </div>
+      }
+    </p-fieldset>
+  </div>
+
+  <div>
+    @if (userCanRequestTask()) {
+      <p-button>Request</p-button>
+    } @else if (userCannotRequestTaskDueToMissingVerifiedTeamWhereLeader()) {
+      <app-banner severity="warning">
+        <span
+          >You cannot request this task as you are not the leader of any unassigned and verified
+          team.
+        </span>
+      </app-banner>
+    }
+  </div>
+}

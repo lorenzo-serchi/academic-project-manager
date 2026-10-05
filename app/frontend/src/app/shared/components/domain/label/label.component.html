@@ -1,0 +1,48 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (type() === 'hoverable') {
+  <app-hover-card [focused]="focused()">
+    <ng-template #trigger>
+      <ng-container *ngTemplateOutlet="labelTemplate"></ng-container>
+    </ng-template>
+    <ng-template #card>
+      <span (mouseenter)="focused.set(true)" (mouseleave)="focused.set(false)">
+        {{ label().description }}
+      </span>
+    </ng-template>
+  </app-hover-card>
+}
+
+@if (type() === 'clickable') {
+  <button class="cursor-pointer" (click)="onClick($event)">
+    <ng-container *ngTemplateOutlet="labelTemplate"></ng-container>
+  </button>
+}
+
+@if (type() === 'actionable') {
+  <ng-container *ngTemplateOutlet="labelTemplate"></ng-container>
+}
+
+<ng-template #labelTemplate>
+  <div
+    class="inline-flex gap-2 rounded-full px-2 font-bold"
+    [class]="fontSizeClass()"
+    [style.background-color]="label().color"
+    [style.color]="textColor()"
+  >
+    {{ label().name }}
+    @if (type() === 'actionable' && actionIcon() !== undefined) {
+      <button
+        class="flex cursor-pointer flex-col justify-around rounded-full px-1 hover:ring-1"
+        (click)="onAction()"
+        [attr.aria-label]="actionLabel()"
+        [pTooltip]="actionLabel()"
+      >
+        <i class="material-symbols-outlined" style="font-size: 0.75rem">{{ actionIcon() }}</i>
+      </button>
+    }
+  </div>
+</ng-template>

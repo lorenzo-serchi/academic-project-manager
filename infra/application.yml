@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: project-manager
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://codeberg.org/lorenzosm/project-manager.git
+    targetRevision: HEAD
+    path: infra/staging
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

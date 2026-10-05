@@ -1,0 +1,86 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="p-4">
+  @if (label(); as label) {
+    <header>
+      <div class="flex h-12 w-full items-center">
+        @if (isChangingLabelName) {
+          <input
+            fluid
+            pInputText
+            style="font-size: inherit"
+            (keydown.enter)="updateName()"
+            [(ngModel)]="updatedLabelName"
+            [pAutoFocus]="isChangingLabelName"
+          />
+        } @else {
+          <app-label size="large" [label]="label" />
+        }
+        @if (isChangingLabelName) {
+          <p-button severity="contrast" text (onClick)="updateName()">
+            <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowForward }}</i>
+          </p-button>
+        } @else {
+          @if (label.capabilities?.canChangeName?.value) {
+            <p-button severity="contrast" text (onClick)="startChangingName()">
+              <i class="material-symbols-outlined">{{ MaterialSymbol.Edit }}</i>
+            </p-button>
+          }
+        }
+      </div>
+    </header>
+    <p-fieldset legend="Description">
+      @if (isChangingLabelDescription) {
+        <textarea
+          autoResize="true"
+          class="w-full"
+          pTextarea
+          [(ngModel)]="updatedLabelDescription"
+        ></textarea>
+      } @else {
+        <p class="p-3 whitespace-pre-wrap" [innerHTML]="label.description"></p>
+      }
+      @if (label.capabilities?.canChangeDescription?.value) {
+        <div class="mt-4 flex">
+          <div class="ml-auto">
+            <p-button
+              label="Edit"
+              outlined
+              (onClick)="startChangingDescription()"
+              [class.hidden]="isChangingLabelDescription"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.Edit }}</i>
+            </p-button>
+            <p-button
+              label="Cancel"
+              outlined
+              severity="secondary"
+              (onClick)="stopChangingDescription()"
+              [class.hidden]="!isChangingLabelDescription"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.Close }}</i>
+            </p-button>
+            <p-button
+              class="ml-4"
+              label="Save"
+              outlined
+              (onClick)="updateDescription()"
+              [class.hidden]="!isChangingLabelDescription"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowForward }}</i>
+            </p-button>
+          </div>
+        </div>
+      }
+    </p-fieldset>
+  } @else {
+    <div class="flex items-center justify-around">
+      <p-panel class="m-4" header="No label selected">
+        <span>Select a label to view its details here.</span>
+      </p-panel>
+    </div>
+  }
+</div>

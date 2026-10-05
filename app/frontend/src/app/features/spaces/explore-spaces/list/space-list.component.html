@@ -2,23 +2,40 @@
   ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
   ~ SPDX-License-Identifier: MIT
   -->
-<div
-    class="h-full min-h-0 overflow-auto"
-    infinite-scroll
-    [scrollWindow]="false"
-    (scrolled)="loadMoreSpaces()">
+<header class="flex flex-wrap justify-between gap-4">
+  <div class="flex flex-wrap gap-4">
+    <div class="min-w-48">
+      <app-search-bar
+        (querySubmitted)="applyTextSearchQuery($event)"
+        [placeholder]="'Search for spaces'"
+      ></app-search-bar>
+    </div>
+    <p-floatlabel variant="on">
+      <p-select
+        class="min-w-48"
+        inputId="sort_criteria"
+        placeholder="Sort by creation date"
+        (onChange)="applySortCriteria($event)"
+        [ngModel]="selectedSortingOption().sortField"
+        [options]="sortingOptions"
+      />
+      <label for="sort_criteria">Sort by</label>
+    </p-floatlabel>
+  </div>
+</header>
+<div class="flex flex-col gap-4" infinite-scroll (scrolled)="loadMoreSpaces()">
+  <app-scroll-top />
   @for (space of spaces(); track space.id) {
-    <p-card class="m-4" [class.bg-highlight!]="space.id === selectedSpace()?.id">
+    <p-card [class.bg-highlight!]="space.id === selectedSpace()?.id">
       <ng-template pTemplate="header">
-        <div class="flex justify-between px-4 pt-4">
-          <button (click)="onSelectionChange(space)">
-            <span class="p-card-title cursor-pointer">{{ space.name }}</span>
+        <div class="flex justify-between gap-4 px-4 pt-4">
+          <button class="p-card-title cursor-pointer" (click)="toggleSelection(space)">
+            {{ space.name }}
           </button>
-          <app-user-card avatarAlt="Organizer avatar" [user]="space.organizer"
-                         [avatarTriggerSize]="'normal'"></app-user-card>
+          <app-user-card avatarAlt="Organizer avatar" [user]="space.organizer!"></app-user-card>
         </div>
       </ng-template>
-      <p [innerHTML]="space.descriptionSummary | dompurify"></p>
+      <p class="whitespace-pre-wrap" [innerHTML]="space.description | dompurify"></p>
     </p-card>
   }
 </div>

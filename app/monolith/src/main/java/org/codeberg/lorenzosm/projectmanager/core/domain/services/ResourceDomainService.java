@@ -1,0 +1,204 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.core.domain.services;
+
+import static java.util.Collections.emptySet;
+import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.parentFolderIs;
+import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.resourceNameIs;
+
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.time.Instant;
+import java.util.Set;
+import java.util.UUID;
+import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.BiDomainAssertion;
+import org.codeberg.lorenzosm.projectmanager.common.domain.model.capabilities.DomainCapability;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.Resource;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceData;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceFactory;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceLabelAssignment;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceName;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceRepository;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.exceptions.ResourceException;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
+
+@ApplicationScoped
+public class ResourceDomainService {
+
+  private final ResourceRepository resourceRepository;
+  private final AssignmentDomainService assignmentDomainService;
+
+  @Inject
+  public ResourceDomainService(
+      @Nonnull ResourceRepository resourceRepository,
+      @Nonnull AssignmentDomainService assignmentDomainService) {
+    this.resourceRepository = resourceRepository;
+    this.assignmentDomainService = assignmentDomainService;
+  }
+
+  /**
+   * <strong>Performance note</strong>: {@code assignment} is expected to be loaded with its {@code
+   * space}.
+   */
+  public @Nonnull Set<Resource> initializeResourceTree(
+      @Nonnull Assignment assignment, @Nonnull SpaceMember creator) {
+    final Resource root =
+        ResourceFactory.initializeRoot(assignment, creator, assignment.getCreatedAt());
+    final Resource home =
+        ResourceFactory.initializeHome(assignment, root, creator, assignment.getCreatedAt());
+    final Resource trash =
+        ResourceFactory.initializeTrash(assignment, root, creator, assignment.getCreatedAt());
+    final Resource archive =
+        ResourceFactory.initializeArchive(assignment, root, creator, assignment.getCreatedAt());
+    return Set.of(root, home, trash, archive);
+  }
+
+  // TODO [feature] implement ability to set labels at creation (already exists in Domain)
+  /**
+   * <strong>Performance note</strong>: {@code parentFolder} is expected to be loaded with its
+   * {@code space}.
+   */
+  public @Nonnull Resource createResource(
+      @Nonnull Assignment assignment,
+      @Nonnull Resource parentFolder,
+      @Nonnull ResourceName name,
+      @Nullable ResourceData data,
+      @Nonnull SpaceMember creator,
+      @Nonnull Instant now) {
+    getAssignmentCreationAssertion().assertFor(assignment, creator);
+    final Resource resource =
+        ResourceFactory.newResourceBuilder(parentFolder.getAssignment(), name, creator, now)
+            .data(data)
+            .parentFolder(parentFolder)
+            .build();
+    resourceRepository.add(resource);
+    return resource;
+  }
+
+  /**
+   * <strong>Performance note</strong>: {@code resource} is expected to be loaded with its {@code
+   * parentFolder}.
+   */
+  public void changeResourceName(
+      @Nonnull Resource resource,
+      @Nonnull Set<Resource> descendants,
+      @Nonnull ResourceName name,
+      @Nonnull UserIdExt actorUserId,
+      @Nonnull Instant now) {
+    resource.changeName(name, descendants, actorUserId, now);
+  }
+
+  public void moveResource(
+      @Nonnull Resource resource,
+      @Nonnull Set<Resource> resourceDescendants,
+      @Nullable Resource targetFolder,
+      @Nullable Set<Resource> targetFolderAncestors,
+      @Nullable ResourceName updatedName,
+      @Nonnull UserIdExt actorUserId,
+      @Nonnull Instant now) {
+    Resource.moveTo(
+        resource,
+        targetFolder,
+        updatedName,
+        actorUserId,
+        resourceDescendants,
+        targetFolderAncestors,
+        now);
+  }
+
+  public void moveResourceToTrash(
+      @Nonnull Resource resource,
+      @Nonnull Set<Resource> resourceDescendants,
+      @Nonnull Resource trash,
+      @Nonnull UserIdExt actorUserId,
+      @Nonnull Instant now) {
+    final ResourceName nameInTrash =
+        resourceRepository.exists(resourceNameIs(resource.getName()).and(parentFolderIs(trash)))
+            ? ResourceName.of(
+                resource.getName() + "-" + UUID.randomUUID().toString().substring(0, 8))
+            : resource.getName();
+    Resource.moveTo(
+        resource, trash, nameInTrash, actorUserId, resourceDescendants, emptySet(), now);
+  }
+
+  /**
+   * <strong>Performance notes</strong>:
+   *
+   * <ul>
+   *   <li>the {@code resource} is expected to be loaded with its {@code space}.
+   *   <li>the {@code label} is expected to be loaded with its {@code space}
+   * </ul>
+   */
+  public void addLabelToResource(
+      @Nonnull Resource resource, @Nonnull Label label, @Nonnull Instant now) {
+    final ResourceLabelAssignment resourceLabelAssignment = resource.addLabel(label, now);
+    resourceRepository.addResourceLabelAssignment(resourceLabelAssignment, Resource.MAX_LABELS);
+  }
+
+  public void removeLabelFromResource(
+      @Nonnull Resource resource, @Nonnull Label label, @Nonnull Instant now) {
+    resource.removeLabel(label, now);
+    resourceRepository.removeResourceLabelAssignment(resource, label);
+  }
+
+  /**
+   * <strong>Performance note</strong>: the {@code assignment} is expected to be loaded with its
+   * {@code space}.
+   */
+  public @Nonnull DomainCapability canCreateResource(
+      @Nonnull Assignment assignment,
+      @Nonnull Resource parentFolder,
+      @Nullable SpaceMember creator) {
+    if (creator == null) return DomainCapability.ofUnavailable();
+    return DomainCapability.fromDomainAssertion(
+            getAssignmentCreationAssertion(), assignment, creator)
+        .and(parentFolder.canAddChild());
+  }
+
+  public @Nonnull DomainCapability canMoveResource(@Nonnull Resource resource) {
+    return DomainCapability.fromDomainAssertion(Resource.moving, resource);
+  }
+
+  public @Nonnull DomainCapability canArchiveResource(@Nonnull Resource resource) {
+    return DomainCapability.fromDomainAssertion(Resource.archiving, resource);
+  }
+
+  public @Nonnull DomainCapability canMoveResourceToTrash(@Nonnull Resource resource) {
+    return DomainCapability.fromDomainAssertion(Resource.deleting, resource);
+  }
+
+  public @Nonnull DomainCapability canChangeResourceName(@Nonnull Resource resource) {
+    return DomainCapability.fromDomainAssertion(Resource.nameChange, resource);
+  }
+
+  public @Nonnull DomainCapability canAddLabelsToResource(@Nonnull Resource resource) {
+    return DomainCapability.fromDomainAssertion(Resource.labelAddition, resource);
+  }
+
+  public @Nonnull DomainCapability canRemoveLabelsFromResource(@Nonnull Resource resource) {
+    return DomainCapability.fromDomainAssertion(Resource.labelRemoval, resource);
+  }
+
+  /**
+   * <strong>Performance note</strong>: {@code assignment} is expected to be loaded with its {@code
+   * space}.
+   */
+  private @Nonnull BiDomainAssertion<Assignment, SpaceMember> getAssignmentCreationAssertion() {
+    return (assignment, creator, runner) -> {
+      if (assignment.isArchived()) {
+        runner.addException(ResourceException::ofNotCreatableInArchivedAssignment);
+      }
+      if (assignmentDomainService.isSpaceMemberNotParticipating(assignment, creator)) {
+        runner.addException(ResourceException::ofCreatableOnlyByParticipants);
+      }
+    };
+  }
+}

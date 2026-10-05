@@ -1,0 +1,83 @@
+<app-dialog
+  (hidden)="resetLabelCreationForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    @if (parentLabel(); as parentLabel) {
+      <div class="flex items-center gap-4">
+        <span class="text-2xl">Create a child label for</span>
+        <app-label type="hoverable" [label]="parentLabel" />
+      </div>
+    } @else {
+      <span class="text-2xl">Create a new label</span>
+    }
+  </ng-template>
+  <form [formGroup]="labelCreationForm">
+    <div class="flex flex-col gap-4">
+      <div class="form_field--text">
+        <label for="name">
+          <span class="form_field__label">Name *</span>
+          (max. {{ labelNameMaxLength }} characters)
+        </label>
+        <!-- FIXME [accessibility] Ctrl+X does not cut selected text. Likely an issue with
+          pInputText preventing the default browser action -->
+        <input #labelName formControlName="name" id="name" pInputText />
+        @if (
+          labelCreationForm.controls.name.invalid &&
+          (labelCreationForm.controls.name.dirty || labelCreationFormSubmitted())
+        ) {
+          <p-message severity="error" size="small" variant="simple">
+            @if (labelCreationForm.controls.name.hasError('required')) {
+              Name is required.
+            }
+            @if (labelCreationForm.controls.name.hasError('maxlength')) {
+              Name cannot exceed {{ labelNameMaxLength }} characters (current:
+              {{ labelName.value.length }}).
+            }
+          </p-message>
+        }
+      </div>
+      <div class="form_field--checkbox">
+        <label class="form_field__label" for="color">Color</label>
+        <p-color-picker formControlName="color" id="color" />
+      </div>
+      <div class="form_field--text">
+        <label for="description">
+          <span class="form_field__label">Description * </span>
+          (max. {{ labelDescriptionMaxLength }} characters)
+        </label>
+        <textarea
+          #labelDescription
+          formControlName="description"
+          id="description"
+          pTextarea
+          rows="5"
+        ></textarea>
+        @if (
+          labelCreationForm.controls.description.invalid &&
+          (labelCreationForm.controls.description.touched || labelCreationFormSubmitted())
+        ) {
+          <p-message severity="error" size="small" variant="simple">
+            @if (labelCreationForm.controls.description.hasError('required')) {
+              Description is required.
+            }
+            @if (labelCreationForm.controls.description.hasError('maxlength')) {
+              Description cannot exceed {{ labelDescriptionMaxLength }} characters (current:
+              {{ labelDescription.value.length }}).
+            }
+          </p-message>
+        }
+      </div>
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button
+      label="Create"
+      severity="primary"
+      (onClick)="createLabel()"
+      [disabled]="!labelCreationForm.valid"
+      [outlined]="true"
+    />
+  </ng-template>
+</app-dialog>

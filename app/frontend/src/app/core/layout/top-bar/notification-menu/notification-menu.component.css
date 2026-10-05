@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+.notification {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.notification:not(:first-child)::before {
+  display: block;
+  margin-block: 0.5rem;
+  background: var(--color-surface-200);
+  width: 90%;
+  height: 1px;
+  content: '';
+}

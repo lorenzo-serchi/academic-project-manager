@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--spacing));
+}

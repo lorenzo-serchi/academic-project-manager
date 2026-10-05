@@ -1,0 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* FIXME what is the purpose of this */
+:host {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}

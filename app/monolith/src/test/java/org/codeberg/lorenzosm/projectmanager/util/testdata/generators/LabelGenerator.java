@@ -1,0 +1,86 @@
+/*
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.util.testdata.generators;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Function;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.projectmanager.core.domain.services.LabelDomainService;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.models.LabelModel;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.BinomialPointProcess;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.ModelGenerator;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
+
+@ApplicationScoped
+public class LabelGenerator {
+
+  // parameters
+  private static final double PARENTING_PROBABILITY = 0.5;
+  private static final int LABELS_PER_SPACE_AVG = 10;
+  private static final Duration LABEL_CREATION_DURATION = Duration.of(365, ChronoUnit.DAYS);
+
+  // distributions
+  private static final Function<Set<Label>, Label> PARENT_LABEL =
+      availableLabels -> {
+        final GenerationContext ctx = GenerationContext.ofDefault();
+        return !availableLabels.isEmpty() && ctx.rng().nextDouble() <= PARENTING_PROBABILITY
+            ? ctx.faker().options().option(availableLabels.toArray(new Label[0]))
+            : null;
+      };
+  private static final Function<Space, BinomialPointProcess> LABEL_CREATION_PROCESS =
+      space ->
+          BinomialPointProcess.fromAverage(
+              Space.MAX_LABELS,
+              LABELS_PER_SPACE_AVG,
+              TimeRange.of(space.getCreatedAt(), LABEL_CREATION_DURATION));
+
+  private final EntityManager em;
+  private final LabelDomainService labelDomainService;
+
+  @Inject
+  LabelGenerator(@Nonnull EntityManager em, @Nonnull LabelDomainService labelDomainService) {
+    this.em = em;
+    this.labelDomainService = labelDomainService;
+  }
+
+  public @Nonnull Set<Label> generateLabels(@Nonnull Space space, @Nonnull LabelModel labelModel) {
+    final Set<Label> labels = new HashSet<>();
+    LABEL_CREATION_PROCESS
+        .apply(space)
+        .sampleInstants()
+        .forEach(createdAt -> labels.add(generateLabel(space, labels, labelModel, createdAt)));
+    return labels;
+  }
+
+  private @Nonnull Label generateLabel(
+      @Nonnull Space space,
+      @Nonnull Set<Label> availableParentLabels,
+      @Nonnull LabelModel labelModel,
+      @Nonnull Instant createdAt) {
+    final ModelGenerator<LabelModel> modelGenerator = ModelGenerator.fromModel(labelModel);
+    final Label parentLabel = PARENT_LABEL.apply(availableParentLabels);
+    if (parentLabel != null) {
+      em.flush();
+    }
+    return labelDomainService.createLabel(
+        space,
+        modelGenerator.generateField(LabelModel::name),
+        modelGenerator.generateField(LabelModel::description),
+        modelGenerator.generateField(LabelModel::color),
+        parentLabel,
+        createdAt);
+  }
+}

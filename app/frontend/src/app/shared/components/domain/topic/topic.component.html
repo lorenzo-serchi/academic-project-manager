@@ -1,0 +1,45 @@
+<!-- TODO [feature] add a right sidebar with extra details about the topic such as urgency, labels, -->
+<!-- TODO [feature] add a timeline of events that occurred between messages (implement without
+PrimeNg). This might require rethinking the requirements -> if messages are allowed to have
+depth > 1, the timeline feature makes less sense.
+-->
+<!-- TODO [ui] display user with avatar -->
+@if (topic(); as topic) {
+  <div class="flex flex-col px-8 lg:max-w-7xl" infinite-scroll (scrolled)="loadMoreMessages()">
+    <header class="flex flex-col gap-2">
+      <div>
+        <div class="text-2xl font-semibold">{{ topic.title }}</div>
+        <div class="text-muted-color">
+          created {{ topic.createdAt | relativeTime }} by
+          <a [routerLink]="['/users', topic.creator?.user?.id, 'profile']">{{
+            topic.creator?.user?.fullName
+          }}</a>
+        </div>
+      </div>
+      @if (topic.locked) {
+        <app-chip label="Locked" severity="danger" [icon]="MaterialSymbol.Lock" />
+      }
+    </header>
+    <div class="mt-2 ml-2 flex gap-2">
+      @for (l of topic.labels?.items; track l.id) {
+        <app-label [label]="l"></app-label>
+      }
+    </div>
+    <div class="m-2"></div>
+    <div class="whitespace-pre-wrap" [innerHTML]="topic.body | dompurify"></div>
+    <div class="m-2"></div>
+    <div class="flex items-center">
+      <span aria-hidden="true" class="material-symbols-outlined">{{ MaterialSymbol.Forum }}</span>
+      <span class="ml-2">{{ topic.messageCount }}</span>
+    </div>
+    <p-divider />
+    <!-- TODO [feature] add 'add message' button-->
+    @for (message of messages(); track message.id) {
+      <app-message
+        [answerable]="topic.capabilities?.canPost?.value ?? false"
+        [message]="message"
+        [topic]="topic"
+      />
+    }
+  </div>
+}

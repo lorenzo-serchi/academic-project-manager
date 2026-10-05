@@ -1,0 +1,8 @@
+<div class="flex w-full items-center gap-2">
+  <i class="material-symbols-outlined">{{
+    active() ? resource()?.iconActive : resource()?.icon
+  }}</i>
+  <span class="w-full">{{
+    showFullPath() ? resource()?.fullPath : resource()?.nameWithExtension
+  }}</span>
+</div>

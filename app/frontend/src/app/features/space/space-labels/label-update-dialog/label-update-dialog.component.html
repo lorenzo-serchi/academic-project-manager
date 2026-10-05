@@ -1,0 +1,76 @@
+<app-dialog
+  (hidden)="resetLabelUpdateForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <div class="flex items-center gap-4">
+      <span class="text-2xl">Edit the label</span>
+      <app-label type="hoverable" [label]="label()" />
+    </div>
+  </ng-template>
+  <form [formGroup]="selectedLabelUpdateForm">
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <label class="w-24 font-semibold whitespace-nowrap" for="name"
+          >Name (max. {{ labelNameMaxLength }} characters)</label
+        >
+        <input #labelName formControlName="name" id="name" pInputText />
+        @if (
+          selectedLabelUpdateForm.controls.name.invalid &&
+          (selectedLabelUpdateForm.controls.name.dirty || selectedLabelUpdateFormSubmitted())
+        ) {
+          <p-message severity="error" size="small" variant="simple">
+            @if (selectedLabelUpdateForm.controls.name.hasError('required')) {
+              Name is required.
+            }
+            @if (selectedLabelUpdateForm.controls.name.hasError('maxlength')) {
+              Name cannot exceed {{ labelNameMaxLength }} characters (current:
+              {{ labelName.value.length }}).
+            }
+          </p-message>
+        }
+      </div>
+      <div class="flex gap-2">
+        <label class="font-semibold whitespace-nowrap" for="color">Color:</label>
+        <p-color-picker formControlName="color" id="color" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label class="w-24 font-semibold whitespace-nowrap" for="description"
+          >Description (max. {{ labelDescriptionMaxLength }} characters)</label
+        >
+        <textarea
+          #labelDescription
+          formControlName="description"
+          id="description"
+          pTextarea
+          rows="5"
+        ></textarea>
+        @if (
+          selectedLabelUpdateForm.controls.description.invalid &&
+          (selectedLabelUpdateForm.controls.description.touched ||
+            selectedLabelUpdateFormSubmitted())
+        ) {
+          <p-message severity="error" size="small" variant="simple">
+            @if (selectedLabelUpdateForm.controls.description.hasError('required')) {
+              Description is required.
+            }
+            @if (selectedLabelUpdateForm.controls.description.hasError('maxlength')) {
+              Description cannot exceed {{ labelDescriptionMaxLength }} characters (current:
+              {{ labelDescription.value.length }}).
+            }
+          </p-message>
+        }
+      </div>
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button
+      label="Save"
+      severity="primary"
+      (onClick)="updateSelectedLabel()"
+      [disabled]="!selectedLabelUpdateForm.valid"
+      [outlined]="true"
+    />
+  </ng-template>
+</app-dialog>

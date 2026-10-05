@@ -1,0 +1,51 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* credit g's theme switcher found on their own website */
+
+.config-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.config-panel-colors {
+  width: 100%;
+
+  > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    width: 100%;
+
+    button {
+      cursor: pointer;
+      outline: transparent solid 2px;
+      outline-offset: 1px;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      width: 2rem;
+      height: 2rem;
+
+      &.active-color {
+        outline-color: var(--color-primary);
+      }
+    }
+  }
+}
+
+.config-panel-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.config-panel-label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1;
+}

@@ -1,0 +1,120 @@
+<app-dialog
+  (hidden)="resetSpaceCreationForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <span class="text-2xl">Create a space</span>
+  </ng-template>
+  <form class="flex flex-col gap-4" [formGroup]="spaceCreationForm">
+    <div class="form_field--text">
+      <label for="name">
+        <span class="form_field__name">Name *</span>
+        (max. {{ spaceNameMaxLength }} characters)
+      </label>
+      <input #spaceName formControlName="name" id="name" pInputText />
+      @if (
+        spaceCreationForm.controls.name.invalid &&
+        (spaceCreationForm.controls.name.dirty || spaceCreationFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (spaceCreationForm.controls.name.hasError('required')) {
+            Name is required.
+          }
+          @if (spaceCreationForm.controls.name.hasError('maxlength')) {
+            Name cannot exceed {{ spaceNameMaxLength }} characters (current:
+            {{ spaceName.value.length }}).
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--text">
+      <label for="candidatePassword">
+        <span class="form_field__name">Candidate password *</span>
+      </label>
+      <!-- FIXME [accessibility] id should be on input -->
+      <p-password
+        fluid
+        formControlName="candidatePassword"
+        id="candidatePassword"
+        showClear="true"
+        toggleMask="true"
+      />
+      @if (
+        spaceCreationForm.controls.candidatePassword.invalid &&
+        (spaceCreationForm.controls.candidatePassword.touched || spaceCreationFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (spaceCreationForm.controls.candidatePassword.hasError('required')) {
+            Candidate password is required.
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--text">
+      <label for="advisorPassword">
+        <span class="form_field__name">Advisor password *</span>
+      </label>
+      <!-- FIXME [accessibility] id should be on input -->
+      <p-password
+        fluid
+        formControlName="advisorPassword"
+        id="advisorPassword"
+        showClear="true"
+        toggleMask="true"
+      />
+      @if (
+        spaceCreationForm.controls.advisorPassword.invalid &&
+        (spaceCreationForm.controls.advisorPassword.touched || spaceCreationFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (spaceCreationForm.controls.advisorPassword.hasError('required')) {
+            Advisor password is required.
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--text">
+      <label for="description">
+        <span class="form_field__name"> Description </span> (max.
+        {{ spaceDescriptionMaxLength }} characters)
+      </label>
+      <textarea
+        #spaceDescription
+        formControlName="description"
+        id="description"
+        pTextarea
+        rows="10"
+      ></textarea>
+      @if (
+        spaceCreationForm.controls.description.invalid &&
+        (spaceCreationForm.controls.description.touched || spaceCreationFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (spaceCreationForm.controls.description.hasError('maxlength')) {
+            Description cannot exceed {{ spaceDescriptionMaxLength }} characters (current:
+            {{ spaceDescription.value.length }}).
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--toggle_switch">
+      <label class="form_field__name" for="discoverable">Discoverable</label>
+      <!-- FIXME [accessibility] id should be on input -->
+      <p-toggle-switch formControlName="discoverable" id="discoverable" />
+    </div>
+
+    <div class="form_field--toggle_switch">
+      <!-- FIXME [accessibility] id should be on input -->
+      <label class="form_field__name" for="locked">Locked</label>
+      <p-toggle-switch formControlName="locked" id="locked" />
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button label="Create" severity="primary" (onClick)="createSpace()" [outlined]="true" />
+  </ng-template>
+</app-dialog>

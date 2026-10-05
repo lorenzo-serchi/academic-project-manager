@@ -1,0 +1,89 @@
+@if (space(); as space) {
+  <div class="flex h-full w-full flex-col gap-2">
+    <!-- FIXME [maintainability] uncomment the following code -->
+    <!--  <div #searchBar class="mx-4 mt-2" >-->
+    <!--    <p-auto-complete-->
+    <!--        #resourcesAutocomplete-->
+    <!--        placeholder="Search all labels"-->
+    <!--        appendTo="body"-->
+    <!--        scrollHeight="500px"-->
+    <!--        fluid-->
+    <!--        [autofocus]="true"-->
+    <!--        [showClear]="true"-->
+    <!--        [suggestions]="searchResults"-->
+    <!--        (completeMethod)="searchResources($event)"-->
+    <!--        (onSelect)="navigateToResource($event)"-->
+    <!--        (onClear)="emptySearch()"-->
+    <!--    >-->
+    <!--      <ng-template #item let-resource>-->
+    <!--        <app-resource-->
+    <!--            [Resource]="resource"-->
+    <!--            [showFullPath]="true"-->
+    <!--        />-->
+    <!--      </ng-template>-->
+    <!--    </p-auto-complete>-->
+    <!--  </div>-->
+    @if (tree) {
+      <p-tree
+        loadingMode="icon"
+        selectionMode="single"
+        (onNodeCollapse)="onNodeCollapse($event)"
+        (onNodeContextMenuSelect)="onNodeContextMenuSelect($event)"
+        (onNodeExpand)="onNodeExpanded($event)"
+        (onNodeSelect)="onNodeSelected($event)"
+        (onNodeUnselect)="onNodeUnselected()"
+        [(contextMenuSelection)]="contextMenuNode"
+        [(selection)]="selectedNode"
+        [contextMenu]="cm"
+        [pt]="{ root: 'h-full! flex! flex-col!' }"
+        [value]="tree.nodes()"
+      >
+        <ng-template pTemplate="empty">
+          <div class="flex flex-col items-center justify-around">
+            <div class="flex flex-col items-center gap-2">
+              <div>No labels found</div>
+              @if (userCanCreateLabels()) {
+                <p-button label="Create a label" outlined rounded (onClick)="createLabel()">
+                  <i class="material-symbols-outlined" style="font-size: 1rem">{{
+                    MaterialSymbol.Add2
+                  }}</i>
+                </p-button>
+              }
+            </div>
+          </div>
+        </ng-template>
+        <ng-template let-node pTemplate="default">
+          <div class="flex w-full items-center">
+            <app-label [label]="node.data"></app-label>
+          </div>
+        </ng-template>
+        <ng-template let-node pTemplate="load_more">
+          <div class="text-muted-color text-md flex items-center gap-2">
+            <i class="material-symbols-outlined" style="font-size: 1.5rem">{{
+              MaterialSymbol.AddCircle
+            }}</i>
+            <span>load more</span>
+          </div>
+        </ng-template>
+      </p-tree>
+    }
+    <p-contextmenu
+      #cm
+      [class.hidden]="allowedContextualMenuItems === null"
+      [model]="allowedContextualMenuItems ?? []"
+    >
+      <ng-template #item let-item>
+        <button class="flex cursor-pointer items-center px-2 py-1 text-sm" pRipple>
+          <span class="material-symbols-outlined">{{ item.icon }}</span>
+          <span class="ms-2">{{ item.label }}</span>
+          @if (item.shortcut) {
+            <span
+              class="border-surface bg-emphasis text-muted-color ms-auto rounded border p-1 text-xs"
+              >{{ item.shortcut }}</span
+            >
+          }
+        </button>
+      </ng-template>
+    </p-contextmenu>
+  </div>
+}

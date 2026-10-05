@@ -1,0 +1,137 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+<p-menubar
+  [dt]="{ root: menubarDt }"
+  [model]="largerThanLaptop() ? navigationItems() : undefined"
+  [pt]="{ root: 'border-0! rounded-none!', end: 'flex items-center' }"
+>
+  <ng-template #item let-item>
+    <a
+      class="flex items-center px-4 py-3 cursor-pointer gap-2"
+      pRipple
+      [routerLinkActive]="'menu-item-active'"
+      [routerLink]="item.routerLink"
+    >
+      <i class="material-symbols-outlined" [routerLinkActive]="'menu-item-active-icon'">{{
+        item.icon
+      }}</i>
+      <span>{{ item.label }}</span>
+    </a>
+  </ng-template>
+  <ng-template #start>
+    @if (smallerThanLaptop()) {
+      <button
+        aria-label="Toggle sidebar"
+        class="top-bar-button"
+        pButton
+        text
+        (click)="toggleSidebar()"
+      >
+        <i class="top-bar-icon material-symbols-outlined">{{ MaterialSymbol.Menu }}</i>
+      </button>
+    }
+  </ng-template>
+  <ng-template #end>
+    <!-- FIXME [UX] after selecting a color, the user has to click twice outside in order to dismiss the popover...-->
+    <button
+      aria-label="Change theme"
+      class="top-bar-button"
+      pButton
+      rounded
+      text
+      (click)="themeConfiguratorPopover.toggle($event)"
+    >
+      <i aria-hidden="true" class="top-bar-icon material-symbols-outlined">{{
+        MaterialSymbol.Palette
+      }}</i>
+    </button>
+    <!-- FIXME [responsiveness] this goes outside of viewport on small screens; placement is wrong;
+      -- size is fixed (implement a wrapper that fixes these issues) -->
+    <!-- FIXME [ux] not being placed correctly under the clicked button -->
+    <p-popover #themeConfiguratorPopover [dismissable]="true">
+      <app-configurator />
+    </p-popover>
+
+    <button
+      aria-label="Change appearance preference"
+      class="top-bar-button"
+      pButton
+      rounded
+      text
+      (click)="appearanceMenu.toggle($event)"
+    >
+      <i aria-hidden="true" class="top-bar-icon material-symbols-outlined">
+        @switch (appearancePreference()) {
+          @case ('dark') {
+            {{ MaterialSymbol.DarkMode }}
+          }
+          @case ('light') {
+            {{ MaterialSymbol.LightMode }}
+          }
+          @case ('system') {
+            {{ MaterialSymbol.LightModeAuto }}
+          }
+        }
+      </i>
+    </button>
+    <!-- FIXME [responsiveness] this goes outside of screen on small screens... placement is wrong, plus size is fixed... make your own menu... -->
+    <p-menu
+      #appearanceMenu
+      [model]="appearancePreferenceOptions"
+      [popup]="true"
+      [pt]="{ root: 'min-w-0!', itemContent: 'flex justify-around' }"
+    >
+      <ng-template #item let-item>
+        <button class="cursor-pointer flex flex-col items-center justify-around">
+          <i class="material-symbols-outlined" style="font-size: 2.5rem">{{ item.icon }}</i>
+          <span>{{ item.label }}</span>
+        </button>
+      </ng-template>
+    </p-menu>
+
+    @if (user(); as user) {
+      <button
+        aria-label="View notifications"
+        class="top-bar-button"
+        pButton
+        rounded
+        text
+        (click)="notificationMenuPopover.toggle($event)"
+      >
+        <i aria-hidden="true" class="top-bar-icon material-symbols-outlined">{{
+          notificationMenu.unseenUpdatesCount() > 0
+            ? MaterialSymbol.NotificationsUnread
+            : MaterialSymbol.Notifications
+        }}</i>
+      </button>
+      <p-popover #notificationMenuPopover>
+        <app-notification-menu
+          #notificationMenu
+          (navigate)="notificationMenuPopover.hide()"
+          [visible]="notificationMenuPopover.overlayVisible"
+        />
+      </p-popover>
+
+      <button
+        aria-label="View account menu"
+        class="top-bar-button account-menu-button"
+        pButton
+        rounded
+        text
+        (click)="accountMenu.toggle($event)"
+      >
+        <app-user-avatar avatarAlt="User avatar" size="large" [user]="user"></app-user-avatar>
+      </button>
+      <app-menu #accountMenu [model]="accountMenuItems" [popup]="true" />
+    } @else {
+      <button class="ml-2 p-button-raised top-bar-button" outlined pButton (click)="login()">
+        <i aria-hidden="true" class="top-bar-text material-symbols-outlined">{{
+          MaterialSymbol.LogIn
+        }}</i>
+        <span class="top-bar-text">Login</span>
+      </button>
+    }
+  </ng-template>
+</p-menubar>

@@ -32,6 +32,7 @@ function getUserFriendlyMessage(error: HttpErrorResponse): string {
     return `Client Error: ${error.error.message}`;
   }
 
+  console.log(error.error?.detail);
   const serverMessage = formatServerMessage(error.error?.detail);
   switch (error.status) {
     case 400:

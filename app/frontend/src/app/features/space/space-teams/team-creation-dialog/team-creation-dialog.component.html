@@ -1,0 +1,41 @@
+<app-dialog
+  (hidden)="resetTeamCreationForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <span class="text-2xl">Create a team</span>
+  </ng-template>
+
+  <form
+    class="grid grid-cols-[minmax(0,3fr)_minmax(0,1fr)] gap-4 items-center w-full"
+    [formGroup]="teamCreationForm"
+  >
+    <div class="form_field__label">
+      <label class="form_field__name" for="discoverable">Discoverable</label>
+      <span class="form_field__help" id="discoverable-help">
+        Determines whether the team is discoverable by other space members.
+      </span>
+    </div>
+    <p-toggle-switch
+      aria-describedby="discoverable-help"
+      formControlName="discoverable"
+      id="discoverable"
+    />
+
+    <div class="form_field__label">
+      <label class="form_field__name" for="publishing-consent">Publishing consent</label>
+      <span class="form_field__help" id="publishing-consent-help">
+        Your consent to the organizer to publish your assignment once it has been archived.
+      </span>
+    </div>
+    <p-toggle-switch
+      aria-describedby="publishing-consent-help"
+      formControlName="creatorPublishingConsent"
+      id="publishing-consent"
+    />
+  </form>
+  <ng-template #footer>
+    <p-button label="Create" severity="primary" (onClick)="createTeam()" [outlined]="true" />
+  </ng-template>
+</app-dialog>

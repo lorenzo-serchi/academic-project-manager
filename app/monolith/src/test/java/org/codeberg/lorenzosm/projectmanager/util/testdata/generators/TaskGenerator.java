@@ -1,0 +1,105 @@
+/*
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.util.testdata.generators;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.time.Instant;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import net.datafaker.Faker;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.task.in.command.TaskCreationCommand;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.Task;
+import org.codeberg.lorenzosm.projectmanager.core.domain.services.TaskDomainService;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.models.TaskModel;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.BinomialPointProcess;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.ModelGenerator;
+
+@ApplicationScoped
+public class TaskGenerator {
+
+  // parameters
+  private static final int ORGANIZER_TASKS_PER_SPACE_AVG = 30;
+  private static final int CANDIDATE_TASKS_PER_SPACE_AVG = 2;
+
+  // distributions
+  private static final Function<Set<Label>, Set<Label>> ASSIGNED_LABELS =
+      availableLabels -> {
+        final Faker faker = GenerationContext.ofDefault().faker();
+        return availableLabels.stream()
+            .filter(label -> faker.random().nextBoolean())
+            .collect(Collectors.toSet());
+      };
+  private static final BiFunction<Space, Integer, BinomialPointProcess> TASK_CREATION_PROCESS =
+      (space, averageCount) ->
+          BinomialPointProcess.fromAverage(
+              Space.MAX_TASKS, averageCount, AppModel.getDefaultTaskCreationRange());
+
+  private final TaskDomainService taskDomainService;
+
+  @Inject
+  TaskGenerator(@Nonnull TaskDomainService taskDomainService) {
+    this.taskDomainService = taskDomainService;
+  }
+
+  public @Nonnull TaskCreationCommand generateTaskCreationCommand(
+      @Nonnull Space space,
+      @Nonnull SpaceMember creator,
+      @Nonnull Set<Label> availableLabels,
+      @Nonnull TaskModel taskModel) {
+    final ModelGenerator<TaskModel> modelGenerator = ModelGenerator.fromModel(taskModel);
+    return TaskCreationCommand.newBuilder()
+        .spaceId(space.getSpaceId())
+        .title(modelGenerator.generateField(TaskModel::title))
+        .statement(modelGenerator.generateField(TaskModel::statement))
+        .drafted(modelGenerator.generateField(m -> m.drafted(creator)))
+        .labelIds(
+            ASSIGNED_LABELS.apply(availableLabels).stream()
+                .map(Label::getLabelId)
+                .collect(Collectors.toSet()))
+        .creatorUserId(creator.getUserId())
+        .build();
+  }
+
+  public @Nonnull Set<Task> generateTasks(
+      @Nonnull SpaceMember creator,
+      @Nonnull Set<Label> availableLabels,
+      @Nonnull TaskModel taskModel) {
+    final int tasksCountAverage =
+        switch (creator.getRole()) {
+          case ORGANIZER -> ORGANIZER_TASKS_PER_SPACE_AVG;
+          case CANDIDATE -> CANDIDATE_TASKS_PER_SPACE_AVG;
+          default -> throw new IllegalStateException("Unexpected value: " + creator.getRole());
+        };
+    return TASK_CREATION_PROCESS
+        .apply(creator.getSpace(), tasksCountAverage)
+        .mapInstants(createdAt -> generateTask(creator, availableLabels, taskModel, createdAt))
+        .collect(Collectors.toSet());
+  }
+
+  private @Nonnull Task generateTask(
+      @Nonnull SpaceMember creator,
+      @Nonnull Set<Label> availableLabels,
+      @Nonnull TaskModel taskModel,
+      @Nonnull Instant createdAt) {
+    final ModelGenerator<TaskModel> modelGenerator = ModelGenerator.fromModel(taskModel);
+    return taskDomainService.createTask(
+        modelGenerator.generateField(TaskModel::title),
+        modelGenerator.generateField(TaskModel::statement),
+        modelGenerator.generateField(m -> m.drafted(creator)),
+        ASSIGNED_LABELS.apply(availableLabels),
+        creator,
+        createdAt);
+  }
+}

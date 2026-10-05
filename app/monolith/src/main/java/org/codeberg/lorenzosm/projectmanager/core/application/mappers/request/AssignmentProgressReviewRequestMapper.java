@@ -1,0 +1,80 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.core.application.mappers.request;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.util.Objects;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.AssignmentProgressReviewRequestDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.RequestDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.review.AssignmentProgressReviewRequestReviewDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.query.dto.request.AssignmentProgressReviewRequestEntityDto;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.AssignmentProgressReviewRequest;
+
+@ApplicationScoped
+public final class AssignmentProgressReviewRequestMapper {
+
+  private final RequestMapper requestMapper;
+
+  @Inject
+  public AssignmentProgressReviewRequestMapper(@Nonnull RequestMapper requestMapper) {
+    this.requestMapper = requestMapper;
+  }
+
+  /**
+   * <strong>Performance notes</strong>: {@code request} is expected to be loaded with its {@code
+   * assignment} (and its {@code task}) and its {@code progressReview}.
+   */
+  @SuppressWarnings("unchecked")
+  public <B extends RequestDto.Builder<B>> @Nonnull B toAppDtoBuilder(
+      @Nonnull AssignmentProgressReviewRequest request) {
+    return (B)
+        AssignmentProgressReviewRequestDto.newBuilder()
+            .assignmentId(request.getAssignment().getAssignmentId().toString())
+            .taskTitle(request.getAssignment().getTask().getTitle().getText())
+            .review(
+                request.isReviewed()
+                    ? requestMapper
+                        .mapCommonFieldsOfReview(
+                            AssignmentProgressReviewRequestReviewDto.newBuilder()
+                                .assignmentProgressReviewId(
+                                    Objects.requireNonNull(request.getProgressReview())
+                                        .getReviewId()
+                                        .toString())
+                                .updatedProgress(
+                                    request
+                                        .getProgressReview()
+                                        .getUpdatedProgress()
+                                        .getPercentage()),
+                            request)
+                        .build()
+                    : null);
+  }
+
+  @SuppressWarnings("unchecked")
+  public <B extends RequestDto.Builder<B>> @Nonnull B toAppDtoBuilder(
+      @Nonnull AssignmentProgressReviewRequestEntityDto entityDto) {
+    return (B)
+        AssignmentProgressReviewRequestDto.newBuilder()
+            .assignmentId(entityDto.assignmentId().toString())
+            .taskTitle(entityDto.taskTitle().getText())
+            .review(
+                entityDto.reviewedAt() != null
+                    ? requestMapper
+                        .mapCommonFieldsOfReview(
+                            AssignmentProgressReviewRequestReviewDto.newBuilder()
+                                .assignmentProgressReviewId(
+                                    Objects.requireNonNull(entityDto.assignmentProgressReviewId())
+                                        .toString())
+                                .updatedProgress(
+                                    Objects.requireNonNull(entityDto.updatedProgress())
+                                        .getPercentage()),
+                            entityDto)
+                        .build()
+                    : null);
+  }
+}

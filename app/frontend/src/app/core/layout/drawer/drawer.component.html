@@ -1,0 +1,45 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<p-drawer #drawerref (visibleChange)="changeSidebarVisibility($event)" [visible]="visible()">
+  <ng-template #header>
+    <h1 class="p-2 text-xl font-semibold text-primary">Project Manager</h1>
+  </ng-template>
+  @for (item of items(); track $index) {
+    <a
+      class="rounded-border text-surface-800 dark:text-surface-200 hover:bg-surface-200 dark:hover:bg-surface-800 flex cursor-pointer items-center p-4 transition-colors duration-150"
+      pRipple
+      (click)="hideSidebar()"
+      [routerLink]="item.routerLink"
+    >
+      <i class="material-symbols-outlined">{{ item.icon }}</i>
+      <span class="ml-2">{{ item.label }}</span>
+    </a>
+  }
+  <ng-template #footer>
+    <div class="mt-auto">
+      @if (user(); as user) {
+        <a
+          class="hover:bg-surface-100 dark:hover:bg-surface-800 relative flex w-full cursor-pointer items-center border-0 p-2 pl-4 transition-colors duration-150"
+          pRipple
+          [href]="getAccountManagementUrl()"
+        >
+          <app-user-avatar avatarAlt="User avatar" [user]="user"> </app-user-avatar>
+          <span class="ml-2 font-bold">{{ user.fullName }}</span>
+        </a>
+      } @else {
+        <p-button
+          label="Login"
+          styleClass="p-button-raised"
+          (onClick)="goToLogin()"
+          [raised]="true"
+          [text]="true"
+        >
+          <i class="material-symbols-outlined">{{ MaterialSymbol.LogIn }}</i>
+        </p-button>
+      }
+    </div>
+  </ng-template>
+</p-drawer>

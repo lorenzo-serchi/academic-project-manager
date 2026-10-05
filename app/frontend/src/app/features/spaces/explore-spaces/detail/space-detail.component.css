@@ -3,3 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
+:host {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  padding: calc(4 * var(--spacing));
+}

@@ -4,32 +4,24 @@
  */
 
 import { Routes } from '@angular/router';
-import { roleGuard } from './core/guards/role-guard';
-import { PageNotFoundView } from './shared/components/page-not-found/page-not-found-view.component';
-import { DashboardView } from './features/dashboard/dashboard-view.component';
-import { LayoutView } from './shared/components/layout/layout.view';
 import { ExploreSpacesView } from './features/spaces/explore-spaces/explore-spaces.view';
-import { ForbiddenView } from './shared/components/forbidden/forbidden-view.component';
-import { ProjectView } from './features/project/project-view.component';
-import { joinedSpacesResolver } from './features/spaces/joined-spaces/joined-spaces.resolver';
-import { JoinedSpacesView } from './features/spaces/joined-spaces/joined-spaces.view';
-import { SpaceHomeView } from './features/spaces/space/space-home/space-home.view';
-import { SpaceTasksView } from './features/spaces/space/space-tasks/space-tasks.view';
-import { SpaceTeamsView } from './features/spaces/space/space-teams/space-teams.view';
-import { SpaceFaqsView } from './features/spaces/space/space-faqs/space-faqs.view';
-import { spaceResolver } from './features/spaces/space/space.resolver';
-import { SpaceView } from './features/spaces/space/space.view';
-import { SpaceMembersView } from './features/spaces/space/space-members/space-members.view';
-import { SpaceLabelsView } from './features/spaces/space/space-labels/space-labels.view';
-import { spaceLabelsResolver } from './features/spaces/space/space-labels/space-labels.resolver';
-import { UserRole } from './shared/model/user/user-role';
-import { AssignmentComponent } from './features/assignment/assignment.component';
-import { assignmentResolver } from './features/assignment/assignment.resolver';
-import { SpaceAssignmentsComponent } from './features/spaces/space/space-assignments/space-assignments.component';
-import { AssignmentHomeComponent } from './features/assignment/assignment-home/assignment-home.component';
-import { AssignmentResourcesComponent } from './features/assignment/assignment-resources/assignment-resources.component';
-import { AssignmentTopicsComponent } from './features/assignment/assignment-topics/assignment-topics.component';
-import { resourcesResolver } from './features/assignment/assignment-resources/resources.resolver';
+import { JoinedSpacesComponent } from './features/spaces/joined-spaces/joined-spaces.component';
+import { SpacesComponent } from './features/spaces/spaces.component';
+import { UserRole } from './types/domain/user/user-role';
+import { roleGuard } from './core/guards/role-guard';
+import { LayoutView } from './core/layout/layout.view';
+import { SpaceComponent } from './features/space/space.component';
+import { SpaceHomeComponent } from './features/space/space-home/space-home.component';
+import { SpaceTasksComponent } from './features/space/space-tasks/space-tasks.component';
+import { TaskComponent } from './shared/components/domain/task/task.component';
+import { SpaceAssignmentsComponent } from './features/space/space-assignments/space-assignments.component';
+import { SpaceMembersView } from './features/space/space-members/space-members.view';
+import { SpaceTeamsComponent } from './features/space/space-teams/space-teams.component';
+import { TeamComponent } from './shared/components/domain/team/team.component';
+import { SpaceFaqsView } from './features/space/space-faqs/space-faqs.view';
+import { SpaceLabelsComponent } from './features/space/space-labels/space-labels.component';
+import { ForbiddenView } from './shared/components/util/forbidden/forbidden-view.component';
+import { PageNotFoundView } from './shared/components/util/page-not-found/page-not-found-view.component';
 
 // TODO [accessibility] add page titles
 export const routes: Routes = [
@@ -42,16 +34,86 @@ export const routes: Routes = [
         pathMatch: 'full',
         redirectTo: 'spaces/explore',
       },
+      // TODO this code is commented since these features are being aligned with the updated api
+      //     {
+      //       path: 'assignments/:id',
+      //       component: AssignmentComponent,
+      //       canActivate: [roleGuard],
+      //       data: {
+      //         roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
+      //       },
+      //       // FIXME [ux] remove (page flash)
+      //       resolve: {
+      //         assignment: assignmentResolver,
+      //       },
+      //       children: [
+      //         {
+      //           path: '',
+      //           pathMatch: 'full',
+      //           redirectTo: 'home',
+      //         },
+      //         {
+      //           path: 'home',
+      //           component: AssignmentHomeComponent,
+      //         },
+      //         {
+      //           path: 'resources',
+      //           children: [
+      //             {
+      //               path: '**',
+      //               component: AssignmentResourcesComponent,
+      //             },
+      //           ],
+      //         },
+      //         {
+      //           path: 'topics',
+      //           component: AssignmentTopicsComponent,
+      //         },
+      //         {
+      //           path: 'topics/:id',
+      //           component: TopicComponent,
+      //           // FIXME [ux] remove (page flash)
+      //           resolve: {
+      //             topic: topicResolver,
+      //           },
+      //         },
+      //       ],
+      //     },
+      //     {
+      //       path: 'dashboard',
+      //       component: DashboardView,
+      //       canActivate: [roleGuard],
+      //       data: {
+      //         roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
+      //       },
+      //     },
+      //
+      //     {
+      //       path: 'settings',
+      //       component: SettingsView,
+      //       children: [
+      //         {
+      //           path: '',
+      //           pathMatch: 'full',
+      //           redirectTo: 'appearance',
+      //         },
+      //         {
+      //           path: 'appearance',
+      //           component: AppearanceSettingsComponent,
+      //         },
+      //         {
+      //           path: 'notifications',
+      //           component: NotificationsSettingsComponent,
+      //           canActivate: [roleGuard],
+      //           data: {
+      //             roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
+      //           },
+      //         },
+      //       ],
+      //     },
       {
-        path: 'assignments/:id',
-        component: AssignmentComponent,
-        canActivate: [roleGuard],
-        data: {
-          roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
-        },
-        resolve: {
-          assignment: assignmentResolver,
-        },
+        path: 'spaces',
+        component: SpacesComponent,
         children: [
           {
             path: '',
@@ -60,62 +122,26 @@ export const routes: Routes = [
           },
           {
             path: 'home',
-            component: AssignmentHomeComponent,
+            component: JoinedSpacesComponent,
+            canActivate: [roleGuard],
+            data: {
+              roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
+            },
+            title: 'Joined Spaces',
           },
           {
-            path: 'resources',
-            children: [
-              {
-                path: '**',
-                component: AssignmentResourcesComponent,
-                resolve: {
-                  resources: resourcesResolver,
-                },
-              },
-            ],
-          },
-          {
-            path: 'topics',
-            component: AssignmentTopicsComponent,
+            path: 'explore',
+            component: ExploreSpacesView,
+            title: 'Explore Spaces',
           },
         ],
       },
       {
-        path: 'dashboard',
-        component: DashboardView,
-        canActivate: [roleGuard],
-        data: {
-          roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
-        },
-      },
-      {
-        path: 'spaces',
-        component: JoinedSpacesView,
-        canActivate: [roleGuard],
-        data: {
-          roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
-        },
-        resolve: {
-          spacesInitialPage: joinedSpacesResolver,
-        },
-      },
-      {
-        path: 'spaces/explore',
-        component: ExploreSpacesView,
-        canActivate: [roleGuard],
-        data: {
-          roles: [UserRole.Student, UserRole.Professor, UserRole.Admin, UserRole.Anonymous],
-        },
-      },
-      {
         path: 'spaces/:id',
-        component: SpaceView,
+        component: SpaceComponent,
         canActivate: [roleGuard],
         data: {
           roles: [UserRole.Student, UserRole.Professor, UserRole.Admin],
-        },
-        resolve: {
-          space: spaceResolver,
         },
         children: [
           {
@@ -125,39 +151,57 @@ export const routes: Routes = [
           },
           {
             path: 'home',
-            component: SpaceHomeView,
+            component: SpaceHomeComponent,
+            title: 'Space Home',
           },
           {
             path: 'tasks',
-            component: SpaceTasksView,
+            component: SpaceTasksComponent,
+            title: 'Space Tasks',
+          },
+          {
+            path: 'tasks/:id',
+            component: TaskComponent,
+            title: 'Task Details',
           },
           {
             path: 'assignments',
             component: SpaceAssignmentsComponent,
+            title: 'Space Assignments',
           },
           {
             path: 'members',
             component: SpaceMembersView,
+            title: 'Space Members',
           },
           {
             path: 'teams',
-            component: SpaceTeamsView,
+            component: SpaceTeamsComponent,
+            title: 'Space Teams',
+          },
+          {
+            path: 'teams/:id',
+            component: TeamComponent,
+            title: 'Team Details',
           },
           {
             path: 'faqs',
             component: SpaceFaqsView,
+            title: 'Space FAQs',
           },
           {
             path: 'labels',
-            component: SpaceLabelsView,
-            // FIXME: [ux] this causes a whole DOM flash
-            resolve: {
-              labels: spaceLabelsResolver,
-            },
+            children: [
+              {
+                path: '**',
+                component: SpaceLabelsComponent,
+              },
+            ],
+            title: 'Space Labels',
           },
         ],
       },
-      { path: 'projects', component: ProjectView },
+      //     { path: 'projects', component: ProjectView },
     ],
   },
   { path: 'forbidden', component: ForbiddenView },

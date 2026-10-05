@@ -3,14 +3,11 @@
   ~ SPDX-License-Identifier: MIT
   -->
 
-<p-toast/>
+<p-toast />
 @if (isNavigating()) {
   <app-loading></app-loading>
 } @else if (errorMessage()) {
-  <div class="error-banner">
-    {{ errorMessage() }}
-    <button (click)="retryNavigation()">Retry</button>
-  </div>
+  <app-error [actions]="actionsOnFailedNavigation" />
 } @else {
-  <router-outlet/>
+  <router-outlet />
 }

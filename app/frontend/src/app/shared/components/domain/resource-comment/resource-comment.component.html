@@ -1,0 +1,69 @@
+<p-card>
+  <ng-template #header>
+    <div class="flex w-full items-center justify-between px-4 pt-4">
+      <div class="flex items-center gap-2">
+        @if (comment().creator.user; as commentCreatorUser) {
+          <app-user-card
+            avatarTriggerSize="normal"
+            [avatarAlt]="'Comment creator avatar'"
+            [user]="commentCreatorUser"
+          />
+          <span class="text-muted-color">({{ creatorRole().toLocaleLowerCase() }})</span>
+        }
+        &middot;
+        <div class="text-muted-color">
+          @if (comment().modifiedAt === undefined) {
+            {{ comment().createdAt | relativeTime }}
+          } @else {
+            modified {{ comment().modifiedAt | relativeTime }}
+          }
+        </div>
+      </div>
+      <div class="flex gap-4">
+        @if (comment().capabilities?.canChangeText) {
+          @if (isEditingText) {
+            <p-button
+              label="Cancel"
+              outlined
+              severity="secondary"
+              (onClick)="stopEditingText()"
+              [class.hidden]="!isEditingText"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.EditOff }}</i>
+            </p-button>
+            <p-button
+              label="Save"
+              outlined
+              (onClick)="updateText()"
+              [class.hidden]="!isEditingText"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowForward }}</i>
+            </p-button>
+          } @else {
+            @if (comment().capabilities?.canDelete) {
+              <p-button label="Delete" outlined (onClick)="onDelete()">
+                <i class="material-symbols-outlined">{{ MaterialSymbol.Delete }}</i>
+              </p-button>
+            }
+            <p-button
+              label="Edit"
+              outlined
+              (onClick)="startEditingText()"
+              [class.hidden]="isEditingText"
+            >
+              <i class="material-symbols-outlined">{{ MaterialSymbol.Edit }}</i>
+            </p-button>
+          }
+        }
+      </div>
+    </div>
+  </ng-template>
+  <div>
+    @if (isEditingText) {
+      <!-- FIXME [ui] use "contentEditable" instead? -->
+      <textarea autoResize="true" class="w-full" pTextarea [(ngModel)]="updatedText"></textarea>
+    } @else {
+      <div class="whitespace-pre-wrap">{{ comment().text }}</div>
+    }
+  </div>
+</p-card>

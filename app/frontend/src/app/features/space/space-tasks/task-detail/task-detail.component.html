@@ -1,0 +1,78 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (task(); as task) {
+  <p-panel [pt]="{ root: 'w-full!' }">
+    <ng-template #header>
+      <div class="flex flex-col">
+        <h1 class="text-2xl">
+          {{ task.title }}
+        </h1>
+        <small>Created {{ task.createdAt | date }}</small>
+      </div>
+    </ng-template>
+    <div class="flex flex-col gap-4">
+      <div class="inline-flex items-center">
+        <span class="mr-2">Creator:</span>
+        <!-- FIXME [bug] make sure to fetch creator (optional field) -->
+        <app-user-card avatarAlt="Creator avatar" [user]="task.creator?.user!"></app-user-card>
+      </div>
+      <p-fieldset legend="Statement">
+        <div class="whitespace-pre-wrap" [innerHTML]="task.statement"></div>
+      </p-fieldset>
+      @if (userCanRequestTask()) {
+        <p-fieldset legend="Request the Task">
+          <form class="flex flex-col" (ngSubmit)="requestTask()" [formGroup]="taskRequestForm">
+            <div class="flex items-center">
+              <label class="m-4 shrink-0" for="requestTeam">Select a team</label>
+              <p-select
+                formControlName="teamId"
+                id="requestTeam"
+                optionLabel="id"
+                optionValue="id"
+                placeholder="Select a Team"
+                [options]="teams()"
+              >
+                <ng-template #item let-team>
+                  <div class="flex">
+                    <!-- FIXME [ui] use the '#' + id.split(0,8) format for display of teams -->
+                    <div>{{ team.id }}</div>
+                    <div>{{ team.membersCount }}</div>
+                  </div>
+                </ng-template>
+              </p-select>
+            </div>
+            <label class="m-4 shrink-0" for="requestMessage">Request message</label>
+            <textarea
+              cols="30"
+              formControlName="message"
+              id="requestMessage"
+              pTextarea
+              placeholder="Message"
+              rows="3"
+              type="text"
+            ></textarea>
+            <button class="mt-4 ml-auto" pButton type="submit" [disabled]="taskRequestForm.invalid">
+              Request
+            </button>
+          </form>
+        </p-fieldset>
+      } @else if (userCannotRequestTaskDueToMissingVerifiedTeamWhereLeader()) {
+        <app-banner severity="warning">
+          <span
+            >You cannot request this task as you are not the leader of any unassigned and verified
+            team.
+          </span>
+        </app-banner>
+      }
+    </div>
+  </p-panel>
+} @else {
+  <div class="w-full flex items-center justify-around">
+    <p-panel class="m-4" header="No task selected">
+      <span>Select a task from the list to view its details here.</span>
+    </p-panel>
+  </div>
+}

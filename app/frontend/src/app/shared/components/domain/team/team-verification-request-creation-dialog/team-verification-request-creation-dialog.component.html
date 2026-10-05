@@ -1,0 +1,49 @@
+<p-dialog
+  (onHide)="resetTeamVerificationForm()"
+  [(visible)]="teamVerificationFormVisible"
+  [dismissableMask]="true"
+  [maximizable]="true"
+  [modal]="true"
+  [pt]="{ root: 'max-xl:w-[90%] xl:w-[60rem]' }"
+>
+  <ng-template #header>
+    <span class="text-2xl">Request verification of your team</span>
+  </ng-template>
+  <form [formGroup]="teamVerificationForm">
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <label class="w-24 font-semibold whitespace-nowrap" for="team-verification-message"
+          >Message (max. {{ requestMessageMaxLength }} characters)</label
+        >
+        <input
+          #teamVerificationMessage
+          formControlName="message"
+          id="team-verification-message"
+          pInputText
+        />
+        @if (
+          teamVerificationForm.controls.message.invalid &&
+          (teamVerificationForm.controls.message.dirty || teamVerificationFormSubmitted())
+        ) {
+          <p-message severity="error" size="small" variant="simple">
+            @if (teamVerificationForm.controls.message.hasError('required')) {
+              Message is required.
+            }
+            @if (teamVerificationForm.controls.message.hasError('maxlength')) {
+              Message cannot exceed {{ requestMessageMaxLength }} characters (current:
+              {{ teamVerificationMessage.value.length }}).
+            }
+          </p-message>
+        }
+      </div>
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button
+      label="Submit"
+      severity="primary"
+      (onClick)="requestVerification()"
+      [outlined]="true"
+    />
+  </ng-template>
+</p-dialog>

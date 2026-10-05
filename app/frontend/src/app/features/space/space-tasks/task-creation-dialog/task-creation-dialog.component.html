@@ -1,0 +1,71 @@
+<app-dialog
+  (hidden)="resetTaskCreationForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <span class="text-2xl">Create a task</span>
+  </ng-template>
+  <form class="flex flex-col gap-4" [formGroup]="taskCreationForm">
+    <div class="form_field--text">
+      <label for="title">
+        <span class="form_field__name">Title *</span>
+        (max. {{ taskTitleMaxLength }} characters)
+      </label>
+      <input #taskTitle formControlName="title" id="title" pInputText />
+      @if (
+        taskCreationForm.controls.title.invalid &&
+        (taskCreationForm.controls.title.dirty || taskCreationFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (taskCreationForm.controls.title.hasError('required')) {
+            Title is required.
+          }
+          @if (taskCreationForm.controls.title.hasError('maxlength')) {
+            Title cannot exceed {{ taskTitleMaxLength }} characters (current:
+            {{ taskTitle.value.length }}).
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--text">
+      <label for="statement">
+        <span class="form_field__name">Statement </span>
+        (max. {{ taskStatementMaxLength }} characters)
+      </label>
+      <textarea
+        #taskStatement
+        formControlName="statement"
+        id="statement"
+        pTextarea
+        rows="10"
+      ></textarea>
+      @if (
+        taskCreationForm.controls.statement.invalid &&
+        (taskCreationForm.controls.statement.touched || taskCreationFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (taskCreationForm.controls.statement.hasError('maxlength')) {
+            Statement cannot exceed {{ taskStatementMaxLength }} characters (current:
+            {{ taskStatement.value.length }}).
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--toggle_switch">
+      <label class="form_field__name" for="drafted">Drafted</label>
+      <span
+        [pTooltip]="userCanCreateNonDraftedTask()?.denialReasons?.at(0)?.text"
+        [pt]="{ root: 'max-w-128!' }"
+        [tooltipDisabled]="userCanCreateNonDraftedTask()?.value ?? false"
+      >
+        <p-toggle-switch formControlName="drafted" id="drafted" />
+      </span>
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button label="Create" severity="primary" (onClick)="createTask()" [outlined]="true" />
+  </ng-template>
+</app-dialog>

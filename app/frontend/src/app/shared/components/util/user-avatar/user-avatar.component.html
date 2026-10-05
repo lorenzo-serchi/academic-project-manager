@@ -1,0 +1,16 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+@if (user().profilePictureUrl; as profilePictureUrl) {
+  <img class="avatar" [alt]="avatarAlt()" [src]="profilePictureUrl" />
+} @else {
+  <div
+    class="avatar"
+    [attr.aria-label]="avatarAlt()"
+    [ngClass]="avatarSize()"
+    [style.background]="avatarColor()"
+  >
+    <span class="first-letter" [style.color]="textColor()">{{ firstLetter() }}</span>
+  </div>
+}

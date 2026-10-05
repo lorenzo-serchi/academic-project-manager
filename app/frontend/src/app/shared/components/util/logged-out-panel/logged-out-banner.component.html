@@ -1,0 +1,17 @@
+<!-- TODO finish implementing this -->
+<app-banner severity="warning">
+  @if (text()) {
+    <ng-container *ngTemplateOutlet="text()"></ng-container>
+  } @else {
+    <span>You're currently not logged in</span>
+  }
+  <a pButton [href]="signInLink()">
+    <i class="material-symbols-outlined">{{ MaterialSymbol.LogIn }}</i>
+    <span>Login</span>
+  </a>
+  <span>Don't have an account?</span>
+  <a pButton [href]="signUpLink()">
+    <i class="material-symbols-outlined">{{ MaterialSymbol.PersonAdd }}</i>
+    <span>Sign up</span>
+  </a>
+</app-banner>

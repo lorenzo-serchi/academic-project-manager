@@ -1,0 +1,25 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<div class="w-full">
+  <form (ngSubmit)="onSubmit()">
+    <p-inputgroup>
+      <input
+        class="w-full"
+        name="searchQuery"
+        pInputText
+        placeholder="{{ placeholder() }}"
+        type="text"
+        [(ngModel)]="searchQuery"
+        [pAutoFocus]="true"
+      />
+      <p-inputgroup-addon>
+        <p-button severity="secondary" variant="text" (onClick)="onSubmit()">
+          <i class="material-symbols-outlined">{{ MaterialSymbol.Search }}</i>
+        </p-button>
+      </p-inputgroup-addon>
+    </p-inputgroup>
+  </form>
+</div>

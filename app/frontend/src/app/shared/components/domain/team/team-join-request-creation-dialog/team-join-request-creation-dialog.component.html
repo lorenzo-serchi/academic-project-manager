@@ -1,0 +1,40 @@
+<app-dialog
+  (hidden)="resetTeamJoinForm()"
+  (visibleChange)="visibleChange.emit($event)"
+  [visible]="visible()"
+>
+  <ng-template #header>
+    <span class="text-2xl">Create a request to join the team</span>
+  </ng-template>
+  <form class="flex flex-col gap-4" [formGroup]="teamJoinForm">
+    <div class="form_field--text">
+      <label for="message">
+        <span class="form_field__name">Message * </span>
+        (max. {{ requestMessageMaxLength }} characters)
+      </label>
+      <input #message formControlName="message" id="message" pInputText />
+      @if (
+        teamJoinForm.controls.message.invalid &&
+        (teamJoinForm.controls.message.dirty || teamJoinFormSubmitted())
+      ) {
+        <p-message severity="error" size="small" variant="simple">
+          @if (teamJoinForm.controls.message.hasError('required')) {
+            Message is required.
+          }
+          @if (teamJoinForm.controls.message.hasError('maxlength')) {
+            Message cannot exceed {{ requestMessageMaxLength }} characters (current:
+            {{ message.value.length }}).
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="form_field--toggle_switch">
+      <label class="form_field__name" for="publishing-consent">Publishing consent</label>
+      <p-toggle-switch formControlName="publishingConsent" id="publishing-consent" />
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button label="Submit" severity="primary" (onClick)="joinTeam()" [outlined]="true" />
+  </ng-template>
+</app-dialog>

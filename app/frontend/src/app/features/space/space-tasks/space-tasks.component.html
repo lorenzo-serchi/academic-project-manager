@@ -1,0 +1,40 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<!-- TODO [maintainability] put this styling under :host -->
+<div class="flex flex-col w-full 2xl:w-full">
+  @if (screen.largerThanWidescreen()) {
+    <p-splitter
+      [panelSizes]="[30, 70]"
+      [pt]="{ root: 'border-none! flex-auto', panel: 'overflow-visible!' }"
+    >
+      <ng-template #panel>
+        <ng-container *ngTemplateOutlet="taskList" />
+      </ng-template>
+      <ng-template #panel>
+        <app-task-detail class="overflow-auto max-h-dvh sticky top-4" [task]="selectedTask" />
+      </ng-template>
+    </p-splitter>
+  } @else {
+    @if (selectedTask) {
+      <div class="flex flex-col">
+        <button class="w-fit" pButton text (click)="selectedTask = undefined">
+          <i class="material-symbols-outlined">{{ MaterialSymbol.ArrowBack }}</i>
+        </button>
+        <app-task-detail class="p-0!" [task]="selectedTask" />
+      </div>
+    } @else {
+      <ng-container *ngTemplateOutlet="taskList" />
+    }
+  }
+</div>
+
+<ng-template #taskList>
+  <app-task-list
+    (selectedTaskChange)="onSelectionChange($event)"
+    [(selectedTask)]="selectedTask"
+    [splitView]="screen.largerThanWidescreen()"
+  />
+</ng-template>

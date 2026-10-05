@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, inject, input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { PanelModule } from 'primeng/panel';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -26,15 +26,20 @@ import { InputGroupModule } from 'primeng/inputgroup';
 import { FluidModule } from 'primeng/fluid';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { RolesService } from '../../../../core/services/roles/roles.service';
-import { SpaceMembersService } from '../../../../core/services/space-members/space-members.service';
 import { DatePipe } from '@angular/common';
 import { Fieldset } from 'primeng/fieldset';
 import { InputNumber } from 'primeng/inputnumber';
-import { UserCardComponent } from '../../../../shared/components/user-card/user-card.component';
-import { Space } from '../../../../shared/model/space/space';
-import { JoinSpaceRequest } from '../../../../shared/model/space-member/join-space-request';
-import { JoinSpaceRole } from '../../../../shared/model/space-member/join-space-role';
+import { UserCardComponent } from '../../../../shared/components/util/user-card/user-card.component';
+import { Space } from '../../../../types/domain/space/space';
+import { SpaceMemberCreationCommand } from '../../../../api/services/space-member/command/space-member-creation-command';
+import { SpaceJoinRole } from '../../../../api/services/space-member/command/space-join-role';
+import { MaterialSymbol } from '../../../../types/material-symbol';
+import { ChipComponent } from '../../../../shared/components/util/chip/chip.component';
+import { ErrorType } from '../../../../types/error-type';
+import { LoggedOutBannerComponent } from '../../../../shared/components/util/logged-out-panel/logged-out-banner.component';
+import { BannerComponent } from '../../../../shared/components/util/banner/banner.component';
+import { SpaceMemberService } from '../../../../api/services/space-member/space-member.service';
+import { RoleService } from '../../../../core/services/auth/roles/role.service';
 
 interface JoinSpaceAsCandidateForm {
   password: FormControl<string>;
@@ -66,21 +71,37 @@ interface JoinSpaceAsAdvisorForm {
     Fieldset,
     InputNumber,
     UserCardComponent,
+    ChipComponent,
+    LoggedOutBannerComponent,
+    BannerComponent,
     RouterLink,
   ],
   templateUrl: './space-detail.component.html',
   styleUrl: './space-detail.component.css',
 })
-export class SpaceDetailComponent implements OnChanges {
-  space = input<Space | undefined>(undefined);
-  rolesService = inject(RolesService);
-  candidateFormSubmitted = false;
-  candidateForm: FormGroup<JoinSpaceAsCandidateForm>;
-  advisorFormSubmitted = false;
-  advisorForm: FormGroup<JoinSpaceAsAdvisorForm>;
+export class SpaceDetailComponent {
+  public readonly space = input<Space | undefined>(undefined);
+  protected readonly MaterialSymbol = MaterialSymbol;
+  protected readonly candidateForm: FormGroup<JoinSpaceAsCandidateForm>;
+  protected candidateFormSubmitted = false;
+  protected readonly advisorForm: FormGroup<JoinSpaceAsAdvisorForm>;
+  protected advisorFormSubmitted = false;
+  protected readonly userCanJoin = computed(() => this.space()?.capabilities?.canJoin?.value);
+  protected readonly userMustAuthenticate = computed(() =>
+    this.space()?.capabilities?.canJoin?.denialReasons?.some(
+      r => r.type === ErrorType.Unauthorized,
+    ),
+  );
+  protected readonly cannotJoinBecauseOfLockedSpace = computed(() =>
+    this.space()?.capabilities?.canJoin?.denialReasons?.some(
+      r => r.type === ErrorType.SpaceMemberNotCreatableInLockedSpace,
+    ),
+  );
+  private readonly spaceMemberService = inject(SpaceMemberService);
+  private readonly roleService = inject(RoleService);
+  protected readonly userCanViewSpace = computed(() => this.roleService.isAdmin());
   private readonly messageService = inject(MessageService);
   private readonly router = inject(Router);
-  private readonly spaceMembersService = inject(SpaceMembersService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   constructor() {
@@ -91,59 +112,54 @@ export class SpaceDetailComponent implements OnChanges {
       password: new FormControl<string>('', Validators.required),
       maxAdvisableTasks: new FormControl<number>(5, [Validators.max(100), Validators.min(0)]),
     }) as FormGroup<JoinSpaceAsAdvisorForm>;
-  }
-
-  ngOnChanges(changes: SimpleChanges<SpaceDetailComponent>) {
-    if (changes['space']) {
+    effect(() => {
+      this.space();
       this.candidateForm.reset();
       this.advisorForm.reset();
-    }
+    });
   }
 
-  isInvalid(controlName: string) {
-    const control = this.candidateForm.get(controlName);
-    return control?.invalid && (control.touched || this.candidateFormSubmitted);
-  }
-
-  submitAdvisorForm() {
+  protected submitAdvisorForm(): void {
     this.advisorFormSubmitted = true;
     if (this.advisorForm.valid) {
       const space = this.space();
-      if (space != undefined) {
-        const joinSpaceRequest: JoinSpaceRequest = {
+      if (space == undefined) {
+        console.warn('Space is not set');
+      } else {
+        const joinSpaceRequest: SpaceMemberCreationCommand = {
           spaceId: space.id,
           password: this.advisorForm.controls.password.value,
-          role: JoinSpaceRole.Advisor,
-          maxAdvisableTasks: this.advisorForm.controls.maxAdvisableTasks.value,
+          role: SpaceJoinRole.Advisor,
+          activeAdvisoriesLimit: this.advisorForm.controls.maxAdvisableTasks.value,
         };
         this.joinSpace(joinSpaceRequest);
       }
     }
   }
 
-  submitCandidateForm() {
+  protected submitCandidateForm(): void {
     this.candidateFormSubmitted = true;
     if (this.candidateForm.valid) {
       const space = this.space();
       if (space != undefined) {
-        const joinSpaceRequest: JoinSpaceRequest = {
+        const joinSpaceRequest: SpaceMemberCreationCommand = {
           spaceId: space.id,
           password: this.candidateForm.controls.password.value,
-          role: JoinSpaceRole.Candidate,
+          role: SpaceJoinRole.Candidate,
         };
         this.joinSpace(joinSpaceRequest);
       }
     }
   }
 
-  private joinSpace(joinSpaceRequest: JoinSpaceRequest) {
+  private joinSpace(spaceMemberCreationCmd: SpaceMemberCreationCommand): void {
     const space = this.space();
     if (space != undefined) {
-      this.spaceMembersService.joinSpace(joinSpaceRequest).subscribe({
+      this.spaceMemberService.createSpaceMember(spaceMemberCreationCmd).subscribe({
         next: () => {
           this.messageService.add({
             severity: 'success',
-            summary: 'Space joined',
+            summary: 'Success',
             detail: 'Successfully joined space',
           });
           this.router.navigate(['spaces', space.id], {

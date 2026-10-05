@@ -1,0 +1,43 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<!-- FIXME [ui] this does not scale its size based on container -->
+@if (interactive()) {
+  <app-hover-card [focused]="focused()">
+    <ng-template #trigger>
+      <ng-container *ngTemplateOutlet="userTrigger" />
+    </ng-template>
+    <ng-template #card>
+      <span (mouseenter)="focused.set(true)" (mouseleave)="focused.set(false)">
+        <span class="inline-flex items-center">
+          <app-user-avatar size="large" [avatarAlt]="avatarAlt()" [user]="user()" />
+          <span>
+            <span class="ml-2 font-medium">{{ user().fullName }}</span>
+            <div class="text-muted-color text-sm">{{ user().contactEmail }}</div>
+          </span>
+        </span>
+        <div class="m-4 w-96 break-all">{{ user().summary }}</div>
+        <span class="intline-flex">
+          <a class="ml-auto" pButton type="button" [routerLink]="['/users', user().id, 'profile']"
+            >View profile</a
+          >
+        </span>
+      </span>
+    </ng-template>
+  </app-hover-card>
+} @else {
+  <ng-container *ngTemplateOutlet="userTrigger" />
+}
+
+<ng-template #userTrigger>
+  <span class="inline-flex items-center gap-2">
+    @if (includeAvatarInTrigger()) {
+      <app-user-avatar [avatarAlt]="avatarAlt()" [user]="user()" />
+    }
+    <a class="whitespace-nowrap" [routerLink]="['/users', user().id, 'profile']">{{
+      _triggerText
+    }}</a>
+  </span>
+</ng-template>

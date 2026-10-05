@@ -1,0 +1,21 @@
+<div class="flex h-screen items-center justify-center">
+  <div class="mb-4 p-8">
+    <p-card
+      header="{{ statusCode() ? statusCode() + '&middot;' : '' }}  {{
+        statusMessage() ?? 'Unknown error'
+      }}"
+    >
+      <p>{{ serverMessage() ?? 'Something went wrong. Please try again later.' }}</p>
+      <div class="flex">
+        <div class="ml-auto flex gap-2">
+          @for (action of actions(); track $index) {
+            <!-- FIXME [bug] this doesnt work... (doesn't reload) -->
+            <a class="mt-4 ml-auto" outlined pButton type="button" [routerLink]="[action.link]">{{
+              action.label
+            }}</a>
+          }
+        </div>
+      </div>
+    </p-card>
+  </div>
+</div>

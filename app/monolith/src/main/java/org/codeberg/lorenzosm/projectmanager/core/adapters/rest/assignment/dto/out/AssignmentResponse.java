@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.core.adapters.rest.assignment.dto.out;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.assignment.out.AssignmentDto;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+public record AssignmentResponse(
+    @Schema(description = "The assignment representation.") @NotNull @Valid
+        AssignmentDto assignment,
+    @Schema(
+            description = "Actions the current user is able to perform on the assignment.",
+            readOnly = true)
+        @JsonInclude(Include.NON_NULL)
+        @Valid
+        AssignmentCapabilitiesDto capabilities) {}

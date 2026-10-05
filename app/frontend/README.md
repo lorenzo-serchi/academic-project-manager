@@ -14,56 +14,23 @@ The app is built using the [Angular](https://angular.dev/) framework and the
 [PrimeNG](https://primeng.org/) UI component library. [Tailwind](https://tailwindcss.com/) is used
 for styling.
 
-Integration with the backend's API is supported by a generated
-stub ([ng-openapi-gen](https://www.npmjs.com/package/ng-openapi-gen)) from its OpenAPI schema.
+Integration with the backend's API is supported by a client generated from its OpenAPI schema
+by the ([ng-openapi-gen](https://www.npmjs.com/package/ng-openapi-gen)) project.
 
-Integration with Keycloak is supported by
-the [Keycloak Angular](https://www.npmjs.com/package/keycloak-angular) project.
+Integration with Keycloak is supported by the
+[Keycloak Angular](https://www.npmjs.com/package/keycloak-angular) project.
 
-## Running
+> ⚠️ PrimeNG recently (v22) received a [license change](https://primeng.dev/migration/v22)
+> incompatible with this project's philosophy, as such a strangler pattern is underway to migrate
+> away from it
 
-Make sure you followed the instructions to run the backend. Then, to start a local development
-server, run:
+## Running (local dev environment)
+
+Make sure you followed the instructions to run the backend (in a local dev environment). Then, to
+start a local development server, run:
 
 ```bash
 ng serve
 ```
 
 once the server is running, open your browser and navigate
-to [localhost:4200](http://localhost:4200/).
-
-### TODO
-
-Some of the features planned next:
-
-- [ ] Keyword based search for space members, teams, labels, etc... 
-- [ ] 'Space team-details' view
-- [ ] 'Task editor' view
-- [ ] Initial assignment view (homepage, resources, and discussions)
-- [ ] 'Space FAQ-detail' view
-- [ ] Requests view
-- [ ] User profile
-- [ ] 'Dashboard' view
-
-and other improvements:
-
-- [ ] Responsiveness
-- [ ] i18n
-
-### Issues
-
-Issues currently being ironed out include:
-
-- [ ] DOM flash and layout shift when (re)loading data after component initialization or when
-  using
-  resolvers (e.g., in 'Explore spaces' view when sorting by name, in 'Space team-list' view on first
-  load, etc...)
-- [ ] Labels hierarchy not loading with sufficient depth for PrimeNG tree to display the option to
-  load more
-- [ ] How to best handle labels in the 'Space tasks-list' component (e.g., when there are a lot of
-  them)
-
-backlog:
-
-- [ ] Use anchors instead of buttons for navigation
-- [ ] 

@@ -1,0 +1,43 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (space(); as space) {
+  <div class="flex w-full justify-around">
+    <div class="flex flex-auto w-full flex-col pt-4">
+      <header class="flex flex-col gap-2">
+        <h1 class="text-3xl px-4">{{ space.name }}</h1>
+        @if (space.locked) {
+          <app-chip label="Locked" severity="danger" [icon]="MaterialSymbol.Lock" />
+        }
+        <div class="flex w-full items-center justify-between gap-2">
+          <app-tabs [tabs]="tabs()" />
+          @if (userCanViewSettings()) {
+            <button
+              aria-label="Show space settings"
+              class="text-2xl"
+              pButton
+              pTooltip="Show space settings"
+              severity="contrast"
+              text
+              (click)="settingsVisible = true"
+            >
+              <i class="material-symbols-outlined" pButtonIcon style="font-size: 1.5rem">{{
+                MaterialSymbol.Settings
+              }}</i>
+            </button>
+          }
+        </div>
+      </header>
+      <router-outlet />
+    </div>
+  </div>
+
+  @if (userCanViewSettings()) {
+    <app-space-settings-dialog
+      (settingsSaved)="settingsVisible = false"
+      [(visible)]="settingsVisible"
+    />
+  }
+}

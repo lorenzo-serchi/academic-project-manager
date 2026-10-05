@@ -6,13 +6,12 @@
 import {
   ActivatedRouteSnapshot,
   CanActivateFn,
-  Router,
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthGuardData, createAuthGuard } from 'keycloak-angular';
-import { UserRole } from '../../shared/model/user/user-role';
+import { AuthService } from '../services/auth/auth.service';
 
 const isAccessAllowed = async (
   route: ActivatedRouteSnapshot,
@@ -20,15 +19,14 @@ const isAccessAllowed = async (
   authData: AuthGuardData,
 ): Promise<boolean | UrlTree> => {
   const { authenticated, grantedRoles } = authData;
-  const roles = authenticated ? grantedRoles.realmRoles : [UserRole.Anonymous];
+  if (!authenticated) {
+    await inject(AuthService).login();
+  }
+  const roles = authenticated ? grantedRoles.realmRoles : [];
 
   const allowedRoles = route.data['roles'] || [];
 
-  if (hasAtLeastOneAllowedRole(roles, allowedRoles)) {
-    return true;
-  }
-
-  return inject(Router).createUrlTree(['/forbidden']);
+  return hasAtLeastOneAllowedRole(roles, allowedRoles);
 };
 
 function hasAtLeastOneAllowedRole(realmRoles: string[], allowedRoles: string[]): boolean {

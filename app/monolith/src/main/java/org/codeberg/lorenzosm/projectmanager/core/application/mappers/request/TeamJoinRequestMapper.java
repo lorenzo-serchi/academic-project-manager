@@ -1,0 +1,62 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.codeberg.lorenzosm.projectmanager.core.application.mappers.request;
+
+import jakarta.annotation.Nonnull;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.RequestDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.TeamJoinRequestDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.review.TeamJoinRequestReviewDto;
+import org.codeberg.lorenzosm.projectmanager.core.application.query.dto.request.TeamJoinRequestEntityDto;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.TeamJoinRequest;
+
+@ApplicationScoped
+public final class TeamJoinRequestMapper {
+
+  private final RequestMapper requestMapper;
+
+  @Inject
+  public TeamJoinRequestMapper(@Nonnull RequestMapper requestMapper) {
+    this.requestMapper = requestMapper;
+  }
+
+  /**
+   * <strong>Performance notes</strong>: {@code request} is expected to be loaded with its {@code
+   * team}.
+   */
+  @SuppressWarnings("unchecked")
+  public <B extends RequestDto.Builder<B>> @Nonnull B toAppDtoBuilder(
+      @Nonnull TeamJoinRequest request) {
+    return (B)
+        TeamJoinRequestDto.newBuilder()
+            .teamId(request.getTeam().getTeamId().toString())
+            .publishingConsent(request.getPublishingConsent())
+            .review(
+                request.isReviewed()
+                    ? requestMapper
+                        .mapCommonFieldsOfReview(
+                            TeamJoinRequestReviewDto.newBuilder().self(), request)
+                        .build()
+                    : null);
+  }
+
+  @SuppressWarnings("unchecked")
+  public <B extends RequestDto.Builder<B>> @Nonnull B toAppDtoBuilder(
+      @Nonnull TeamJoinRequestEntityDto entityDto) {
+    return (B)
+        TeamJoinRequestDto.newBuilder()
+            .teamId(entityDto.teamId().toString())
+            .publishingConsent(entityDto.publishingConsent())
+            .review(
+                entityDto.reviewedAt() != null
+                    ? requestMapper
+                        .mapCommonFieldsOfReview(
+                            TeamJoinRequestReviewDto.newBuilder().self(), entityDto)
+                        .build()
+                    : null);
+  }
+}

@@ -1,0 +1,44 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+:host {
+  --button-hover-color: var(--color-primary-600);
+}
+
+.top-bar-button:not(:disabled):active,
+.top-bar-button:not(:disabled):hover {
+  border: 0;
+  background-color: var(--button-hover-color);
+}
+
+.top-bar-button.account-menu-button:not(:disabled):hover {
+  border: 0;
+  background: none;
+}
+
+.top-bar-button {
+  border: 0;
+  padding: 0.25rem;
+  color: var(--button-hover-color);
+}
+
+.top-bar-text {
+  color: var(--color-primary-contrast);
+}
+
+.top-bar-icon {
+  color: var(--color-primary-contrast);
+  font-size: var(--large-icon-size);
+}
+
+.menu-item-active {
+  border-radius: var(--p-menubar-item-border-radius, var(--radius-sm, 4px));
+  background: var(--p-menubar-item-active-background, var(--color-surface-500, #f1f5f9));
+  color: var(--p-menubar-item-active-color, var(--color-surface-800, #1e293b));
+}
+
+.menu-item-active-icon {
+  color: var(--p-menubar-item-icon-active-color, var(--color-surface-500, #f1f5f9));
+}

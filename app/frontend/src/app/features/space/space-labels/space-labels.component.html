@@ -1,0 +1,47 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+@if (space(); as space) {
+  <p-splitter
+    class="h-full border-none!"
+    stateKey="label-splitter-sizes"
+    [minSizes]="[15, 50]"
+    [panelSizes]="[50, 50]"
+  >
+    <ng-template #panel>
+      <app-label-tree
+        (labelCreationRequested)="labelCreationFormVisible.set(true)"
+        (selectedLabelDeletionRequested)="deleteSelectedLabel()"
+        (selectedLabelEditRequested)="selectedLabelUpdateFormVisible.set(true)"
+        [initialLabelsPage]="initialLabelsPage()"
+        [labelCreated]="labelCreatedSubject"
+        [labelDeleted]="labelDeletedSubject"
+        [labelMoved]="labelMovedSubject"
+      />
+    </ng-template>
+    <ng-template #panel>
+      <app-label-detail [labelMovedSubject]="labelMovedSubject" />
+    </ng-template>
+  </p-splitter>
+
+  @if (userCanCreateLabels()) {
+    <app-label-creation-dialog
+      (labelCreated)="onLabelCreated($event)"
+      [(visible)]="labelCreationFormVisible"
+      [parentLabel]="selectedLabel()"
+      [space]="space"
+    />
+  }
+
+  @if (userCanModifySelectedLabel()) {
+    @if (selectedLabel(); as selectedLabel) {
+      <app-label-update-dialog
+        (labelUpdated)="onLabelUpdated(selectedLabel, $event)"
+        [(visible)]="selectedLabelUpdateFormVisible"
+        [label]="selectedLabel"
+      />
+    }
+  }
+}

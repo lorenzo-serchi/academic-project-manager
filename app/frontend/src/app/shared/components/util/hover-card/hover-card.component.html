@@ -1,0 +1,11 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<span (mouseenter)="onEnter($event)" (mouseleave)="onExit()">
+  <ng-container [ngTemplateOutlet]="triggerRef()"></ng-container>
+</span>
+<p-popover #op (onHide)="onHide()" (onShow)="onShow()">
+  <ng-container [ngTemplateOutlet]="cardRef()"></ng-container>
+</p-popover>

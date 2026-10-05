@@ -1,0 +1,24 @@
+<!-- FIXME [ux] use an overflow/kebab menu 'more items' instead of scrollable -->
+<p-tabs scrollable [value]="activeTab()">
+  <p-tablist [pt]="{ activeBar: 'h-[2px]!' }">
+    @for (tab of tabsWithId(); track tab.routerLink) {
+      <p-tab [pt]="{ root: 'p-0!' }" [value]="tab.id">
+        @if (tab.routerLink) {
+          <a class="anchor-tab flex items-center gap-2" [routerLink]="tab.routerLink">
+            <ng-container *ngTemplateOutlet="tabValue; context: { $implicit: tab }"></ng-container>
+          </a>
+        } @else {
+          <ng-container *ngTemplateOutlet="tabValue; context: { $implicit: tab }"></ng-container>
+        }
+      </p-tab>
+    }
+  </p-tablist>
+</p-tabs>
+
+<ng-template #tabValue let-tab>
+  <i class="material-symbols-outlined">{{ tab.icon }}</i>
+  <span>{{ tab.label }}</span>
+  @if (tab.badge) {
+    <p-badge [value]="tab.badge"></p-badge>
+  }
+</ng-template>
