@@ -28,16 +28,15 @@ This is a proof-of-concept application for managing academic assignments:
   events that occur in the application.
 
 Not all features are completed. See
-the [backend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend)
+the [backend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith)
 and [frontend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/frontend)
 directories for details.
 
-### Running
+## Running
 
 First follow the
-[running](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend#running) and
-[usage guide](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend#usage-guide) 
-for the backend. Then, run:
+[running](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith#local-development-environment)
+guide for the development environment. Then, execute:
 
 ```shell
 ng serve
@@ -46,5 +45,5 @@ ng serve
 from the
 [frontend directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/frontend).
 
-> 💡 Make sure to authenticate with the admin user 'charlie' (password 'charlie') to be able to 
+> 💡 Make sure to authenticate with the admin user 'charlie' (password 'charlie') to be able to
 > view all the generated data.

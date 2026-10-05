@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 # Project Manager (frontend)
 
 This directory contains the frontend code for the project manager application. It makes use of the
-[backend](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/backend)'s API.
+[monolith](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith)'s API.
 
 ## Brief overview
 
@@ -34,3 +34,9 @@ ng serve
 ```
 
 once the server is running, open your browser and navigate
+to [localhost:4200](http://localhost:4200/).
+
+## TODO
+
+There are various features that has been removed and are being re-introduced to account for changed
+dependencies (api and structure of the frontend codebase).
