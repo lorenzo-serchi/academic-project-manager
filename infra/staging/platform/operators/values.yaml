@@ -1,0 +1,13 @@
+subscriptions:
+  - name: strimzi-kafka-operator
+    namespace: kafka
+    channel: stable
+    source: operatorhubio-catalog
+  - name: keycloak-operator
+    namespace: keycloak
+    channel: fast
+    source: operatorhubio-catalog
+  - name: cloudnative-pg
+    namespace: postgres
+    channel: stable-v1
+    source: operatorhubio-catalog

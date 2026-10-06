@@ -8,10 +8,11 @@ spec:
   source:
     repoURL: https://codeberg.org/lorenzosm/project-manager.git
     targetRevision: HEAD
-    path: infra/staging
+    path: infra/staging/applications/project-manager
   destination:
     server: https://kubernetes.default.svc
   syncPolicy:
     automated:
       selfHeal: true
       prune: true
+
