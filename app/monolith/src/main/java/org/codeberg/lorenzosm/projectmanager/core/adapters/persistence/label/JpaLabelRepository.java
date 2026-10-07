@@ -271,7 +271,7 @@ public class JpaLabelRepository extends JpaAbstractRepository<Label, LabelIdExt,
     return jpaUtils.findAllGroupedBy(
         (descendant, ancestor, ctx) ->
             jpaUtils.isDescendantOf(
-                descendant.get(AbstractTreeNode_.path), ancestor.get(AbstractTreeNode_.path)),
+                descendant.get(AbstractTreeNode_.fullPath), ancestor.get(AbstractTreeNode_.fullPath)),
         descendantSpecification,
         null,
         specificationMapper,

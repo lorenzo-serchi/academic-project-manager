@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -207,29 +207,29 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByAncestorOf s) {
     return (resource, cb, ctx) ->
         jpaUtils.isAncestorOf(
-            resource.get(AbstractTreeNode_.path),
-            getPathsOfResourcesMatching(s.descendantSpecification(), ctx, cb));
+            resource.get(AbstractTreeNode_.fullPath),
+            getFullPathsOfResourcesMatching(s.descendantSpecification(), ctx, cb));
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByAncestorOfAnyOrEqualTo s) {
     return (resource, cb, ctx) ->
         jpaUtils.isAncestorOfOrEqualToAny(
-            resource.get(AbstractTreeNode_.path),
-            getPathsOfResourcesMatching(s.descendantSpecification(), ctx, cb));
+            resource.get(AbstractTreeNode_.fullPath),
+            getFullPathsOfResourcesMatching(s.descendantSpecification(), ctx, cb));
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByDescendantOf s) {
     return (resource, cb, ctx) ->
         jpaUtils.isDescendantOf(
-            resource.get(AbstractTreeNode_.path),
-            getPathsOfResourcesMatching(s.ancestorSpecification(), ctx, cb));
+            resource.get(AbstractTreeNode_.fullPath),
+            getFullPathsOfResourcesMatching(s.ancestorSpecification(), ctx, cb));
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByDescendantOfAnyOrEqualTo s) {
     return (resource, cb, ctx) ->
         jpaUtils.isDescendantOfOrEqualToAny(
-            resource.get(AbstractTreeNode_.path),
-            getPathsOfResourcesMatching(s.ancestorSpecification(), ctx, cb));
+            resource.get(AbstractTreeNode_.fullPath),
+            getFullPathsOfResourcesMatching(s.ancestorSpecification(), ctx, cb));
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByParent s) {
@@ -285,13 +285,13 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
             .in(jpaSpaceSpecificationMapper.getSpaceDbIdsMatching(s.spaceSpecification(), ctx, cb));
   }
 
-  private @Nonnull Subquery<DefaultTreeNodePath> getPathsOfResourcesMatching(
+  private @Nonnull Subquery<DefaultTreeNodePath> getFullPathsOfResourcesMatching(
       @Nonnull Specification<Resource> resourceSpecification,
       @Nonnull JpaContext ctx,
       @Nonnull CriteriaBuilder cb) {
     final Subquery<DefaultTreeNodePath> sq = ctx.subquery(DefaultTreeNodePath.class);
     final Root<Resource> resource = sq.from(Resource.class);
-    return sq.select(resource.get(AbstractTreeNode_.path))
+    return sq.select(resource.get(AbstractTreeNode_.fullPath))
         .where(toCriteriaPredicateInternal(resourceSpecification, resource, cb, ctx));
   }
 
