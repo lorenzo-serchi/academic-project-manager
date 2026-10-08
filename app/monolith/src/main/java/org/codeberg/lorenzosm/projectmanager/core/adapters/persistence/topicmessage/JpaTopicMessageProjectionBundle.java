@@ -119,7 +119,7 @@ public class JpaTopicMessageProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TopicMessageSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(TopicMessageSortField.CREATED_AT)),
             clock.instant());
   }
 }

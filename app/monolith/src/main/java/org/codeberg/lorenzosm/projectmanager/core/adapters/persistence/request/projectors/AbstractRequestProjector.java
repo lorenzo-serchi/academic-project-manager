@@ -102,7 +102,7 @@ public abstract sealed class AbstractRequestProjector
         FieldCursor.ofNullable(proj.get(DB_ID_ALIAS, Long.class, t), sortRules.getDirectionForId()),
         FieldCursor.ofNullable(
             proj.get(CREATED_AT_ALIAS, Instant.class, t),
-            sortRules.getDirectionForField(RequestSortField.CREATED_AT)),
+            sortRules.getDirectionForFieldOrNull(RequestSortField.CREATED_AT)),
         now);
   }
 

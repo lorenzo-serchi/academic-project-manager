@@ -209,16 +209,16 @@ public class JpaTaskProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.getOrNull(TEXT_SEARCH_QUERY_RELEVANCE_ALIAS, Double.class, tuple),
-                sortRules.getDirectionForSimilarity()),
+                sortRules.getDirectionForSimilarityOrNull()),
             FieldCursor.ofNullable(
                 proj.get(MODIFIED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TaskSortField.MODIFIED_AT)),
+                sortRules.getDirectionForFieldOrNull(TaskSortField.MODIFIED_AT)),
             FieldCursor.ofNullable(
                 proj.get(TITLE_ALIAS, TaskTitle.class, tuple).getText(),
-                sortRules.getDirectionForField(TaskSortField.TITLE)),
+                sortRules.getDirectionForFieldOrNull(TaskSortField.TITLE)),
             FieldCursor.ofNullable(
                 proj.get(PENDING_REQUESTS_COUNT_ALIAS, Short.class, tuple),
-                sortRules.getDirectionForField(TaskSortField.PENDING_REQUESTS)),
+                sortRules.getDirectionForFieldOrNull(TaskSortField.PENDING_REQUESTS)),
             clock.instant());
   }
 }

@@ -160,10 +160,10 @@ public class JpaUserProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(LAST_NAME_ALIAS, String.class, tuple),
-                sortRules.getDirectionForField(UserSortField.LAST_NAME)),
+                sortRules.getDirectionForFieldOrNull(UserSortField.LAST_NAME)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(UserSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(UserSortField.CREATED_AT)),
             clock.instant());
   }
 

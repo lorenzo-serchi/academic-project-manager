@@ -118,7 +118,7 @@ public class JpaResourceActionProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(TIMESTAMP_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(ResourceActionSortField.TIMESTAMP)),
+                sortRules.getDirectionForFieldOrNull(ResourceActionSortField.TIMESTAMP)),
             clock.instant());
   }
 }

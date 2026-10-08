@@ -130,7 +130,7 @@ public class JpaTeamMemberProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TeamMemberSortField.JOINED_AT)),
+                sortRules.getDirectionForFieldOrNull(TeamMemberSortField.JOINED_AT)),
             clock.instant());
   }
 }

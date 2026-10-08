@@ -221,19 +221,19 @@ public class JpaResourceProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(TEXT_SEARCH_QUERY_RELEVANCE_ALIAS, Double.class, tuple),
-                sortRules.getDirectionForSimilarity()),
+                sortRules.getDirectionForSimilarityOrNull()),
             FieldCursor.ofNullable(
                 proj.get(DEPTH_ALIAS, Byte.class, tuple),
-                sortRules.getDirectionForField(ResourceSortField.DEPTH)),
+                sortRules.getDirectionForFieldOrNull(ResourceSortField.DEPTH)),
             FieldCursor.ofNullable(
                 proj.get(NAME_ALIAS, ResourceName.class, tuple).getText(),
-                sortRules.getDirectionForField(ResourceSortField.NAME)),
+                sortRules.getDirectionForFieldOrNull(ResourceSortField.NAME)),
             FieldCursor.ofNullable(
                 proj.get(SIZE_ALIAS, Integer.class, tuple),
-                sortRules.getDirectionForField(ResourceSortField.SIZE)),
+                sortRules.getDirectionForFieldOrNull(ResourceSortField.SIZE)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(ResourceSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(ResourceSortField.CREATED_AT)),
             clock.instant());
   }
 }

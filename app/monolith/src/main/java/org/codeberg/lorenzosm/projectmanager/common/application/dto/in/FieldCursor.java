@@ -10,14 +10,14 @@ import jakarta.annotation.Nullable;
 import java.util.Objects;
 import org.codeberg.lorenzosm.projectmanager.common.application.dto.in.SortRule.SortDirection;
 
-public record FieldCursor<T>(@Nullable T cutoff, @Nonnull SortDirection direction) {
+public record FieldCursor<T>(@Nonnull T cutoff, @Nonnull SortDirection direction) {
   public FieldCursor {
     Objects.requireNonNull(direction);
   }
 
   public static <T> @Nullable FieldCursor<T> ofNullable(
       @Nullable T cutoff, @Nullable SortDirection direction) {
-    if (direction == null) {
+    if (cutoff == null || direction == null) {
       return null;
     }
     return new FieldCursor<>(cutoff, direction);

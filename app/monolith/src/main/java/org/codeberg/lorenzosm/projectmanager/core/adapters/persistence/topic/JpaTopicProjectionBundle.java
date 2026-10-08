@@ -180,13 +180,13 @@ public class JpaTopicProjectionBundle
                 proj.get(TOPIC_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(TEXT_SEARCH_QUERY_RELEVANCE_ALIAS, Double.class, tuple),
-                sortRules.getDirectionForSimilarity()),
+                sortRules.getDirectionForSimilarityOrNull()),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TopicSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(TopicSortField.CREATED_AT)),
             FieldCursor.ofNullable(
                 proj.get(LAST_ACTIVE_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TopicSortField.LAST_ACTIVE_AT)),
+                sortRules.getDirectionForFieldOrNull(TopicSortField.LAST_ACTIVE_AT)),
             clock.instant());
   }
 }

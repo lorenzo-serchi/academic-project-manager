@@ -110,7 +110,7 @@ public class JpaInboxEntryProjectionBundle
                 proj.get(DB_ID_ALIAS, InboxEntryId.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(UPDATE_CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(InboxEntrySortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(InboxEntrySortField.CREATED_AT)),
             clock.instant());
   }
 }

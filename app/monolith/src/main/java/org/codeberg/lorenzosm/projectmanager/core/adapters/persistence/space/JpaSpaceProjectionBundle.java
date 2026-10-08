@@ -189,16 +189,16 @@ public class JpaSpaceProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.getOrNull(TEXT_SEARCH_QUERY_RELEVANCE_ALIAS, Double.class, tuple),
-                sortRules.getDirectionForSimilarity()),
+                sortRules.getDirectionForSimilarityOrNull()),
             FieldCursor.ofNullable(
                 proj.get(NAME_ALIAS, SpaceName.class, tuple).getText(),
-                sortRules.getDirectionForField(SpaceSortField.NAME)),
+                sortRules.getDirectionForFieldOrNull(SpaceSortField.NAME)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(SpaceSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(SpaceSortField.CREATED_AT)),
             FieldCursor.ofNullable(
                 proj.get(MEMBERS_COUNT_ALIAS, Short.class, tuple),
-                sortRules.getDirectionForField(SpaceSortField.MEMBERS_COUNT)),
+                sortRules.getDirectionForFieldOrNull(SpaceSortField.MEMBERS_COUNT)),
             clock.instant());
   }
 }

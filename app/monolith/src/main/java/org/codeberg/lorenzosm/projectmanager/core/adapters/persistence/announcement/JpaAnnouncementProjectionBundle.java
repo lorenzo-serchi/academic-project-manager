@@ -108,7 +108,7 @@ public class JpaAnnouncementProjectionBundle
                 proj.get(DB_ID_KEY, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_KEY, Instant.class, tuple),
-                sortRules.getDirectionForField(AnnouncementSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(AnnouncementSortField.CREATED_AT)),
             clock.instant());
   }
 }

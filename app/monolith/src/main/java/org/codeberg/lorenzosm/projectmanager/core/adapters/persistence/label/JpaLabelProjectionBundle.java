@@ -149,13 +149,13 @@ public class JpaLabelProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(DEPTH_ALIAS, Byte.class, tuple),
-                sortRules.getDirectionForField(LabelSortField.DEPTH)),
+                sortRules.getDirectionForFieldOrNull(LabelSortField.DEPTH)),
             FieldCursor.ofNullable(
                 proj.get(NAME_ALIAS, String.class, tuple),
-                sortRules.getDirectionForField(LabelSortField.NAME)),
+                sortRules.getDirectionForFieldOrNull(LabelSortField.NAME)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(LabelSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(LabelSortField.CREATED_AT)),
             clock.instant());
   }
 }

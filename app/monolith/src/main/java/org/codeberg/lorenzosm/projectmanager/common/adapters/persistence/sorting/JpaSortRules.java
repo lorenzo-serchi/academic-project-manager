@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.projectmanager.common.adapters.persistence.sorting;
 
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
@@ -46,16 +47,20 @@ public final class JpaSortRules {
   }
 
   public @Nonnull SortDirection getDirectionForId() {
-    return getDirectionForFieldInternal(JpaSortRule.ID_FIELD_NAME);
+    final SortDirection direction = directionByName.get(JpaSortRule.ID_FIELD_NAME);
+    if (direction == null) {
+      throw new NoSuchElementException("No direction found for " + JpaSortRule.ID_FIELD_NAME);
+    }
+    return direction;
   }
 
-  public @Nonnull SortDirection getDirectionForSimilarity() {
-    return getDirectionForFieldInternal(JpaSortRule.SIMILARITY_FIELD_NAME);
-  }
-
-  public <F extends Enum<F> & SortField> @Nonnull SortDirection getDirectionForField(
+  public <F extends Enum<F> & SortField> @Nullable SortDirection getDirectionForFieldOrNull(
       @Nonnull F field) {
-    return getDirectionForFieldInternal(field.toString());
+    return directionByName.get(field.toString());
+  }
+
+  public @Nullable SortDirection getDirectionForSimilarityOrNull() {
+    return directionByName.get(JpaSortRule.SIMILARITY_FIELD_NAME);
   }
 
   public @Nonnull Predicate getCursorPredicate() {
@@ -86,14 +91,6 @@ public final class JpaSortRules {
       reversedOrder.orderBy(order.reverse());
     }
     return reversedOrder.build();
-  }
-
-  private @Nonnull SortDirection getDirectionForFieldInternal(@Nonnull String fieldName) {
-    final SortDirection direction = directionByName.get(fieldName);
-    if (direction == null) {
-      throw new NoSuchElementException("No direction found for identifier.");
-    }
-    return direction;
   }
 
   public static final class Builder {

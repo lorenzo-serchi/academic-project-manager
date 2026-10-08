@@ -156,10 +156,10 @@ public class JpaSpaceMemberProjectionBundle
             FieldCursor.ofNullable(
                 userProjectionBundle.extractLastName(
                     proj.get(USER_ALIAS, userProjectionBundle.getProjectionType()), tuple),
-                sortRules.getDirectionForField(UserSortField.LAST_NAME)),
+                sortRules.getDirectionForFieldOrNull(UserSortField.LAST_NAME)),
             FieldCursor.ofNullable(
                 proj.get(JOINED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(SpaceMemberSortField.JOINED_AT)),
+                sortRules.getDirectionForFieldOrNull(SpaceMemberSortField.JOINED_AT)),
             clock.instant());
   }
 }

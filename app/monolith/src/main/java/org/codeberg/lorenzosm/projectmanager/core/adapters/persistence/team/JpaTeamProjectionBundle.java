@@ -152,13 +152,13 @@ public class JpaTeamProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(LAST_ACTIVE_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TeamSortField.LAST_ACTIVE)),
+                sortRules.getDirectionForFieldOrNull(TeamSortField.LAST_ACTIVE)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(TeamSortField.CREATED_AT)),
+                sortRules.getDirectionForFieldOrNull(TeamSortField.CREATED_AT)),
             FieldCursor.ofNullable(
                 proj.get(MEMBERS_COUNT_ALIAS, Byte.class, tuple),
-                sortRules.getDirectionForField(TeamSortField.MEMBERS_COUNT)),
+                sortRules.getDirectionForFieldOrNull(TeamSortField.MEMBERS_COUNT)),
             clock.instant());
   }
 }

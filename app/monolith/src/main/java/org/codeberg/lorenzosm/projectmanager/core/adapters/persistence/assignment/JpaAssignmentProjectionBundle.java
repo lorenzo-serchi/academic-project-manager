@@ -167,16 +167,16 @@ public class JpaAssignmentProjectionBundle
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
                 proj.get(PROGRESS_ALIAS, AssignmentProgress.class, tuple).getPercentage(),
-                sortRules.getDirectionForField(AssignmentSortField.PROGRESS)),
+                sortRules.getDirectionForFieldOrNull(AssignmentSortField.PROGRESS)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(AssignmentSortField.ASSIGNED_AT)),
+                sortRules.getDirectionForFieldOrNull(AssignmentSortField.ASSIGNED_AT)),
             FieldCursor.ofNullable(
                 proj.get(LAST_ACTIVE_AT_ALIAS, Instant.class, tuple),
-                sortRules.getDirectionForField(AssignmentSortField.LAST_ACTIVE_AT)),
+                sortRules.getDirectionForFieldOrNull(AssignmentSortField.LAST_ACTIVE_AT)),
             FieldCursor.ofNullable(
                 proj.get(SCORE_ALIAS, AssignmentScore.class, tuple).getValue(),
-                sortRules.getDirectionForField(AssignmentSortField.SCORE)),
+                sortRules.getDirectionForFieldOrNull(AssignmentSortField.SCORE)),
             clock.instant());
   }
 }
