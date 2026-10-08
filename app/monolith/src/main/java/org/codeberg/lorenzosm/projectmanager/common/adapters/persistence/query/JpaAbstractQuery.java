@@ -194,14 +194,6 @@ public abstract class JpaAbstractQuery<E extends AbstractBaseEntity> {
   }
 
   protected final @Nullable Long getLimitForPagination() {
-    if (limit != null) {
-      // if NEXT: extra one is for the first record of the next page
-      // if PREV: fetch 2 previous pages plus the record pointed at by the current cursor
-      return Objects.requireNonNull(cursorDirection) == CursorDirection.NEXT
-          ? limit + 1
-          : 2L * limit + 1;
-    } else {
-      return null;
-    }
+    return limit != null ? limit + 1 : null;
   }
 }

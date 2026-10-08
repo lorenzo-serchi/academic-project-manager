@@ -206,13 +206,7 @@ public abstract class JpaBaseUtils implements JpaUtils {
     if (query.limit() == 0L) {
       return CursoredPage.emptyPage();
     } else {
-      if (query.cursorDirection() == CursorDirection.NEXT) {
-        // extra one is for the first record of the next page
-        limit = query.limit() + 1;
-      } else {
-        // fetch 2 previous pages plus the record pointed at by the current cursor
-        limit = 2 * query.limit() + 1;
-      }
+      limit = query.limit() + 1;
     }
 
     // map ordering
@@ -251,7 +245,8 @@ public abstract class JpaBaseUtils implements JpaUtils {
       page.items(dtos);
     } else {
       final List<D> reversedEntities = dtos.reversed();
-      page.items(reversedEntities.subList(0, Math.toIntExact(limit)));
+      page.items(
+          reversedEntities.subList(0, Math.min(reversedEntities.size(), Math.toIntExact(limit))));
     }
     return page.build();
   }
