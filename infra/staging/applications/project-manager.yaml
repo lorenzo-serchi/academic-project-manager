@@ -14,5 +14,5 @@ spec:
   syncPolicy:
     automated:
       selfHeal: true
-      prune: true
+      prune: false # don't auto-delete databases
 

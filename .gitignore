@@ -33,3 +33,5 @@ build/
 
 ### Mac OS ###
 .DS_Store
+/infra/staging/workloads/project-manager/quarkus-db-secret.yaml
+/infra/staging/workloads/project-manager/keycloak-db-secret.yaml

@@ -22,3 +22,20 @@ data:
           end
         end
         return hs
+    postgresql.cnpg.io/Cluster:
+      hs = {}
+      if obj.status ~= nil then
+        if obj.status.phase == "Cluster in healthy state" then
+          hs.status = "Healthy"
+          hs.message = "Cluster is running with " ..
+            (obj.status.readyInstances or 0) .. " ready instances"
+        elseif obj.status.phase == "Setting up primary" or
+               obj.status.phase == "Creating replica" then
+          hs.status = "Progressing"
+          hs.message = obj.status.phase
+        else
+          hs.status = "Degraded"
+          hs.message = obj.status.phase or "Unknown phase"
+        end
+      end
+      return hs

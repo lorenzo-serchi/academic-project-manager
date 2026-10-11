@@ -10,13 +10,10 @@ spec:
   source:
     repoURL: https://prometheus-community.github.io/helm-charts
     chart: kube-prometheus-stack
-    targetRevision: 92.3.0
+    targetRevision: 91.9.0
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
-  automated:
-    selfHeal: true
-    prune: true
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
