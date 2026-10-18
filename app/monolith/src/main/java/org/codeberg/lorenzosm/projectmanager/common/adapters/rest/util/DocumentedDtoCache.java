@@ -98,7 +98,11 @@ public class DocumentedDtoCache {
             .enableClassInfo()
             .enableAnnotationInfo()
             .scan()) {
-      documentedDtoClasses = scanResult.getClassesWithAnnotation(Schema.class).loadClasses();
+      documentedDtoClasses =
+          scanResult
+              .getClassesWithAnnotation(Schema.class)
+              .filter(classInfo -> !classInfo.isEnum())
+              .loadClasses();
     }
     for (Class<?> documentedDtoClass : documentedDtoClasses) {
       BY_TYPE.computeIfAbsent(
