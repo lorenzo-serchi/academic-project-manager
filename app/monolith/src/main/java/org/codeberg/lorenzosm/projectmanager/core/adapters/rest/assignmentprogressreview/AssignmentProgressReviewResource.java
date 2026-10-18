@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -78,7 +78,7 @@ public class AssignmentProgressReviewResource {
     final URI location =
         UriBuilder.fromResource(AssignmentProgressReviewResource.class)
             .path(AssignmentProgressReviewResource.class, "getAssignmentProgressReview")
-            .resolveTemplate("id", progressReview.getId())
+            .resolveTemplate("id", progressReview.id())
             .build();
     return Response.created(location).entity(progressReview).build();
   }

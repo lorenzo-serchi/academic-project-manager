@@ -59,7 +59,7 @@ public final class AssignmentProgressReviewRequestReviewDto extends RequestRevie
               readOnly = true)
           @NotNull
           String assignmentProgressReviewId,
-      @Schema(description = "Progress set with the review.", nullable = false, readOnly = true)
+      @Schema(description = "Progress set with the review.", readOnly = true)
           byte updatedProgress)
       implements ApplicationDto {}
 

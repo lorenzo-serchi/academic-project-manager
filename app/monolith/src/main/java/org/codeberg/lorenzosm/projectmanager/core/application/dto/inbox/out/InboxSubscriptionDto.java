@@ -14,8 +14,12 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     name = "InboxSubscription",
     description = "Represents an inbox's subscription state to a given type of update.")
 public record InboxSubscriptionDto(
-    @Schema(description = "The type of update this is a subscription of.") @NotNull
+    @Schema(description = "The type of update this is a subscription of.", readOnly = true) @NotNull
         UpdateTypeDto type,
-    @Schema(description = "Whether the subscription is active or not.", required = true) @NotNull
+    @Schema(
+            description = "Whether the subscription is active or not.",
+            required = true,
+            readOnly = true)
+        @NotNull
         Boolean active)
     implements ApplicationDto {}

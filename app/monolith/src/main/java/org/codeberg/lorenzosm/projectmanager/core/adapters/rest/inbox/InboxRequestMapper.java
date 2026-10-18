@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -194,10 +194,10 @@ public class InboxRequestMapper {
       @Nonnull InboxDto currentInbox,
       @Nonnull InboxDto patchedInbox) {
     final Map<UpdateTypeDto, Boolean> currentSubscriptions =
-        currentInbox.getSubscriptions().get().stream()
+        currentInbox.subscriptions().get().stream()
             .collect(toMap(InboxSubscriptionDto::type, InboxSubscriptionDto::active));
     final Map<UpdateTypeDto, Boolean> patchedSubscriptions =
-        patchedInbox.getSubscriptions().get().stream()
+        patchedInbox.subscriptions().get().stream()
             .collect(toMap(InboxSubscriptionDto::type, InboxSubscriptionDto::active));
 
     // check no subscription keys were removed...

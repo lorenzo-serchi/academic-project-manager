@@ -81,31 +81,31 @@ public final class SpaceStatisticsDto implements ApplicationDto {
     return new Builder();
   }
 
-  public @Nullable NonNullableOptionalField<Integer> getAnnouncements() {
+  public @Nullable NonNullableOptionalField<Integer> announcements() {
     return announcements;
   }
 
-  public @Nullable NonNullableOptionalField<Integer> getLabels() {
+  public @Nullable NonNullableOptionalField<Integer> labels() {
     return labels;
   }
 
-  public @Nullable NonNullableOptionalField<Integer> getMembers() {
+  public @Nullable NonNullableOptionalField<Integer> members() {
     return members;
   }
 
-  public @Nullable NonNullableOptionalField<SpaceFaqsStatisticsDto> getFaqs() {
+  public @Nullable NonNullableOptionalField<SpaceFaqsStatisticsDto> faqs() {
     return faqs;
   }
 
-  public @Nullable NonNullableOptionalField<SpaceTasksStatisticsDto> getTasks() {
+  public @Nullable NonNullableOptionalField<SpaceTasksStatisticsDto> tasks() {
     return tasks;
   }
 
-  public @Nullable NonNullableOptionalField<SpaceTeamsStatisticsDto> getTeams() {
+  public @Nullable NonNullableOptionalField<SpaceTeamsStatisticsDto> teams() {
     return teams;
   }
 
-  public @Nullable NonNullableOptionalField<SpaceAssignmentsStatisticsDto> getAssignments() {
+  public @Nullable NonNullableOptionalField<SpaceAssignmentsStatisticsDto> assignments() {
     return assignments;
   }
 

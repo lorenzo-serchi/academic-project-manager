@@ -12,13 +12,13 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @Schema(name = "SpaceFaqsStatistics", description = "Represents statistics about FAQs in a space.")
 public class SpaceFaqsStatisticsDto implements ApplicationDto {
 
-  @Schema(description = "Number of drafted FAQs in the space.", required = true)
+  @Schema(description = "Number of drafted FAQs in the space.", required = true, readOnly = true)
   private final int drafted;
 
-  @Schema(description = "Number of non-drafted FAQs in the space.", required = true)
+  @Schema(description = "Number of non-drafted FAQs in the space.", required = true, readOnly = true)
   private final int notDrafted;
 
-  @Schema(description = "Total number of FAQs in the space.", required = true)
+  @Schema(description = "Total number of FAQs in the space.", required = true, readOnly = true)
   private final int total;
 
   private SpaceFaqsStatisticsDto(@Nonnull Builder builder) {
@@ -31,15 +31,15 @@ public class SpaceFaqsStatisticsDto implements ApplicationDto {
     return new Builder();
   }
 
-  public int getDrafted() {
+  public int drafted() {
     return drafted;
   }
 
-  public int getNotDrafted() {
+  public int notDrafted() {
     return notDrafted;
   }
 
-  public int getTotal() {
+  public int total() {
     return total;
   }
 

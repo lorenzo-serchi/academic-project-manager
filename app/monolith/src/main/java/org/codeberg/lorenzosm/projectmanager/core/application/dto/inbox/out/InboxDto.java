@@ -55,11 +55,11 @@ public class InboxDto implements ApplicationDto {
     return new Builder();
   }
 
-  public @Nonnull Integer getUnseenUpdatesCount() {
+  public @Nonnull Integer unseenUpdatesCount() {
     return unseenUpdatesCount;
   }
 
-  public @Nonnull NonNullableOptionalField<Set<InboxSubscriptionDto>> getSubscriptions() {
+  public @Nonnull NonNullableOptionalField<Set<InboxSubscriptionDto>> subscriptions() {
     return subscriptions;
   }
 

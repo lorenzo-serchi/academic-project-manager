@@ -14,19 +14,22 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     description = "Represents statistics about teams in a space.")
 public final class SpaceTeamsStatisticsDto implements ApplicationDto {
 
-  @Schema(description = "Number of unverified teams in the space.", required = true)
+  @Schema(
+      description = "Number of unverified teams in the space.",
+      required = true,
+      readOnly = true)
   private final int unverified;
 
-  @Schema(description = "Number of verified teams in the space.", required = true)
+  @Schema(description = "Number of verified teams in the space.", required = true, readOnly = true)
   private final int verified;
 
-  @Schema(description = "Number of active teams in the space.", required = true)
+  @Schema(description = "Number of active teams in the space.", required = true, readOnly = true)
   private final int active;
 
-  @Schema(description = "Number of retired teams in the space.", required = true)
+  @Schema(description = "Number of retired teams in the space.", required = true, readOnly = true)
   private final int retired;
 
-  @Schema(description = "Total number of teams in the space.", required = true)
+  @Schema(description = "Total number of teams in the space.", required = true, readOnly = true)
   private final int total;
 
   private SpaceTeamsStatisticsDto(@Nonnull Builder builder) {
@@ -41,23 +44,23 @@ public final class SpaceTeamsStatisticsDto implements ApplicationDto {
     return new Builder();
   }
 
-  public int getUnverified() {
+  public int unverified() {
     return unverified;
   }
 
-  public int getVerified() {
+  public int verified() {
     return verified;
   }
 
-  public int getActive() {
+  public int active() {
     return active;
   }
 
-  public int getRetired() {
+  public int retired() {
     return retired;
   }
 
-  public int getTotal() {
+  public int total() {
     return total;
   }
 

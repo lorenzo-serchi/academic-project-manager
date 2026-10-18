@@ -70,7 +70,7 @@ public final class TaskAssignmentRequestDto extends RequestDto {
     return taskTitle;
   }
 
-  public @Nullable TaskAssignmentRequestReviewDto getReview() {
+  public @Nullable TaskAssignmentRequestReviewDto review() {
     return review;
   }
 

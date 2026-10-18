@@ -14,16 +14,28 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
     description = "Represents statistics about assignments in a space.")
 public final class SpaceAssignmentsStatisticsDto implements ApplicationDto {
 
-  @Schema(description = "Number of active assignments in the space.", required = true)
+  @Schema(
+      description = "Number of active assignments in the space.",
+      required = true,
+      readOnly = true)
   private final int active;
 
-  @Schema(description = "Number of archived assignments in the space.", required = true)
+  @Schema(
+      description = "Number of archived assignments in the space.",
+      required = true,
+      readOnly = true)
   private final int archived;
 
-  @Schema(description = "Number of published assignments in the space.", required = true)
+  @Schema(
+      description = "Number of published assignments in the space.",
+      required = true,
+      readOnly = true)
   private final int published;
 
-  @Schema(description = "Total number of assignments in the space.", required = true)
+  @Schema(
+      description = "Total number of assignments in the space.",
+      required = true,
+      readOnly = true)
   private final int total;
 
   private SpaceAssignmentsStatisticsDto(@Nonnull Builder builder) {
@@ -37,19 +49,19 @@ public final class SpaceAssignmentsStatisticsDto implements ApplicationDto {
     return new Builder();
   }
 
-  public int getActive() {
+  public int active() {
     return active;
   }
 
-  public int getArchived() {
+  public int archived() {
     return archived;
   }
 
-  public int getPublished() {
+  public int published() {
     return published;
   }
 
-  public int getTotal() {
+  public int total() {
     return total;
   }
 

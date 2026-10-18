@@ -50,15 +50,15 @@ public class AssignmentProgressReviewDto implements ApplicationDto {
     return new Builder();
   }
 
-  public @Nonnull String getId() {
+  public @Nonnull String id() {
     return id;
   }
 
-  public @Nonnull String getMessage() {
+  public @Nonnull String message() {
     return message;
   }
 
-  public byte getUpdatedProgress() {
+  public byte updatedProgress() {
     return updatedProgress;
   }
 
