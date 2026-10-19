@@ -108,21 +108,21 @@ quarkus:
           alice: professor
           bob: student
     # NOTE: to run the app seeder, comment the following lines...
-#        flyway:
-#          locations: 'classpath:db/migrations, classpath:db/test-migrations'
-#          baseline-on-migrate: true
-#          migrate-at-start: true
-#        datasource:
-#          jdbc:
-#            driver: "org.codeberg.lorenzosm.projectmanager.util.persistence.performance.P6SpyPGDataSource"
-    # ... and uncomment the remaining ones in this test profile
+    flyway:
+      locations: 'classpath:db/migrations, classpath:db/test-migrations'
+      baseline-on-migrate: true
+      migrate-at-start: true
     datasource:
-      db-kind: postgresql
-      username: quarkus
-      password: quarkus
       jdbc:
-        url: jdbc:postgresql://localhost:5432/quarkus
-        max-size: 16
+        driver: "org.codeberg.lorenzosm.projectmanager.util.persistence.performance.P6SpyPGDataSource"
+    # ... and uncomment the remaining ones in this test profile
+#    datasource:
+#      db-kind: postgresql
+#      username: quarkus
+#      password: quarkus
+#      jdbc:
+#        url: jdbc:postgresql://localhost:5432/quarkus
+#        max-size: 16
 "%dev":
   kafka:
     bootstrap:

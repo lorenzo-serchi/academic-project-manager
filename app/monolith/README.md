@@ -170,8 +170,8 @@ To add some data while Quarkus is running, do the following:
   (admin).
   Each user has password equal to their username (see:
   [users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev/keycloak/init/users.csv)).
-
-> 💡 an 'app-seeder' is being worked on
+- In the test directory, follow the instructions in the comment above the seeding method
+  in [AppSeeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith/src/test/java/org/codeberg/lorenzosm/projectmanager/util/testdata/AppSeeder.java).
 
 #### Accessing the API
 
