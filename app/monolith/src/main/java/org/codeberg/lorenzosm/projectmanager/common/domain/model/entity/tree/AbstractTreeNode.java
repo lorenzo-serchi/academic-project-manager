@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -39,9 +39,12 @@ public abstract class AbstractTreeNode<
         N extends AbstractTreeNode<N, I, E>, I extends EntityIdExt, E extends DomainEvent<I>>
     extends AggregateRoot<I, E> implements TreeNode<N> {
 
-  @Embedded private @NotNull DefaultTreeNodePath path;
+  // FIXME [#1] due to Hibernate bytecode enhancement, if set as private, a NoSuchMethodException
+  //  is thrown. The exact reason is not entirely clear. This affects other tree-related fields.
+  @Embedded protected @NotNull DefaultTreeNodePath path;
 
-  @Embedded private @NotNull DefaultTreeNodeName name;
+  // FIXME see [#1]
+  @Embedded protected @NotNull DefaultTreeNodeName name;
 
   private byte childrenCount;
 
@@ -164,7 +167,7 @@ public abstract class AbstractTreeNode<
 
   @Override
   public @Nonnull TreeNodePath getFullPath() {
-    return fullPath;
+    return DefaultTreeNodePath.from(path).append(name).build();
   }
 
   @Override

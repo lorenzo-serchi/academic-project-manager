@@ -79,7 +79,7 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
    * <strong>Note</strong>: this field should always be set based on the parent class's 'name'
    * field.
    */
-  @Transient private LabelName name;
+  @Transient private LabelName labelName;
 
   @Embedded private @NotNull LabelDescription description;
 
@@ -124,7 +124,7 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
   public void changeName(
       @Nonnull LabelName updatedName, @Nonnull Set<Label> descendants, @Nonnull Instant now) {
     nameChange.assertFor(this);
-    if (!name.equals(updatedName)) {
+    if (!labelName.equals(updatedName)) {
       moveTreeNode(
           this,
           parentLabel,
@@ -175,7 +175,7 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
 
   @Override
   public @Nonnull LabelName getName() {
-    return name;
+    return labelName;
   }
 
   @Override
@@ -226,7 +226,7 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
 
   @Override
   protected void onNameChanged() {
-    name = LabelName.of(super.getNameInternal());
+    labelName = LabelName.of(super.getNameInternal());
   }
 
   public @Nonnull LabelDescription getDescription() {
@@ -270,7 +270,7 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
 
   @PostLoad
   private void initializeName() {
-    this.name = LabelName.of(super.getNameInternal());
+    this.labelName = LabelName.of(super.getNameInternal());
   }
 
   public enum LabelLoadableField implements EntityLoadableField {

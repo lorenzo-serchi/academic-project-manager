@@ -143,13 +143,13 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
    * <strong>Note</strong>: this field should always be set based on the parent class's 'name'
    * field.
    */
-  @Transient private ResourceName name;
+  @Transient private ResourceName resourceName;
 
   /**
    * <strong>Note</strong>: this field should always be set based on the parent class's 'path'
    * field.
    */
-  @Transient private ResourcePath path;
+  @Transient private ResourcePath resourcePath;
 
   @Embedded private ResourceData data;
 
@@ -207,7 +207,7 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
     labelsCount = 0;
     commentsCount = 0;
 
-    if (name.isBlank() && !(folder && folderType.isRoot())) {
+    if (resourceName.isBlank() && !(folder && folderType.isRoot())) {
       throw ResourceException.ofOnlyRootCanHaveBlankName();
     }
     if (folder && data != null) {
@@ -311,7 +311,7 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
     } else if (!targetFolder.folder) {
       throw ResourceException.ofOnlyFoldersCanHaveChildren();
     }
-    final ResourceName oldName = resource.name;
+    final ResourceName oldName = resource.resourceName;
     final ResourceIdExt oldParentId = resource.parentFolder.resourceId;
     if (resource.status.isNotArchived()
         && (targetFolder.status.isArchived() || targetFolder.folderType == FolderType.ARCHIVE)) {
@@ -370,12 +370,12 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
 
   @Override
   public @Nonnull ResourceName getName() {
-    return name;
+    return resourceName;
   }
 
   @Override
   public @Nonnull ResourcePath getPath() {
-    return path;
+    return resourcePath;
   }
 
   @Override
@@ -433,12 +433,12 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
 
   @Override
   protected void onNameChanged() {
-    name = ResourceName.of(super.getNameInternal());
+    resourceName = ResourceName.of(super.getNameInternal());
   }
 
   @Override
   protected void onPathChanged() {
-    path = ResourcePath.of(super.getPathInternal());
+    resourcePath = ResourcePath.of(super.getPathInternal());
   }
 
   /** <strong>Performance note</strong>: {@code parentFolder} is expected to be loaded. */
@@ -453,8 +453,8 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
       @Nonnull UserIdExt actorUserId,
       @Nonnull Instant now) {
     nameChange.assertFor(this);
-    if (!name.equals(updatedName)) {
-      final ResourceName oldName = name;
+    if (!resourceName.equals(updatedName)) {
+      final ResourceName oldName = resourceName;
       moveTreeNode(
           this, parentFolder, updatedName.asDefaultTreeNodeName(), descendants, emptySet());
       raiseEvent(resourceRenamed(this, oldName, actorUserId, now));
@@ -627,8 +627,8 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
 
   @PostLoad
   private void initializeNameAndPath() {
-    this.name = ResourceName.of(getNameInternal());
-    this.path = ResourcePath.of(getPathInternal());
+    this.resourceName = ResourceName.of(getNameInternal());
+    this.resourcePath = ResourcePath.of(getPathInternal());
   }
 
   public enum ResourceLoadableField implements EntityLoadableField {

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -20,10 +20,11 @@ public class DefaultTreeNodeName implements TreeNodeName {
   public static final int MAX_LENGTH = 1000;
   public static final String ALLOWED_REGEX = "[A-Za-z0-9_-]*";
 
+  // FIXME should be private (see [#1] in AbstractTreeNode)
   @Size(max = MAX_LENGTH)
   @Pattern(regexp = ALLOWED_REGEX)
   @Column(name = "name", length = MAX_LENGTH)
-  private @NotNull String nameText;
+  protected @NotNull String nameText;
 
   protected DefaultTreeNodeName() {}
 

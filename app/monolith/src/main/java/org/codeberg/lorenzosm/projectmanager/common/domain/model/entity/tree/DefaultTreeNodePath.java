@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
  * SPDX-License-Identifier: MIT
  */
 
@@ -23,10 +23,11 @@ public class DefaultTreeNodePath implements TreeNodePath {
   public static final int MAX_LENGTH = 65535;
   private static final char SEPARATOR = '.';
 
+  // FIXME should be private (see [#1] in AbstractTreeNode)
   @Max(value = MAX_LENGTH)
   @Type(PostgreSQLLTreeType.class)
   @Column(name = "path", columnDefinition = "ltree", length = MAX_LENGTH)
-  private @NotNull String pathText;
+  protected @NotNull String pathText;
 
   protected DefaultTreeNodePath() {}
 
@@ -108,7 +109,10 @@ public class DefaultTreeNodePath implements TreeNodePath {
     }
 
     public @Nonnull DefaultTreeNodePathBuilder<P, N> append(@Nonnull N name) {
-      pathTextBuilder.append(SEPARATOR).append(name.getText());
+      if (!pathTextBuilder.isEmpty()) {
+        pathTextBuilder.append(SEPARATOR);
+      }
+      pathTextBuilder.append(name.getText());
       return this;
     }
 
