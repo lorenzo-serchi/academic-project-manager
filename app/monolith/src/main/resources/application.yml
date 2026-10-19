@@ -74,7 +74,7 @@ quarkus:
 "%test":
   seeding:
     users:
-      count: 100
+      count: 1000
   quarkus:
     test:
       continuous-testing: enabled
@@ -107,14 +107,22 @@ quarkus:
         roles:
           alice: professor
           bob: student
-          charlie: admin
-    flyway:
-      locations: 'classpath:db/migrations, classpath:db/test-migrations'
-      baseline-on-migrate: true
-      migrate-at-start: true
+    # NOTE: to run the app seeder, comment the following lines...
+#        flyway:
+#          locations: 'classpath:db/migrations, classpath:db/test-migrations'
+#          baseline-on-migrate: true
+#          migrate-at-start: true
+#        datasource:
+#          jdbc:
+#            driver: "org.codeberg.lorenzosm.projectmanager.util.persistence.performance.P6SpyPGDataSource"
+    # ... and uncomment the remaining ones in this test profile
     datasource:
+      db-kind: postgresql
+      username: quarkus
+      password: quarkus
       jdbc:
-        driver: "org.codeberg.lorenzosm.projectmanager.util.persistence.performance.P6SpyPGDataSource"
+        url: jdbc:postgresql://localhost:5432/quarkus
+        max-size: 16
 "%dev":
   kafka:
     bootstrap:

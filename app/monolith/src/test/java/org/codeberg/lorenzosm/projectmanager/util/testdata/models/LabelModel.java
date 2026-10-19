@@ -18,7 +18,7 @@ public final class LabelModel {
   private static final FieldGenerator<LabelName> DEFAULT_NAME =
       ctx -> {
         final String nameString =
-            "[" + ctx.faker().number().digits(5) + "] " + ctx.faker().lebowski().character();
+            ctx.faker().number().digits(5) + ctx.faker().lebowski().character().replace(' ', '_');
         return LabelName.of(
             nameString.substring(0, Math.min(nameString.length(), LabelName.MAX_LENGTH)));
       };

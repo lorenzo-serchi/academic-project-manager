@@ -122,6 +122,7 @@ public class AppSeeder {
       for (Space space : spaces) {
         log.info("");
         log.info("Initializing space '{}':", space.getName());
+      for (Space space : professorSpaces) {
 
         final Set<Announcement> announcements = announcementSeeder.createAnnouncements(space);
         em.flush();

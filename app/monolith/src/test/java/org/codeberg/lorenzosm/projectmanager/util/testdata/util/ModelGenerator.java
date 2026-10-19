@@ -12,12 +12,10 @@ import java.util.function.Function;
 
 public final class ModelGenerator<M> {
 
-  private final org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext ctx;
+  private final GenerationContext ctx;
   private final M model;
 
-  private ModelGenerator(
-      @Nonnull M model,
-      @Nullable org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext ctx) {
+  private ModelGenerator(@Nonnull M model, @Nullable GenerationContext ctx) {
     this.ctx = ctx != null ? ctx : GenerationContext.ofDefault();
     this.model = model;
   }
@@ -27,9 +25,7 @@ public final class ModelGenerator<M> {
   }
 
   public <V> @Nonnull V generateField(
-      @Nonnull
-          Function<M, org.codeberg.lorenzosm.projectmanager.util.testdata.util.FieldGenerator<V>>
-              fieldGeneratorFactory) {
+      @Nonnull Function<M, FieldGenerator<V>> fieldGeneratorFactory) {
     return fieldGeneratorFactory.apply(model).generate(ctx);
   }
 
