@@ -8,6 +8,7 @@ package org.codeberg.lorenzosm.projectmanager.core.adapters.persistence.label;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelSpecification.spaceOfTheLabelIs;
 
+import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -15,21 +16,20 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelIdExt;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
-import org.codeberg.lorenzosm.projectmanager.util.persistence.JpaRepositoryIT;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.LabelSeeder;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.SpaceSeeder;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-public class JpaLabelRepositoryIT extends JpaRepositoryIT {
+@TestTransaction
+public class JpaLabelRepositoryIT {
 
   @Inject LabelSeeder labelSeeder;
   @Inject SpaceSeeder spaceSeeder;
 
   // SUT
-  @Inject LabelRepository labelRepository;
+  @Inject JpaLabelRepository labelRepository;
 
   @Test
   void finds_all_labels_in_a_space() {

@@ -18,6 +18,7 @@ import static org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Spac
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceSpecification.userIsMemberOfTheSpace;
 import static org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils.randomBefore;
 
+import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -29,7 +30,6 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceName;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
 import org.codeberg.lorenzosm.projectmanager.util.TestUtils;
-import org.codeberg.lorenzosm.projectmanager.util.persistence.JpaRepositoryIT;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.SpaceModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.SpaceMemberSeeder;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.SpaceSeeder;
@@ -40,7 +40,8 @@ import org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-class JpaSpaceRepositoryIT extends JpaRepositoryIT {
+@TestTransaction
+class JpaSpaceRepositoryIT {
 
   @Inject SpaceSeeder spaceSeeder;
   @Inject SpaceMemberSeeder spaceMemberSeeder;

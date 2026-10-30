@@ -22,6 +22,7 @@ import java.time.Instant;
 import net.datafaker.Faker;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.FakeInstant;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
@@ -64,5 +65,8 @@ class JsonPatchUtilTest {
   private record TestDto2(@NotBlank String d) {}
 
   private record TestDto(
-      @NotNull String a, Boolean b, @PastOrPresent Instant c, @Valid TestDto2 dto) {}
+      @Schema(name = "a") @NotNull String a,
+      @Schema(name = "b") Boolean b,
+      @Schema(name = "c") @PastOrPresent Instant c,
+      @Schema(name = "dto") @Valid TestDto2 dto) {}
 }
