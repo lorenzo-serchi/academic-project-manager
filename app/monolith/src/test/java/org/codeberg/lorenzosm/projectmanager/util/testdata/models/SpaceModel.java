@@ -23,7 +23,7 @@ public final class SpaceModel {
   private static final FieldGenerator<SpaceName> DEFAULT_NAME =
       ctx -> {
         final String nameString =
-            "[" + ctx.faker().number().digits(5) + "] " + ctx.faker().educator().course();
+            "[" + ctx.faker().number().digits(10) + "] " + ctx.faker().educator().course();
         return SpaceName.of(
             nameString.substring(0, Math.min(nameString.length(), SpaceName.MAX_LENGTH)));
       };
