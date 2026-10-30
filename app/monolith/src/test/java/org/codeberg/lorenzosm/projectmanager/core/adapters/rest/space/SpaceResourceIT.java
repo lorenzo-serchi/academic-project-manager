@@ -118,7 +118,7 @@ class SpaceResourceIT extends RestResourceIT {
     final List<String> targetIds =
         spaceSeeder.createSpaces(professor, SpaceModel.ofHidden()).stream()
             .map(Space::getSpaceId)
-            .map(SpaceIdExt::asString)
+            .map(SpaceIdExt::toString)
             .toList();
 
     // spaces where the professor is not an organizer
@@ -194,7 +194,7 @@ class SpaceResourceIT extends RestResourceIT {
     final List<String> targetIds =
         spaceSeeder.createSpaces(SpaceModel.ofDiscoverable()).stream()
             .map(Space::getSpaceId)
-            .map(SpaceIdExt::asString)
+            .map(SpaceIdExt::toString)
             .toList();
     transaction.commit();
 
