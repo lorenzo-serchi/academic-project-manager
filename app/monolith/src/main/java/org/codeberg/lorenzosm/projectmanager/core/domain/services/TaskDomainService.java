@@ -85,9 +85,6 @@ public class TaskDomainService {
     } else {
       nonDraftedTaskCreation.assertFor(creator);
     }
-    if (!drafted && creator.getRole() != SpaceRole.ORGANIZER) {
-      throw TaskException.ofNonDraftedTaskCreatableOnlyByOrganizer();
-    }
     final Task task =
         TaskFactory.newTaskBuilder(title, statement, creator, now)
             .drafted(drafted)
