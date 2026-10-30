@@ -73,7 +73,7 @@ public class ResourceDomainService {
       @Nullable ResourceData data,
       @Nonnull SpaceMember creator,
       @Nonnull Instant now) {
-    getAssignmentCreationAssertion().assertFor(assignment, creator);
+    getResourceCreationAssertion().assertFor(assignment, creator);
     final Resource resource =
         ResourceFactory.newResourceBuilder(parentFolder.getAssignment(), name, creator, now)
             .data(data)
@@ -159,7 +159,7 @@ public class ResourceDomainService {
       @Nullable SpaceMember creator) {
     if (creator == null) return DomainCapability.ofUnavailable();
     return DomainCapability.fromDomainAssertion(
-            getAssignmentCreationAssertion(), assignment, creator)
+            getResourceCreationAssertion(), assignment, creator)
         .and(parentFolder.canAddChild());
   }
 
@@ -191,7 +191,7 @@ public class ResourceDomainService {
    * <strong>Performance note</strong>: {@code assignment} is expected to be loaded with its {@code
    * space}.
    */
-  private @Nonnull BiDomainAssertion<Assignment, SpaceMember> getAssignmentCreationAssertion() {
+  private @Nonnull BiDomainAssertion<Assignment, SpaceMember> getResourceCreationAssertion() {
     return (assignment, creator, runner) -> {
       if (assignment.isArchived()) {
         runner.addException(ResourceException::ofNotCreatableInArchivedAssignment);
