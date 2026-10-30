@@ -21,13 +21,13 @@
     <!-- quarkus -->
     <quarkus.platform.group-id>io.quarkus</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-    <quarkus.platform.version>3.39.5</quarkus.platform.version>
+    <quarkus.platform.version>3.40.1.1</quarkus.platform.version>
     <quarkus.debezium-outbox.version>3.6.3.Final</quarkus.debezium-outbox.version>
     <quarkus.resteasy-problem.version>3.33.2</quarkus.resteasy-problem.version>
     <quarkus.bucket4j.version>1.0.7</quarkus.bucket4j.version>
 
     <!-- performance testing -->
-    <datasource-proxy.version>1.11.0</datasource-proxy.version>
+    <datasource-proxy.version>1.11.1</datasource-proxy.version>
     <hypersistence-utils.version>3.16.0</hypersistence-utils.version>
     <p6spy.version>3.9.1</p6spy.version>
 
@@ -51,15 +51,15 @@
     <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
     <dependency-check-plugin.version>12.2.2</dependency-check-plugin.version>
     <smallrye-open-api-plugin.version>4.4.0-alpha4</smallrye-open-api-plugin.version>
-    <versions-plugin.version>2.22.0</versions-plugin.version>
+    <versions-plugin.version>2.23.0</versions-plugin.version>
 
     <!-- other -->
-    <libphonenumber.version>9.0.41</libphonenumber.version>
+    <libphonenumber.version>9.0.42</libphonenumber.version>
     <apache-tika.version>3.2.3</apache-tika.version>
     <apache-commons-io.version>2.22.0</apache-commons-io.version>
     <!-- This is needed only until quarkus uses Jackson 3 -->
     <jackson-sealed-module.version>2.19.0.0</jackson-sealed-module.version>
-    <classgraph.version>4.8.197</classgraph.version>
+    <classgraph.version>4.8.199</classgraph.version>
     <bouncy-castle.version>1.85.2</bouncy-castle.version>
     <google-crypto-tink.version>1.23.0</google-crypto-tink.version>
     <json-patch-tools.version>1.13</json-patch-tools.version>
