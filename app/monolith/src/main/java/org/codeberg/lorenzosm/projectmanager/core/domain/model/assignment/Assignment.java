@@ -40,6 +40,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.DbConstraints;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.DomainAssertion;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.AggregateRoot;
@@ -53,6 +54,7 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.TeamMember;
 
 @Entity
 @Table(
@@ -289,6 +291,25 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
       return true;
     }
     return false;
+  }
+
+  /**
+   * <strong>Performance notes</strong>:
+   *
+   * <ul>
+   *   <li>{@code team} is expected to be loaded with its {@code members} (and their {@code
+   *       spaceMember}).
+   *   <li>{@code advisories} is expected to be loaded with its {@code advisor}.
+   *   <li>{@code space} is expected to be loaded with its {@code organizer}.
+   * </ul>
+   */
+  public @Nonnull Set<SpaceMember> getParticipants() {
+    return Stream.of(
+            team.getMembers().stream().map(TeamMember::asSpaceMember).collect(Collectors.toSet()),
+            advisories.stream().map(AssignmentAdvisory::getAdvisor).collect(Collectors.toSet()),
+            Set.of(space.getOrganizer()))
+        .flatMap(Set::stream)
+        .collect(Collectors.toSet());
   }
 
   public @Nullable Instant getEndedAt() {
