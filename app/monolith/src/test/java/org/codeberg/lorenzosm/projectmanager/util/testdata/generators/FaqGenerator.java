@@ -16,6 +16,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.datafaker.Faker;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.Faq;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.events.FaqEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.FaqDomainService;
@@ -48,10 +49,12 @@ public class FaqGenerator {
               TimeRange.of(space.getCreatedAt(), FAQ_CREATION_DURATION));
 
   private final FaqDomainService faqDomainService;
+  private final FaqEventPublisher faqEventPublisher;
 
   @Inject
-  FaqGenerator(@Nonnull FaqDomainService faqDomainService) {
+  FaqGenerator(@Nonnull FaqDomainService faqDomainService, @Nonnull FaqEventPublisher faqEventPublisher) {
     this.faqDomainService = faqDomainService;
+    this.faqEventPublisher = faqEventPublisher;
   }
 
   public @Nonnull Set<Faq> generateFaqs(
@@ -68,12 +71,14 @@ public class FaqGenerator {
       @Nonnull FaqModel faqModel,
       @Nonnull Instant createdAt) {
     final ModelGenerator<FaqModel> modelGenerator = ModelGenerator.fromModel(faqModel);
-    return faqDomainService.createFaq(
+    final Faq faq = faqDomainService.createFaq(
         space,
         modelGenerator.generateField(FaqModel::question),
         modelGenerator.generateField(FaqModel::answer),
         modelGenerator.generateField(FaqModel::drafted),
         ASSIGNED_LABELS.apply(availableLabels),
         createdAt);
+    faqEventPublisher.publish(faq.extractDomainEvents());
+    return faq;
   }
 }

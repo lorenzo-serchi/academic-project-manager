@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement.Announcement;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement.AnnouncementEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.AnnouncementDomainService;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.AnnouncementModel;
@@ -38,10 +39,14 @@ public class AnnouncementGenerator {
               TimeRange.of(space.getCreatedAt(), ANNOUNCEMENT_CREATION_DURATION));
 
   private final AnnouncementDomainService announcementDomainService;
+  private final AnnouncementEventPublisher announcementEventPublisher;
 
   @Inject
-  AnnouncementGenerator(@Nonnull AnnouncementDomainService announcementDomainService) {
+  AnnouncementGenerator(
+      @Nonnull AnnouncementDomainService announcementDomainService,
+      @Nonnull AnnouncementEventPublisher announcementEventPublisher) {
     this.announcementDomainService = announcementDomainService;
+    this.announcementEventPublisher = announcementEventPublisher;
   }
 
   public @Nonnull Set<Announcement> generateAnnouncements(
@@ -58,10 +63,13 @@ public class AnnouncementGenerator {
       @Nonnull Instant createdAt) {
     final ModelGenerator<AnnouncementModel> modelGenerator =
         ModelGenerator.fromModel(announcementModel);
-    return announcementDomainService.createAnnouncement(
-        space,
-        modelGenerator.generateField(AnnouncementModel::title),
-        modelGenerator.generateField(AnnouncementModel::message),
-        createdAt);
+    final Announcement announcement =
+        announcementDomainService.createAnnouncement(
+            space,
+            modelGenerator.generateField(AnnouncementModel::title),
+            modelGenerator.generateField(AnnouncementModel::message),
+            createdAt);
+    announcementEventPublisher.publish(announcement.extractDomainEvents());
+    return announcement;
   }
 }

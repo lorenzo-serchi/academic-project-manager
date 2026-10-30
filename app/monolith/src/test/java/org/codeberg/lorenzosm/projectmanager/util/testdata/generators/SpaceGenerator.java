@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.events.SpaceEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.SpaceDomainService;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
@@ -33,10 +34,14 @@ public class SpaceGenerator {
       timeRange -> HomogeneousPoissonTimeProcess.of(SPACES_PER_PROFESSOR_AVG, timeRange);
 
   private final SpaceDomainService spaceDomainService;
+  private final SpaceEventPublisher spaceEventPublisher;
 
   @Inject
-  SpaceGenerator(@Nonnull SpaceDomainService spaceDomainService) {
+  SpaceGenerator(
+      @Nonnull SpaceDomainService spaceDomainService,
+      @Nonnull SpaceEventPublisher spaceEventPublisher) {
     this.spaceDomainService = spaceDomainService;
+    this.spaceEventPublisher = spaceEventPublisher;
   }
 
   public @Nonnull Set<Space> generateSpaces(
@@ -68,14 +73,17 @@ public class SpaceGenerator {
   private @Nonnull Space doGenerateSpace(
       @Nonnull User professor, @Nonnull SpaceModel spaceModel, @Nonnull Instant createdAt) {
     final ModelGenerator<SpaceModel> modelGenerator = ModelGenerator.fromModel(spaceModel);
-    return spaceDomainService.createSpace(
-        modelGenerator.generateField(SpaceModel::name),
-        modelGenerator.generateField(SpaceModel::candidatePassword),
-        modelGenerator.generateField(SpaceModel::advisorPassword),
-        modelGenerator.generateField(SpaceModel::description),
-        modelGenerator.generateField(SpaceModel::locked),
-        modelGenerator.generateField(SpaceModel::discoverable),
-        professor,
-        createdAt);
+    final Space space =
+        spaceDomainService.createSpace(
+            modelGenerator.generateField(SpaceModel::name),
+            modelGenerator.generateField(SpaceModel::candidatePassword),
+            modelGenerator.generateField(SpaceModel::advisorPassword),
+            modelGenerator.generateField(SpaceModel::description),
+            modelGenerator.generateField(SpaceModel::locked),
+            modelGenerator.generateField(SpaceModel::discoverable),
+            professor,
+            createdAt);
+    spaceEventPublisher.publish(space.extractDomainEvents());
+    return space;
   }
 }

@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.Team;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.events.TeamEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.TeamDomainService;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.TeamModel;
@@ -39,10 +40,12 @@ public class TeamGenerator {
               AppModel.getDefaultTeamCreationRange());
 
   private final TeamDomainService teamDomainService;
+  private final TeamEventPublisher teamEventPublisher;
 
   @Inject
-  TeamGenerator(@Nonnull TeamDomainService teamDomainService) {
+  TeamGenerator(@Nonnull TeamDomainService teamDomainService, @Nonnull TeamEventPublisher teamEventPublisher) {
     this.teamDomainService = teamDomainService;
+    this.teamEventPublisher = teamEventPublisher;
   }
 
   public @Nonnull Set<Team> generateTeams(
@@ -66,10 +69,12 @@ public class TeamGenerator {
   private @Nonnull Team generateTeam(
       @Nonnull SpaceMember candidate, @Nonnull TeamModel teamModel, @Nonnull Instant createdAt) {
     final ModelGenerator<TeamModel> modelGenerator = ModelGenerator.fromModel(teamModel);
-    return teamDomainService.createTeam(
+    final Team team = teamDomainService.createTeam(
         modelGenerator.generateField(TeamModel::creatorPublishingConsent),
         modelGenerator.generateField(TeamModel::discoverable),
         candidate,
         createdAt);
+    teamEventPublisher.publish(team.extractDomainEvents());
+    return team;
   }
 }

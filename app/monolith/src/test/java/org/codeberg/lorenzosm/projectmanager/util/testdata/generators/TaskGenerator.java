@@ -19,6 +19,7 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.Task;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.events.TaskEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.TaskDomainService;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.TaskModel;
@@ -47,10 +48,14 @@ public class TaskGenerator {
               Space.MAX_TASKS, averageCount, AppModel.getDefaultTaskCreationRange());
 
   private final TaskDomainService taskDomainService;
+  private final TaskEventPublisher taskEventPublisher;
 
   @Inject
-  TaskGenerator(@Nonnull TaskDomainService taskDomainService) {
+  TaskGenerator(
+      @Nonnull TaskDomainService taskDomainService,
+      @Nonnull TaskEventPublisher taskEventPublisher) {
     this.taskDomainService = taskDomainService;
+    this.taskEventPublisher = taskEventPublisher;
   }
 
   public @Nonnull TaskCreationCommand generateTaskCreationCommand(
@@ -94,12 +99,15 @@ public class TaskGenerator {
       @Nonnull TaskModel taskModel,
       @Nonnull Instant createdAt) {
     final ModelGenerator<TaskModel> modelGenerator = ModelGenerator.fromModel(taskModel);
-    return taskDomainService.createTask(
-        modelGenerator.generateField(TaskModel::title),
-        modelGenerator.generateField(TaskModel::statement),
-        modelGenerator.generateField(m -> m.drafted(creator)),
-        ASSIGNED_LABELS.apply(availableLabels),
-        creator,
-        createdAt);
+    final Task task =
+        taskDomainService.createTask(
+            modelGenerator.generateField(TaskModel::title),
+            modelGenerator.generateField(TaskModel::statement),
+            modelGenerator.generateField(m -> m.drafted(creator)),
+            ASSIGNED_LABELS.apply(availableLabels),
+            creator,
+            createdAt);
+    taskEventPublisher.publish(task.extractDomainEvents());
+    return task;
   }
 }

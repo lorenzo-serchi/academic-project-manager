@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.events.LabelEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.LabelDomainService;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.LabelModel;
@@ -49,11 +50,16 @@ public class LabelGenerator {
 
   private final EntityManager em;
   private final LabelDomainService labelDomainService;
+  private final LabelEventPublisher labelEventPublisher;
 
   @Inject
-  LabelGenerator(@Nonnull EntityManager em, @Nonnull LabelDomainService labelDomainService) {
+  LabelGenerator(
+      @Nonnull EntityManager em,
+      @Nonnull LabelDomainService labelDomainService,
+      @Nonnull LabelEventPublisher labelEventPublisher) {
     this.em = em;
     this.labelDomainService = labelDomainService;
+    this.labelEventPublisher = labelEventPublisher;
   }
 
   public @Nonnull Set<Label> generateLabels(@Nonnull Space space, @Nonnull LabelModel labelModel) {
@@ -75,12 +81,15 @@ public class LabelGenerator {
     if (parentLabel != null) {
       em.flush();
     }
-    return labelDomainService.createLabel(
-        space,
-        modelGenerator.generateField(LabelModel::name),
-        modelGenerator.generateField(LabelModel::description),
-        modelGenerator.generateField(LabelModel::color),
-        parentLabel,
-        createdAt);
+    final Label label =
+        labelDomainService.createLabel(
+            space,
+            modelGenerator.generateField(LabelModel::name),
+            modelGenerator.generateField(LabelModel::description),
+            modelGenerator.generateField(LabelModel::color),
+            parentLabel,
+            createdAt);
+    labelEventPublisher.publish(label.extractDomainEvents());
+    return label;
   }
 }

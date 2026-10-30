@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.statistics.distribution.UniformContinuousDistribution;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assignment;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.events.AssignmentEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.Task;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.Team;
@@ -35,6 +36,7 @@ public class AssignmentGenerator {
       UniformContinuousDistribution.of(0, ADVISORS_PER_ASSIGNMENT_LIMIT_MAX);
 
   private final AssignmentDomainService assignmentDomainService;
+  private final AssignmentEventPublisher assignmentEventPublisher;
   private final TaskDomainService taskDomainService;
   private final TeamDomainService teamDomainService;
   private final SpaceMemberDomainService spaceMemberDomainService;
@@ -42,10 +44,12 @@ public class AssignmentGenerator {
   @Inject
   AssignmentGenerator(
       @Nonnull AssignmentDomainService assignmentDomainService,
+      @Nonnull AssignmentEventPublisher assignmentEventPublisher,
       @Nonnull TaskDomainService taskDomainService,
       @Nonnull TeamDomainService teamDomainService,
       @Nonnull SpaceMemberDomainService spaceMemberDomainService) {
     this.assignmentDomainService = assignmentDomainService;
+    this.assignmentEventPublisher = assignmentEventPublisher;
     this.taskDomainService = taskDomainService;
     this.teamDomainService = teamDomainService;
     this.spaceMemberDomainService = spaceMemberDomainService;
@@ -76,12 +80,14 @@ public class AssignmentGenerator {
                                 GenerationContext.ofDefault()
                                     .sampleFrom(ADVISORS_PER_ASSIGNMENT_LIMIT))
                         .collect(Collectors.toSet());
-                assignments.add(
+                final Assignment assignment =
                     assignmentDomainService.createAssignment(
                         taskToAssign,
                         teamToAssign,
                         advisorsToAssign,
-                        InstantUtils.randomBetween(AppModel.getDefaultAssignmentCreationRange())));
+                        InstantUtils.randomBetween(AppModel.getDefaultAssignmentCreationRange()));
+                assignmentEventPublisher.publish(assignment.extractDomainEvents());
+                assignments.add(assignment);
               });
     }
     return assignments;

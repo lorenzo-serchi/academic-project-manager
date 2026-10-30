@@ -17,6 +17,7 @@ import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceRole;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.events.SpaceMemberEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
 import org.codeberg.lorenzosm.projectmanager.core.domain.services.SpaceMemberDomainService;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
@@ -34,10 +35,14 @@ public class SpaceMemberGenerator {
 
   // distributions
   private final SpaceMemberDomainService spaceMemberDomainService;
+  private final SpaceMemberEventPublisher spaceMemberEventPublisher;
 
   @Inject
-  SpaceMemberGenerator(@Nonnull SpaceMemberDomainService spaceMemberDomainService) {
+  SpaceMemberGenerator(
+      @Nonnull SpaceMemberDomainService spaceMemberDomainService,
+      @Nonnull SpaceMemberEventPublisher spaceMemberEventPublisher) {
     this.spaceMemberDomainService = spaceMemberDomainService;
+    this.spaceMemberEventPublisher = spaceMemberEventPublisher;
   }
 
   /** <strong>Usage note</strong>: {@code spaces} are expected to already have been persisted. */
@@ -79,12 +84,15 @@ public class SpaceMemberGenerator {
     final ModelGenerator<SpaceMemberModel> modelGenerator =
         ModelGenerator.fromModel(spaceMemberModel);
     final SpaceRole spaceRole = modelGenerator.generateField(SpaceMemberModel::role);
-    return spaceMemberDomainService.joinSpace(
-        space,
-        student,
-        spaceRole,
-        modelGenerator.generateNullableField(m -> m.activeAdvisoriesLimit(spaceRole)),
-        "anyPassword", // the Domain Service should be injected with a dummy password hasher
-        createdAt);
+    final SpaceMember spaceMember =
+        spaceMemberDomainService.joinSpace(
+            space,
+            student,
+            spaceRole,
+            modelGenerator.generateNullableField(m -> m.activeAdvisoriesLimit(spaceRole)),
+            "anyPassword", // the Domain Service should be injected with a dummy password hasher
+            createdAt);
+    spaceMemberEventPublisher.publish(spaceMember.extractDomainEvents());
+    return spaceMember;
   }
 }
