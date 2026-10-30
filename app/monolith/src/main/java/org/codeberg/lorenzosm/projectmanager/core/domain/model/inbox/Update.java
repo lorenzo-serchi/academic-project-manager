@@ -36,7 +36,7 @@ public class Update extends AbstractBaseEntity {
 
   protected Update() {}
 
-  Update(
+  private Update(
       @Nonnull UpdateIdExt updateId,
       @Nonnull UpdateType type,
       @Nonnull String payload,
@@ -45,6 +45,14 @@ public class Update extends AbstractBaseEntity {
     this.type = Objects.requireNonNull(type);
     this.payload = Objects.requireNonNull(payload);
     this.createdAt = Objects.requireNonNull(now);
+  }
+
+  public static @Nonnull Update of(
+      @Nonnull UpdateIdExt updateId,
+      @Nonnull UpdateType type,
+      @Nonnull String payload,
+      @Nonnull Instant now) {
+    return new Update(updateId, type, payload, now);
   }
 
   public @Nonnull UpdateIdExt getUpdateId() {

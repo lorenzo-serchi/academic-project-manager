@@ -23,6 +23,6 @@ public final class InboxFactory extends DomainModelFactory {
 
   public static @Nonnull Update initializeUpdate(
       @Nonnull UpdateType type, @Nonnull String payload, @Nonnull Instant now) {
-    return new Update(UpdateIdExt.of(randomId()), type, payload, now);
+    return Update.of(UpdateIdExt.of(randomId()), type, payload, now);
   }
 }
