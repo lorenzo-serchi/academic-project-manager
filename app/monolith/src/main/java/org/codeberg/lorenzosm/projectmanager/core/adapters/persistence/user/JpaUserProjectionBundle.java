@@ -6,6 +6,7 @@
 package org.codeberg.lorenzosm.projectmanager.core.adapters.persistence.user;
 
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.Tuple;
@@ -167,9 +168,9 @@ public class JpaUserProjectionBundle
             clock.instant());
   }
 
-  public @Nonnull String extractLastName(
-      @Nonnull JpaAbstractBaseProjection proj, @Nonnull Tuple tuple) {
-    return proj.get(LAST_NAME_ALIAS, String.class, tuple);
+  public @Nullable String extractLastNameOrNull(
+      @Nullable JpaAbstractBaseProjection proj, @Nonnull Tuple tuple) {
+    return proj == null ? null : proj.get(LAST_NAME_ALIAS, String.class, tuple);
   }
 
   public @Nonnull UserIdExt extractUserId(

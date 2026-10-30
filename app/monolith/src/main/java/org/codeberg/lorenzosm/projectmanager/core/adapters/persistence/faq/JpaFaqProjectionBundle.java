@@ -147,12 +147,12 @@ public class JpaFaqProjectionBundle
     return (proj, sortRules, tuple) ->
         FaqCursor.of(
             FieldCursor.ofNullable(
-                proj.get(FAQ_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
+                proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
-                proj.get(TEXT_SEARCH_QUERY_RELEVANCE_ALIAS, Double.class, tuple),
+                proj.getOrNull(TEXT_SEARCH_QUERY_RELEVANCE_ALIAS, Double.class, tuple),
                 sortRules.getDirectionForSimilarityOrNull()),
             FieldCursor.ofNullable(
-                proj.get(QUESTION_ALIAS, String.class, tuple),
+                proj.get(QUESTION_ALIAS, FaqQuestion.class, tuple).getText(),
                 sortRules.getDirectionForFieldOrNull(FaqSortField.QUESTION)),
             FieldCursor.ofNullable(
                 proj.get(CREATED_AT_ALIAS, Instant.class, tuple),

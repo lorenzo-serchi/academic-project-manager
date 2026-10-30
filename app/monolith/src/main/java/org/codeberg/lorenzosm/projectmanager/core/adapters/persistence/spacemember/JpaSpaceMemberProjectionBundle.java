@@ -154,8 +154,8 @@ public class JpaSpaceMemberProjectionBundle
             FieldCursor.ofNullable(
                 proj.get(DB_ID_ALIAS, Long.class, tuple), sortRules.getDirectionForId()),
             FieldCursor.ofNullable(
-                userProjectionBundle.extractLastName(
-                    proj.get(USER_ALIAS, userProjectionBundle.getProjectionType()), tuple),
+                userProjectionBundle.extractLastNameOrNull(
+                    proj.getOrNull(USER_ALIAS, userProjectionBundle.getProjectionType()), tuple),
                 sortRules.getDirectionForFieldOrNull(UserSortField.LAST_NAME)),
             FieldCursor.ofNullable(
                 proj.get(JOINED_AT_ALIAS, Instant.class, tuple),
