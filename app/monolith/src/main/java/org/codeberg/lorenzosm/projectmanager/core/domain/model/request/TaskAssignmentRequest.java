@@ -39,6 +39,7 @@ public class TaskAssignmentRequest extends Request {
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   private @NotNull Task task;
 
+  // FIXME [bug] this should not set 'optional = false'
   @OneToOne(optional = false, fetch = FetchType.LAZY)
   private Assignment assignment;
 
@@ -54,6 +55,7 @@ public class TaskAssignmentRequest extends Request {
     super(requestId, RequestType.TASK_ASSIGNMENT, task.getSpace(), message, requester, now);
     this.team = Objects.requireNonNull(team);
     this.task = Objects.requireNonNull(task);
+    this.assignment = null;
   }
 
   /**
