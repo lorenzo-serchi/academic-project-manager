@@ -185,7 +185,10 @@ public class DefaultAssignmentService extends AbstractApplicationService<Assignm
             .orElseThrow(() -> AssignmentException.ofNotFound(advisorRemovalCmd.assignmentId()));
     final SpaceMember advisor =
         spaceMemberRepository
-            .loadBy(spaceMemberIsAdvisorToAssignment(assignment), Locking.with(LockType.OPTIMISTIC))
+            .loadBy(
+                spaceMemberIsAdvisorToAssignment(assignment)
+                    .and(spaceMemberIdIs(advisorRemovalCmd.advisorId())),
+                Locking.with(LockType.OPTIMISTIC))
             .orElseThrow(() -> SpaceMemberException.ofNotFound(advisorRemovalCmd.advisorId()));
 
     assignmentDomainService.removeAdvisorFromAssignment(assignment, advisor, clock.instant());
