@@ -35,6 +35,12 @@ public final class EntityLoadStrategy<F extends EntityLoadableField> {
     this.lockType = Objects.requireNonNull(builder.lockType);
   }
 
+  @SuppressWarnings("unchecked")
+  public static <F extends EntityLoadableField>
+      @Nonnull EntityLoadStrategy<F> ofIncludingTombstoned() {
+    return (EntityLoadStrategy<F>) Loading.with(emptySet()).includingTombstoned().build();
+  }
+
   public static <F extends EntityLoadableField> @Nonnull Loading<F> copyOf(
       @Nonnull EntityLoadStrategy<F> other) {
     final Loading<F> builder = Loading.with(other.fieldsToLoad);
