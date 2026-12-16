@@ -330,7 +330,7 @@ public class JpaResourceRepository
   @Override
   public void addResourceLabelAssignment(
       @Nonnull ResourceLabelAssignment resourceLabelAssignment, int labelsLimit) {
-    jpaUtils.add(resourceLabelAssignment);
+    em.persist(resourceLabelAssignment);
     final int affectedCount =
         em.createQuery(
                 """
@@ -347,11 +347,16 @@ public class JpaResourceRepository
 
   @Override
   public void removeResourceLabelAssignment(@Nonnull Resource resource, @Nonnull Label label) {
-    em.createQuery("DELETE FROM ResourceLabelAssignment a WHERE a.id = :resourceLabelAssignmentId")
-        .setParameter(
-            "resourceLabelAssignmentId",
-            new ResourceLabelAssignmentId(resource.getIdNonNull(), label.getIdNonNull()));
-    em.createQuery("UPDATE Resource r SET r.labelsCount = r.labelsCount - 1").executeUpdate();
+    final int affectedCount =
+        em.createQuery(
+                "DELETE FROM ResourceLabelAssignment a WHERE a.id = :resourceLabelAssignmentId")
+            .setParameter(
+                "resourceLabelAssignmentId",
+                new ResourceLabelAssignmentId(resource.getIdNonNull(), label.getIdNonNull()))
+            .executeUpdate();
+    if (affectedCount > 0) {
+      em.createQuery("UPDATE Resource r SET r.labelsCount = r.labelsCount - 1").executeUpdate();
+    }
   }
 
   @Override
