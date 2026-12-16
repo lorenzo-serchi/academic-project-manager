@@ -521,6 +521,22 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
     return folder;
   }
 
+  public boolean isHomeFolder() {
+    return folder && folderType.isHome();
+  }
+
+  public boolean isUserCreatedFolder() {
+    return doIsUserCreatedFolder();
+  }
+
+  public boolean isUserCreated() {
+    return doIsUserCreatedFolder() || !folder;
+  }
+
+  private boolean doIsUserCreatedFolder() {
+    return folder && folderType.isUserCreated();
+  }
+
   public @Nullable FolderType getFolderType() {
     return folderType;
   }
@@ -639,6 +655,10 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
   private void initializeNameAndPath() {
     this.resourceName = ResourceName.of(getNameInternal());
     this.resourcePath = ResourcePath.of(getPathInternal());
+  }
+
+  private boolean isRoot() {
+    return folder && folderType.isRoot();
   }
 
   public enum ResourceLoadableField implements EntityLoadableField {
