@@ -145,6 +145,14 @@ public abstract class AbstractTreeNode<
     return MathUtil.toByteExact(max - min + 1);
   }
 
+  /**
+   * @return {@code true} iff {@code other} is strictly a descendant of this node.
+   */
+  public boolean isDescendantOf(@Nonnull N other) {
+    return !other.doGetFullPath().equals(this.doGetFullPath())
+        && other.doGetFullPath().isPrefixOf(this.doGetFullPath());
+  }
+
   @Override
   public @Nonnull TreeNodeName getName() {
     return name;
