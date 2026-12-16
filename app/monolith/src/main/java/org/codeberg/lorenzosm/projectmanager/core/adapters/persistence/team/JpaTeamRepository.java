@@ -134,6 +134,8 @@ public class JpaTeamRepository extends JpaAbstractRepository<Team, TeamIdExt, Te
             case SPACE -> graph.addAttributeNode(Team_.space);
             case ASSIGNMENT -> graph.addAttributeNode(Team_.assignment);
             case MEMBERS -> graph.addAttributeNode(Team_.members);
+            case MEMBERS_SPACE_MEMBER ->
+                graph.addElementSubgraph(Team_.members).addAttributeNode(TeamMember_.spaceMember);
           };
     }
     return graph;

@@ -296,7 +296,8 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
   public enum TeamLoadableField implements EntityLoadableField {
     SPACE,
     ASSIGNMENT,
-    MEMBERS
+    MEMBERS,
+    MEMBERS_SPACE_MEMBER,
   }
 
   public static final class Builder {
