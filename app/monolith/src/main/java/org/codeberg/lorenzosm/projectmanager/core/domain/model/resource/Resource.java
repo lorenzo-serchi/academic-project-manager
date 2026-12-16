@@ -417,7 +417,7 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
 
   @Override
   protected void setParent(@Nullable Resource parent) {
-    if (folder && folderType.isRoot()) {
+    if (parent != null && isRoot()) {
       throw ResourceException.ofRootCannotHaveParent();
     }
     if (parent != null && !parent.getSpace().equals(space)) {
@@ -742,12 +742,10 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
     }
 
     public @Nonnull Resource build() {
-      if (parentFolder == null && !(folder && folderType.isRoot())) {
-        throw ResourceException.ofOnlyRootCannotHaveParent();
-      } else if (parentFolder != null && !(folder && folderType.isRoot())) {
-        throw ResourceException.ofRootCannotHaveParent();
-      }
       final Resource resource = new Resource(this);
+      if (parentFolder == null && !resource.isRoot()) {
+        throw ResourceException.ofOnlyRootCannotHaveParent();
+      }
       AbstractTreeNode.moveTreeNode(resource, parentFolder, null, emptySet(), emptySet());
       resource.setLabels(labels);
       resource.raiseEvent(resourceCreated(resource, resource.getCreatedAt()));
