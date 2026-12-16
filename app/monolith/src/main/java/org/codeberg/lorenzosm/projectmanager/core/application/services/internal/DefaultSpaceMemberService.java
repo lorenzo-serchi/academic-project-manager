@@ -126,6 +126,8 @@ class DefaultSpaceMemberService extends AbstractApplicationService<SpaceMember>
   }
 
   @Override
+  @Transactional
+  @MapPersistenceExceptions
   public @Nonnull SpaceMemberDto updateSpaceMember(
       @Nonnull SpaceMemberUpdateCommand updateCmd, @Nonnull SpaceMemberFetchOptions fetchOptions) {
     final SpaceMember spaceMember = loadSpaceMember(updateCmd.spaceMemberId(), fetchOptions);
@@ -150,6 +152,8 @@ class DefaultSpaceMemberService extends AbstractApplicationService<SpaceMember>
   }
 
   @Override
+  @Transactional
+  @MapPersistenceExceptions
   public void leaveSpace(@Nonnull SpaceMemberIdExt spaceMemberId) {
     // FIXME [security] space members that have left a space, should not be able to access
     //  space-related resources (e.g., resource creation, assignment requests, team creation,
