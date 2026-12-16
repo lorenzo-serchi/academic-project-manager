@@ -5,6 +5,7 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.application.mappers.request;
 
+import io.quarkus.arc.Unremovable;
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -15,6 +16,10 @@ import org.codeberg.lorenzosm.projectmanager.core.application.dto.request.out.re
 import org.codeberg.lorenzosm.projectmanager.core.application.query.dto.request.AssignmentProgressReviewRequestEntityDto;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.AssignmentProgressReviewRequest;
 
+// Quarkus specific annotation. This can simply be removed in a standard Jakarta EE environment.
+// This is needed as the bean is instantiated manually.
+// (see: https://quarkus.io/guides/cdi-reference#eliminate_false_positives)
+@Unremovable
 @ApplicationScoped
 public final class AssignmentProgressReviewRequestMapper {
 
