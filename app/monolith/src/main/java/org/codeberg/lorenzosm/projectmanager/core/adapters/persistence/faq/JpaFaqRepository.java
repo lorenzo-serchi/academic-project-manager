@@ -145,7 +145,7 @@ public class JpaFaqRepository extends JpaAbstractRepository<Faq, FaqIdExt, FaqLo
   @Override
   public void addFaqLabelAssignment(
       @Nonnull FaqLabelAssignment faqLabelAssignment, int labelsLimit) {
-    jpaUtils.add(faqLabelAssignment);
+    em.persist(faqLabelAssignment);
     final int affectedCount =
         em.createQuery(
                 """
@@ -162,10 +162,14 @@ public class JpaFaqRepository extends JpaAbstractRepository<Faq, FaqIdExt, FaqLo
 
   @Override
   public void removeFaqLabelAssignment(@Nonnull Faq faq, @Nonnull Label label) {
-    em.createQuery("DELETE FROM FaqLabelAssignment a WHERE a.id = :faqLabelAssignmentId")
-        .setParameter(
-            "faqLabelAssignmentId",
-            new FaqLabelAssignmentId(faq.getIdNonNull(), label.getIdNonNull()));
-    em.createQuery("UPDATE Faq f SET f.labelsCount = f.labelsCount - 1").executeUpdate();
+    final int affectedCount =
+        em.createQuery("DELETE FROM FaqLabelAssignment a WHERE a.id = :faqLabelAssignmentId")
+            .setParameter(
+                "faqLabelAssignmentId",
+                new FaqLabelAssignmentId(faq.getIdNonNull(), label.getIdNonNull()))
+            .executeUpdate();
+    if (affectedCount > 0) {
+      em.createQuery("UPDATE Faq f SET f.labelsCount = f.labelsCount - 1").executeUpdate();
+    }
   }
 }
