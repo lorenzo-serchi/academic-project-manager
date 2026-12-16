@@ -123,16 +123,20 @@ public class JpaAssignmentRepository
 
   @Override
   public void removeAdvisory(@Nonnull Assignment assignment, @Nonnull SpaceMember advisor) {
-    em.createQuery(
-            """
-            DELETE FROM AssignmentAdvisory adv
-            WHERE adv.assignment = :assignment
-              AND adv.advisor = :advisor""")
-        .setParameter("assignment", assignment)
-        .setParameter("advisor", advisor)
-        .executeUpdate();
-    em.createQuery("UPDATE AssignmentAdvisory a SET a.advisorsCount = a.advisorsCount - 1")
-        .executeUpdate();
+    final int affectedCount =
+        em.createQuery(
+                """
+                DELETE FROM AssignmentAdvisory adv
+                WHERE adv.assignment = :assignment
+                  AND adv.advisor = :advisor\
+                """)
+            .setParameter("assignment", assignment)
+            .setParameter("advisor", advisor)
+            .executeUpdate();
+    if (affectedCount > 0) {
+      em.createQuery("UPDATE Assignment a SET a.advisorsCount = a.advisorsCount - 1")
+          .executeUpdate();
+    }
   }
 
   @Override
