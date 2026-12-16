@@ -37,7 +37,7 @@ environments. This is backed by a PostgreSQL database for persistence.
 
 ### Project Structure
 
-In accordance to principles of Clean Architecture, DDD, and Ports and Adapters Architecture, the
+In accordance with principles of Clean Architecture, DDD, and Ports and Adapters Architecture, the
 project is organized around three main packages (duplicated in two main ones: 'core' and 'common'):
 
 - **adapters**: some of which are:
@@ -106,7 +106,7 @@ the main application, some of these details are duplicated in a partial read mod
 app. This is kept aligned thanks to events published to the "User" Kafka topic by a Keycloak event
 listener SPI ([implemented here](https://codeberg.org/lorenzosm/keycloak-user-event-listener-spi)).
 
-> ⚠️ Due to the nature of the Keycloak SPIs, events are **non-atomic** with the underlying changes
+> ⚠️ Due to the nature of the Keycloak SPIs, events are **non-Atomic** with the underlying changes
 > that triggered them.
 
 ### Notes on testing

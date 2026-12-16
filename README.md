@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
 SPDX-License-Identifier: MIT
 -->
 
@@ -20,8 +20,8 @@ This is a proof-of-concept application for managing academic assignments:
 
 - labels may be used to filter through resources, tasks, topics and FAQs.
 
-- requests may be made by students to join each other's teams, to request their team to be assigned
-  to a task, to request a review of their assignment, among others.
+- requests may be made by students to join each other's teams, to request their team to be
+  assigned to a task, to request a review of their assignment, among others.
 
 - updates are persistent notifications used to keep users updated about requests and other
   noteworthy  
@@ -35,7 +35,7 @@ directories for details.
 ## Running
 
 First follow the
-[running](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith#local-development-environment)
+[running](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith/README.md#local-development-environment)
 guide for the development environment. Then, execute:
 
 ```shell
