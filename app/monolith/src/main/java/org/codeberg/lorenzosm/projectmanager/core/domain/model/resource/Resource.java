@@ -432,6 +432,11 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
   }
 
   @Override
+  protected @Nonnull Character getPathSeparator() {
+    return ResourcePath.SEPARATOR;
+  }
+
+  @Override
   protected void onNameChanged() {
     resourceName = ResourceName.of(super.getNameInternal());
   }

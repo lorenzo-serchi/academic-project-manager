@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -167,12 +167,18 @@ public abstract class AbstractTreeNode<
 
   @Override
   public @Nonnull TreeNodePath getFullPath() {
-    return DefaultTreeNodePath.from(path).append(name).build();
+    return doGetFullPath();
   }
 
   @Override
   public @Nonnull DomainCapability canAddChild() {
     return DomainCapability.fromDomainAssertion(getChildrenAdditionAssertion(), self());
+  }
+
+  protected final @Nonnull DefaultTreeNodePath doGetFullPath() {
+    return fullPath != null
+        ? fullPath
+        : DefaultTreeNodePath.from(path, getPathSeparator()).append(name).build();
   }
 
   /** Used to keep invariants consistent within a subtree when its root changes parent. */
@@ -191,6 +197,10 @@ public abstract class AbstractTreeNode<
   protected abstract @Nonnull DomainException onMaxDepthReached(int maxDepth);
 
   protected abstract @Nonnull DomainException onMaxChildrenReached(int maxChildren);
+
+  protected @Nullable Character getPathSeparator() {
+    return null;
+  }
 
   protected void onNameChanged() {
     // no-op by default
@@ -243,7 +253,7 @@ public abstract class AbstractTreeNode<
         child.depth = childParent != null ? (byte) (childParent.getDepth() + 1) : 0;
         child.changePath(
             childParent != null
-                ? DefaultTreeNodePath.from(childParent).build()
+                ? DefaultTreeNodePath.from(childParent, getPathSeparator()).build()
                 : DefaultTreeNodePath.ofEmpty());
         if (childParent != null) {
           child.syncWithParent(childParent);

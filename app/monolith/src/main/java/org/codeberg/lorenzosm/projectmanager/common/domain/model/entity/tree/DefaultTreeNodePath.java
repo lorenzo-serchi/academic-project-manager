@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
+ * SPDX-FileCopyrightText: 2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.tree;
 
 import io.hypersistence.utils.hibernate.type.basic.PostgreSQLLTreeType;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.Max;
@@ -52,13 +53,19 @@ public class DefaultTreeNodePath implements TreeNodePath {
   }
 
   public static <P extends TreeNodePath, N extends TreeNodeName>
-      @Nonnull DefaultTreeNodePathBuilder<P, N> from(@Nonnull P path) {
-    return new DefaultTreeNodePathBuilder<>(path);
+      @Nonnull DefaultTreeNodePathBuilder<P, N> from(
+          @Nonnull P path, @Nullable Character separator) {
+    return new DefaultTreeNodePathBuilder<>(path, separator);
   }
 
   public static <T extends TreeNode<T>>
-      @Nonnull DefaultTreeNodePathBuilder<TreeNodePath, TreeNodeName> from(@Nonnull T parent) {
-    return new DefaultTreeNodePathBuilder<>(parent.getFullPath());
+      @Nonnull DefaultTreeNodePathBuilder<TreeNodePath, TreeNodeName> from(
+          @Nonnull T parent, @Nullable Character separator) {
+    return new DefaultTreeNodePathBuilder<>(parent.getFullPath(), separator);
+  }
+
+  public boolean isPrefixOf(@Nonnull DefaultTreeNodePath other) {
+    return other.pathText.startsWith(this.pathText);
   }
 
   public @Nonnull String getText(char externalSeparator) {
@@ -104,8 +111,12 @@ public class DefaultTreeNodePath implements TreeNodePath {
       this.pathTextBuilder = new StringBuilder(name.getText());
     }
 
-    private DefaultTreeNodePathBuilder(@Nonnull P path) {
-      this.pathTextBuilder = new StringBuilder(path.getText());
+    private DefaultTreeNodePathBuilder(@Nonnull P path, @Nullable Character externalSeparator) {
+      this.pathTextBuilder =
+          new StringBuilder(
+              externalSeparator != null
+                  ? path.getText().replace(externalSeparator, SEPARATOR)
+                  : path.getText());
     }
 
     public @Nonnull DefaultTreeNodePathBuilder<P, N> append(@Nonnull N name) {
