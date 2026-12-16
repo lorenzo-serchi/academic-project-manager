@@ -18,7 +18,6 @@ import static org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Spac
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceSpecification.userIsMemberOfTheSpace;
 import static org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils.randomBefore;
 
-import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -26,10 +25,12 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.codeberg.lorenzosm.projectmanager.common.application.util.TransactionUtils;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceName;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
 import org.codeberg.lorenzosm.projectmanager.util.TestUtils;
+import org.codeberg.lorenzosm.projectmanager.util.persistence.JpaRepositoryIT;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.SpaceModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.SpaceMemberSeeder;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.SpaceSeeder;
@@ -40,9 +41,9 @@ import org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-@TestTransaction
-class JpaSpaceRepositoryIT {
+class JpaSpaceRepositoryIT extends JpaRepositoryIT {
 
+  @Inject TransactionUtils txUtils;
   @Inject SpaceSeeder spaceSeeder;
   @Inject SpaceMemberSeeder spaceMemberSeeder;
   @Inject UserSeeder userSeeder;
@@ -58,8 +59,10 @@ class JpaSpaceRepositoryIT {
 
     // When
     final Set<Space> retrievedSpaces =
-        spaceRepository.loadAll(
-            spaceIdIsIn(targetSpaces.stream().map(Space::getSpaceId).collect(Collectors.toSet())));
+        txUtils.runInNewTransaction(() ->
+            spaceRepository.loadAll(
+                spaceIdIsIn(
+                    targetSpaces.stream().map(Space::getSpaceId).collect(Collectors.toSet()))));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
@@ -70,31 +73,30 @@ class JpaSpaceRepositoryIT {
     // Given
     final String substring = GenerationContext.ofDefault().faker().text().text(1, 10);
 
-    // spaces containing the substring
+    // spaces with name containing the substring
     final SpaceModel targetSpaceModel =
         SpaceModel.newBuilder()
-            .name(
-                ctx ->
-                    SpaceName.of(
-                        TestUtils.insertSubstring(
-                            SpaceModel.getDefaultName().generate(ctx).getText(), substring, ctx)))
+            .name(ctx ->
+                SpaceName.of(
+                    TestUtils.insertSubstringWithRandomCapitalization(
+                        SpaceModel.getDefaultName().generate(ctx).getText(), substring, ctx)))
             .build();
     final Set<Space> targetSpaces = spaceSeeder.createSpaces(targetSpaceModel);
 
-    // spaces not containing the substring
+    // spaces with name not containing the substring
     final SpaceModel nonTargetSpaceModel =
         SpaceModel.newBuilder()
-            .name(
-                ctx ->
-                    SpaceName.of(
-                        Pattern.compile(Pattern.quote(substring), Pattern.CASE_INSENSITIVE)
-                            .matcher(SpaceModel.getDefaultName().generate(ctx).getText())
-                            .replaceAll("")))
+            .name(ctx ->
+                SpaceName.of(
+                    Pattern.compile(Pattern.quote(substring), Pattern.CASE_INSENSITIVE)
+                        .matcher(SpaceModel.getDefaultName().generate(ctx).getText())
+                        .replaceAll("")))
             .build();
     spaceSeeder.createSpaces(nonTargetSpaceModel);
 
     // When
-    final Set<Space> retrievedSpaces = spaceRepository.loadAll(spaceNameContains(substring));
+    final Set<Space> retrievedSpaces =
+        txUtils.runInNewTransaction(() -> spaceRepository.loadAll(spaceNameContains(substring)));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
@@ -112,14 +114,15 @@ class JpaSpaceRepositoryIT {
     spaceSeeder.createSpacesAfterOrAtCutoff(cutoff);
 
     // When
-    final Set<Space> retrievedSpaces = spaceRepository.loadAll(spaceIsCreatedBefore(cutoff));
+    final Set<Space> retrievedSpaces =
+        txUtils.runInNewTransaction(() -> spaceRepository.loadAll(spaceIsCreatedBefore(cutoff)));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
   }
 
   @Test
-  void finds_all_spaces_created_after_or_exactly_at_a_date() {
+  void finds_all_spaces_created_after_or_exactly_at_a_cutoff() {
     // Given
     final Instant cutoff = randomBefore(FakeInstant.PAST);
 
@@ -130,7 +133,8 @@ class JpaSpaceRepositoryIT {
     spaceSeeder.createSpacesBeforeCutoff(cutoff);
 
     // When
-    final Set<Space> retrievedSpaces = spaceRepository.loadAll(spaceIsCreatedAfterOrAt(cutoff));
+    final Set<Space> retrievedSpaces =
+        txUtils.runInNewTransaction(() -> spaceRepository.loadAll(spaceIsCreatedAfterOrAt(cutoff)));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
@@ -146,7 +150,8 @@ class JpaSpaceRepositoryIT {
     spaceSeeder.createSpaces(SpaceModel.ofUnlocked());
 
     // When
-    final Set<Space> retrievedSpaces = spaceRepository.loadAll(spaceIsLocked());
+    final Set<Space> retrievedSpaces =
+        txUtils.runInNewTransaction(() -> spaceRepository.loadAll(spaceIsLocked()));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
@@ -162,7 +167,8 @@ class JpaSpaceRepositoryIT {
     spaceSeeder.createSpaces(SpaceModel.ofDiscoverable());
 
     // When
-    final Set<Space> retrievedSpaces = spaceRepository.loadAll(spaceIsHidden());
+    final Set<Space> retrievedSpaces =
+        txUtils.runInNewTransaction(() -> spaceRepository.loadAll(spaceIsHidden()));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
@@ -183,7 +189,8 @@ class JpaSpaceRepositoryIT {
 
     // When
     final Set<Space> retrievedSpaces =
-        spaceRepository.loadAll(userIsMemberOfTheSpace(student.getUserId()));
+        txUtils.runInNewTransaction(
+            () -> spaceRepository.loadAll(userIsMemberOfTheSpace(student.getUserId())));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
@@ -209,12 +216,15 @@ class JpaSpaceRepositoryIT {
 
     // When
     final Set<Space> retrievedSpaces =
-        spaceRepository.loadAll(
-            either(
-                spaceIsDiscoverable(),
-                spaceIsNotDiscoverable().and(userIsMemberOfTheSpace(student.getUserId()))));
+        txUtils.runInNewTransaction(() ->
+            spaceRepository.loadAll(
+                either(
+                    spaceIsDiscoverable(),
+                    spaceIsNotDiscoverable().and(userIsMemberOfTheSpace(student.getUserId())))));
 
     // Then
     assertThat(retrievedSpaces).containsExactlyInAnyOrderElementsOf(targetSpaces);
   }
+
+  // TODO [test] add missing filters
 }
