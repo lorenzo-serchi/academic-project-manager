@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com> 
+ * SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
  * SPDX-License-Identifier: MIT
  */
 
@@ -162,7 +162,8 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByName s) {
     return (resource, cb, ctx) ->
         cb.equal(
-            resource.get(AbstractTreeNode_.name).get(DefaultTreeNodeName_.nameText), s.value());
+            resource.get(AbstractTreeNode_.name).get(DefaultTreeNodeName_.nameText),
+            s.value().getText());
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByNameContains s) {
