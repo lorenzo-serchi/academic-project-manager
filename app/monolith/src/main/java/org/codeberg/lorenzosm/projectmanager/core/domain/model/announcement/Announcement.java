@@ -89,7 +89,7 @@ public class Announcement extends AggregateRoot<AnnouncementIdExt, AnnouncementE
 
   public void changeTitle(@Nonnull AnnouncementTitle updatedTitle, @Nonnull Instant now) {
     titleChange.assertFor(this);
-    if (title.equals(updatedTitle)) {
+    if (!title.equals(updatedTitle)) {
       title = updatedTitle;
       modifiedAt = now;
     }
