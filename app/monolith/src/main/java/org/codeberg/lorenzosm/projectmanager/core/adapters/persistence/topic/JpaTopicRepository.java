@@ -182,7 +182,7 @@ public class JpaTopicRepository extends JpaAbstractRepository<Topic, TopicIdExt,
   @Override
   public void addTopicLabelAssignment(
       @Nonnull TopicLabelAssignment topicLabelAssignment, int labelsLimit) {
-    jpaUtils.add(topicLabelAssignment);
+    em.persist(topicLabelAssignment);
     final int affectedCount =
         em.createQuery(
                 """
@@ -199,11 +199,15 @@ public class JpaTopicRepository extends JpaAbstractRepository<Topic, TopicIdExt,
 
   @Override
   public void removeTopicLabelAssignment(@Nonnull Topic topic, @Nonnull Label label) {
-    em.createQuery("DELETE FROM TopicLabelAssignment a WHERE a.id = :topicLabelAssignmentId")
-        .setParameter(
-            "topicLabelAssignmentId",
-            new TopicLabelAssignmentId(topic.getIdNonNull(), label.getIdNonNull()));
-    em.createQuery("UPDATE Topic t SET t.labelsCount = t.labelsCount - 1").executeUpdate();
+    final int affectedCount =
+        em.createQuery("DELETE FROM TopicLabelAssignment a WHERE a.id = :topicLabelAssignmentId")
+            .setParameter(
+                "topicLabelAssignmentId",
+                new TopicLabelAssignmentId(topic.getIdNonNull(), label.getIdNonNull()))
+            .executeUpdate();
+    if (affectedCount > 0) {
+      em.createQuery("UPDATE Topic t SET t.labelsCount = t.labelsCount - 1").executeUpdate();
+    }
   }
 
   @Override
