@@ -102,7 +102,7 @@ public class DefaultResourceCommentService extends AbstractApplicationService<Re
         resourceRepository
             .loadById(
                 creationCmd.resourceId(),
-                Loading.with(ResourceLoadableField.ASSIGNMENT_SPACE).build())
+                Loading.with(ResourceLoadableField.ASSIGNMENT_SPACE).includingTombstoned().build())
             .orElseThrow(() -> ResourceException.ofNotFound(creationCmd.resourceId()));
     final SpaceMember creator =
         spaceMemberRepository
