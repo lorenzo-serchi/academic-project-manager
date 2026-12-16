@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceDescription;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceFactory;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceName;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpacePreferences;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceRepository;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.exceptions.PasswordException;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.exceptions.SpaceException;
@@ -47,6 +48,7 @@ public class SpaceDomainService {
       @Nonnull SpaceDescription description,
       boolean locked,
       boolean discoverable,
+      @Nonnull SpacePreferences preferences,
       @Nonnull User creator,
       @Nonnull Instant now) {
     // FIXME [Clean Architecture] move outside of Domain. This is a Security concern.
@@ -95,6 +97,7 @@ public class SpaceDomainService {
             .description(description)
             .locked(locked)
             .discoverable(discoverable)
+            .preferences(preferences)
             .build();
     spaceRepository.add(space);
 

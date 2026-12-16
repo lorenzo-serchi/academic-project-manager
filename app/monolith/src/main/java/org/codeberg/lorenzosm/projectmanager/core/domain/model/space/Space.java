@@ -378,7 +378,7 @@ public class Space extends AggregateRoot<SpaceIdExt, SpaceEvent> {
     private final String advisorPasswordHash;
     private final Instant createdAt;
     private final User creator;
-    private final SpacePreferences preferences = SpacePreferences.ofDefault();
+    private SpacePreferences preferences = SpacePreferences.ofDefault();
     private SpaceDescription description = emptyDescription();
     private boolean locked = false;
     private boolean discoverable = true;
@@ -410,6 +410,11 @@ public class Space extends AggregateRoot<SpaceIdExt, SpaceEvent> {
 
     public Builder discoverable(boolean discoverable) {
       this.discoverable = discoverable;
+      return this;
+    }
+
+    public Builder preferences(@Nonnull SpacePreferences preferences) {
+      this.preferences = preferences;
       return this;
     }
 

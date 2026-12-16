@@ -56,6 +56,7 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space.Space
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceDescription;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceName;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpacePreferences;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceRepository;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.events.SpaceEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.exceptions.SpaceException;
@@ -152,6 +153,7 @@ class DefaultSpaceService extends AbstractApplicationService<Space> implements S
             creationCmd.description(),
             creationCmd.locked(),
             creationCmd.discoverable(),
+            SpacePreferences.ofDefault(), // TODO [feature] expose this in SpaceCreationCommand
             creator,
             clock.instant());
 
