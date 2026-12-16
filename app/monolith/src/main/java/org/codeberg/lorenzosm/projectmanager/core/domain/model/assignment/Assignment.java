@@ -210,7 +210,7 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
 
   public void changeProgress(@Nonnull AssignmentProgress updatedProgress, @Nonnull Instant now) {
     progressChange.assertFor(this);
-    if (Objects.equals(this.progress, updatedProgress)) {
+    if (!progress.equals(updatedProgress)) {
       progress = updatedProgress;
       raiseEvent(assignmentProgressChanged(this, now));
     }
@@ -220,8 +220,10 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
     scoreChange.assertFor(this);
     if (!Objects.equals(score, updatedScore)) {
       if (score == null) {
+        score = updatedScore;
         endedAt = now;
         progress = AssignmentProgress.of((byte) 100);
+        status = status.transitionTo(AssignmentStatus.ARCHIVED);
         raiseEvent(assignmentScoreChanged(this, endedAt));
       } else {
         score = Objects.requireNonNull(updatedScore);
