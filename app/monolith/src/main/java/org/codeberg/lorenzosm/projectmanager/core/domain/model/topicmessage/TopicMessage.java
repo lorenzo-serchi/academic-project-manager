@@ -213,15 +213,12 @@ public class TopicMessage
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), messageId);
+    return Objects.hash(messageId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof TopicMessage topicMessage)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(messageId, topicMessage.messageId);

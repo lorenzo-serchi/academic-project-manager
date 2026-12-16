@@ -283,15 +283,12 @@ public class Faq extends AggregateRoot<FaqIdExt, FaqEvent> {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), faqId);
+    return Objects.hash(faqId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Faq faq)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(faqId, faq.faqId);

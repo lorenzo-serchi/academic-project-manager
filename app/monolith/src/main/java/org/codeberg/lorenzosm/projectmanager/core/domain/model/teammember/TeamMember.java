@@ -180,15 +180,12 @@ public class TeamMember extends AggregateRoot<TeamMemberIdExt, TeamMemberEvent> 
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), teamMemberId);
+    return Objects.hash(teamMemberId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof TeamMember that)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(teamMemberId, that.teamMemberId);

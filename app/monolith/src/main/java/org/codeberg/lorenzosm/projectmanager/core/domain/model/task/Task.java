@@ -393,15 +393,12 @@ public class Task extends AggregateRoot<TaskIdExt, TaskEvent> {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), taskId);
+    return Objects.hash(taskId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Task task)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(taskId, task.taskId);

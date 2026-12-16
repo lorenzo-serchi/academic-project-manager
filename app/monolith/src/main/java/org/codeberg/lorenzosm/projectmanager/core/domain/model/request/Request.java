@@ -181,15 +181,12 @@ public abstract class Request extends AggregateRoot<RequestIdExt, RequestEvent> 
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), requestId);
+    return Objects.hash(requestId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Request request)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(requestId, request.requestId);

@@ -245,15 +245,12 @@ public class User extends AggregateRoot<UserIdExt, UserEvent> {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), userId);
+    return Objects.hash(userId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof User user)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(userId, user.userId);

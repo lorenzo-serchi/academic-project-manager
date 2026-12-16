@@ -341,15 +341,12 @@ public class Space extends AggregateRoot<SpaceIdExt, SpaceEvent> {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), spaceId);
+    return Objects.hash(spaceId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Space space)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(spaceId, space.spaceId);

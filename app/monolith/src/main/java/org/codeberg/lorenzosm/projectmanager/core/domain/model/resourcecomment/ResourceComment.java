@@ -150,15 +150,12 @@ public class ResourceComment extends AggregateRoot<ResourceCommentIdExt, Resourc
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), commentId);
+    return Objects.hash(commentId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof ResourceComment comment)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(commentId, comment.commentId);

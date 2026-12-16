@@ -355,15 +355,12 @@ public class Topic extends AggregateRoot<TopicIdExt, TopicEvent> {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), topicId);
+    return Objects.hash(topicId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Topic topic)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(topicId, topic.topicId);

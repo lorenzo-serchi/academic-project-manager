@@ -143,15 +143,12 @@ public class Announcement extends AggregateRoot<AnnouncementIdExt, AnnouncementE
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), announcementId);
+    return Objects.hash(announcementId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Announcement that)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(announcementId, that.announcementId);

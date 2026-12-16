@@ -247,15 +247,12 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), labelId);
+    return Objects.hash(labelId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Label label)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(labelId, label.labelId);

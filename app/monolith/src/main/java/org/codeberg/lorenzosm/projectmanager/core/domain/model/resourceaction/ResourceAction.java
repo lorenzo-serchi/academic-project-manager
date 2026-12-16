@@ -231,15 +231,12 @@ public class ResourceAction extends AbstractBaseEntity {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), actionId);
+    return Objects.hash(actionId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof ResourceAction that)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(actionId, that.actionId);

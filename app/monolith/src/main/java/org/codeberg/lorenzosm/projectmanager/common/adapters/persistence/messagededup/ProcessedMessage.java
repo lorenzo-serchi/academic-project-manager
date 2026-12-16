@@ -49,15 +49,12 @@ public class ProcessedMessage extends AbstractBaseEntity {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), messageId, subscriberId);
+    return Objects.hash(messageId, subscriberId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof ProcessedMessage that)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(messageId, that.messageId)

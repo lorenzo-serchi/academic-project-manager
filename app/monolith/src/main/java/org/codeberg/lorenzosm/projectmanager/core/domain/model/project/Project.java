@@ -118,15 +118,12 @@ public class Project extends AggregateRoot<ProjectIdExt, DomainEvent<ProjectIdEx
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), projectId);
+    return Objects.hash(projectId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Project project)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(projectId, project.projectId);

@@ -423,15 +423,12 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), assignmentId);
+    return Objects.hash(assignmentId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Assignment that)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(assignmentId, that.assignmentId);

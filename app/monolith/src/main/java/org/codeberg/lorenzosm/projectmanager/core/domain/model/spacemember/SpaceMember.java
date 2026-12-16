@@ -297,15 +297,12 @@ public class SpaceMember extends AggregateRoot<SpaceMemberIdExt, SpaceMemberEven
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), spaceMemberId);
+    return Objects.hash(spaceMemberId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof SpaceMember that)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(spaceMemberId, that.spaceMemberId);

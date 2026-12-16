@@ -80,15 +80,12 @@ public class Milestone extends AggregateRoot<MilestoneIdExt, DomainEvent<Milesto
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), milestoneId);
+    return Objects.hash(milestoneId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Milestone milestone)) {
-      return false;
-    }
-    if (!super.equals(o)) {
       return false;
     }
     return Objects.equals(milestoneId, milestone.milestoneId);

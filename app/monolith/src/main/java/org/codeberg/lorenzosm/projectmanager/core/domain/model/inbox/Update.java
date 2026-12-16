@@ -73,13 +73,12 @@ public class Update extends AbstractBaseEntity {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), updateId);
+    return Objects.hash(updateId);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof Update update)) return false;
-    if (!super.equals(o)) return false;
     return Objects.equals(updateId, update.updateId);
   }
 
