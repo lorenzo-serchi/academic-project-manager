@@ -394,8 +394,6 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
       // FIXME [deletion] what about tombstoned resources
       if (!folder) {
         runner.addException(ResourceException::ofOnlyFoldersCanHaveChildren);
-      } else if (!folderType.isHome() && !folderType.isUserCreated()) {
-        runner.addException(ResourceException.ofNotCreatableInTargetFolder(this));
       }
     };
   }

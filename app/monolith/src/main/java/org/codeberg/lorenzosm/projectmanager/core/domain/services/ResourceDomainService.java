@@ -16,7 +16,7 @@ import jakarta.inject.Inject;
 import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
-import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.BiDomainAssertion;
+import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.TriDomainAssertion;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.capabilities.DomainCapability;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
@@ -73,7 +73,7 @@ public class ResourceDomainService {
       @Nullable ResourceData data,
       @Nonnull SpaceMember creator,
       @Nonnull Instant now) {
-    getResourceCreationAssertion().assertFor(assignment, creator);
+    getResourceCreationAssertion().assertFor(assignment, parentFolder, creator);
     final Resource resource =
         ResourceFactory.newResourceBuilder(parentFolder.getAssignment(), name, creator, now)
             .data(data)
@@ -159,7 +159,7 @@ public class ResourceDomainService {
       @Nullable SpaceMember creator) {
     if (creator == null) return DomainCapability.ofUnavailable();
     return DomainCapability.fromDomainAssertion(
-            getResourceCreationAssertion(), assignment, creator)
+            getResourceCreationAssertion(), assignment, parentFolder, creator)
         .and(parentFolder.canAddChild());
   }
 
@@ -191,10 +191,16 @@ public class ResourceDomainService {
    * <strong>Performance note</strong>: {@code assignment} is expected to be loaded with its {@code
    * space}.
    */
-  private @Nonnull BiDomainAssertion<Assignment, SpaceMember> getResourceCreationAssertion() {
-    return (assignment, creator, runner) -> {
+  private @Nonnull TriDomainAssertion<Assignment, Resource, SpaceMember>
+      getResourceCreationAssertion() {
+    return (assignment, parentFolder, creator, runner) -> {
       if (assignment.isArchived()) {
         runner.addException(ResourceException::ofNotCreatableInArchivedAssignment);
+      }
+      // FIXME [bug] should only allow creation in folders that are descendants of the Home folder
+      // (otherwise users can create in Trash/Archive folders too)
+      if (!parentFolder.isHomeFolder() && !parentFolder.isUserCreatedFolder()) {
+        runner.addException(ResourceException.ofNotCreatableInTargetFolder(parentFolder));
       }
       if (assignmentDomainService.isSpaceMemberNotParticipating(assignment, creator)) {
         runner.addException(ResourceException::ofCreatableOnlyByParticipants);
