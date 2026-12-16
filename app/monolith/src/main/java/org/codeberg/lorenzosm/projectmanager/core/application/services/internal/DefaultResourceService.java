@@ -213,7 +213,7 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
         //  be loaded/locked in order to prevent cycles.
         //  With the current approach, the whole tree is effectively locked during a move operation.
         // load the target folder with its ancestors (to prevent cycles)
-        final ResourceIdExt targetFolderId = updateCmd.resourceId();
+        final ResourceIdExt targetFolderId = updateCmd.parentFolderId().get();
         final Set<Resource> targetFolderWithAncestors =
             resourceRepository.loadAll(
                 resourceIsAncestorOfOrEqualTo(resourceIdIs(targetFolderId)),
