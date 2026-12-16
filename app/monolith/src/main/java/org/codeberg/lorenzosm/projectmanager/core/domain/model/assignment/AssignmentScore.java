@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment;
 
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.Embeddable;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -27,6 +28,8 @@ public class AssignmentScore {
   @Min(value = MIN_SCORE_VALUE)
   @Max(value = MAX_SCORE_VALUE)
   private BigDecimal value;
+
+  @Transient private BigDecimal normalizedValue;
 
   private boolean honors;
 
@@ -49,7 +52,7 @@ public class AssignmentScore {
   }
 
   public @Nonnull BigDecimal getValue() {
-    return value;
+    return getNormalizedValue();
   }
 
   public boolean getHonors() {
@@ -58,18 +61,28 @@ public class AssignmentScore {
 
   @Override
   public int hashCode() {
-    return Objects.hash(value, honors);
+    return Objects.hash(getNormalizedValue(), honors);
   }
 
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof AssignmentScore that)) return false;
-    return honors == that.honors && Objects.equals(value, that.value);
+    return honors == that.honors && Objects.equals(getNormalizedValue(), that.getNormalizedValue());
   }
 
   @Override
   public String toString() {
-    return new StringJoiner(",").add("value=" + value).add("honors=" + honors).toString();
+    return new StringJoiner(",")
+        .add("value=" + getNormalizedValue())
+        .add("honors=" + honors)
+        .toString();
+  }
+
+  private @Nonnull BigDecimal getNormalizedValue() {
+    if (normalizedValue == null) {
+      normalizedValue = value.stripTrailingZeros();
+    }
+    return normalizedValue;
   }
 
   public static final class Builder {

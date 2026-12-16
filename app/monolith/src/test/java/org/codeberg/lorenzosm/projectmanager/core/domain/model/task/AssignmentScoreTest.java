@@ -63,4 +63,11 @@ class AssignmentScoreTest {
     final var score3 = AssignmentScore.of(new BigDecimal("225000000e-7"));
     assertDoesNotThrow(score3::build);
   }
+
+  @Test
+  void two_scores_with_same_value_but_different_scale_are_equal() {
+    final AssignmentScore score1 = AssignmentScore.of(new BigDecimal("0.5")).build();
+    final AssignmentScore score2 = AssignmentScore.of(new BigDecimal("0.50")).build();
+    assertThat(score1).isEqualTo(score2);
+  }
 }
