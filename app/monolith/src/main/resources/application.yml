@@ -98,8 +98,12 @@ quarkus:
       test-port: 8082
     scheduler:
       enabled: false
+    kafka:
+      devservices:
+        image-name: apache/kafka:4.1.0
     keycloak:
       devservices:
+        image-name: quay.io/keycloak/keycloak:26.4.0
         users:
           alice: alice
           bob: bob
@@ -109,7 +113,8 @@ quarkus:
           bob: student
     # NOTE: to run the app seeder, comment the following lines...
     flyway:
-      locations: 'classpath:db/migrations, classpath:db/test-migrations'
+      locations: 'classpath:db/migration, classpath:db/test-migration'
+      clean-at-start: true
       baseline-on-migrate: true
       migrate-at-start: true
     datasource:
