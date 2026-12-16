@@ -105,7 +105,7 @@ public abstract class JpaAbstractRepository<
         entityType,
         idSpecification.apply(id),
         specificationMapper,
-        EntityLoadStrategy.ofDefault(),
+        loadStrategy,
         tombstonedSpecification,
         this::toEntityGraph);
   }
