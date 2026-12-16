@@ -251,6 +251,10 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
     return members;
   }
 
+  public @Nonnull TeamMember getLeader() {
+    return leader;
+  }
+
   public int getMembersCount() {
     return membersCount;
   }
@@ -298,6 +302,7 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
     ASSIGNMENT,
     MEMBERS,
     MEMBERS_SPACE_MEMBER,
+    LEADER
   }
 
   public static final class Builder {
