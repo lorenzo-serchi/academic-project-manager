@@ -175,7 +175,7 @@ public class JpaTaskRepository extends JpaAbstractRepository<Task, TaskIdExt, Ta
   @Override
   public void addTaskLabelAssignment(
       @Nonnull TaskLabelAssignment taskLabelAssignment, int labelsLimit) {
-    jpaUtils.add(taskLabelAssignment);
+    em.persist(taskLabelAssignment);
     final int affectedCount =
         em.createQuery(
                 """
