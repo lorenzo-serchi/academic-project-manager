@@ -385,7 +385,9 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
 
   @Override
   protected void syncWithParent(@Nonnull Resource parent) {
-    status = status.transitionTo(parent.status);
+    if (parent.isUserCreatedFolder()) {
+      status = status.transitionTo(parent.status);
+    }
   }
 
   @Override
