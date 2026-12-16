@@ -6,7 +6,9 @@
 package org.codeberg.lorenzosm.projectmanager.core.application.services.internal;
 
 import static java.util.Collections.emptySet;
+import static org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelSpecification.labelIdIsIn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelSpecification.labelIsAssignedToResource;
+import static org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelSpecification.spaceOfTheLabelIs;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.resourceAssignmentIs;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.resourceDbIdIsIn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.resourceIdIs;
@@ -65,6 +67,7 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assign
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.AssignmentException;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.AssignmentRepository;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label.LabelLoadableField;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelException;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelRepository;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.Resource;
@@ -132,7 +135,10 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
     final Assignment assignment =
         assignmentRepository
             .loadById(
-                creationCmd.assignmentId(), Loading.with(AssignmentLoadableField.TASK).build())
+                creationCmd.assignmentId(),
+                Loading.with(AssignmentLoadableField.TASK)
+                    .andWith(AssignmentLoadableField.SPACE)
+                    .build())
             .orElseThrow(() -> AssignmentException.ofNotFound(creationCmd.assignmentId()));
     final ResourceIdExt parentFolderId = creationCmd.parentFolderId();
     final Resource parentFolder =
@@ -165,6 +171,11 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
                     .and(spaceOfTheSpaceMemberHasId(assignment.getSpace().getSpaceId())))
             .orElseThrow(() -> SpaceMemberException.ofNotFoundForUser(creationCmd.creatorId()));
 
+    final Set<Label> labels =
+        labelRepository.loadAll(
+            labelIdIsIn(creationCmd.labelIds()).and(spaceOfTheLabelIs(assignment.getSpace())),
+            Loading.with(LabelLoadableField.SPACE).build());
+
     final Resource resource =
         resourceDomainService.createResource(
             assignment,
@@ -172,6 +183,7 @@ public class DefaultResourceService extends AbstractApplicationService<Resource>
             creationCmd.name(),
             creationCmd.data(),
             creator,
+            labels,
             clock.instant());
 
     eventPublisher.publish(resource.extractDomainEvents());

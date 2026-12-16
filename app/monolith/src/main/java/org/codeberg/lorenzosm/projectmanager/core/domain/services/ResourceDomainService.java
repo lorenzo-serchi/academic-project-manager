@@ -63,7 +63,6 @@ public class ResourceDomainService {
     return resources;
   }
 
-  // TODO [feature] implement ability to set labels at creation (already exists in Domain)
   /**
    * <strong>Performance note</strong>: {@code parentFolder} is expected to be loaded with its
    * {@code space}.
@@ -74,12 +73,14 @@ public class ResourceDomainService {
       @Nonnull ResourceName name,
       @Nullable ResourceData data,
       @Nonnull SpaceMember creator,
+      @Nonnull Set<Label> labels,
       @Nonnull Instant now) {
     getResourceCreationAssertion().assertFor(assignment, parentFolder, creator);
     final Resource resource =
         ResourceFactory.newResourceBuilder(parentFolder.getAssignment(), name, creator, now)
             .data(data)
             .parentFolder(parentFolder)
+            .labels(labels)
             .build();
     resourceRepository.add(resource);
     return resource;

@@ -7,22 +7,28 @@ package org.codeberg.lorenzosm.projectmanager.core.application.dto.resource.in.c
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.AssignmentIdExt;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceData;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceName;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 
 public class ResourceCreationCommand {
+
   private final AssignmentIdExt assignmentId;
   private final ResourceCreationParameters resourceCreationParameters;
   private final UserIdExt creatorId;
+  private final Set<LabelIdExt> labelIds;
 
   private ResourceCreationCommand(@Nonnull Builder builder) {
     assignmentId = Objects.requireNonNull(builder.assignmentId);
     resourceCreationParameters = Objects.requireNonNull(builder.resourceCreationParameters);
     creatorId = Objects.requireNonNull(builder.creatorId);
+    labelIds = Set.copyOf(builder.labelIds);
   }
 
   public static Builder newBuilder() {
@@ -49,10 +55,16 @@ public class ResourceCreationCommand {
     return creatorId;
   }
 
+  public @Nonnull Set<LabelIdExt> labelIds() {
+    return labelIds;
+  }
+
   public static final class Builder {
+
     private AssignmentIdExt assignmentId;
     private ResourceCreationParameters resourceCreationParameters;
     private UserIdExt creatorId;
+    private Set<LabelIdExt> labelIds = new HashSet<>();
 
     private Builder() {}
 
@@ -68,6 +80,11 @@ public class ResourceCreationCommand {
 
     public Builder creatorId(@Nonnull UserIdExt creatorId) {
       this.creatorId = creatorId;
+      return this;
+    }
+
+    public Builder labelIds(@Nonnull Set<LabelIdExt> labelIds) {
+      this.labelIds = labelIds;
       return this;
     }
 

@@ -121,6 +121,7 @@ public class ResourceRequestMapper {
                 request.metadata().resourceName(),
                 request.data()))
         .creatorId(userId)
+        .labelIds(idMapper.toDomainSkippingInvalid(request.metadata().labelIds(), LabelIdExt::of))
         .build();
   }
 

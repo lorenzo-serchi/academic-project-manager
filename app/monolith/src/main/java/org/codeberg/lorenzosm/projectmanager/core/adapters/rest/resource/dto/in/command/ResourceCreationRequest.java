@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.core.MediaType;
+import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceName;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jboss.resteasy.reactive.PartType;
@@ -45,7 +46,6 @@ public record ResourceCreationRequest(
 
   @Schema(name = "ResourceMetadata")
   public record ResourceMetadataDto(
-      // TODO [api] [feature] add ability to set labels at creation
       @Schema(
               description =
                   "Name of the resource. Required for folders. For files, if unspecified, the name from the uploaded one will be used.")
@@ -60,7 +60,9 @@ public record ResourceCreationRequest(
               description =
                   "Identifier of the parent folder. If unspecified, the resource is added to the root directory.")
           @Nullable
-          String parentFolderId) {
+          String parentFolderId,
+      @Schema(description = "Set of identifiers of the labels to apply to the resource.")
+          Set<String> labelIds) {
 
     public static final String RESOURCE_NAME_KEY = "resourceName";
   }
