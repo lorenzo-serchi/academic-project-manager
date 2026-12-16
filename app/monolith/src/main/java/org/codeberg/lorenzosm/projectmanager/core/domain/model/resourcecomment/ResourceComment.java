@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.resourcecomment;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resourcecomment.events.ResourceCommentEventFactory.commentCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.resourcecomment.events.ResourceCommentEventFactory.commentTombstoned;
 
@@ -26,7 +25,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.Doma
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.AggregateRoot;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.Resource;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.resourcecomment.ResourceCommentException.ResourceCommentError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resourcecomment.events.ResourceCommentEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
@@ -112,7 +110,7 @@ public class ResourceComment extends AggregateRoot<ResourceCommentIdExt, Resourc
    * @return {@code true} iff the resource comment was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(ResourceCommentError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       raiseEvent(commentTombstoned(this, tombstonedAt));
       return true;

@@ -22,6 +22,16 @@ public interface DomainAssertion<T> {
 
   /**
    * Returns {@code true} iff {@link #runWith(Object, DomainAssertionRunner)} resulted in no
+   * exceptions.
+   */
+  default boolean isGrantedFor(@Nonnull T target) {
+    final DomainAssertionRunner thrower = DomainAssertionRunner.ofThrower();
+    runWith(target, thrower);
+    return thrower.isGranted();
+  }
+
+  /**
+   * Returns {@code true} iff {@link #runWith(Object, DomainAssertionRunner)} resulted in no
    * (not-ignored) exceptions.
    */
   default boolean isGrantedFor(@Nonnull T target, @Nonnull Builder optionsBuilder) {

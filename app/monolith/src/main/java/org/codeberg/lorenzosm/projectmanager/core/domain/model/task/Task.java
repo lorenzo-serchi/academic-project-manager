@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.task;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.task.events.TaskEventFactory.taskCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.task.events.TaskEventFactory.taskDrafted;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.task.events.TaskEventFactory.taskLabelAssigned;
@@ -49,7 +48,6 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceRole;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.TaskException.TaskError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.events.TaskEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt_;
@@ -223,7 +221,7 @@ public class Task extends AggregateRoot<TaskIdExt, TaskEvent> {
   }
 
   public void draft() {
-    if (drafting.isGrantedFor(this, notThrowingOn(TaskError.ALREADY_DRAFTED))) {
+    if (drafting.isGrantedFor(this)) {
       final TaskStatus prevStatus = status;
       status = status.transitionTo(TaskStatus.DRAFTED);
       raiseEvent(taskDrafted(this, prevStatus));
@@ -231,7 +229,7 @@ public class Task extends AggregateRoot<TaskIdExt, TaskEvent> {
   }
 
   public void unDraft() {
-    if (unDrafting.isGrantedFor(this, notThrowingOn(TaskError.ALREADY_UNDRAFTED))) {
+    if (unDrafting.isGrantedFor(this)) {
       status = status.transitionTo(TaskStatus.AVAILABLE);
       raiseEvent(taskUnDrafted(this, status));
     }
@@ -263,7 +261,7 @@ public class Task extends AggregateRoot<TaskIdExt, TaskEvent> {
    * @return {@code true} iff the task was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(TaskError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       return true;
     }

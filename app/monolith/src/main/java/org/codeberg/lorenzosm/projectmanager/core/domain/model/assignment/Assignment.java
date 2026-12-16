@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.events.AssignmentEventFactory.advisorAdded;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.events.AssignmentEventFactory.advisorRemoved;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.events.AssignmentEventFactory.assignmentCreated;
@@ -46,7 +45,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.Doma
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.AggregateRoot;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
 import org.codeberg.lorenzosm.projectmanager.common.util.MathUtil;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.AssignmentException.AssignmentError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.events.AssignmentEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.RequestIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.RequestIdExt_;
@@ -233,14 +231,14 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
   }
 
   public void publish(@Nonnull Instant now) {
-    if (publishing.isGrantedFor(this, notThrowingOn(AssignmentError.ALREADY_PUBLISHED))) {
+    if (publishing.isGrantedFor(this)) {
       status = status.transitionTo(AssignmentStatus.PUBLISHED);
       raiseEvent(assignmentPublishedStatusChanged(this, now));
     }
   }
 
   public void unPublish(@Nonnull Instant now) {
-    if (unpublishing.isGrantedFor(this, notThrowingOn(AssignmentError.ALREADY_ARCHIVED))) {
+    if (unpublishing.isGrantedFor(this)) {
       status = status.transitionTo(AssignmentStatus.ARCHIVED);
       raiseEvent(assignmentPublishedStatusChanged(this, now));
     }
@@ -285,7 +283,7 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
    * @return {@code true} iff the assignment was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(AssignmentError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       raiseEvent(assignmentTombstoned(this, tombstonedAt));
       return true;

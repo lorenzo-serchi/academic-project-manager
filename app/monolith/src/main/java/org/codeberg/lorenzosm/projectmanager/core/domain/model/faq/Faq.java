@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.faq;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.events.FaqEventFactory.faqCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.events.FaqEventFactory.faqDraftedStatusChanged;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.events.FaqEventFactory.faqTombstoned;
@@ -37,7 +36,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.Doma
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.AggregateRoot;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
 import org.codeberg.lorenzosm.projectmanager.common.util.MathUtil;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.FaqException.FaqError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.events.FaqEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
@@ -161,7 +159,7 @@ public class Faq extends AggregateRoot<FaqIdExt, FaqEvent> {
   }
 
   public void draft(@Nonnull Instant now) {
-    if (drafting.isGrantedFor(this, notThrowingOn(FaqError.ALREADY_DRAFTED))) {
+    if (drafting.isGrantedFor(this)) {
       drafted = true;
       modifiedAt = now;
       raiseEvent(faqDraftedStatusChanged(this, now));
@@ -169,7 +167,7 @@ public class Faq extends AggregateRoot<FaqIdExt, FaqEvent> {
   }
 
   public void unDraft(@Nonnull Instant now) {
-    if (unDrafting.isGrantedFor(this, notThrowingOn(FaqError.ALREADY_NOT_DRAFTED))) {
+    if (unDrafting.isGrantedFor(this)) {
       drafted = false;
       modifiedAt = now;
       raiseEvent(faqDraftedStatusChanged(this, now));
@@ -202,7 +200,7 @@ public class Faq extends AggregateRoot<FaqIdExt, FaqEvent> {
    * @return {@code true} iff the task was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(FaqError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       raiseEvent(faqTombstoned(this, now));
       return true;

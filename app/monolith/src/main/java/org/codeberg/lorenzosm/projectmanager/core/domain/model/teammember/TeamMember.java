@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.events.TeamMemberEventFactory.publishingConsentChanged;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.events.TeamMemberEventFactory.teamMemberCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.events.TeamMemberEventFactory.teamMemberTombstoned;
@@ -30,7 +29,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.Aggregat
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.Team;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.TeamMemberException.TeamMemberError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.events.TeamMemberEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt_;
@@ -123,17 +121,15 @@ public class TeamMember extends AggregateRoot<TeamMemberIdExt, TeamMemberEvent> 
   }
 
   public void consentToPublishing(@Nonnull Instant now) {
-    if (consentingPublishing.isGrantedFor(
-        this, notThrowingOn(TeamMemberError.ALREADY_GIVEN_PUBLISHING_CONSENT))) {
-      this.publishingConsent = true;
+    if (consentingPublishing.isGrantedFor(this)) {
+      publishingConsent = true;
       raiseEvent(publishingConsentChanged(this, now));
     }
   }
 
   public void witholdPublishingConsent(@Nonnull Instant now) {
-    if (withholdingPublishing.isGrantedFor(
-        this, notThrowingOn(TeamMemberError.ALREADY_WITHHELD_PUBLISHING_CONSENT))) {
-      this.publishingConsent = false;
+    if (withholdingPublishing.isGrantedFor(this)) {
+      publishingConsent = false;
       raiseEvent(publishingConsentChanged(this, now));
     }
   }
@@ -142,7 +138,7 @@ public class TeamMember extends AggregateRoot<TeamMemberIdExt, TeamMemberEvent> 
    * @return {@code true} iff the team member was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(TeamMemberError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       raiseEvent(teamMemberTombstoned(this, now));
       return true;

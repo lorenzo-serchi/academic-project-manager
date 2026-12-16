@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement.events.AnnouncementEventFactory.announcementCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement.events.AnnouncementEventFactory.announcementTombstoned;
 
@@ -23,7 +22,6 @@ import java.util.StringJoiner;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.DomainAssertion;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.AggregateRoot;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement.AnnouncementException.AnnouncementError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.announcement.events.AnnouncementEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 
@@ -106,10 +104,10 @@ public class Announcement extends AggregateRoot<AnnouncementIdExt, AnnouncementE
   }
 
   /**
-   * @return {@code true} iff the annonucement was tombstoned as a result of this action.
+   * @return {@code true} iff the announcement was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(AnnouncementError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       raiseEvent(announcementTombstoned(this, now));
       return true;

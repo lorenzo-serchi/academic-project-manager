@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.space;
 
 import static java.util.stream.Collectors.toMap;
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceDescription.emptyDescription;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.space.events.SpaceEventFactory.spaceCreated;
 
@@ -41,7 +40,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.Aggregat
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.events.SpaceEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.exceptions.SpaceException;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.exceptions.SpaceException.SpaceError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMemberFactory;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember_;
@@ -217,25 +215,25 @@ public class Space extends AggregateRoot<SpaceIdExt, SpaceEvent> {
   }
 
   public void lock() {
-    if (locking.isGrantedFor(this, notThrowingOn(SpaceError.ALREADY_LOCKED))) {
+    if (locking.isGrantedFor(this)) {
       locked = true;
     }
   }
 
   public void unlock() {
-    if (unLocking.isGrantedFor(this, notThrowingOn(SpaceError.ALREADY_UNLOCKED))) {
+    if (unLocking.isGrantedFor(this)) {
       locked = false;
     }
   }
 
   public void show() {
-    if (showing.isGrantedFor(this, notThrowingOn(SpaceError.ALREADY_DISCOVERABLE))) {
+    if (showing.isGrantedFor(this)) {
       discoverable = true;
     }
   }
 
   public void hide() {
-    if (hiding.isGrantedFor(this, notThrowingOn(SpaceError.ALREADY_HIDDEN))) {
+    if (hiding.isGrantedFor(this)) {
       discoverable = false;
     }
   }
@@ -244,7 +242,7 @@ public class Space extends AggregateRoot<SpaceIdExt, SpaceEvent> {
    * @return {@code true} iff the task was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(SpaceError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       return true;
     }

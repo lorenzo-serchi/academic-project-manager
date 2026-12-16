@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.topicmessage;
 
 import static java.util.Collections.emptySet;
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.topicmessage.events.TopicMessageEventFactory.messageCreated;
 
 import jakarta.annotation.Nonnull;
@@ -27,7 +26,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.tree.Abs
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.topic.Topic;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.topicmessage.TopicMessageException.TopicMessageError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.topicmessage.events.TopicMessageEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt_;
@@ -121,7 +119,7 @@ public class TopicMessage
    * @return {@code true} iff the task was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(TopicMessageError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       return true;
     }

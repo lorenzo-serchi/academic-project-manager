@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.label;
 
 import static java.util.Collections.emptySet;
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.label.events.LabelEventFactory.labelCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.label.events.LabelEventFactory.labelTombstoned;
 
@@ -31,7 +30,6 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.Doma
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.tree.AbstractTreeNode;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.tree.TreeNode;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.LabelException.LabelError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.events.LabelEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 
@@ -156,7 +154,7 @@ public class Label extends AbstractTreeNode<Label, LabelIdExt, LabelEvent>
    * @return {@code true} iff the label was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Set<Label> descendants, @Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(LabelError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)){
       tombstonedAt = now;
       synchronize(this, descendants);
       raiseEvent(labelTombstoned(this, tombstonedAt));

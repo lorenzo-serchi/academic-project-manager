@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.topic;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.topic.events.TopicEventFactory.labelAssigned;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.topic.events.TopicEventFactory.labelRemoved;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.topic.events.TopicEventFactory.topicCreated;
@@ -42,8 +41,6 @@ import org.codeberg.lorenzosm.projectmanager.common.util.MathUtil;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assignment;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.TaskException.TaskError;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.topic.TopicException.TopicError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.topic.events.TopicEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt_;
@@ -212,14 +209,14 @@ public class Topic extends AggregateRoot<TopicIdExt, TopicEvent> {
   }
 
   public void lock(@Nonnull Instant now) {
-    if (locking.isGrantedFor(this, notThrowingOn(TopicError.ALREADY_LOCKED))) {
+    if (locking.isGrantedFor(this)) {
       locked = true;
       modifiedAt = now;
     }
   }
 
   public void unlock(@Nonnull Instant now) {
-    if (unLocking.isGrantedFor(this, notThrowingOn(TopicError.ALREADY_UNLOCKED))) {
+    if (unLocking.isGrantedFor(this)) {
       locked = false;
       modifiedAt = now;
     }
@@ -251,7 +248,7 @@ public class Topic extends AggregateRoot<TopicIdExt, TopicEvent> {
    * @return {@code true} iff the topic was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(TaskError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       return true;
     }

@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.team;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.team.events.TeamEventFactory.teamCreated;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.team.events.TeamEventFactory.teamDiscoverabilityChanged;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.team.events.TeamEventFactory.teamTombstoned;
@@ -40,7 +39,6 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assign
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.Assignment_;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.TeamException.TeamError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.events.TeamEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.TeamMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.TeamMemberFactory;
@@ -146,7 +144,7 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
   }
 
   public void verify(@Nonnull Instant now) {
-    if (verifying.isGrantedFor(this, notThrowingOn(TeamError.ALREADY_VERIFIED))) {
+    if (verifying.isGrantedFor(this)) {
       status = status.transitionTo(TeamStatus.VERIFIED);
       verifiedAt = now;
       raiseEvent(teamVerified(this, now));
@@ -154,7 +152,7 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
   }
 
   public void hide(@Nonnull Instant now) {
-    if (hiding.isGrantedFor(this, notThrowingOn(TeamError.ALREADY_HIDDEN))) {
+    if (hiding.isGrantedFor(this)) {
       discoverable = false;
       lastActiveAt = now;
       raiseEvent(teamDiscoverabilityChanged(this, now));
@@ -162,7 +160,7 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
   }
 
   public void show(@Nonnull Instant now) {
-    if (showing.isGrantedFor(this, notThrowingOn(TeamError.ALREADY_DISCOVERABLE))) {
+    if (showing.isGrantedFor(this)) {
       discoverable = true;
       lastActiveAt = now;
       raiseEvent(teamDiscoverabilityChanged(this, now));
@@ -173,7 +171,7 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
    * @return {@code true} iff the task was tombstoned as a result of this action.
    */
   public boolean tombstone(@Nonnull Instant now) {
-    if (tombstoning.isGrantedFor(this, notThrowingOn(TeamError.ALREADY_TOMBSTONED))) {
+    if (tombstoning.isGrantedFor(this)) {
       tombstonedAt = now;
       raiseEvent(teamTombstoned(this, now));
       return true;
@@ -203,7 +201,7 @@ public class Team extends AggregateRoot<TeamIdExt, TeamEvent> {
   }
 
   public void removeAssignment() {
-    if (unAssigning.isGrantedFor(this, notThrowingOn(TeamError.ALREADY_VERIFIED))) {
+    if (unAssigning.isGrantedFor(this)) {
       this.assignment = null;
       this.status = status.transitionTo(TeamStatus.VERIFIED);
     }

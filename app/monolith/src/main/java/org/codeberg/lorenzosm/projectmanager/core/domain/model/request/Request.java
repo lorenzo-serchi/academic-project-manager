@@ -5,7 +5,6 @@
 
 package org.codeberg.lorenzosm.projectmanager.core.domain.model.request;
 
-import static org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.AssertionRunnerOptions.notThrowingOn;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.request.events.RequestEventFactory.requestAccepted;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.request.events.RequestEventFactory.requestCancelled;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.request.events.RequestEventFactory.requestDenied;
@@ -30,7 +29,6 @@ import java.util.StringJoiner;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.DomainAssertion;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.entity.AggregateRoot;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.repository.EntityLoadableField;
-import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.RequestException.RequestError;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.request.events.RequestEvent;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
@@ -104,7 +102,7 @@ public abstract class Request extends AggregateRoot<RequestIdExt, RequestEvent> 
 
   /** <strong>Performance note</strong>: {@code requester} is expected to be loaded. */
   protected void accept(@Nonnull SpaceMember reviewer, @Nonnull Instant now) {
-    if (accepting.isGrantedFor(this, notThrowingOn(RequestError.ALREADY_ACCEPTED))) {
+    if (accepting.isGrantedFor(this)) {
       this.reviewer = reviewer;
       this.reviewedAt = now;
       this.status = RequestStatus.ACCEPTED;
@@ -117,7 +115,7 @@ public abstract class Request extends AggregateRoot<RequestIdExt, RequestEvent> 
       @Nonnull SpaceMember reviewer,
       @Nullable RequestMessage reasonOfDenial,
       @Nonnull Instant now) {
-    if (denying.isGrantedFor(this, notThrowingOn(RequestError.ALREADY_DENIED))) {
+    if (denying.isGrantedFor(this)) {
       this.reviewer = reviewer;
       this.reviewedAt = now;
       this.status = RequestStatus.DENIED;
@@ -128,7 +126,7 @@ public abstract class Request extends AggregateRoot<RequestIdExt, RequestEvent> 
 
   /** <strong>Performance note</strong>: {@code requester} is expected to be loaded. */
   public void cancel(@Nonnull Instant now) {
-    if (canceling.isGrantedFor(this, notThrowingOn(RequestError.ALREADY_CANCELED))) {
+    if (canceling.isGrantedFor(this)) {
       this.reviewedAt = now;
       this.status = RequestStatus.CANCELED;
       raiseEvent(requestCancelled(this, now));
