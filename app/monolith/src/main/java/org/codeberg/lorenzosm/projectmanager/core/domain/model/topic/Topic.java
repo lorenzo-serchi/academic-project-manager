@@ -322,7 +322,7 @@ public class Topic extends AggregateRoot<TopicIdExt, TopicEvent> {
     return creator;
   }
 
-  public @Nonnull UserIdExt creatorUserId() {
+  public @Nonnull UserIdExt getCreatorUserId() {
     return creatorUserId;
   }
 
