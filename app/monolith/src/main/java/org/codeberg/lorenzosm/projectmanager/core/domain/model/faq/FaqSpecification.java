@@ -23,6 +23,10 @@ public sealed interface FaqSpecification extends LeafSpecification<Faq> {
     return new ByIdIn(Set.of(faqId));
   }
 
+  static @Nonnull ByIdIn faqIdIsIn(@Nonnull Set<FaqIdExt> faqIds) {
+    return new ByIdIn(Set.copyOf(faqIds));
+  }
+
   static @Nonnull ByDbIdIn faqIs(@Nonnull Faq faq) {
     return new ByDbIdIn(Set.of(faq.getIdNonNull()));
   }
