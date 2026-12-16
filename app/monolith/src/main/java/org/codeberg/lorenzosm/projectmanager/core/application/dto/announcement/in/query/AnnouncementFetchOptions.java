@@ -20,6 +20,10 @@ public final class AnnouncementFetchOptions {
     requesterUserId = builder.requesterUserId;
   }
 
+  public static @Nonnull AnnouncementFetchOptions ofDefault() {
+    return newBuilder().build();
+  }
+
   public static @Nonnull Builder newBuilder() {
     return new Builder();
   }

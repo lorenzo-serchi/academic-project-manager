@@ -24,6 +24,10 @@ public final class ResourceCommentFetchOptions {
     return new Builder();
   }
 
+  public static @Nonnull ResourceCommentFetchOptions ofDefault() {
+    return newBuilder().build();
+  }
+
   public @Nonnull Set<ResourceCommentFetchOptionalField> fieldsToInclude() {
     return fieldsToInclude;
   }

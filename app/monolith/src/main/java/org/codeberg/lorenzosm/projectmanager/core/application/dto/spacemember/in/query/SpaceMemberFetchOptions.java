@@ -20,6 +20,10 @@ public final class SpaceMemberFetchOptions {
     requesterUserId = builder.requesterUserId;
   }
 
+  public static @Nonnull SpaceMemberFetchOptions ofDefault() {
+    return newBuilder().build();
+  }
+
   public static @Nonnull Builder newBuilder() {
     return new Builder();
   }

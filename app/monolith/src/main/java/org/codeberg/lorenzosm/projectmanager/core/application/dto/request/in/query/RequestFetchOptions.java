@@ -20,8 +20,12 @@ public final class RequestFetchOptions {
     requesterUserId = builder.requesterUserId;
   }
 
-  public static Builder newBuilder() {
+  public static @Nonnull Builder newBuilder() {
     return new Builder();
+  }
+
+  public static @Nonnull RequestFetchOptions ofDefault() {
+    return newBuilder().build();
   }
 
   public @Nonnull Set<RequestFetchOptionalField> fieldsToInclude() {

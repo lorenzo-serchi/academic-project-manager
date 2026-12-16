@@ -38,6 +38,10 @@ public final class ResourceFetchOptions {
     return new Builder();
   }
 
+  public static @Nonnull ResourceFetchOptions ofDefault() {
+    return newBuilder().build();
+  }
+
   public @Nonnull Set<ResourceFetchOptionalField> fieldsToInclude() {
     return fieldsToInclude;
   }

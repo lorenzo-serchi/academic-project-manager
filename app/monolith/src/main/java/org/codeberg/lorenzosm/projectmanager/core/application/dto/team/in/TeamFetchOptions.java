@@ -33,6 +33,10 @@ public final class TeamFetchOptions {
     return new Builder();
   }
 
+  public static @Nonnull TeamFetchOptions ofDefault() {
+    return newBuilder().build();
+  }
+
   public @Nonnull Set<TeamFetchOptionalField> fieldsToInclude() {
     return fieldsToInclude;
   }
