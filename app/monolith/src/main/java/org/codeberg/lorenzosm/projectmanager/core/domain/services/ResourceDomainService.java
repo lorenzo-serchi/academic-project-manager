@@ -58,7 +58,9 @@ public class ResourceDomainService {
         ResourceFactory.initializeTrash(assignment, root, creator, assignment.getCreatedAt());
     final Resource archive =
         ResourceFactory.initializeArchive(assignment, root, creator, assignment.getCreatedAt());
-    return Set.of(root, home, trash, archive);
+    final Set<Resource> resources = Set.of(root, home, trash, archive);
+    resourceRepository.addAll(resources);
+    return resources;
   }
 
   // TODO [feature] implement ability to set labels at creation (already exists in Domain)
