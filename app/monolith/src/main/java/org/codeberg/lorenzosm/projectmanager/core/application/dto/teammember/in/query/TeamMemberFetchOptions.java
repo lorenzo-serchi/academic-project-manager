@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.projectmanager.core.application.dto.teammember.in
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import java.util.HashSet;
 import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 
@@ -36,7 +37,7 @@ public class TeamMemberFetchOptions {
   }
 
   public static final class Builder {
-    private Set<TeamMemberFetchOptionalField> fieldsToInclude;
+    private Set<TeamMemberFetchOptionalField> fieldsToInclude = new HashSet<>();
     private UserIdExt requesterUserId;
 
     private Builder() {}

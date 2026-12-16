@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.projectmanager.core.application.dto.space.in.quer
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import java.util.HashSet;
 import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.UserIdExt;
 
@@ -43,7 +44,7 @@ public final class SpaceFetchOptions {
   }
 
   public static final class Builder {
-    private Set<SpaceFetchOptionalField> fieldsToInclude;
+    private Set<SpaceFetchOptionalField> fieldsToInclude = new HashSet<>();
     private UserIdExt requesterUserId;
 
     private Builder() {}
