@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.space.in.command.SpaceCreationCommand;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.events.SpaceEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
@@ -44,6 +45,27 @@ public class SpaceGenerator {
     this.spaceEventPublisher = spaceEventPublisher;
   }
 
+  public @Nonnull SpaceCreationCommand.Builder generateSpaceCreationCommand(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel) {
+    final ModelGenerator<SpaceModel> modelGenerator = ModelGenerator.fromModel(spaceModel);
+    return SpaceCreationCommand.newBuilder()
+        .name(modelGenerator.generateField(SpaceModel::name))
+        .description(modelGenerator.generateField(SpaceModel::description))
+        .locked(modelGenerator.generateField(SpaceModel::locked))
+        .discoverable(modelGenerator.generateField(SpaceModel::discoverable))
+        .candidatePassword(modelGenerator.generateField(SpaceModel::candidatePassword))
+        .advisorPassword(modelGenerator.generateField(SpaceModel::advisorPassword))
+        .creatorId(professor.getUserId());
+  }
+
+  public @Nonnull Set<Space> generateSpaces(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel, int count) {
+    return TimeDistribution.ofUniform(AppModel.getDefaultSpaceCreationRange().getDuration())
+        .sampleInstants(AppModel.getDefaultSpaceCreationRange().start(), count)
+        .map(createdAt -> doGenerateSpace(professor, spaceModel, createdAt))
+        .collect(Collectors.toSet());
+  }
+
   public @Nonnull Set<Space> generateSpaces(
       @Nonnull User professor, @Nonnull SpaceModel spaceModel) {
     return doGenerateSpaces(professor, spaceModel, AppModel.getDefaultSpaceCreationRange());
@@ -60,6 +82,19 @@ public class SpaceGenerator {
         spaceModel,
         TimeDistribution.ofUniform(AppModel.getDefaultSpaceCreationRange().getDuration())
             .sampleInstant(AppModel.getDefaultSpaceCreationRange().start()));
+  }
+
+  public @Nonnull Space generateSpace(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel, @Nonnull TimeRange timeRange) {
+    return doGenerateSpace(professor, spaceModel, timeRange);
+  }
+
+  private @Nonnull Space doGenerateSpace(
+      @Nonnull User professor, @Nonnull SpaceModel spaceModel, @Nonnull TimeRange timeRange) {
+    return doGenerateSpace(
+        professor,
+        spaceModel,
+        TimeDistribution.ofUniform(timeRange.getDuration()).sampleInstant(timeRange.start()));
   }
 
   private @Nonnull Set<Space> doGenerateSpaces(
@@ -81,6 +116,7 @@ public class SpaceGenerator {
             modelGenerator.generateField(SpaceModel::description),
             modelGenerator.generateField(SpaceModel::locked),
             modelGenerator.generateField(SpaceModel::discoverable),
+            modelGenerator.generateField(SpaceModel::preferences),
             professor,
             createdAt);
     spaceEventPublisher.publish(space.extractDomainEvents());

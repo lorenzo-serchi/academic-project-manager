@@ -88,8 +88,20 @@ public final class UserModel {
     return newProfessorBuilder().build();
   }
 
+  public static @Nonnull UserModel ofVerifiedProfessor() {
+    return newProfessorBuilder().emailVerified(true).build();
+  }
+
   public static @Nonnull UserModel ofStudent() {
     return newStudentBuilder().build();
+  }
+
+  public static @Nonnull UserModel ofVerifiedStudent() {
+    return newStudentBuilder().emailVerified(true).build();
+  }
+
+  public static @Nonnull UserModel ofUnVerifiedStudent() {
+    return newStudentBuilder().emailVerified(false).build();
   }
 
   public static @Nonnull Builder newAdminBuilder() {
@@ -175,6 +187,11 @@ public final class UserModel {
 
     public Builder emailVerified(@Nonnull FieldGenerator<Boolean> emailVerified) {
       this.emailVerified = emailVerified;
+      return this;
+    }
+
+    public Builder emailVerified(boolean emailVerified) {
+      this.emailVerified = ctx -> emailVerified;
       return this;
     }
 

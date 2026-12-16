@@ -9,15 +9,15 @@ import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.transaction.Transactional.TxType;
 import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.user.User;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.generators.UserGenerator;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.UserModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
 
 @ApplicationScoped
-@Transactional(TxType.REQUIRES_NEW)
+@Transactional
 public class UserSeeder {
 
   private final UserGenerator userGenerator;
@@ -28,7 +28,17 @@ public class UserSeeder {
   }
 
   public @Nonnull Set<User> createUsers(int count) {
-    return userGenerator.generateUsers(UserModel.ofDefault(), count);
+    return userGenerator.generateUsers(
+        UserModel.ofDefault(), AppModel.getDefaultUserCreationRange(), count);
+  }
+
+  public @Nonnull Set<User> createUsers(@Nonnull UserModel userModel, int count) {
+    return userGenerator.generateUsers(userModel, AppModel.getDefaultUserCreationRange(), count);
+  }
+
+  public @Nonnull Set<User> createUsers(
+      @Nonnull UserModel userModel, @Nonnull TimeRange timeRange, int count) {
+    return userGenerator.generateUsers(userModel, timeRange, count);
   }
 
   public @Nonnull User createUser(@Nonnull UserModel userModel) {

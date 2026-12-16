@@ -74,6 +74,14 @@ public final class CategoricalDistribution<K> {
   }
 
   public @Nonnull K sample() {
+    return doSample(this.ctx);
+  }
+
+  public @Nonnull K sample(@Nonnull GenerationContext ctx) {
+    return doSample(ctx);
+  }
+
+  private @Nonnull K doSample(@Nonnull GenerationContext ctx) {
     final double randomValue = ctx.rng().nextDouble();
     int index = Arrays.binarySearch(cumulativeProbabilities, randomValue);
     if (index < 0) {

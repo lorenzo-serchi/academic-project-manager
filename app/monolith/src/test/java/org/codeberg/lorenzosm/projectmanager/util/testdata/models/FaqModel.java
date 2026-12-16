@@ -31,7 +31,15 @@ public final class FaqModel {
   }
 
   public static @Nonnull FaqModel ofDefault() {
-    return new Builder().build();
+    return newBuilder().build();
+  }
+
+  public static @Nonnull FaqModel ofDrafted() {
+    return newBuilder().drafted(true).build();
+  }
+
+  public static @Nonnull FaqModel ofUndrafted() {
+    return newBuilder().drafted(false).build();
   }
 
   public static @Nonnull Builder newBuilder() {
@@ -63,6 +71,11 @@ public final class FaqModel {
       return this;
     }
 
+    public Builder question(@Nonnull FaqQuestion question) {
+      this.question = ctx -> question;
+      return this;
+    }
+
     public Builder answer(@Nonnull FieldGenerator<FaqAnswer> answer) {
       this.answer = answer;
       return this;
@@ -70,6 +83,11 @@ public final class FaqModel {
 
     public Builder drafted(@Nonnull FieldGenerator<Boolean> drafted) {
       this.drafted = drafted;
+      return this;
+    }
+
+    public Builder drafted(boolean drafted) {
+      this.drafted = ctx -> drafted;
       return this;
     }
 

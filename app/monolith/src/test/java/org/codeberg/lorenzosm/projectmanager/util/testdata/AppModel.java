@@ -7,39 +7,44 @@ package org.codeberg.lorenzosm.projectmanager.util.testdata;
 
 import jakarta.annotation.Nonnull;
 import java.time.Duration;
-import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.FakeInstant;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
 
 public final class AppModel {
 
-  private static final Instant APP_EPOCH = FakeInstant.MIN;
-  private static final Duration CREATION_DURATION = Duration.ofDays(1);
+  private static final TimeRange APP_TIMERANGE =
+      TimeRange.of(FakeInstant.MIN, Duration.of(1000, ChronoUnit.DAYS));
 
   // ordered time ranges to simplify seeding and ensure causality
-  private static final TimeRange DEFAULT_USER_CREATION_RANGE =
-      TimeRange.of(APP_EPOCH, CREATION_DURATION);
+  private static final TimeRange DEFAULT_USER_CREATION_RANGE;
+  private static final TimeRange DEFAULT_SPACE_CREATION_RANGE;
+  private static final TimeRange DEFAULT_SPACE_MEMBER_CREATION_RANGE;
+  private static final TimeRange DEFAULT_TASK_CREATION_RANGE;
+  private static final TimeRange DEFAULT_TEAM_CREATION_RANGE;
+  private static final TimeRange DEFAULT_ASSIGNMENT_CREATION_RANGE;
+  private static final TimeRange DEFAULT_RESOURCE_CREATION_RANGE;
+  private static final TimeRange DEFAULT_TOPIC_CREATION_RANGE;
 
-  private static final TimeRange DEFAULT_SPACE_CREATION_RANGE =
-      TimeRange.of(DEFAULT_USER_CREATION_RANGE.end(), CREATION_DURATION);
-
-  private static final TimeRange DEFAULT_SPACE_MEMBER_CREATION_RANGE =
-      TimeRange.of(DEFAULT_SPACE_CREATION_RANGE.end(), CREATION_DURATION);
-
-  private static final TimeRange DEFAULT_TASK_CREATION_RANGE =
-      TimeRange.of(DEFAULT_SPACE_MEMBER_CREATION_RANGE.end(), CREATION_DURATION);
-
-  private static final TimeRange DEFAULT_TEAM_CREATION_RANGE =
-      TimeRange.of(DEFAULT_TASK_CREATION_RANGE.end(), CREATION_DURATION);
-
-  private static final TimeRange DEFAULT_TEAM_VERIFICATION_RANGE =
-      TimeRange.of(DEFAULT_TEAM_CREATION_RANGE.end(), CREATION_DURATION);
-
-  private static final TimeRange DEFAULT_ASSIGNMENT_CREATION_RANGE =
-      TimeRange.of(DEFAULT_TEAM_VERIFICATION_RANGE.end(), CREATION_DURATION);
+  static {
+    final List<TimeRange> timeRanges = TimeRange.splitInto(APP_TIMERANGE, 7);
+    DEFAULT_USER_CREATION_RANGE = timeRanges.getFirst();
+    DEFAULT_SPACE_CREATION_RANGE = timeRanges.get(1);
+    DEFAULT_SPACE_MEMBER_CREATION_RANGE = timeRanges.get(2);
+    DEFAULT_TASK_CREATION_RANGE = timeRanges.get(3);
+    DEFAULT_TEAM_CREATION_RANGE = timeRanges.get(4);
+    DEFAULT_RESOURCE_CREATION_RANGE = timeRanges.get(5);
+    DEFAULT_TOPIC_CREATION_RANGE = timeRanges.get(5);
+    DEFAULT_ASSIGNMENT_CREATION_RANGE = timeRanges.getLast();
+  }
 
   private AppModel() {
     // This utility class should not be instantiated
+  }
+
+  public static @Nonnull TimeRange getDefaultAppRange() {
+    return APP_TIMERANGE;
   }
 
   public static @Nonnull TimeRange getDefaultUserCreationRange() {
@@ -62,11 +67,15 @@ public final class AppModel {
     return DEFAULT_TEAM_CREATION_RANGE;
   }
 
-  public static @Nonnull TimeRange getDefaultTeamVerificationRange() {
-    return DEFAULT_TEAM_VERIFICATION_RANGE;
-  }
-
   public static @Nonnull TimeRange getDefaultAssignmentCreationRange() {
     return DEFAULT_ASSIGNMENT_CREATION_RANGE;
+  }
+
+  public static @Nonnull TimeRange getDefaultResourceCreationRange() {
+    return DEFAULT_RESOURCE_CREATION_RANGE;
+  }
+
+  public static @Nonnull TimeRange getDefaultTopicCreationRange() {
+    return DEFAULT_TOPIC_CREATION_RANGE;
   }
 }

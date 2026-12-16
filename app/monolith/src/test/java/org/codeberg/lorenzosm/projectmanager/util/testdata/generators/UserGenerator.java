@@ -34,13 +34,6 @@ public class UserGenerator {
     this.userDomainService = userDomainService;
   }
 
-  public @Nonnull Set<User> generateUsers(@Nonnull UserModel userModel, int usersCount) {
-    return USER_CREATION_PROCESS
-        .apply(usersCount)
-        .mapInstants(createdAt -> generateUser(userModel, createdAt))
-        .collect(Collectors.toSet());
-  }
-
   public @Nonnull User generateUser(@Nonnull UserModel userModel) {
     return doGenerateUser(userModel, AppModel.getDefaultUserCreationRange());
   }
@@ -48,6 +41,22 @@ public class UserGenerator {
   public @Nonnull User generateUser(
       @Nonnull UserModel userModel, @Nonnull TimeRange creationRange) {
     return doGenerateUser(userModel, creationRange);
+  }
+
+  public @Nonnull Set<User> generateUsersAverageCount(
+      @Nonnull UserModel userModel, int averageCount) {
+    return USER_CREATION_PROCESS
+        .apply(averageCount)
+        .mapInstants(createdAt -> generateUser(userModel, createdAt))
+        .collect(Collectors.toSet());
+  }
+
+  public @Nonnull Set<User> generateUsers(
+      @Nonnull UserModel userModel, @Nonnull TimeRange timeRange, int count) {
+    return TimeDistribution.ofUniform(timeRange.getDuration())
+        .sampleInstants(timeRange.start(), count)
+        .map(createdAt -> generateUser(userModel, createdAt))
+        .collect(Collectors.toSet());
   }
 
   private @Nonnull User doGenerateUser(
@@ -70,11 +79,10 @@ public class UserGenerator {
             .email(modelGenerator.generateField(m -> m.email(firstName, lastName)))
             .emailVerified(modelGenerator.generateField(UserModel::emailVerified))
             .username(
-                modelGenerator.generateField(
-                    m ->
-                        m.username() != null
-                            ? m.username()
-                            : m.usernameFromFullname(firstName, lastName)))
+                modelGenerator.generateField(m ->
+                    m.username() != null
+                        ? m.username()
+                        : m.usernameFromFullname(firstName, lastName)))
             .enabled(modelGenerator.generateField(UserModel::enabled))
             .roles(modelGenerator.generateField(UserModel::roles))
             .createdAt(createdAt));

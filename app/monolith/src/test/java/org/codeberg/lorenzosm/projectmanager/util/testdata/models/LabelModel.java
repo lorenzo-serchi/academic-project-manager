@@ -50,6 +50,10 @@ public final class LabelModel {
     color = Objects.requireNonNull(builder.color);
   }
 
+  public static @Nonnull FieldGenerator<LabelName> getDefaultName() {
+    return DEFAULT_NAME;
+  }
+
   public static @Nonnull LabelModel ofDefault() {
     return newBuilder().build();
   }
@@ -80,6 +84,11 @@ public final class LabelModel {
 
     public Builder name(@Nonnull FieldGenerator<LabelName> name) {
       this.name = name;
+      return this;
+    }
+
+    public Builder name(@Nonnull LabelName name) {
+      this.name = ctx -> name;
       return this;
     }
 

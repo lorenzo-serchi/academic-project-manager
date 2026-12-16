@@ -12,9 +12,11 @@ import jakarta.persistence.EntityManager;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.label.in.command.LabelCreationCommand;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.events.LabelEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
@@ -22,8 +24,10 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.services.LabelDomainSer
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.LabelModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.BinomialPointProcess;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.ModelGenerator;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.distributions.TimeDistribution;
 
 @ApplicationScoped
 public class LabelGenerator {
@@ -38,7 +42,12 @@ public class LabelGenerator {
       availableLabels -> {
         final GenerationContext ctx = GenerationContext.ofDefault();
         return !availableLabels.isEmpty() && ctx.rng().nextDouble() <= PARENTING_PROBABILITY
-            ? ctx.faker().options().option(availableLabels.toArray(new Label[0]))
+            ? ctx.faker()
+                .options()
+                .option(
+                    availableLabels.stream()
+                        .sorted(Comparator.comparing(Label::getIdNonNull))
+                        .toArray(Label[]::new))
             : null;
       };
   private static final Function<Space, BinomialPointProcess> LABEL_CREATION_PROCESS =
@@ -62,16 +71,62 @@ public class LabelGenerator {
     this.labelEventPublisher = labelEventPublisher;
   }
 
+  public @Nonnull LabelCreationCommand.Builder generateLabelCreationCommand(
+      @Nonnull Space space, @Nonnull LabelModel labelModel) {
+    final ModelGenerator<LabelModel> modelGenerator = ModelGenerator.fromModel(labelModel);
+    return LabelCreationCommand.newBuilder()
+        .spaceId(space.getSpaceId())
+        .name(modelGenerator.generateField(LabelModel::name))
+        .description(modelGenerator.generateField(LabelModel::description))
+        .color(modelGenerator.generateField(LabelModel::color));
+  }
+
+  public @Nonnull Label generateLabel(
+      @Nonnull Space space, @Nonnull Label parentLabel, @Nonnull LabelModel labelModel) {
+    final ModelGenerator<LabelModel> modelGenerator = ModelGenerator.fromModel(labelModel);
+    final Label label =
+        labelDomainService.createLabel(
+            space,
+            modelGenerator.generateField(LabelModel::name),
+            modelGenerator.generateField(LabelModel::description),
+            modelGenerator.generateField(LabelModel::color),
+            parentLabel,
+            InstantUtils.randomBetween(
+                TimeRange.of(space.getCreatedAt(), LABEL_CREATION_DURATION)));
+    labelEventPublisher.publish(label.extractDomainEvents());
+    return label;
+  }
+
+  public @Nonnull Label generateLabel(
+      @Nonnull Space space,
+      @Nonnull Set<Label> availableParentLabels,
+      @Nonnull LabelModel labelModel) {
+    return doGenerateLabel(
+        space,
+        availableParentLabels,
+        labelModel,
+        InstantUtils.randomBetween(TimeRange.of(space.getCreatedAt(), LABEL_CREATION_DURATION)));
+  }
+
+  public @Nonnull Set<Label> generateLabels(
+      @Nonnull Space space, @Nonnull LabelModel labelModel, int count) {
+    final Set<Label> labels = new HashSet<>();
+    TimeDistribution.ofUniform(LABEL_CREATION_DURATION)
+        .sampleInstants(space.getCreatedAt(), count)
+        .forEach(createdAt -> labels.add(doGenerateLabel(space, labels, labelModel, createdAt)));
+    return labels;
+  }
+
   public @Nonnull Set<Label> generateLabels(@Nonnull Space space, @Nonnull LabelModel labelModel) {
     final Set<Label> labels = new HashSet<>();
     LABEL_CREATION_PROCESS
         .apply(space)
         .sampleInstants()
-        .forEach(createdAt -> labels.add(generateLabel(space, labels, labelModel, createdAt)));
+        .forEach(createdAt -> labels.add(doGenerateLabel(space, labels, labelModel, createdAt)));
     return labels;
   }
 
-  private @Nonnull Label generateLabel(
+  private @Nonnull Label doGenerateLabel(
       @Nonnull Space space,
       @Nonnull Set<Label> availableParentLabels,
       @Nonnull LabelModel labelModel,

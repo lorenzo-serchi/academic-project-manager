@@ -7,17 +7,7 @@ package org.codeberg.lorenzosm.projectmanager.util.testdata.util;
 
 import java.time.Instant;
 
-/**
- * Allows for tests to be independent of the system-clock.
- *
- * <p>All tests should act in the range:
- *
- * <pre>
- *     [{@link #MIN},{@link #PAST}] or [{@link #FUTURE},{@link #MAX}]
- * </pre>
- *
- * by doing so they are guaranteed stable results independent of the system clock.
- */
+/** Allows for tests to be independent of the system-clock. */
 public final class FakeInstant {
 
   /** An instant guaranteed to be in the past before {@link FakeInstant#PAST} */

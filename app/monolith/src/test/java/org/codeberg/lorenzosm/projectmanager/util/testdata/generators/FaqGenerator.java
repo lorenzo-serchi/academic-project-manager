@@ -11,10 +11,12 @@ import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.datafaker.Faker;
+import org.codeberg.lorenzosm.projectmanager.core.application.dto.faq.in.command.FaqCreationCommand;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.Faq;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.faq.events.FaqEventPublisher;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
@@ -23,8 +25,10 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.services.FaqDomainServi
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.FaqModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.BinomialPointProcess;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.ModelGenerator;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.distributions.TimeDistribution;
 
 @ApplicationScoped
 public class FaqGenerator {
@@ -37,9 +41,21 @@ public class FaqGenerator {
   private static final Function<Set<Label>, Set<Label>> ASSIGNED_LABELS =
       availableLabels -> {
         final Faker faker = GenerationContext.ofDefault().faker();
-        return availableLabels.stream()
-            .filter(label -> faker.random().nextBoolean())
-            .collect(Collectors.toSet());
+        Set<Label> randomSet =
+            availableLabels.stream()
+                .filter(label -> faker.random().nextBoolean())
+                .collect(Collectors.toSet());
+        if (randomSet.isEmpty() && !availableLabels.isEmpty()) {
+          randomSet =
+              Set.of(
+                  faker
+                      .options()
+                      .option(
+                          availableLabels.stream()
+                              .sorted(Comparator.comparing(Label::getIdNonNull))
+                              .toArray(Label[]::new)));
+        }
+        return randomSet;
       };
   private static final Function<Space, BinomialPointProcess> FAQ_CREATION_PROCESS =
       space ->
@@ -52,32 +68,68 @@ public class FaqGenerator {
   private final FaqEventPublisher faqEventPublisher;
 
   @Inject
-  FaqGenerator(@Nonnull FaqDomainService faqDomainService, @Nonnull FaqEventPublisher faqEventPublisher) {
+  FaqGenerator(
+      @Nonnull FaqDomainService faqDomainService, @Nonnull FaqEventPublisher faqEventPublisher) {
     this.faqDomainService = faqDomainService;
     this.faqEventPublisher = faqEventPublisher;
+  }
+
+  public @Nonnull FaqCreationCommand.Builder generateFaqCreationCommand(
+      @Nonnull Space space, @Nonnull FaqModel faqModel, @Nonnull Set<Label> availableLabels) {
+    final ModelGenerator<FaqModel> modelGenerator = ModelGenerator.fromModel(faqModel);
+    return FaqCreationCommand.newBuilder()
+        .space(space.getSpaceId())
+        .question(modelGenerator.generateField(FaqModel::question))
+        .answer(modelGenerator.generateField(FaqModel::answer))
+        .drafted(modelGenerator.generateField(FaqModel::drafted))
+        .labelIds(
+            ASSIGNED_LABELS.apply(availableLabels).stream()
+                .map(Label::getLabelId)
+                .collect(Collectors.toSet()));
+  }
+
+  public @Nonnull Faq generateFaq(
+      @Nonnull Space space, @Nonnull Set<Label> availableLabels, @Nonnull FaqModel faqModel) {
+    return doGenerateFaq(
+        space,
+        availableLabels,
+        faqModel,
+        InstantUtils.randomBetween(TimeRange.of(space.getCreatedAt(), FAQ_CREATION_DURATION)));
+  }
+
+  public @Nonnull Set<Faq> generateFaqs(
+      @Nonnull Space space,
+      @Nonnull Set<Label> availableLabels,
+      @Nonnull FaqModel faqModel,
+      int count) {
+    return TimeDistribution.ofUniform(FAQ_CREATION_DURATION)
+        .sampleInstants(space.getCreatedAt(), count)
+        .map(createdAt -> doGenerateFaq(space, availableLabels, faqModel, createdAt))
+        .collect(Collectors.toSet());
   }
 
   public @Nonnull Set<Faq> generateFaqs(
       @Nonnull Space space, @Nonnull Set<Label> availableLabels, @Nonnull FaqModel faqModel) {
     return FAQ_CREATION_PROCESS
         .apply(space)
-        .mapInstants(createdAt -> generateFaq(space, availableLabels, faqModel, createdAt))
+        .mapInstants(createdAt -> doGenerateFaq(space, availableLabels, faqModel, createdAt))
         .collect(Collectors.toSet());
   }
 
-  private @Nonnull Faq generateFaq(
+  private @Nonnull Faq doGenerateFaq(
       @Nonnull Space space,
       @Nonnull Set<Label> availableLabels,
       @Nonnull FaqModel faqModel,
       @Nonnull Instant createdAt) {
     final ModelGenerator<FaqModel> modelGenerator = ModelGenerator.fromModel(faqModel);
-    final Faq faq = faqDomainService.createFaq(
-        space,
-        modelGenerator.generateField(FaqModel::question),
-        modelGenerator.generateField(FaqModel::answer),
-        modelGenerator.generateField(FaqModel::drafted),
-        ASSIGNED_LABELS.apply(availableLabels),
-        createdAt);
+    final Faq faq =
+        faqDomainService.createFaq(
+            space,
+            modelGenerator.generateField(FaqModel::question),
+            modelGenerator.generateField(FaqModel::answer),
+            modelGenerator.generateField(FaqModel::drafted),
+            ASSIGNED_LABELS.apply(availableLabels),
+            createdAt);
     faqEventPublisher.publish(faq.extractDomainEvents());
     return faq;
   }

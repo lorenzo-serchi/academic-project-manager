@@ -8,8 +8,9 @@ package org.codeberg.lorenzosm.projectmanager.util.testdata.models;
 import jakarta.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.function.Function;
 import org.codeberg.lorenzosm.projectmanager.common.util.Pair;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMemberAbout;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceRole;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.FieldGenerator;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.NullableFieldGenerator;
@@ -25,36 +26,56 @@ public class SpaceMemberModel {
   private static final CategoricalDistribution<SpaceRole> ROLE_DISTRIBUTION =
       CategoricalDistribution.of(
           Arrays.stream(SpaceRole.values())
-              .map(
-                  spaceRole ->
-                      new Pair<>(
-                          spaceRole,
-                          switch (spaceRole) {
-                            case ADVISOR -> ADVISOR_ROLE_PROBABILITY;
-                            case CANDIDATE -> CANDIDATE_ROLE_PROBABILITY;
-                            case ORGANIZER -> 0d;
-                          }))
+              .map(spaceRole ->
+                  new Pair<>(
+                      spaceRole,
+                      switch (spaceRole) {
+                        case ADVISOR -> ADVISOR_ROLE_PROBABILITY;
+                        case CANDIDATE -> CANDIDATE_ROLE_PROBABILITY;
+                        case ORGANIZER -> 0d;
+                      }))
               .toList());
 
   // defaults
-  private static final FieldGenerator<SpaceRole> DEFAULT_ROLE = ctx -> ROLE_DISTRIBUTION.sample();
-  private static final Function<SpaceRole, NullableFieldGenerator<Integer>>
-      DEFAULT_ACTIVE_ADVISORIES_LIMIT =
-          spaceRole ->
-              spaceRole == SpaceRole.ADVISOR
-                  ? ctx -> ctx.faker().random().nextInt(0, 5)
-                  : ctx -> null;
+  private static final FieldGenerator<SpaceRole> DEFAULT_ROLE = ROLE_DISTRIBUTION::sample;
+  private static final FieldGenerator<SpaceMemberAbout> DEFAULT_ABOUT =
+      ctx ->
+          SpaceMemberAbout.of(ctx.faker().lorem().maxLengthSentence(SpaceMemberAbout.MAX_LENGTH));
+  private static final FieldGenerator<Integer> DEFAULT_ACTIVE_ADVISORIES_LIMIT =
+      ctx -> ctx.faker().random().nextInt(0, SpaceMember.MAX_ACTIVE_ADVISORIES_LIMIT);
 
   private final FieldGenerator<SpaceRole> role;
-  private final Function<SpaceRole, NullableFieldGenerator<Integer>> activeAdvisoriesLimit;
+  private final FieldGenerator<SpaceMemberAbout> about;
+  private final FieldGenerator<Integer> activeAdvisoriesLimit;
 
   private SpaceMemberModel(@Nonnull Builder builder) {
     role = Objects.requireNonNull(builder.role);
+    about = Objects.requireNonNull(builder.about);
     activeAdvisoriesLimit = Objects.requireNonNull(builder.activeAdvisoriesLimit);
   }
 
   public static @Nonnull SpaceMemberModel ofDefault() {
     return newBuilder().build();
+  }
+
+  public static @Nonnull SpaceMemberModel ofAdvisor() {
+    return newBuilder().role(SpaceRole.ADVISOR).build();
+  }
+
+  public static @Nonnull SpaceMemberModel ofAvailableAdvisor() {
+    return newBuilder()
+        .role(SpaceRole.ADVISOR)
+        .activeAdvisoriesLimit(
+            ctx -> ctx.faker().random().nextInt(1, SpaceMember.MAX_ACTIVE_ADVISORIES_LIMIT))
+        .build();
+  }
+
+  public static @Nonnull SpaceMemberModel ofUnAvailableAdvisor() {
+    return newBuilder().role(SpaceRole.ADVISOR).activeAdvisoriesLimit(0).build();
+  }
+
+  public static @Nonnull SpaceMemberModel ofCandidate() {
+    return newBuilder().role(SpaceRole.CANDIDATE).build();
   }
 
   public static @Nonnull Builder newBuilder() {
@@ -65,16 +86,24 @@ public class SpaceMemberModel {
     return role;
   }
 
+  public @Nonnull FieldGenerator<SpaceMemberAbout> about() {
+    return about;
+  }
+
   public @Nonnull NullableFieldGenerator<Integer> activeAdvisoriesLimit(
       @Nonnull SpaceRole spaceRole) {
-    return activeAdvisoriesLimit.apply(spaceRole);
+    return spaceRole == SpaceRole.ADVISOR ? activeAdvisoriesLimit::generate : ctx -> null;
+  }
+
+  public @Nonnull FieldGenerator<Integer> activeAdvisoriesLimit() {
+    return activeAdvisoriesLimit;
   }
 
   public static final class Builder {
 
     private FieldGenerator<SpaceRole> role = DEFAULT_ROLE;
-    private Function<SpaceRole, NullableFieldGenerator<Integer>> activeAdvisoriesLimit =
-        DEFAULT_ACTIVE_ADVISORIES_LIMIT;
+    private FieldGenerator<SpaceMemberAbout> about = DEFAULT_ABOUT;
+    private FieldGenerator<Integer> activeAdvisoriesLimit = DEFAULT_ACTIVE_ADVISORIES_LIMIT;
 
     private Builder() {}
 
@@ -83,9 +112,23 @@ public class SpaceMemberModel {
       return this;
     }
 
-    public Builder activeAdvisoriesLimit(
-        @Nonnull Function<SpaceRole, NullableFieldGenerator<Integer>> activeAdvisoriesLimit) {
+    public Builder role(@Nonnull SpaceRole role) {
+      this.role = ctx -> role;
+      return this;
+    }
+
+    public Builder about(@Nonnull FieldGenerator<SpaceMemberAbout> about) {
+      this.about = about;
+      return this;
+    }
+
+    public Builder activeAdvisoriesLimit(@Nonnull FieldGenerator<Integer> activeAdvisoriesLimit) {
       this.activeAdvisoriesLimit = activeAdvisoriesLimit;
+      return this;
+    }
+
+    public Builder activeAdvisoriesLimit(int activeAdvisoriesLimit) {
+      this.activeAdvisoriesLimit = ctx -> activeAdvisoriesLimit;
       return this;
     }
 

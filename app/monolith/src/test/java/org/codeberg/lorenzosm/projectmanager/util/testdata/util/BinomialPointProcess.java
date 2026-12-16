@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import org.apache.commons.statistics.distribution.BinomialDistribution;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.distributions.TimeDistribution;
 
+// FIXME rename -> not really a Binomial point process (count is not fixed)
 public class BinomialPointProcess {
 
   private final TimeRange timeWindow;
@@ -19,7 +20,7 @@ public class BinomialPointProcess {
       int maxPoints,
       double inclusionProbability,
       @Nonnull TimeRange timeWindow,
-      @Nonnull org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext ctx) {
+      @Nonnull GenerationContext ctx) {
     this.timeWindow = Objects.requireNonNull(timeWindow);
     this.count = ctx.sampleFrom(BinomialDistribution.of(maxPoints, inclusionProbability));
     this.uniformDistribution =
@@ -29,10 +30,7 @@ public class BinomialPointProcess {
   public static @Nonnull BinomialPointProcess of(
       int maxPoints, double inclusionProbability, @Nonnull TimeRange timeWindow) {
     return new BinomialPointProcess(
-        maxPoints,
-        inclusionProbability,
-        timeWindow,
-        org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext.ofDefault());
+        maxPoints, inclusionProbability, timeWindow, GenerationContext.ofDefault());
   }
 
   /**

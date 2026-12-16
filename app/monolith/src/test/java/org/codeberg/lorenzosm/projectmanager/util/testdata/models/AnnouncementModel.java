@@ -36,6 +36,14 @@ public final class AnnouncementModel {
     message = Objects.requireNonNull(builder.message);
   }
 
+  public static @Nonnull FieldGenerator<AnnouncementTitle> getDefaultTitle() {
+    return DEFAULT_TITLE;
+  }
+
+  public static @Nonnull FieldGenerator<AnnouncementMessage> getDefaultMessage() {
+    return DEFAULT_MESSAGE;
+  }
+
   public static @Nonnull AnnouncementModel ofDefault() {
     return newBuilder().build();
   }

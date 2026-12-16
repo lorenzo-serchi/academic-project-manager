@@ -7,7 +7,6 @@ package org.codeberg.lorenzosm.projectmanager.util.testdata.models;
 
 import jakarta.annotation.Nonnull;
 import java.util.Objects;
-import java.util.function.Function;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.TaskStatement;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.task.TaskTitle;
@@ -28,13 +27,12 @@ public final class TaskModel {
       };
   private static final FieldGenerator<TaskStatement> DEFAULT_STATEMENT =
       ctx -> TaskStatement.of(ctx.faker().lorem().maxLengthSentence(TaskStatement.MAX_LENGTH));
-  private static final Function<SpaceMember, FieldGenerator<Boolean>> DEFAULT_DRAFTED =
-      creator ->
-          creator.isOrganizer() ? ctx -> ctx.sampleBernoulli(DRAFTED_PROBABILITY) : ctx -> true;
+  private static final FieldGenerator<Boolean> DEFAULT_DRAFTED =
+      ctx -> ctx.sampleBernoulli(DRAFTED_PROBABILITY);
 
   private final FieldGenerator<TaskTitle> title;
   private final FieldGenerator<TaskStatement> statement;
-  private final Function<SpaceMember, FieldGenerator<Boolean>> drafted;
+  private final FieldGenerator<Boolean> drafted;
 
   private TaskModel(@Nonnull Builder builder) {
     title = Objects.requireNonNull(builder.title);
@@ -44,6 +42,14 @@ public final class TaskModel {
 
   public static @Nonnull TaskModel ofDefault() {
     return newBuilder().build();
+  }
+
+  public static @Nonnull TaskModel ofNotDrafted() {
+    return newBuilder().drafted(false).build();
+  }
+
+  public static @Nonnull TaskModel ofDrafted() {
+    return newBuilder().drafted(true).build();
   }
 
   public static @Nonnull Builder newBuilder() {
@@ -59,14 +65,18 @@ public final class TaskModel {
   }
 
   public @Nonnull FieldGenerator<Boolean> drafted(@Nonnull SpaceMember creator) {
-    return drafted.apply(creator);
+    return creator.isOrganizer() ? drafted : ctx -> true;
+  }
+
+  public @Nonnull FieldGenerator<Boolean> drafted() {
+    return drafted;
   }
 
   public static final class Builder {
 
     private FieldGenerator<TaskTitle> title = DEFAULT_TITLE;
     private FieldGenerator<TaskStatement> statement = DEFAULT_STATEMENT;
-    private Function<SpaceMember, FieldGenerator<Boolean>> drafted = DEFAULT_DRAFTED;
+    private FieldGenerator<Boolean> drafted = DEFAULT_DRAFTED;
 
     private Builder() {}
 
@@ -75,13 +85,23 @@ public final class TaskModel {
       return this;
     }
 
+    public Builder title(@Nonnull TaskTitle title) {
+      this.title = ctx -> title;
+      return this;
+    }
+
     public Builder statement(@Nonnull FieldGenerator<TaskStatement> statement) {
       this.statement = statement;
       return this;
     }
 
-    public Builder drafted(@Nonnull Function<SpaceMember, FieldGenerator<Boolean>> drafted) {
+    public Builder drafted(@Nonnull FieldGenerator<Boolean> drafted) {
       this.drafted = drafted;
+      return this;
+    }
+
+    public Builder drafted(boolean drafted) {
+      this.drafted = ctx -> drafted;
       return this;
     }
 

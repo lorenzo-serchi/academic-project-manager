@@ -7,6 +7,7 @@ package org.codeberg.lorenzosm.projectmanager.util.testdata.models;
 
 import jakarta.annotation.Nonnull;
 import java.util.Objects;
+import org.codeberg.lorenzosm.projectmanager.common.util.MathUtil;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceDescription;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpaceName;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.SpacePreferences;
@@ -42,7 +43,8 @@ public final class SpaceModel {
       ctx ->
           SpacePreferences.newBuilder()
               .allowTaskProposal(ctx.sampleBernoulli(ALLOW_TASK_PROPOSAL_PROBABILITY))
-              .teamMembershipsLimit(ctx.faker().random().nextRandomBytes(1)[0])
+              .teamMembershipsLimit(
+                  MathUtil.toByteExact(ctx.faker().number().numberBetween(1, Byte.MAX_VALUE)))
               .build();
 
   private final FieldGenerator<SpaceName> name;
@@ -65,6 +67,14 @@ public final class SpaceModel {
 
   public static @Nonnull SpaceModel ofDefault() {
     return newBuilder().build();
+  }
+
+  public static @Nonnull SpaceModel ofJoinable() {
+    return SpaceModel.newBuilder().discoverable(true).locked(false).build();
+  }
+
+  public static @Nonnull Builder newJoinableSpace() {
+    return SpaceModel.newBuilder().discoverable(true).locked(false);
   }
 
   public static @Nonnull SpaceModel ofLocked() {
@@ -146,8 +156,18 @@ public final class SpaceModel {
       return this;
     }
 
+    public Builder locked(boolean locked) {
+      this.locked = ctx -> locked;
+      return this;
+    }
+
     public Builder discoverable(@Nonnull FieldGenerator<Boolean> discoverable) {
       this.discoverable = discoverable;
+      return this;
+    }
+
+    public Builder discoverable(boolean discoverable) {
+      this.discoverable = ctx -> discoverable;
       return this;
     }
 
@@ -163,6 +183,11 @@ public final class SpaceModel {
 
     public Builder preferences(@Nonnull FieldGenerator<SpacePreferences> preferences) {
       this.preferences = preferences;
+      return this;
+    }
+
+    public Builder preferences(@Nonnull SpacePreferences preferences) {
+      this.preferences = ctx -> preferences;
       return this;
     }
 

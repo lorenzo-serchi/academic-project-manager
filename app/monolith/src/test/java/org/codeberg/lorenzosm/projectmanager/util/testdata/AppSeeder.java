@@ -98,10 +98,9 @@ public class AppSeeder {
   // - in application.yml make sure to comment out the regular configuration
   // - run './mvnw clean test -Papp-seeder -Dtest=AppSeeder#seedData'
 
-  @Disabled
+  @Disabled("Enable this test to seed data")
   @Test
   public void seedData() {
-    // TODO [before-git] change current info -> debug, add a progress % as info
     // create users
     final Set<User> users =
         transactionUtils.runInNewTransaction(
@@ -135,36 +134,35 @@ public class AppSeeder {
 
       // ... and populate them
       for (Space space : professorSpaces) {
-        transactionUtils.runInNewTransaction(
-            () -> {
-              log.info("");
-              log.info("Initializing space '{}':", space.getName());
+        transactionUtils.runInNewTransaction(() -> {
+          log.info("");
+          log.info("Initializing space '{}':", space.getName());
 
-              final Set<Announcement> announcements = announcementSeeder.createAnnouncements(space);
-              em.flush();
-              log.info("{} announcement(s).", announcements.size());
+          final Set<Announcement> announcements = announcementSeeder.createAnnouncements(space);
+          em.flush();
+          log.info("{} announcement(s).", announcements.size());
 
-              final Set<Label> labels = labelSeeder.createLabels(space);
-              em.flush();
-              log.info("{} label(s).", labels.size());
+          final Set<Label> labels = labelSeeder.createLabels(space);
+          em.flush();
+          log.info("{} label(s).", labels.size());
 
-              final Set<Task> tasks = taskSeeder.createTasks(space.getOrganizer(), labels);
-              organizerCreatedTasksBySpace.put(space, tasks);
-              em.flush();
-              log.info(
-                  "{} organizer-created task(s) ({} drafted, {} available).",
-                  tasks.size(),
-                  tasks.stream().filter(Task::isDrafted).count(),
-                  tasks.stream().filter(Task::isAvailable).count());
+          final Set<Task> tasks = taskSeeder.createPopulatedTasks(space.getOrganizer(), labels);
+          organizerCreatedTasksBySpace.put(space, tasks);
+          em.flush();
+          log.info(
+              "{} organizer-created task(s) ({} drafted, {} available).",
+              tasks.size(),
+              tasks.stream().filter(Task::isDrafted).count(),
+              tasks.stream().filter(Task::isAvailable).count());
 
-              final Set<Faq> faqs = faqSeeder.createFaqs(space, labels);
-              em.flush();
-              log.info(
-                  "{} FAQ(s) ({} drafted, {} visible).",
-                  faqs.size(),
-                  faqs.stream().filter(Faq::isDrafted).count(),
-                  faqs.stream().filter(faq -> !faq.isDrafted()).count());
-            });
+          final Set<Faq> faqs = faqSeeder.createFaqs(space, labels);
+          em.flush();
+          log.info(
+              "{} FAQ(s) ({} drafted, {} visible).",
+              faqs.size(),
+              faqs.stream().filter(Faq::isDrafted).count(),
+              faqs.stream().filter(faq -> !faq.isDrafted()).count());
+        });
       }
     }
 
@@ -191,31 +189,30 @@ public class AppSeeder {
           spaceCandidates.size(),
           spaceAdvisors.size());
 
-      transactionUtils.runInNewTransaction(
-          () -> {
-            // ... create teams
-            final Set<Team> teams = teamSeeder.createTeams(spaceCandidates);
-            em.flush();
-            log.info(
-                "{} team(s) ({} discoverable, {} hidden, {} verified).",
-                teams.size(),
-                teams.stream().filter(Team::isDiscoverable).count(),
-                teams.stream().filter(team -> !team.isDiscoverable()).count(),
-                teams.stream().filter(Team::isVerified).count());
+      transactionUtils.runInNewTransaction(() -> {
+        // ... create teams
+        final Set<Team> teams = teamSeeder.createTeamsFromCandidates(spaceCandidates);
+        em.flush();
+        log.info(
+            "{} team(s) ({} discoverable, {} hidden, {} verified).",
+            teams.size(),
+            teams.stream().filter(Team::isDiscoverable).count(),
+            teams.stream().filter(team -> !team.isDiscoverable()).count(),
+            teams.stream().filter(Team::isVerified).count());
 
-            // TODO add some candidates to each team
+        // TODO add some candidates to each team
 
-            // ... create assignments
-            final Set<Assignment> assignments =
-                assignmentSeeder.createAssignments(
-                    organizerCreatedTasksBySpace.get(space), teams, spaceAdvisors);
-            em.flush();
-            log.info("{} assignment(s).", assignments.size());
+        // ... create assignments
+        final Set<Assignment> assignments =
+            assignmentSeeder.createAssignments(
+                organizerCreatedTasksBySpace.get(space), teams, spaceAdvisors);
+        em.flush();
+        log.info("{} assignment(s).", assignments.size());
 
-            // TODO set assignment progress, add resources/topics/...end some/...
+        // TODO set assignment progress, add resources/topics/...end some/...
 
-            // TODO at the end lock some of the spaces
-          });
+        // TODO at the end lock some of the spaces
+      });
     }
   }
 }

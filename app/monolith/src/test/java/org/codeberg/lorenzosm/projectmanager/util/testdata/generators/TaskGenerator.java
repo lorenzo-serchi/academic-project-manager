@@ -5,10 +5,13 @@
 
 package org.codeberg.lorenzosm.projectmanager.util.testdata.generators;
 
+import static java.util.Collections.emptySet;
+
 import jakarta.annotation.Nonnull;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -25,7 +28,10 @@ import org.codeberg.lorenzosm.projectmanager.util.testdata.AppModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.models.TaskModel;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.BinomialPointProcess;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.GenerationContext;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.InstantUtils;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.ModelGenerator;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
+import org.codeberg.lorenzosm.projectmanager.util.testdata.util.distributions.TimeDistribution;
 
 @ApplicationScoped
 public class TaskGenerator {
@@ -38,9 +44,21 @@ public class TaskGenerator {
   private static final Function<Set<Label>, Set<Label>> ASSIGNED_LABELS =
       availableLabels -> {
         final Faker faker = GenerationContext.ofDefault().faker();
-        return availableLabels.stream()
-            .filter(label -> faker.random().nextBoolean())
-            .collect(Collectors.toSet());
+        Set<Label> randomSet =
+            availableLabels.stream()
+                .filter(label -> faker.random().nextBoolean())
+                .collect(Collectors.toSet());
+        if (randomSet.isEmpty() && !availableLabels.isEmpty()) {
+          randomSet =
+              Set.of(
+                  faker
+                      .options()
+                      .option(
+                          availableLabels.stream()
+                              .sorted(Comparator.comparing(Label::getIdNonNull))
+                              .toArray(Label[]::new)));
+        }
+        return randomSet;
       };
   private static final BiFunction<Space, Integer, BinomialPointProcess> TASK_CREATION_PROCESS =
       (space, averageCount) ->
@@ -58,7 +76,7 @@ public class TaskGenerator {
     this.taskEventPublisher = taskEventPublisher;
   }
 
-  public @Nonnull TaskCreationCommand generateTaskCreationCommand(
+  public @Nonnull TaskCreationCommand.Builder generateTaskCreationCommand(
       @Nonnull Space space,
       @Nonnull SpaceMember creator,
       @Nonnull Set<Label> availableLabels,
@@ -73,8 +91,35 @@ public class TaskGenerator {
             ASSIGNED_LABELS.apply(availableLabels).stream()
                 .map(Label::getLabelId)
                 .collect(Collectors.toSet()))
-        .creatorUserId(creator.getUserId())
-        .build();
+        .creatorUserId(creator.getUserId());
+  }
+
+  public @Nonnull Task generateTask(@Nonnull SpaceMember creator, @Nonnull TaskModel taskModel) {
+    return doGenerateTask(
+        creator,
+        emptySet(),
+        taskModel,
+        InstantUtils.randomBetween(AppModel.getDefaultTaskCreationRange()));
+  }
+
+  public @Nonnull Task generateTask(
+      @Nonnull SpaceMember creator,
+      @Nonnull TaskModel taskModel,
+      @Nonnull Set<Label> availableLabels) {
+    return doGenerateTask(
+        creator,
+        availableLabels,
+        taskModel,
+        InstantUtils.randomBetween(AppModel.getDefaultTaskCreationRange()));
+  }
+
+  public @Nonnull Set<Task> generateTasks(
+      @Nonnull SpaceMember creator,
+      @Nonnull Set<Label> availableLabels,
+      @Nonnull TaskModel taskModel,
+      @Nonnull TimeRange timeRange,
+      int count) {
+    return doGenerateTasks(creator, availableLabels, taskModel, timeRange, count);
   }
 
   public @Nonnull Set<Task> generateTasks(
@@ -89,11 +134,23 @@ public class TaskGenerator {
         };
     return TASK_CREATION_PROCESS
         .apply(creator.getSpace(), tasksCountAverage)
-        .mapInstants(createdAt -> generateTask(creator, availableLabels, taskModel, createdAt))
+        .mapInstants(createdAt -> doGenerateTask(creator, availableLabels, taskModel, createdAt))
         .collect(Collectors.toSet());
   }
 
-  private @Nonnull Task generateTask(
+  private @Nonnull Set<Task> doGenerateTasks(
+      @Nonnull SpaceMember creator,
+      @Nonnull Set<Label> availableLabels,
+      @Nonnull TaskModel taskModel,
+      @Nonnull TimeRange timeRange,
+      int count) {
+    return TimeDistribution.ofUniform(timeRange.getDuration())
+        .sampleInstants(timeRange.start(), count)
+        .map(createdAt -> doGenerateTask(creator, availableLabels, taskModel, createdAt))
+        .collect(Collectors.toSet());
+  }
+
+  private @Nonnull Task doGenerateTask(
       @Nonnull SpaceMember creator,
       @Nonnull Set<Label> availableLabels,
       @Nonnull TaskModel taskModel,
