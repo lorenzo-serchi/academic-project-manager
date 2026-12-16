@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Disabled;
 
 // see: https://www.archunit.org/userguide/html/000_Index.html#_software_architecture_metrics
 @AnalyzeClasses(
