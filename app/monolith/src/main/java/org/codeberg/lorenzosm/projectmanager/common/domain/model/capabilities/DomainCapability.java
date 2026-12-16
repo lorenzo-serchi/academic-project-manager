@@ -16,6 +16,7 @@ import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.BiDo
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.DomainAssertion;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.DomainAssertionRunner;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.DomainAssertionRunnerType;
+import org.codeberg.lorenzosm.projectmanager.common.domain.model.assertions.TriDomainAssertion;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.exceptions.DomainException;
 
 /** Represents whether a user is able to perform an action within the Domain. */
@@ -75,6 +76,22 @@ public class DomainCapability extends Capability<DomainException> {
                 .ofType(DomainAssertionRunnerType.COLLECTOR)
                 .build());
     domainAssertion.runWith(target1, target2, assertionBuilder);
+    final Set<DomainException> domainExceptions = assertionBuilder.getDomainExceptions();
+    return domainExceptions.isEmpty() ? ofGranted() : ofUnavailable(domainExceptions);
+  }
+
+  // FIXME [maintainability] [dry] similar code with other #fromDomainAssertion
+  public static <T, U, V> @Nonnull DomainCapability fromDomainAssertion(
+      @Nonnull TriDomainAssertion<T, U, V> domainAssertion,
+      @Nonnull T target1,
+      @Nonnull U target2,
+      @Nonnull V target3) {
+    final DomainAssertionRunner assertionBuilder =
+        DomainAssertionRunner.withOptions(
+            AssertionRunnerOptions.newBuilder()
+                .ofType(DomainAssertionRunnerType.COLLECTOR)
+                .build());
+    domainAssertion.runWith(target1, target2, target3, assertionBuilder);
     final Set<DomainException> domainExceptions = assertionBuilder.getDomainExceptions();
     return domainExceptions.isEmpty() ? ofGranted() : ofUnavailable(domainExceptions);
   }
