@@ -52,6 +52,10 @@ public final class GenerationContext {
     return DEFAULT_GENERATION_CONTEXT.get();
   }
 
+  public static void resetDefaultSeed() {
+    DEFAULT_GENERATION_CONTEXT.remove();
+  }
+
   public static @Nonnull GenerationContext withSeed(long seed) {
     return new GenerationContext(seed);
   }

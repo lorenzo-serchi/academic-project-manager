@@ -27,7 +27,7 @@ import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.UserSeeder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
-public abstract class RestResourceIT {
+public abstract class RestResourceIT extends SeededTest {
 
   // FIXME [maintainability] [dry] derive these values from configuration
   private static final String BASE_URI = "http://localhost";

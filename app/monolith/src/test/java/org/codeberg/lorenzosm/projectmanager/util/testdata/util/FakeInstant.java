@@ -31,6 +31,12 @@ public final class FakeInstant {
   public static final Instant PAST = Instant.parse("2025-01-01T00:00:00Z");
 
   /**
+   * An arbitrary instant that represents the current time (between {@link FakeInstant#PAST} and
+   * {@link FakeInstant#FUTURE}).
+   */
+  public static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
+
+  /**
    * An instant guaranteed to be in the future.
    *
    * <p>This can be used alongside {@link FakeInstant#MAX} to create a random instant in the future.
