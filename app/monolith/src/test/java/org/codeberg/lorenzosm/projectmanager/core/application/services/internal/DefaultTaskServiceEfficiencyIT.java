@@ -3,14 +3,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-package org.codeberg.lorenzosm.projectmanager.core.application.services.task.internal;
+package org.codeberg.lorenzosm.projectmanager.core.application.services.internal;
 
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.util.Set;
 import org.codeberg.lorenzosm.projectmanager.core.application.dto.task.in.command.TaskCreationCommand;
 import org.codeberg.lorenzosm.projectmanager.core.application.dto.task.in.query.TaskFetchOptions;
-import org.codeberg.lorenzosm.projectmanager.core.application.services.internal.DefaultTaskService;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.label.Label;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.space.Space;
 import org.codeberg.lorenzosm.projectmanager.util.persistence.performance.QueryEfficiencyIT;
@@ -21,7 +20,7 @@ import org.codeberg.lorenzosm.projectmanager.util.testdata.seeders.SpaceSeeder;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-class DefaultTaskServiceIT extends QueryEfficiencyIT {
+class DefaultTaskServiceEfficiencyIT extends QueryEfficiencyIT {
 
   @Inject SpaceSeeder spaceSeeder;
   @Inject LabelSeeder labelSeeder;
@@ -31,7 +30,7 @@ class DefaultTaskServiceIT extends QueryEfficiencyIT {
   @Inject DefaultTaskService taskService;
 
   @Test
-  void creates_a_task_with_8_queries_at_a_minimum() {
+  void creates_a_task_with_10_queries_at_a_minimum() {
     // Given
     // a space
     final Space space = spaceSeeder.createSpace();
@@ -40,24 +39,30 @@ class DefaultTaskServiceIT extends QueryEfficiencyIT {
     final Set<Label> labels = labelSeeder.createLabels(space);
 
     // a task creation command
-    final TaskCreationCommand taskCreationCommand =
-        taskGenerator.generateTaskCreationCommand(
-            space, space.getOrganizer(), labels, TaskModel.ofDefault());
+    final TaskCreationCommand taskCreationCmd =
+        taskGenerator
+            .generateTaskCreationCommand(space, space.getOrganizer(), labels, TaskModel.ofDefault())
+            .build();
 
     // When
     clearContext();
-    taskService.createTask(taskCreationCommand, TaskFetchOptions.ofDefault());
+    // FIXME [test] change this to a worst-case-scenario (include every optional field)
+    taskService.createTask(taskCreationCmd, TaskFetchOptions.ofDefault());
     flushChanges();
 
     // Then
-    assertStatementCount(8);
+    assertStatementCount(10);
 
-    // [3 selects] fetch space, creator, and labels
-    // [2 selects] domain logic checks
+    // [3 selects] fetch creator (with its space and user), TOTAL_TASKS space statistic, and labels
     // [1 select] [jpa] fetches next id for task
-    assertSelectCount(6);
+    assertSelectCount(4);
 
+    // [2 inserts] update task statistics (total and drafted/available tasks)
     // [2 inserts] [jpa] inserts task and task_label
-    assertInsertCount(2);
+    // [1 insert] [outbox] event for task creation
+    assertInsertCount(5);
+
+    // [1 delete] [outbox] event for task creation
+    assertDeleteCount(1);
   }
 }
