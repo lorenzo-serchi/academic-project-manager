@@ -362,7 +362,7 @@ create table task (
 
 create table task_assignment_request (
     version integer not null,
-    assignment_id bigint not null unique,
+    assignment_id bigint unique,
     created_at timestamp(6) with time zone not null,
     id bigint not null,
     requester_id bigint not null,

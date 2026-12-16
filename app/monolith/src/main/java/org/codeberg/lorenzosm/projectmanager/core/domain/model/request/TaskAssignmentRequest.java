@@ -39,8 +39,7 @@ public class TaskAssignmentRequest extends Request {
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   private @NotNull Task task;
 
-  // FIXME [bug] this should not set 'optional = false'
-  @OneToOne(optional = false, fetch = FetchType.LAZY)
+  @OneToOne(fetch = FetchType.LAZY)
   private Assignment assignment;
 
   protected TaskAssignmentRequest() {}
