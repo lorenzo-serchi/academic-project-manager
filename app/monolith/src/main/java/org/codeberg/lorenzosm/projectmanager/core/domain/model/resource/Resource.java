@@ -714,9 +714,11 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
     }
 
     public Builder data(@Nullable ResourceData data) {
-      this.data = data;
-      this.folder = false;
-      this.folderType = null;
+      if (data != null) {
+        this.data = data;
+        this.folder = false;
+        this.folderType = null;
+      }
       return this;
     }
 
