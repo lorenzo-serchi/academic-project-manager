@@ -69,6 +69,10 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
     return new ByFolderType(FolderType.HOME);
   }
 
+  static @Nonnull ByFolderType resourceIsArchiveFolder() {
+    return new ByFolderType(FolderType.ARCHIVE);
+  }
+
   static @Nonnull ByName resourceNameIs(@Nonnull ResourceName value) {
     return new ByName(value);
   }
