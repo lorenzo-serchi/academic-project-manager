@@ -20,6 +20,7 @@ import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.Team;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.TeamException;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.TeamFactory;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.team.TeamRepository;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.TeamMember;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.teammember.TeamMemberException;
 
 @ApplicationScoped
@@ -106,12 +107,13 @@ public class TeamDomainService {
 
   /**
    * <strong>Performance note</strong>: {@code team} is expected to be loaded with its {@code
-   * assignment}.
+   * assignment} and {@code members} (and their {@code spaceMember}).
    */
-  public void tombstoneTeam(
-      @Nonnull Team team, @Nonnull SpaceMember creator, @Nonnull Instant now) {
+  public void tombstoneTeam(@Nonnull Team team, @Nonnull Instant now) {
     if (team.tombstone(now)) {
-      creator.decreaseTeamMembershipsCount();
+      team.getMembers().stream()
+          .map(TeamMember::asSpaceMember)
+          .forEach(SpaceMember::decreaseTeamMembershipsCount);
       spaceStatisticRepository.onTeamEvents(team.getSpace(), team.getDomainEvents());
     }
   }

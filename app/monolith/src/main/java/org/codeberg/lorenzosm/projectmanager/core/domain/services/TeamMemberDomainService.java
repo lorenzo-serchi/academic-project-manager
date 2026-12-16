@@ -84,6 +84,7 @@ public class TeamMemberDomainService {
     teamMemberCreating.assertFor(team, candidate);
     final TeamMember collaborator =
         TeamMemberFactory.initializeCollaborator(team, candidate, publishingConsent, now);
+    candidate.increaseTeamMembershipsCount();
     teamMemberRepository.add(collaborator);
     teamRepository.increaseTeamMembersCount(team, Team.MAX_TEAM_MEMBERS);
     return collaborator;
@@ -96,6 +97,7 @@ public class TeamMemberDomainService {
   public void tombstoneTeamMember(@Nonnull TeamMember teamMember, @Nonnull Instant now) {
     teamMemberTombstoning.assertFor(teamMember);
     if (teamMember.tombstone(now)) {
+      teamMember.asSpaceMember().decreaseTeamMembershipsCount();
       teamRepository.decreaseTeamMembersCount(teamMember.getTeam());
     }
   }

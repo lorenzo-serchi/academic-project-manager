@@ -6,7 +6,6 @@
 package org.codeberg.lorenzosm.projectmanager.core.application.services.internal;
 
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.assignment.AssignmentSpecification.assignmentTeamIs;
-import static org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMemberSpecification.spaceMemberIsLeaderOfTheTeam;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMemberSpecification.spaceMemberUserIdIs;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMemberSpecification.spaceOfTheSpaceMemberHasId;
 import static org.codeberg.lorenzosm.projectmanager.core.domain.model.spacemember.SpaceMemberSpecification.spaceOfTheSpaceMemberIs;
@@ -32,7 +31,6 @@ import org.codeberg.lorenzosm.projectmanager.common.application.dto.out.Cursored
 import org.codeberg.lorenzosm.projectmanager.common.application.util.CursoredPage;
 import org.codeberg.lorenzosm.projectmanager.common.application.util.NonNullableUpdate;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.EntityLoadStrategy.Loading;
-import org.codeberg.lorenzosm.projectmanager.common.domain.model.EntityLoadStrategy.Locking;
 import org.codeberg.lorenzosm.projectmanager.common.domain.model.capabilities.DomainCapability;
 import org.codeberg.lorenzosm.projectmanager.core.application.dto.team.in.TeamCreationCommand;
 import org.codeberg.lorenzosm.projectmanager.core.application.dto.team.in.TeamFetchOptionalField;
@@ -184,14 +182,13 @@ public class DefaultTeamService extends AbstractApplicationService<Team> impleme
   public void tombstoneTeam(@Nonnull TeamIdExt teamId) {
     final Team team =
         teamRepository
-            .loadById(teamId, Locking.with(LockType.OPTIMISTIC))
+            .loadById(
+                teamId,
+                Loading.with(TeamLoadableField.MEMBERS_SPACE_MEMBER)
+                    .lockingWith(LockType.OPTIMISTIC)
+                    .build())
             .orElseThrow(() -> TeamException.ofNotFound(teamId));
-    final SpaceMember creator =
-        spaceMemberRepository
-            .loadBy(spaceMemberIsLeaderOfTheTeam(team), Locking.with(LockType.OPTIMISTIC))
-            .orElseThrow(
-                () -> ApplicationException.ofDataCorruption("Could not find creator of the team."));
-    teamDomainService.tombstoneTeam(team, creator, clock.instant());
+    teamDomainService.tombstoneTeam(team, clock.instant());
     eventPublisher.publish(team.extractDomainEvents());
   }
 
