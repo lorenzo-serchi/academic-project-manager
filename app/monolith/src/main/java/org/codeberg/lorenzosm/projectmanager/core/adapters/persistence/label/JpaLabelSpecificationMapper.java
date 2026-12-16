@@ -10,6 +10,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
@@ -217,52 +218,50 @@ public class JpaLabelSpecificationMapper extends JpaBaseSpecificationMapper<Labe
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByAssignedToTopic s) {
     return (label, cb, ctx) -> {
-      final Root<TopicLabelAssignment> labelAssignment = ctx.from(TopicLabelAssignment.class);
-      return cb.and(
-          cb.equal(label, labelAssignment.get(TopicLabelAssignment_.label)),
-          ctx.from(TopicLabelAssignment.class)
-              .get(TopicLabelAssignment_.topic)
-              .get(AbstractBaseEntity_.id)
-              .in(
-                  jpaTopicSpecificationMapper.getTopicDbIdsMatching(
-                      s.topicSpecification(), ctx, cb)));
+      final Join<Label, TopicLabelAssignment> labelAssignment =
+          label.join(TopicLabelAssignment.class);
+      labelAssignment.on(cb.equal(label, labelAssignment.get(TopicLabelAssignment_.label)));
+      return labelAssignment
+          .get(TopicLabelAssignment_.topic)
+          .get(AbstractBaseEntity_.id)
+          .in(jpaTopicSpecificationMapper.getTopicDbIdsMatching(s.topicSpecification(), ctx, cb));
     };
   }
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByAssignedToFaq s) {
     return (label, cb, ctx) -> {
-      final Root<FaqLabelAssignment> labelAssignment = ctx.from(FaqLabelAssignment.class);
-      return cb.and(
-          cb.equal(label, labelAssignment.get(FaqLabelAssignment_.label)),
-          ctx.from(FaqLabelAssignment.class)
-              .get(FaqLabelAssignment_.faq)
-              .in(jpaFaqSpecificationMapper.getFaqDbIdsMatching(s.faqSpecification(), ctx, cb)));
+      final Join<Label, FaqLabelAssignment> labelAssignment = label.join(FaqLabelAssignment.class);
+      labelAssignment.on(cb.equal(label, labelAssignment.get(FaqLabelAssignment_.label)));
+      return labelAssignment
+          .get(FaqLabelAssignment_.faq)
+          .get(AbstractBaseEntity_.id)
+          .in(jpaFaqSpecificationMapper.getFaqDbIdsMatching(s.faqSpecification(), ctx, cb));
     };
   }
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByAssignedToResource s) {
     return (label, cb, ctx) -> {
-      final Root<ResourceLabelAssignment> labelAssignment = ctx.from(ResourceLabelAssignment.class);
-      return cb.and(
-          cb.equal(label, labelAssignment.get(ResourceLabelAssignment_.label)),
-          labelAssignment
-              .get(ResourceLabelAssignment_.resource)
-              .get(AbstractBaseEntity_.id)
-              .in(
-                  jpaResourceSpecificationMapper.getResourceDbIdsMatching(
-                      s.resourceSpecification(), ctx, cb)));
+      final Join<Label, ResourceLabelAssignment> labelAssignment =
+          label.join(ResourceLabelAssignment.class);
+      labelAssignment.on(cb.equal(label, labelAssignment.get(ResourceLabelAssignment_.label)));
+      return labelAssignment
+          .get(ResourceLabelAssignment_.resource)
+          .get(AbstractBaseEntity_.id)
+          .in(
+              jpaResourceSpecificationMapper.getResourceDbIdsMatching(
+                  s.resourceSpecification(), ctx, cb));
     };
   }
 
   private @Nonnull JpaSpecification<Label> toJpa(@Nonnull ByAssignedToTask s) {
     return (label, cb, ctx) -> {
-      final Root<TaskLabelAssignment> labelAssignment = ctx.from(TaskLabelAssignment.class);
-      return cb.and(
-          cb.equal(label, labelAssignment.get(TaskLabelAssignment_.label)),
-          labelAssignment
-              .get(TaskLabelAssignment_.task)
-              .get(AbstractBaseEntity_.id)
-              .in(jpaTaskSpecificationMapper.getTaskDbIdsMatching(s.taskSpecification(), ctx, cb)));
+      final Join<Label, TaskLabelAssignment> labelAssignment =
+          label.join(TaskLabelAssignment.class);
+      labelAssignment.on(cb.equal(label, labelAssignment.get(TaskLabelAssignment_.label)));
+      return labelAssignment
+          .get(TaskLabelAssignment_.task)
+          .get(AbstractBaseEntity_.id)
+          .in(jpaTaskSpecificationMapper.getTaskDbIdsMatching(s.taskSpecification(), ctx, cb));
     };
   }
 
