@@ -316,6 +316,13 @@ public class Assignment extends AggregateRoot<AssignmentIdExt, AssignmentEvent> 
     return endedAt;
   }
 
+  public @Nonnull Instant getEndedAtNonNull() {
+    if (endedAt == null) {
+      throw new NoSuchElementException("Assignment has not ended");
+    }
+    return endedAt;
+  }
+
   public @Nonnull AssignmentIdExt getAssignmentId() {
     return assignmentId;
   }
