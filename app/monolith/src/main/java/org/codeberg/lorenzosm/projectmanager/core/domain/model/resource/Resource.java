@@ -379,6 +379,11 @@ public class Resource extends AbstractTreeNode<Resource, ResourceIdExt, Resource
   }
 
   @Override
+  public @Nonnull ResourcePath getFullPath() {
+    return ResourcePath.of(doGetFullPath());
+  }
+
+  @Override
   protected void syncWithParent(@Nonnull Resource parent) {
     status = status.transitionTo(parent.status);
   }

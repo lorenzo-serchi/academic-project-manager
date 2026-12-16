@@ -81,11 +81,11 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
     return new ByPath(path);
   }
 
-  static @Nonnull ByFullPathIn resourceFullPathIs(@Nonnull String fullPath) {
+  static @Nonnull ByFullPathIn resourceFullPathIs(@Nonnull ResourcePath fullPath) {
     return new ByFullPathIn(Set.of(fullPath));
   }
 
-  static @Nonnull ByFullPathIn resourceFullPathIsIn(@Nonnull Set<String> fullPaths) {
+  static @Nonnull ByFullPathIn resourceFullPathIsIn(@Nonnull Set<ResourcePath> fullPaths) {
     return new ByFullPathIn(fullPaths);
   }
 
@@ -220,7 +220,7 @@ public sealed interface ResourceSpecification extends LeafSpecification<Resource
 
   record ByPath(@Nonnull ResourcePath path) implements ResourceSpecification {}
 
-  record ByFullPathIn(@Nonnull Set<String> fullPaths) implements ResourceSpecification {}
+  record ByFullPathIn(@Nonnull Set<ResourcePath> fullPaths) implements ResourceSpecification {}
 
   record ByCreatedAfterOrAt(@Nonnull Instant instant) implements ResourceSpecification {}
 

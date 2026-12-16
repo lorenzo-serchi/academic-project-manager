@@ -250,7 +250,7 @@ public class ResourceRequestMapper {
     }
     if (request.fullPath() != null) {
       // FIXME [api] exceptions thrown here should be mapped to empty page
-      final String fullPath = normalizePath(request.fullPath());
+      final ResourcePath fullPath = ResourcePath.of(normalizePath(request.fullPath()));
       filters.and(resourceFullPathIs(fullPath));
     }
     if (request.parentFolderId() != null) {

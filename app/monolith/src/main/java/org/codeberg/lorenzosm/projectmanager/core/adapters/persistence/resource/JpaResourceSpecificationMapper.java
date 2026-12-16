@@ -13,6 +13,7 @@ import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import java.util.stream.Collectors;
 import org.codeberg.lorenzosm.projectmanager.common.adapters.persistence.specification.JpaBaseSpecificationMapper;
 import org.codeberg.lorenzosm.projectmanager.common.adapters.persistence.specification.JpaSpecification;
 import org.codeberg.lorenzosm.projectmanager.common.adapters.persistence.util.JpaContext;
@@ -31,6 +32,7 @@ import org.codeberg.lorenzosm.projectmanager.core.adapters.persistence.spacememb
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.Resource;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceData_;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceLabelAssignment_;
+import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourcePath;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.ByAncestorOf;
 import org.codeberg.lorenzosm.projectmanager.core.domain.model.resource.ResourceSpecification.ByAncestorOfAnyOrEqualTo;
@@ -182,8 +184,12 @@ public class JpaResourceSpecificationMapper extends JpaBaseSpecificationMapper<R
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByFullPathIn s) {
     return (resource, cb, ctx) ->
-        cb.lower(resource.get(AbstractTreeNode_.fullPath).get(DefaultTreeNodePath_.pathText))
-            .in(s.fullPaths());
+        resource
+            .get(AbstractTreeNode_.fullPath)
+            .in(
+                s.fullPaths().stream()
+                    .map(ResourcePath::asTreeNodePath)
+                    .collect(Collectors.toSet()));
   }
 
   private @Nonnull JpaSpecification<Resource> toJpa(@Nonnull ByCreatedAfterOrAt s) {
