@@ -1,0 +1,67 @@
+<!--
+SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+SPDX-License-Identifier: MIT
+-->
+
+# AGENTS.md — Project Manager
+
+See [README.md](README.md) for what the app does and how to run it.
+
+## Standards
+
+Prefer established standards over custom conventions — this rule applies to the whole project:
+
+- Agent instructions live in `AGENTS.md` files per the [agents.md](https://agents.md) standard.
+  This root file is authoritative: every tool reads it. Nested `AGENTS.md` files (the ones below)
+  extend it per subtree — supported by the standard for monorepos, with the file closest to the
+  edited file winning on conflict — but not every tool reads them, so anything critical must be
+  stated in this root file.
+- Skills, if ever added, go in `.agents/skills/<name>/SKILL.md` per the
+  [Agent Skills](https://agentskills.io) standard. `.agents/` is for skills, not for instructions.
+- Vendor-specific instruction files (e.g. `.github/copilot-instructions.md`), if ever needed,
+  must reference or symlink `AGENTS.md`, never duplicate it.
+- No custom index/documentation formats: if a standard exists for something, use it.
+
+## Commits
+
+Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.0/)):
+
+- Format: `type(scope): subject` — scope optional, free-form kebab-case (prefer module-map names
+  like `space`, `task`, or areas like `api`, `persistence`, `domain`, `ui`, `infra`).
+- Types: `feat` and `fix` (normative) plus `revert`, `build`, `ci`, `chore`, `docs`, `perf`,
+  `refactor`, `style`, `test` (allowed extensions). No custom types — infra/deployment changes
+  use `build` or `chore`.
+- Subject: imperative mood, lowercase first letter, no trailing period.
+- Breaking changes: `!` after type/scope and/or a `BREAKING CHANGE:` footer.
+- Enforced by commitlint (`@commitlint/config-conventional`) once CI exists.
+
+## Style
+
+- Java formatting stays IDE-only (google-java-format via `.idea/google-java-format.xml`) — not
+  enforced in the Maven build. maven-checkstyle-plugin (google_checks) is enforced at the test phase.
+- Frontend: prettier (`.prettierrc`) + eslint (`npm run lint`); TypeScript strict. `format` scripts
+  and pre-commit hooks deferred until CI exists.
+- `infra/` has no lint tooling.
+- Frontend eslint `boundaries` rules stay disabled (commented out in `eslint.config.js`) — align
+  them with the current `src/app` structure only when frontend work resumes.
+- Housekeeping deferred (`.editorconfig`, YAML lint for `infra/`, SpotBugs/FindSecBugs binding):
+  revisit when backend work resumes; until then the unused SpotBugs version properties stay.
+
+## Layout
+
+| Path                  | Contents                                                                          | Agent instructions                  |
+| --------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
+| `app/monolith/`       | Backend source and build                                                          | [AGENTS.md](app/monolith/AGENTS.md)  |
+| `app/frontend/`       | Frontend source and build                                                         | [AGENTS.md](app/frontend/AGENTS.md) |
+| `app/shared/openapi/` | OpenAPI contract (`openapi.yaml` / `openapi.json`) — generated from the running backend (`npm run fetch-openapi-spec` in `app/frontend`) and committed, never hand-edited; `openapi.json` feeds the frontend's generated API client, `openapi.yaml` is the grep-able API index (search it for endpoints instead of scanning `*Resource.java`) | —                          |
+| `infra/`              | Dev and staging infrastructure                                                    | [AGENTS.md](infra/AGENTS.md)        |
+| `.agents/skills/`     | Agent skills (agentskills.io standard) — workflow instructions loaded on demand    | —                                  |
+
+## Rules for all areas
+
+- **Licensing**: every new file must carry the SPDX header — [REUSE.toml](REUSE.toml) defines the
+  exact text and applies it to all files. `reuse lint` must stay green.
+- **Generated code**: never edit generated files by hand, regenerate instead. What is generated
+  and how is documented in the area files (currently only the frontend API client — see
+  [app/frontend/AGENTS.md](app/frontend/AGENTS.md)).
+- When you change something an `AGENTS.md` describes, update that file in the same commit.
