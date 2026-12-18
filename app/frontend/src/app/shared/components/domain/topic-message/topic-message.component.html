@@ -24,7 +24,7 @@
         </i>
       </p-button>
       <!-- FIXME [maintainability] max chars should be set in MessagesService and used here. not hardcoded -->
-      <!-- FIXME use @if instead of class.hidden -->
+      <!-- FIXME [maintainability] use @if instead of class.hidden -->
       <div class="animate-duration-300 mt-4" [class.hidden]="!replyFormActive()">
         <form class="flex w-full gap-4" (ngSubmit)="submitReply()">
           <div class="flex w-full flex-col gap-1">

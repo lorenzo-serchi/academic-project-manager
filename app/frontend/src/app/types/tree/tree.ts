@@ -333,7 +333,7 @@ export class Tree<V extends TreeNode<V>> {
     const stack = this._findWithKey(node.id)?.children ?? [];
     while (stack.length > 0) {
       const child = stack.pop()!;
-      // FIXME
+      // FIXME [maintainability]
       if (child.type !== 'load_more') {
         if (child.data) {
           valueUpdator(child.data);
@@ -387,7 +387,7 @@ export class Tree<V extends TreeNode<V>> {
     return this.findNodes(node => node.key === key).at(0);
   }
 
-  // FIXME check code & rename
+  // FIXME [readability] check code & rename
   private _refreshNode(primeNgNode: PrimeNgTreeNode<V>) {
     // reattach children
     for (const child of primeNgNode.children ?? []) {

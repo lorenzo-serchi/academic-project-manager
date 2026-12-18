@@ -27,7 +27,7 @@ module.exports = defineConfig([
           alwaysTryTypes: true,
         },
       },
-      // FIXME this needs to be aligned with updated project structure
+      // FIXME [maintainability] this needs to be aligned with updated project structure
       // 'boundaries/elements': [
       //   { type: 'generated-api', pattern: 'src/app/api/generated/**' },
       //   { type: 'core-services', pattern: 'src/app/core/services/**' },
@@ -38,7 +38,7 @@ module.exports = defineConfig([
       //   { type: 'features', pattern: 'src/app/features/**' },
       // ],
     },
-    // FIXME this needs to be aligned with updated project structure
+    // FIXME [maintainability] this needs to be aligned with updated project structure
     // rules: {
     //   'boundaries/element-types': [
     //     2,

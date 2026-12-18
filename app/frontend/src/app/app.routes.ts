@@ -34,7 +34,7 @@ export const routes: Routes = [
         pathMatch: 'full',
         redirectTo: 'spaces/explore',
       },
-      // TODO this code is commented since these features are being aligned with the updated api
+      // TODO [api] this code is commented since these features are being aligned with the updated api
       //     {
       //       path: 'assignments/:id',
       //       component: AssignmentComponent,

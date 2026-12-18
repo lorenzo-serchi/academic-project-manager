@@ -80,7 +80,7 @@ interface AppState {
   rtl: boolean;
 }
 
-// TODO [rfeactor] move logic to ThemeService
+// TODO [refactor] move logic to ThemeService
 // credit to PrimeNg's theme switcher
 @Component({
   selector: 'app-configurator',

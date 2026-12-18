@@ -34,12 +34,12 @@ import { TaskFetchOptionalField } from '../../../api/services/task/query/task-fe
   templateUrl: './space-tasks.component.html',
   styleUrl: './space-tasks.component.css',
 })
-// FIXME cleanup component
+// FIXME [maintainability] cleanup component
 export class SpaceTasksComponent {
   // space signals
   readonly space = inject(ActiveSpaceStore).space;
 
-  // FIXME cleanup
+  // FIXME [maintainability] cleanup
   readonly spaceId = computed(() => this.space()?.id);
   readonly spaceOrganizer = computed(() => this.space()?.organizer);
   // task listing
@@ -52,7 +52,7 @@ export class SpaceTasksComponent {
   // not requested tasks
   readonly notRequestedTasks = signal<Task[]>([]);
   readonly draftedFilter = signal(false);
-  // TODO save in local storage
+  // TODO [feature] save in local storage
   protected listViewActive = false;
   protected readonly MaterialSymbol = MaterialSymbol;
   protected readonly screen = inject(LayoutService);

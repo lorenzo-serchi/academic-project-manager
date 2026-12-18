@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-/* FIXME what is the purpose of this */
+/* FIXME [maintainability] what is the purpose of this */
 :host {
   width: 100%;
 }

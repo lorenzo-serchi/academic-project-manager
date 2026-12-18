@@ -190,7 +190,7 @@ export class SpaceLabelsStore {
           map(page => page.items.at(0)),
           tap(label => {
             if (label !== undefined) {
-              // FIXME just put all this inside refreshCache (and pass include)
+              // FIXME [refactor] just put all this inside refreshCache (and pass include)
               // FIXME [concurrency] this is a critical section
               this.cache.set(label.id, { label: label, loadedAt: new Date() });
               if (label.children !== undefined) {
@@ -219,7 +219,7 @@ export class SpaceLabelsStore {
       .getLabel({
         id: id,
         fetchOptions: {
-          // FIXME set limit....
+          // FIXME [performance] set limit....
           fieldsToInclude: fieldsToInclude,
           childrenSortRules: this.sortRules(),
         },

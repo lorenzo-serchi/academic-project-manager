@@ -52,7 +52,7 @@ export class RequestComponent {
           uiMessage: request.requester.fullName + ' requested an assignment progress review',
           icon: MaterialSymbol.RateReview,
           accept: () => {
-            // TODO implement
+            // TODO [feature] implement
             throw new Error();
           },
           acceptLabel: 'Review',

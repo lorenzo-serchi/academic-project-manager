@@ -67,7 +67,7 @@ export class SpaceAssignmentsComponent implements OnInit {
   readonly availableLabelsToFilterByPopover = viewChild.required<Popover>('labelsPopover');
   // active assignments
   readonly activeAssignments = signal<Assignment[]>([]);
-  // FIXME
+  // FIXME [maintainability]
   protected readonly labelIdsFilteredBy = computed(() => [
     ...this.labelsFilteredBy().map(l => l.id),
   ]);

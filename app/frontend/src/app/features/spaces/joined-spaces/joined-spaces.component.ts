@@ -172,7 +172,7 @@ export class JoinedSpacesComponent implements OnInit {
 
   protected applySearchQuery(searchQuery: string): void {
     this.textSearchQuery.set(searchQuery);
-    // FIXME load spaces... -> debounce
+    // FIXME [performance] load spaces... -> debounce
   }
 
   protected applySortCriteria(selectChangeEvent: SelectChangeEvent): void {

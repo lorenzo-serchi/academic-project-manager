@@ -94,7 +94,7 @@ export class NotificationComponent {
           routerLink: '/assignments/' + payload.assignmentId,
         };
       }
-      // TODO implement a more descriptive message (e.g., who accepted, type of request, ...)
+      // TODO [ux] implement a more descriptive message (e.g., who accepted, type of request, ...)
       case UpdateType.RequestAccepted: {
         const payload = update.payload as RequestResolvedPayload;
         return {
@@ -105,7 +105,7 @@ export class NotificationComponent {
           routerLink: '/requests/' + payload.requestId,
         };
       }
-      // TODO implement a more descriptive message (e.g., reason for cancellation, ...)
+      // TODO [ux] implement a more descriptive message (e.g., reason for cancellation, ...)
       case UpdateType.RequestCancelled: {
         const payload = update.payload as RequestResolvedPayload;
         return {
@@ -116,7 +116,7 @@ export class NotificationComponent {
           routerLink: '/requests/' + payload.requestId,
         };
       }
-      // TODO implement a more descriptive message (e.g., reason of denial, ...)
+      // TODO [ux] implement a more descriptive message (e.g., reason of denial, ...)
       case UpdateType.RequestDenied: {
         const payload = update.payload as RequestResolvedPayload;
         return {
@@ -209,7 +209,7 @@ export class NotificationComponent {
           routerLink: '/spaces/' + payload.spaceId + '/teams/' + payload.teamId,
         };
       }
-      // TODO implement a more descriptive message (e.g., which space the team belongs to)
+      // TODO [ux] implement a more descriptive message (e.g., which space the team belongs to)
       case UpdateType.TeamVerified: {
         // FIXME [maintainability]: the matching of 'update type' to 'payload type' is brittle
         const payload = update.payload as TeamPayload;
@@ -222,13 +222,13 @@ export class NotificationComponent {
         };
       }
       case UpdateType.AssignmentMilestoneCreated:
-        // TODO implement
+        // TODO [feature] implement
         break;
       case UpdateType.TopicCreated:
-        // TODO implement
+        // TODO [feature] implement
         break;
       case UpdateType.ResourceCreated:
-        // TODO implement
+        // TODO [feature] implement
         break;
       case UpdateType.AnnouncementCreated: {
         const payload = update.payload as AnnouncementCreatedPayload;
@@ -246,7 +246,7 @@ export class NotificationComponent {
         };
       }
     }
-    // FIXME use a logger instead
+    // FIXME [maintainability] use a logger instead
     console.error('[notification] Unhandled update type: ' + update.type);
     return undefined;
   }

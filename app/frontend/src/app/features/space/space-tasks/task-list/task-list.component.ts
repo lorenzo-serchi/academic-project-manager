@@ -33,7 +33,7 @@ import { Panel } from 'primeng/panel';
 
 type TaskStatusFilter = 'all' | 'available' | 'assigned' | 'drafted' | 'requested';
 
-// TODO add active filters to the URL instead of in local storage
+// TODO [feature] add active filters to the URL instead of in local storage
 
 @Component({
   selector: 'app-task-list',
