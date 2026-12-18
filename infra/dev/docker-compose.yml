@@ -186,7 +186,7 @@ services:
 #      - "8081:8080"
 #    environment:
 #      QUARKUS_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
-#      # FIXME: the following won't work if creating a native image: see AuthRolesConfig
+#      # FIXME [portability] [production]: the following won't work if creating a native image: see AuthRolesConfig
 #      # (currently hardcoding in application.yml).
 #      # QUARKUS_AUTH_STUDENT_ROLE: ${AUTH_STUDENT_ROLE}
 #      # QUARKUS_AUTH_PROFESSOR_ROLE: ${AUTH_PROFESSOR_ROLE}
