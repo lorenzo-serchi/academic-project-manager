@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 import org.apache.commons.statistics.distribution.BinomialDistribution;
 import org.codeberg.lorenzosm.projectmanager.util.testdata.util.distributions.TimeDistribution;
 
-// FIXME rename -> not really a Binomial point process (count is not fixed)
+// FIXME [readability] rename -> not really a Binomial point process (count is not fixed)
 public class BinomialPointProcess {
 
   private final TimeRange timeWindow;

@@ -71,7 +71,7 @@ public class SpaceMemberDomainService {
     final SpaceMember spaceMember =
         switch (role) {
           case ADVISOR -> {
-            // FIXME [Clean Architecture] move outside of Domain. This is an AuthZ concern.
+            // FIXME [clean-architecture] move outside of Domain. This is an AuthZ concern.
             if (!passwordHashingService.verify(password, space.getAdvisorPasswordHash())) {
               throw SpaceMemberException.ofNotCreatableDueToInvalidPassword();
             }
@@ -79,7 +79,7 @@ public class SpaceMemberDomainService {
                 space, student, Objects.requireNonNull(activeAdvisoriesLimit), now);
           }
           case CANDIDATE -> {
-            // FIXME [Clean Architecture] move outside of Domain. This is an AuthZ concern.
+            // FIXME [clean-architecture] move outside of Domain. This is an AuthZ concern.
             if (!passwordHashingService.verify(password, space.getCandidatePasswordHash())) {
               throw SpaceMemberException.ofNotCreatableDueToInvalidPassword();
             }

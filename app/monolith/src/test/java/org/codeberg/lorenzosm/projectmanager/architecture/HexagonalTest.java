@@ -81,9 +81,9 @@ class HexagonalTest {
             resideInAnyPackage(
                     "..application..",
                     "..domain..",
-                    // FIXME [Clean Architecture] remove (rest adapter)
+                    // FIXME [clean-architecture] remove (rest adapter)
                     "org.eclipse.microprofile.openapi..",
-                    // FIXME [Clean Architecture] remove (rest adapter)
+                    // FIXME [clean-architecture] remove (rest adapter)
                     "com.fasterxml.jackson..",
                     // FIXME [portability] remove
                     "io.quarkus.arc..",

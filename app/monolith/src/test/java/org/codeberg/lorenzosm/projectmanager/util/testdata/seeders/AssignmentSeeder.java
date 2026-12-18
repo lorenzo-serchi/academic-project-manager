@@ -36,7 +36,7 @@ import org.codeberg.lorenzosm.projectmanager.util.testdata.util.TimeRange;
 public class AssignmentSeeder {
 
   private static final int DEFAULT_ASSIGNMENTS_COUNT = 5;
-  // FIXME move to AssignmentModel
+  // FIXME [clean-architecture] move to AssignmentModel
   private static final int DEFAULT_ADVISORS_COUNT = 2;
 
   private final AssignmentGenerator assignmentGenerator;

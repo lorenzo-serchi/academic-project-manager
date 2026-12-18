@@ -103,7 +103,7 @@ public class RequestEventSubscriber {
   //            SpaceId::of,
   //            SpaceException::ofNotFound);
   //
-  //    // FIXME [DRY] duplicated code with AssignmentProgressReviewEventSubscriber (for
+  //    // FIXME [dry] duplicated code with AssignmentProgressReviewEventSubscriber (for
   //    // AssignmentProgressReviewedDto)
   //    // FIXME [performance] you only need the 'title', yet whole entity is fetched
   //    // fetch task title

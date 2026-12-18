@@ -51,12 +51,12 @@ public class SpaceDomainService {
       @Nonnull SpacePreferences preferences,
       @Nonnull User creator,
       @Nonnull Instant now) {
-    // FIXME [Clean Architecture] move outside of Domain. This is a Security concern.
+    // FIXME [clean-architecture] move outside of Domain. This is a Security concern.
     if (candidatePassword.equals(advisorPassword)) {
       throw SpaceException.ofPasswordsShouldNotMatch();
     }
 
-    // FIXME [Clean Architecture] move outside of Domain. This is a Security concern.
+    // FIXME [clean-architecture] move outside of Domain. This is a Security concern.
     final int candidatePasswordStrength = passwordStrengthEstimator.measure(candidatePassword);
     if (candidatePasswordStrength < MINIMUM_PASSWORD_STRENGTH) {
       throw SpaceException.ofCandidatePasswordTooWeak(
@@ -68,7 +68,7 @@ public class SpaceDomainService {
           MINIMUM_PASSWORD_STRENGTH, advisorPasswordStrength);
     }
 
-    // FIXME [Clean Architecture] move outside of Domain. This is a Security concern.
+    // FIXME [clean-architecture] move outside of Domain. This is a Security concern.
     final String candidatePasswordHash;
     try {
       candidatePasswordHash = passwordHashingService.hash(candidatePassword);

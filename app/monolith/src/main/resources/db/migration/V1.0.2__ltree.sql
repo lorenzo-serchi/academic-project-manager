@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS ltree;
 
--- FIXME fuzzy finding (trgm) should prioritize name -> then path
+-- FIXME [performance] fuzzy finding (trgm) should prioritize name -> then path
 -- Trigrams are more flexible for 'fuzzy finding' than FTS.
 ALTER TABLE resource
 DROP COLUMN full_path,

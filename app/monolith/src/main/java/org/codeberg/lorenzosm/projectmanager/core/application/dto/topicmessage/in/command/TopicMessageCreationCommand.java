@@ -21,7 +21,7 @@ public final class TopicMessageCreationCommand {
   private final TopicMessageIdExt parentMessageId;
 
   private TopicMessageCreationCommand(@Nonnull Builder builder) {
-    // FIXME topicId is not always necessary (e.g., when replying)
+    // FIXME [api] topicId is not always necessary (e.g., when replying)
     topicId = Objects.requireNonNull(builder.topicId);
     text = Objects.requireNonNull(builder.text);
     creatorUserId = Objects.requireNonNull(builder.creatorUserId);

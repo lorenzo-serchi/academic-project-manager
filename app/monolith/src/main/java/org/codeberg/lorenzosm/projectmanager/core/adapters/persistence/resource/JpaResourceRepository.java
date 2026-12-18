@@ -99,7 +99,7 @@ public class JpaResourceRepository
     this.defaultProjectionBundle = defaultProjectionBundle;
   }
 
-  // TODO replace this with SeaweedFS
+  // TODO [portability] replace this with SeaweedFS
   // FIXME [deletion] handle tombstoned
   @Override
   public Optional<FileDto> downloadById(@Nonnull ResourceIdExt fileId) {

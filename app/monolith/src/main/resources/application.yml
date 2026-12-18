@@ -187,7 +187,7 @@ quarkus:
       student: student
       professor: professor
       admin: admin
-      # FIXME these configs won't work when creating a native image
+      # FIXME [portability] [production] these configs won't work when creating a native image
   #      student: ${QUARKUS_AUTH_STUDENT_ROLE}
   #      professor: ${QUARKUS_AUTH_PROFESSOR_ROLE}
   #      admin: ${QUARKUS_AUTH_ADMIN_ROLE}

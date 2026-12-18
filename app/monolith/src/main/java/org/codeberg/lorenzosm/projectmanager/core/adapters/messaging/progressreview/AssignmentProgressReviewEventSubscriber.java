@@ -52,7 +52,7 @@ public class AssignmentProgressReviewEventSubscriber {
   //            AssignmentId::of,
   //            AssignmentException::ofNotFound);
   //
-  //    // FIXME [maintability] [dry] duplicated code with RequestEventSubscriber (for
+  //    // FIXME [maintainability] [dry] duplicated code with RequestEventSubscriber (for
   //    // AssignmentProgressReviewRequestedDto)
   //    // FIXME [performance] you only need the 'title', yet whole entity is fetched
   //    final String taskTitle =

@@ -57,7 +57,7 @@ public abstract sealed class RequestCreationReq
   @Size(max = RequestMessage.MAX_LENGTH, message = "{request.creation.message.too_long}")
   private final String message;
 
-  // FIXME why is this here?
+  // FIXME [api] why is this here?
   @Schema(description = "Type of the request.", required = true)
   @JsonProperty(DISCRIMINATOR_KEY)
   private String type;

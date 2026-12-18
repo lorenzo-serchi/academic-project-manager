@@ -26,7 +26,7 @@ public interface SpaceStatisticRepository
   void onAnnouncementEvents(
       @Nonnull Space space, @Nonnull Set<AnnouncementEvent> announcementEvents);
 
-  // FIXME [Clean Architecture] these belong in a 'statistics' Domain Service/Event Listener
+  // FIXME [clean-architecture] these belong in a 'statistics' Domain Service/Event Listener
   void onAssignmentEvents(@Nonnull Space space, @Nonnull Set<AssignmentEvent> assignmentEvents);
 
   void onFaqEvents(@Nonnull Space space, @Nonnull Set<FaqEvent> faqEvents);

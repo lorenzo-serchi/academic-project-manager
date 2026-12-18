@@ -24,7 +24,7 @@ public class ResourceData {
   public static final int MAX_BYTES = 25 * (1 << 20);
   public static final int MEDIA_TYPE_MAX_LENGTH = 50;
 
-  // TODO use an external object storage instead (e.g., SeaweedFS)
+  // TODO [portability] use an external object storage instead (e.g., SeaweedFS)
   // FIXME [portability] @LazyGroup is a Hibernate specific annotation.
   //  (see: https://docs.hibernate.org/orm/7.2/userguide/html_single/#BytecodeEnhancement)
   @Basic(fetch = FetchType.LAZY)

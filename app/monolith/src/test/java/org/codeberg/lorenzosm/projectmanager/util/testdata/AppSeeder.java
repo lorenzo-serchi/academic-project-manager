@@ -91,7 +91,7 @@ public class AppSeeder {
     this.userSeeder = userSeeder;
   }
 
-  // FIXME automate this
+  // FIXME [test] automate this
   // To run the seeder:
   // - set the seed in GenerationContext#DEFAULT_SEED
   // - comment the following @Disabled annotation
@@ -200,7 +200,7 @@ public class AppSeeder {
             teams.stream().filter(team -> !team.isDiscoverable()).count(),
             teams.stream().filter(Team::isVerified).count());
 
-        // TODO add some candidates to each team
+        // TODO [test] add some candidates to each team
 
         // ... create assignments
         final Set<Assignment> assignments =
@@ -209,9 +209,9 @@ public class AppSeeder {
         em.flush();
         log.info("{} assignment(s).", assignments.size());
 
-        // TODO set assignment progress, add resources/topics/...end some/...
+        // TODO [test] set assignment progress, add resources/topics/...end some/...
 
-        // TODO at the end lock some of the spaces
+        // TODO [test] at the end lock some of the spaces
       });
     }
   }
