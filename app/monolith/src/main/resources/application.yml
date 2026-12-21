@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+# SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
 # SPDX-License-Identifier: MIT
 #
 app:
@@ -84,12 +84,12 @@ quarkus:
           "sql-console-handler":
             format: "%s%n"
       category:
-        "org.codeberg.lorenzosm.testsupport.persistence.performance.P6SpyStatementCountListener":
+        "io.github.lorenzo_serchi.testsupport.persistence.performance.P6SpyStatementCountListener":
           level: debug
           min-level: trace
           handlers: sql-console-handler
           use-parent-handlers: false
-        "org.codeberg.lorenzosm.testsupport.persistence.performance.QueryEfficiencyIT":
+        "io.github.lorenzo_serchi.testsupport.persistence.performance.QueryEfficiencyIT":
           level: debug
           min-level: trace
           handlers: sql-console-handler
@@ -119,7 +119,7 @@ quarkus:
       migrate-at-start: true
     datasource:
       jdbc:
-        driver: "org.codeberg.lorenzosm.projectmanager.util.persistence.performance.P6SpyPGDataSource"
+        driver: "io.github.lorenzo_serchi.projectmanager.util.persistence.performance.P6SpyPGDataSource"
     # ... and uncomment the remaining ones in this test profile
 #    datasource:
 #      db-kind: postgresql

@@ -9,7 +9,7 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>org.codeberg.lorenzosm.project-manager</groupId>
+  <groupId>io.github.lorenzo-serchi</groupId>
   <artifactId>monolith</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 
@@ -558,7 +558,7 @@
             <configuration>
               <testExcludes>
                 <testExclude>
-                  org/codeberg/lorenzosm/projectmanager/common/domain/model/entity/AbstractBaseEntity.java
+                  io/github/lorenzo_serchi/projectmanager/common/domain/model/entity/AbstractBaseEntity.java
                 </testExclude>
               </testExcludes>
             </configuration>

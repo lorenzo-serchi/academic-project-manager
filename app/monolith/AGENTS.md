@@ -9,8 +9,8 @@ Quarkus application exposing the app's REST API: JPA/Hibernate + PostgreSQL (Fly
 Kafka + Debezium for the transactional outbox, OIDC authentication via Keycloak. Architecture:
 hexagonal / clean / DDD — rationale in [README.md](README.md).
 
-Java base package `org.codeberg.lorenzosm.projectmanager`, rooted at
-`src/main/java/org/codeberg/lorenzosm/projectmanager/` (abbreviated `<base>` below).
+Java base package `io.github.lorenzo_serchi.projectmanager`, rooted at
+`src/main/java/io/github/lorenzo_serchi/projectmanager/` (abbreviated `<base>` below).
 
 Repo-wide rules (SPDX headers, generated code, keeping AGENTS.md files updated):
 [../../AGENTS.md](../../AGENTS.md).

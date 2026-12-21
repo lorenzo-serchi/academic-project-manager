@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+  ~ SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
   ~ SPDX-License-Identifier: MIT
   -->
 
@@ -12,18 +12,18 @@
         https://jakarta.ee/xml/ns/validation/mapping
         https://jakarta.ee/xml/ns/validation/validation-mapping-3.0.xsd">
   <constraint-definition
-    annotation="org.codeberg.lorenzosm.projectmanager.core.domain.model.user.PhoneNumber">
+    annotation="io.github.lorenzo_serchi.projectmanager.core.domain.model.user.PhoneNumber">
     <validated-by include-existing-validators="true">
       <value>
-        org.codeberg.lorenzosm.projectmanager.common.adapters.validation.validators.GooglePhoneNumberConstraintValidator
+        io.github.lorenzo_serchi.projectmanager.common.adapters.validation.validators.GooglePhoneNumberConstraintValidator
       </value>
     </validated-by>
   </constraint-definition>
   <constraint-definition
-    annotation="org.codeberg.lorenzosm.projectmanager.core.domain.model.user.HalfStep">
+    annotation="io.github.lorenzo_serchi.projectmanager.core.domain.model.user.HalfStep">
     <validated-by include-existing-validators="true">
       <value>
-        org.codeberg.lorenzosm.projectmanager.common.adapters.validation.validators.DefaultHalfStepConstraintValidator
+        io.github.lorenzo_serchi.projectmanager.common.adapters.validation.validators.DefaultHalfStepConstraintValidator
       </value>
     </validated-by>
   </constraint-definition>

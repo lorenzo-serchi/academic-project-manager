@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2025 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
+SPDX-FileCopyrightText: 2025-2026 Lorenzo Serchi <lorenzo.serchi@tutanota.com>
 SPDX-License-Identifier: MIT
 -->
 
@@ -171,7 +171,7 @@ To add some data while Quarkus is running, do the following:
   Each user has password equal to their username (see:
   [users.csv](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/infra/dev/keycloak/init/users.csv)).
 - In the test directory, follow the instructions in the comment above the seeding method
-  in [AppSeeder](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/app/monolith/src/test/java/org/codeberg/lorenzosm/projectmanager/util/testdata/AppSeeder.java).
+  in [AppSeeder](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/app/monolith/src/test/java/io/github/lorenzo_serchi/projectmanager/util/testdata/AppSeeder.java).
 
 #### Accessing the API
 
