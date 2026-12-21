@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 # Project Manager (frontend)
 
 This directory contains the frontend code for the project manager application. It makes use of the
-[monolith](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith)'s API.
+[monolith](https://github.com/lorenzo-serchi/academic-project-manager/tree/main/app/monolith)'s API.
 
 ## Brief overview
 

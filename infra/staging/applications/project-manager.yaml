@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://codeberg.org/lorenzosm/project-manager.git
+    repoURL: https://github.com/lorenzo-serchi/academic-project-manager.git
     targetRevision: HEAD
     path: infra/staging/workloads/project-manager
   destination:

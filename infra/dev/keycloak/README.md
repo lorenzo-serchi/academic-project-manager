@@ -8,7 +8,7 @@ events - implemented [here](https://codeberg.org/lorenzosm/keycloak-user-event-l
 ## Exporting realms
 
 In order to persist changes made to Keycloak, you may run a script from the
-[root](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev)
+[root](https://github.com/lorenzo-serchi/academic-project-manager/tree/main/infra/dev)
 of the deployment directory, like so:
 
 ```shell

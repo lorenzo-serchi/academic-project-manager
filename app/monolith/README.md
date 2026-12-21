@@ -97,7 +97,7 @@ which in turn publishes the events to Kafka (through CDC).
 
 Configurations and details about the Debezium Connector publishing events sourced from the
 PostgreSQL database used by the main Quarkus app can be found
-[here](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev/kafka-connectors/quarkus-db).
+[here](https://github.com/lorenzo-serchi/academic-project-manager/tree/main/infra/dev/kafka-connectors/quarkus-db).
 
 ### Notes on Keycloak
 
@@ -133,7 +133,7 @@ Ensure you have:
 - Docker Compose (either plugin or standalone).
 
 From
-the [development directory](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev),
+the [development directory](https://github.com/lorenzo-serchi/academic-project-manager/tree/main/infra/dev),
 start the services in the Docker Compose file with:
 
 ```shell
@@ -143,7 +143,7 @@ docker compose up -d --build
 the --build flag is necessary only the first time (to build an optimized Keycloak image). The
 command will start Kafka, Keycloak with its PostgreSQL database, and the PostgreSQL database for
 Quarkus. It will also start Kafka Connect, and an
-[init](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev/kafka-connectors/quarkus-db/init/init-connector.sh)
+[init](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/infra/dev/kafka-connectors/quarkus-db/init/init-connector.sh)
 script that will wait for the [Outbox Table](#transactional-outbox) to exist. For that to succeed,
 from the root directory of the backend, start Quarkus with:
 
@@ -158,20 +158,20 @@ the application.
 #### Adding some test data
 
 There is no seeded data at startup. Quarkus runs
-the [Flyway migration files](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith/src/main/resources/db/migration)
+the [Flyway migration files](https://github.com/lorenzo-serchi/academic-project-manager/tree/main/app/monolith/src/main/resources/db/migration)
 to set the DB schema and enable certain extensions on startup.
 
 To add some data while Quarkus is running, do the following:
 
 - Run
-  [user-seeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev/keycloak/init/seed-users.py)
+  [user-seeder](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/infra/dev/keycloak/init/seed-users.py)
   to create some users directly in Keycloak (which get also created in the `quarkus-db`).
   This will create five users: alice, ethan (professors), bob, daisy (students), and charlie
   (admin).
   Each user has password equal to their username (see:
-  [users.csv](https://codeberg.org/lorenzosm/project-manager/src/branch/main/infra/dev/keycloak/init/users.csv)).
+  [users.csv](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/infra/dev/keycloak/init/users.csv)).
 - In the test directory, follow the instructions in the comment above the seeding method
-  in [AppSeeder](https://codeberg.org/lorenzosm/project-manager/src/branch/main/app/monolith/src/test/java/org/codeberg/lorenzosm/projectmanager/util/testdata/AppSeeder.java).
+  in [AppSeeder](https://github.com/lorenzo-serchi/academic-project-manager/blob/main/app/monolith/src/test/java/org/codeberg/lorenzosm/projectmanager/util/testdata/AppSeeder.java).
 
 #### Accessing the API
 
