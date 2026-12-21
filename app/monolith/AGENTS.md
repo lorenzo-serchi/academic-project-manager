@@ -23,6 +23,14 @@ Repo-wide rules (SPDX headers, generated code, keeping AGENTS.md files updated):
 ./mvnw verify        # unit + integration tests (*IT.java, failsafe; Testcontainers, P6Spy query counting)
 ```
 
+Dependency updates are manual, separate commits:
+
+```shell
+./mvnw versions:display-property-updates@display-missing-updates      # list available updates
+./mvnw versions:update-properties@update-quarkus                      # quarkus: major updates only
+./mvnw versions:update-properties@update-other-dependencies           # others: no major updates
+```
+
 ## Structure
 
 Three layers, duplicated in two roots — dependencies point inward only (enforced by ArchUnit

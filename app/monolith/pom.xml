@@ -446,7 +446,10 @@
           </execution>
         </executions>
       </plugin>
-      <!-- automatically updates dependencies, and displays missing ones to manually update. -->
+      <!-- Dependency updates are manual and never run during a normal build (no lifecycle phase):
+           ./mvnw versions:update-properties@update-quarkus
+           ./mvnw versions:update-properties@update-other-dependencies
+           ./mvnw versions:display-property-updates@display-missing-updates -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>versions-maven-plugin</artifactId>
@@ -454,7 +457,6 @@
         <executions>
           <execution>
             <id>update-quarkus</id>
-            <phase>prepare-package</phase>
             <goals>
               <goal>update-properties</goal>
             </goals>
@@ -471,7 +473,6 @@
           </execution>
           <execution>
             <id>update-other-dependencies</id>
-            <phase>prepare-package</phase>
             <goals>
               <goal>update-properties</goal>
             </goals>
@@ -504,20 +505,19 @@
                 versions-plugin.version,
                 <!-- other -->
                 libphonenumber.version,
-                apache-tika.version
-                apache-commons-io.version
+                apache-tika.version,
+                apache-commons-io.version,
                 jackson-sealed-module.version,
                 classgraph.version,
-                bouncy-castle.version
-                google-crypto-tink.version
+                bouncy-castle.version,
+                google-crypto-tink.version,
                 json-patch-tools.version,
                 zxcvbn.version
               </includeProperties>
             </configuration>
           </execution>
           <execution>
-            <id>display missing updates</id>
-            <phase>prepare-package</phase>
+            <id>display-missing-updates</id>
             <goals>
               <goal>display-property-updates</goal>
             </goals>
