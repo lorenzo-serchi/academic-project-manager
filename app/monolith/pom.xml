@@ -424,6 +424,8 @@
           </execution>
         </executions>
       </plugin>
+      <!-- Regenerates THIRD_PARTY in place on every build, so adding, removing or updating a dependency
+           shows up as a change to it. Output is deterministic while versions are pinned. -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>license-maven-plugin</artifactId>
@@ -436,12 +438,14 @@
         <executions>
           <execution>
             <id>add-third-party-licences</id>
+            <phase>generate-resources</phase>
             <goals>
               <goal>add-third-party</goal>
             </goals>
             <configuration>
               <outputDirectory>src/main/resources/META-INF</outputDirectory>
               <thirdPartyFilename>THIRD_PARTY</thirdPartyFilename>
+              <force>true</force>
             </configuration>
           </execution>
         </executions>

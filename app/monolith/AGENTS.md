@@ -31,6 +31,10 @@ Dependency updates are manual, separate commits:
 ./mvnw versions:update-properties@update-other-dependencies           # others: no major updates
 ```
 
+Every build regenerates `src/main/resources/META-INF/THIRD_PARTY` in place. It only changes when a
+dependency is added, removed or updated: run a build after such a change and commit the refreshed file
+together with it.
+
 ## Structure
 
 Three layers, duplicated in two roots — dependencies point inward only (enforced by ArchUnit
