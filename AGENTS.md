@@ -34,6 +34,10 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 - Subject: imperative mood, lowercase first letter, no trailing period.
 - Breaking changes: `!` after type/scope and/or a `BREAKING CHANGE:` footer.
 - Enforced by commitlint (`@commitlint/config-conventional`) once CI exists.
+- AI attribution: agents are never authors. Do not add `Co-Authored-By:` or session/tool-link
+  trailers. When an agent produced or assisted a commit, end the message with one trailer in the
+  form `Assisted-by: <agent> (<model>)` (e.g. `Assisted-by: Claude Code (Sonnet 5.5)`), with no
+  email address.
 
 ## Style
 
