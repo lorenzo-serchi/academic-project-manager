@@ -108,6 +108,10 @@ The same commit must produce the same artifacts. Do not undo any of this without
 
 - **Licensing**: every new file must carry the SPDX header — [REUSE.toml](REUSE.toml) defines the
   exact text and applies it to all files. `reuse lint` must stay green (run it by hand; no CI yet).
+- **Copyright year**: when you modify a file that has an SPDX header, make sure its
+  `SPDX-FileCopyrightText` year includes the current year (extend `2025` to `2025-2026`; leave a
+  range that already includes it). Never change the holder, and leave headers naming other holders
+  (Quarkus, Keycloak, Apache, ...) and generated files alone.
 - **Generated code**: never edit generated files by hand, regenerate instead. What is generated
   and how is documented in the area files (currently only the frontend API client — see
   [app/frontend/AGENTS.md](app/frontend/AGENTS.md)).
