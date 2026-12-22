@@ -22,11 +22,11 @@ import io.github.lorenzo_serchi.projectmanager.core.domain.model.request.TeamJoi
 @ApplicationScoped
 public final class TeamJoinRequestMapper {
 
-  private final RequestMapper requestMapper;
+  private final RequestReviewMapper requestReviewMapper;
 
   @Inject
-  public TeamJoinRequestMapper(@Nonnull RequestMapper requestMapper) {
-    this.requestMapper = requestMapper;
+  public TeamJoinRequestMapper(@Nonnull RequestReviewMapper requestReviewMapper) {
+    this.requestReviewMapper = requestReviewMapper;
   }
 
   /**
@@ -42,7 +42,7 @@ public final class TeamJoinRequestMapper {
             .publishingConsent(request.getPublishingConsent())
             .review(
                 request.isReviewed()
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             TeamJoinRequestReviewDto.newBuilder().self(), request)
                         .build()
@@ -58,7 +58,7 @@ public final class TeamJoinRequestMapper {
             .publishingConsent(entityDto.publishingConsent())
             .review(
                 entityDto.reviewedAt() != null
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             TeamJoinRequestReviewDto.newBuilder().self(), entityDto)
                         .build()

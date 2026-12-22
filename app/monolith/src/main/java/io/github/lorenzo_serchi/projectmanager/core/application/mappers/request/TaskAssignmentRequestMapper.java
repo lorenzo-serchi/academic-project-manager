@@ -23,11 +23,11 @@ import io.github.lorenzo_serchi.projectmanager.core.domain.model.request.TaskAss
 @ApplicationScoped
 public final class TaskAssignmentRequestMapper {
 
-  private final RequestMapper requestMapper;
+  private final RequestReviewMapper requestReviewMapper;
 
   @Inject
-  public TaskAssignmentRequestMapper(@Nonnull RequestMapper requestMapper) {
-    this.requestMapper = requestMapper;
+  public TaskAssignmentRequestMapper(@Nonnull RequestReviewMapper requestReviewMapper) {
+    this.requestReviewMapper = requestReviewMapper;
   }
 
   /**
@@ -44,7 +44,7 @@ public final class TaskAssignmentRequestMapper {
             .taskTitle(request.getTask().getTitle().getText())
             .review(
                 request.isReviewed()
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             TaskAssignmentRequestReviewDto.newBuilder()
                                 .assignmentId(
@@ -66,7 +66,7 @@ public final class TaskAssignmentRequestMapper {
             .taskTitle(entityDto.taskTitle().getText())
             .review(
                 entityDto.reviewedAt() != null
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             TaskAssignmentRequestReviewDto.newBuilder()
                                 .assignmentId(

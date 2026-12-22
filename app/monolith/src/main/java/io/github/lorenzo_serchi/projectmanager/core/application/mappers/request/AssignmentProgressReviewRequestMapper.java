@@ -23,11 +23,11 @@ import io.github.lorenzo_serchi.projectmanager.core.domain.model.request.Assignm
 @ApplicationScoped
 public final class AssignmentProgressReviewRequestMapper {
 
-  private final RequestMapper requestMapper;
+  private final RequestReviewMapper requestReviewMapper;
 
   @Inject
-  public AssignmentProgressReviewRequestMapper(@Nonnull RequestMapper requestMapper) {
-    this.requestMapper = requestMapper;
+  public AssignmentProgressReviewRequestMapper(@Nonnull RequestReviewMapper requestReviewMapper) {
+    this.requestReviewMapper = requestReviewMapper;
   }
 
   /**
@@ -43,7 +43,7 @@ public final class AssignmentProgressReviewRequestMapper {
             .taskTitle(request.getAssignment().getTask().getTitle().getText())
             .review(
                 request.isReviewed()
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             AssignmentProgressReviewRequestReviewDto.newBuilder()
                                 .assignmentProgressReviewId(
@@ -69,7 +69,7 @@ public final class AssignmentProgressReviewRequestMapper {
             .taskTitle(entityDto.taskTitle().getText())
             .review(
                 entityDto.reviewedAt() != null
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             AssignmentProgressReviewRequestReviewDto.newBuilder()
                                 .assignmentProgressReviewId(

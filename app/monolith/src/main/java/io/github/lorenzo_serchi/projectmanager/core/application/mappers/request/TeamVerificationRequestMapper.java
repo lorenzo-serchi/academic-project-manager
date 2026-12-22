@@ -22,11 +22,11 @@ import io.github.lorenzo_serchi.projectmanager.core.domain.model.request.TeamVer
 @ApplicationScoped
 public final class TeamVerificationRequestMapper {
 
-  private final RequestMapper requestMapper;
+  private final RequestReviewMapper requestReviewMapper;
 
   @Inject
-  public TeamVerificationRequestMapper(@Nonnull RequestMapper requestMapper) {
-    this.requestMapper = requestMapper;
+  public TeamVerificationRequestMapper(@Nonnull RequestReviewMapper requestReviewMapper) {
+    this.requestReviewMapper = requestReviewMapper;
   }
 
   /**
@@ -41,7 +41,7 @@ public final class TeamVerificationRequestMapper {
             .teamId(request.getTeam().getTeamId().toString())
             .review(
                 request.isReviewed()
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             TeamVerificationRequestReviewDto.newBuilder().self(), request)
                         .build()
@@ -56,7 +56,7 @@ public final class TeamVerificationRequestMapper {
             .teamId(entityDto.teamId().toString())
             .review(
                 entityDto.reviewedAt() != null
-                    ? requestMapper
+                    ? requestReviewMapper
                         .mapCommonFieldsOfReview(
                             TeamVerificationRequestReviewDto.newBuilder().self(), entityDto)
                         .build()

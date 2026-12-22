@@ -19,7 +19,6 @@ import io.github.lorenzo_serchi.projectmanager.common.domain.model.capabilities.
 import io.github.lorenzo_serchi.projectmanager.core.application.dto.request.in.query.RequestFetchOptionalField;
 import io.github.lorenzo_serchi.projectmanager.core.application.dto.request.out.RequestCapabilities;
 import io.github.lorenzo_serchi.projectmanager.core.application.dto.request.out.RequestDto;
-import io.github.lorenzo_serchi.projectmanager.core.application.dto.request.out.review.RequestReviewDto.Builder;
 import io.github.lorenzo_serchi.projectmanager.core.application.mappers.UserMapper;
 import io.github.lorenzo_serchi.projectmanager.core.application.query.dto.request.AssignmentProgressReviewRequestEntityDto;
 import io.github.lorenzo_serchi.projectmanager.core.application.query.dto.request.RequestEntityDto;
@@ -108,25 +107,6 @@ public class RequestMapper {
   public @Nonnull CursoredPageDto<RequestDto> toAppPageDto(
       @Nonnull CursoredPage<RequestEntityDto> entityDtos) {
     return pageMapper.toAppDto(entityDtos, this::doToAppDto);
-  }
-
-  <B extends Builder<B>> @Nonnull B mapCommonFieldsOfReview(
-      @Nonnull B reviewDtoBuilder, @Nonnull Request request) {
-    return reviewDtoBuilder
-        .reasonOfDenial(
-            request.getReasonOfDenial() != null ? request.getReasonOfDenial().getText() : null)
-        .reviewer(
-            userMapper.toSummaryAppDto(Objects.requireNonNull(request.getReviewer()).getUser()))
-        .reviewedAt(Objects.requireNonNull(request.getReviewedAt()));
-  }
-
-  <B extends Builder<B>> @Nonnull B mapCommonFieldsOfReview(
-      @Nonnull B reviewDtoBuilder, @Nonnull RequestEntityDto entityDto) {
-    return reviewDtoBuilder
-        .reasonOfDenial(
-            entityDto.reasonOfDenial() != null ? entityDto.reasonOfDenial().getText() : null)
-        .reviewer(userMapper.toSummaryAppDto(Objects.requireNonNull(entityDto.reviewer())))
-        .reviewedAt(Objects.requireNonNull(entityDto.reviewedAt()));
   }
 
   private <B extends RequestDto.Builder<B>> @Nonnull RequestDto doToAppDto(
