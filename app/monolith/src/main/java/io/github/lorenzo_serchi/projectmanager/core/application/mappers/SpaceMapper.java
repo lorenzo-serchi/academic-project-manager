@@ -33,7 +33,6 @@ import io.github.lorenzo_serchi.projectmanager.core.domain.model.space.Space;
 import io.github.lorenzo_serchi.projectmanager.core.domain.model.space.SpacePreferences;
 import io.github.lorenzo_serchi.projectmanager.core.domain.model.spacemember.SpaceMember;
 import io.github.lorenzo_serchi.projectmanager.core.domain.model.spacestatistics.SpaceStatisticType;
-import org.jspecify.annotations.NonNull;
 
 /** Implementation note: this is a Fragile Base Class. */
 @ApplicationScoped
@@ -46,7 +45,7 @@ public class SpaceMapper {
   @Inject
   SpaceMapper(
       @Nonnull UserMapper userMapper,
-      @NonNull SpaceMemberMapper spaceMemberMapper,
+      @Nonnull SpaceMemberMapper spaceMemberMapper,
       @Nonnull PageMapper pageMapper) {
     this.userMapper = userMapper;
     this.spaceMemberMapper = spaceMemberMapper;
