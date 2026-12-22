@@ -43,13 +43,11 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 
 - Java formatting stays IDE-only (google-java-format via `.idea/google-java-format.xml`) — not
   enforced in the Maven build. maven-checkstyle-plugin (google_checks) is enforced at the test phase.
-- Frontend: prettier (`.prettierrc`) + eslint (`npm run lint`); TypeScript strict. `format` scripts
-  and pre-commit hooks deferred until CI exists.
+- Frontend: prettier (`.prettierrc`) + eslint (`npm run lint`); TypeScript strict.
 - `infra/` has no lint tooling.
-- Frontend eslint `boundaries` rules stay disabled (commented out in `eslint.config.js`) — align
-  them with the current `src/app` structure only when frontend work resumes.
-- Housekeeping deferred (`.editorconfig`, YAML lint for `infra/`, SpotBugs/FindSecBugs binding):
-  revisit when backend work resumes; until then the unused SpotBugs version properties stay.
+- To-dos: agents add new items to [TODO.md](TODO.md), an inbox that is emptied at a weekly triage.
+  `TODO`/`FIXME` comments in the code are unranked context and are deleted in the commit that fixes
+  them.
 
 ## Layout
 

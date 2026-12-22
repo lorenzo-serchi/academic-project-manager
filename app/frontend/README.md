@@ -35,8 +35,3 @@ ng serve
 
 once the server is running, open your browser and navigate
 to [localhost:4200](http://localhost:4200/).
-
-## TODO
-
-There are various features that has been removed and are being re-introduced to account for changed
-dependencies (api and structure of the frontend codebase).

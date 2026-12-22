@@ -221,10 +221,6 @@ docker compose logs -f kafka-connect
 > 💡 A comprehensive observability infrastructure is planned (for staging/production environments)  
 > in order to more easily track logs, traces, and metrics.
 
-## TODO
-
-Most of the backend API is relatively stable.
-
 ## Notice
 
 This product uses the National Vulnerability Database API ([NVD](https://nvd.nist.gov/)) but is not
