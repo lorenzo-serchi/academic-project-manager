@@ -111,6 +111,11 @@ The same commit must produce the same artifacts. Do not undo any of this without
 
 - **Licensing**: every new file must carry the SPDX header — [REUSE.toml](REUSE.toml) defines the
   exact text and applies it to all files. `reuse lint` must stay green (run it by hand; no CI yet).
+  Follow the [REUSE spec](https://reuse.software/spec/) itself, not only the linter: license texts
+  live only in `LICENSES/<SPDX-id>.txt` at the root, never as `LICENSE.md` or similar next to
+  files. Credit third-party files (e.g. vendored skills) with a `REUSE.toml` annotation
+  (`precedence = "override"`, upstream holder and license) and name the source and commit in the
+  commit message.
 - **Copyright year**: when you modify a file that has an SPDX header, make sure its
   `SPDX-FileCopyrightText` year includes the current year (extend `2025` to `2025-2026`; leave a
   range that already includes it). Never change the holder, and leave headers naming other holders
