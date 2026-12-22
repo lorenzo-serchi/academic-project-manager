@@ -69,6 +69,27 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 - Docker with Compose
 - Python 3 (only for the Keycloak seed script in `infra/`)
 
+## Testing
+
+- Backend unit tests (`*Test.java`, surefire) run with `./mvnw test` and need no Docker. This
+  includes the ArchUnit architecture rules in `src/test/java/.../architecture/`.
+- Backend integration tests (`*IT.java`, failsafe) run with `./mvnw verify` and need a running
+  Docker daemon (Testcontainers). Cloud agent sessions have Docker installed but not running: start
+  it with `dockerd > /tmp/dockerd.log 2>&1 &` and wait about 5 seconds first. Maven stops at the
+  first failing phase, so integration tests only run once the unit tests pass.
+- Integration tests count SQL queries with P6Spy to catch N+1 problems. The counts are the lowest
+  found so far, not a proven minimum.
+- Frontend tests are not set up yet (Karma needs a browser and has not been reviewed): do not rely
+  on `npm test`; run `npm run lint` and `npm run build` instead.
+- Known state: 7 backend unit tests currently fail. The goal is a fully
+  green suite so regressions are caught.
+
+Rules for all tests:
+
+- Never skip, disable, delete or weaken a failing test to get green.
+- Never change an existing test, an expected value or a P6Spy query count unless the code change
+  requires it, and then only with Lorenzo's approval (state it in the commit and in your report).
+
 ## Reproducible builds
 
 The same commit must produce the same artifacts. Do not undo any of this without asking:

@@ -19,7 +19,7 @@ Repo-wide rules (SPDX headers, generated code, keeping AGENTS.md files updated):
 npm ci                # install dependencies (package-lock.json is committed — use npm ci, not npm install)
 npm start             # ng serve — dev server on localhost:4200 (see README.md)
 npm run build         # production build
-npm test              # ng test
+npm test              # ng test (Karma + Chrome) — NOT set up/reviewed yet, don't rely on it; use lint + build
 npm run lint          # eslint
 npm run openapi-gen   # fetches the spec from a backend running on :8081 into ../shared/openapi, then regenerates the API client
 ```

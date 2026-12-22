@@ -19,8 +19,8 @@ Repo-wide rules (SPDX headers, generated code, keeping AGENTS.md files updated):
 
 ```shell
 ./mvnw quarkus:dev   # dev mode; requires the dev infra up — services and ports in ../../infra/AGENTS.md
-./mvnw test          # unit tests (*Test.java, surefire)
-./mvnw verify        # unit + integration tests (*IT.java, failsafe; Testcontainers, P6Spy query counting)
+./mvnw test          # unit tests (*Test.java, surefire) + ArchUnit; no Docker; also runs checkstyle (config known broken, see ../../AGENTS.md)
+./mvnw verify        # unit + integration tests (*IT.java, failsafe; Testcontainers needs a running Docker daemon, P6Spy query counting)
 ```
 
 Builds are reproducible (rules in [../../AGENTS.md](../../AGENTS.md)).
