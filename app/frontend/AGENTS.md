@@ -17,6 +17,7 @@ Repo-wide rules (SPDX headers, generated code, keeping AGENTS.md files updated):
 
 ```shell
 npm ci                # install dependencies (package-lock.json is committed — use npm ci, not npm install)
+                      # needs Node 22 and npm >= 11, enforced via engines/.npmrc, see .nvmrc
 npm start             # ng serve — dev server on localhost:4200 (see README.md)
 npm run build         # production build
 npm test              # ng test (Karma + Chrome) — NOT set up/reviewed yet, don't rely on it; use lint + build

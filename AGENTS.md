@@ -67,6 +67,7 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 ## Prerequisites
 
 - JDK 21+
+- Node 22 and npm 11 or newer (Node 22 ships npm 10: upgrade npm separately)
 - Docker with Compose
 - Python 3 (only for the Keycloak seed script in `infra/`)
 
@@ -98,6 +99,7 @@ The same commit must produce the same artifacts. Do not undo any of this without
 - **Pinned versions.** Everything is pinned exactly: Maven dependencies and plugins via `pom.xml`
   properties, npm via the committed `package-lock.json` (`npm ci`), docker images and Python packages
   by exact tag or version. Never use `latest`, ranges or unversioned entries.
+- **One npm major.** npm 10 and 11 write different lockfiles, so npm >= 11 is required.
 - **No automatic updates.** Version updates are manual, separate commits (commands in
   [app/monolith/AGENTS.md](app/monolith/AGENTS.md)). No build step may change versions.
 - **Fixed archive timestamp.** `project.build.outputTimestamp` in `app/monolith/pom.xml` is constant on

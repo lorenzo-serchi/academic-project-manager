@@ -12,6 +12,10 @@
     "lint": "ng lint"
   },
   "private": true,
+  "engines": {
+    "node": "^22.12.0",
+    "npm": ">=11"
+  },
   "dependencies": {
     "@angular/common": "^21.1.0",
     "@angular/compiler": "^21.1.0",
