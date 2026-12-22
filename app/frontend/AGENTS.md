@@ -21,7 +21,7 @@ npm start             # ng serve — dev server on localhost:4200 (see README.md
 npm run build         # production build
 npm test              # ng test
 npm run lint          # eslint
-npm run openapi-gen   # fetch the OpenAPI spec from a running backend, regenerate the API client
+npm run openapi-gen   # fetches the spec from a backend running on :8081 into ../shared/openapi, then regenerates the API client
 ```
 
 ## Structure

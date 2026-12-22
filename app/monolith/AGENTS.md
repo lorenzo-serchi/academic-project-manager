@@ -93,5 +93,6 @@ Key resources/config:
 - List endpoints: cursor-based pagination + Specification pattern (JPA Criteria API) filters.
 - Domain events go through the transactional outbox (Debezium CDC → Kafka); Jackson-serialized, no
   schema versioning.
+- Flyway migrations are append-only (`V1.0.x`): add a new migration, never edit an applied one.
 - API errors: Problem Details (RFC 9457) + Bean Validation + the i18n bundles above.
-- Formatting: google-java-format (IDE config in `.idea/google-java-format.xml`).
+- Formatting: google-java-format, configured locally in the IDE only (not committed, not enforced by the build).

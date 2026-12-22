@@ -41,10 +41,14 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 
 ## Style
 
-- Java formatting stays IDE-only (google-java-format via `.idea/google-java-format.xml`) — not
-  enforced in the Maven build. maven-checkstyle-plugin (google_checks) is enforced at the test phase.
+- Java formatting: google-java-format, configured locally in the IDE only (the `.idea/` directory is
+  not committed), so it is not enforced by the build. maven-checkstyle-plugin (google_checks) is
+  bound to the Maven `test` phase, but its configuration is known to be broken: if it fails, report
+  the violations and **never fix them autonomously** (only when Lorenzo is reviewing).
 - Frontend: prettier (`.prettierrc`) + eslint (`npm run lint`); TypeScript strict.
 - `infra/` has no lint tooling.
+- There is no CI (no `.github/`) yet: nothing runs automatically. Run `reuse lint` and check the
+  commit format by hand before committing.
 - To-dos: agents add new items to [TODO.md](TODO.md), an inbox that is emptied at a weekly triage.
   `TODO`/`FIXME` comments in the code are unranked context and are deleted in the commit that fixes
   them.
@@ -55,9 +59,15 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 | --------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
 | `app/monolith/`       | Backend source and build                                                          | [AGENTS.md](app/monolith/AGENTS.md)  |
 | `app/frontend/`       | Frontend source and build                                                         | [AGENTS.md](app/frontend/AGENTS.md) |
-| `app/shared/openapi/` | OpenAPI contract (`openapi.yaml` / `openapi.json`) — generated from the running backend (`npm run fetch-openapi-spec` in `app/frontend`) and committed, never hand-edited; `openapi.json` feeds the frontend's generated API client, `openapi.yaml` is the grep-able API index (search it for endpoints instead of scanning `*Resource.java`) | —                          |
+| `app/shared/openapi/` | OpenAPI contract (`openapi.yaml` / `openapi.json`) — generated from the running backend (`npm run fetch-openapi-spec` in `app/frontend`, backend on :8081) and committed, never hand-edited. The committed file is what the frontend client is generated from, so regenerate and commit it in the same commit as any backend API change (how to automate this is undecided, see [TODO.md](TODO.md)). `openapi.json` feeds the frontend's generated API client, `openapi.yaml` is the grep-able API index (search it for endpoints instead of scanning `*Resource.java`) | —                          |
 | `infra/`              | Dev and staging infrastructure                                                    | [AGENTS.md](infra/AGENTS.md)        |
 | `.agents/skills/`     | Agent skills (agentskills.io standard) — workflow instructions loaded on demand    | —                                  |
+
+## Prerequisites
+
+- JDK 21+
+- Docker with Compose
+- Python 3 (only for the Keycloak seed script in `infra/`)
 
 ## Reproducible builds
 
@@ -76,7 +86,7 @@ The same commit must produce the same artifacts. Do not undo any of this without
 ## Rules for all areas
 
 - **Licensing**: every new file must carry the SPDX header — [REUSE.toml](REUSE.toml) defines the
-  exact text and applies it to all files. `reuse lint` must stay green.
+  exact text and applies it to all files. `reuse lint` must stay green (run it by hand; no CI yet).
 - **Generated code**: never edit generated files by hand, regenerate instead. What is generated
   and how is documented in the area files (currently only the frontend API client — see
   [app/frontend/AGENTS.md](app/frontend/AGENTS.md)).

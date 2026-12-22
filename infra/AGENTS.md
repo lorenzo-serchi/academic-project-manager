@@ -13,7 +13,8 @@ files updated): [../AGENTS.md](../AGENTS.md).
 ```shell
 cd infra/dev && docker compose up -d --build   # start all dev services
 docker compose logs -f kafka-connect            # follow the connector logs
-dev/keycloak/init/seed-users.py                # seed users: alice, ethan, bob, daisy, charlie (password = username, see users.csv)
+pip install -r dev/keycloak/init/requirements.txt   # once (Python 3)
+python3 dev/keycloak/init/seed-users.py            # manual step, not automatic. Seeds users: alice, ethan, bob, daisy, charlie (password = username, see users.csv)
 ```
 
 Full walkthrough: [../app/monolith/README.md](../app/monolith/README.md#local-development-environment).
@@ -39,6 +40,9 @@ Full walkthrough: [../app/monolith/README.md](../app/monolith/README.md#local-de
 
 ## Conventions
 
+- `dev/.env` is committed on purpose: dev-only secrets, never use them anywhere else.
+- The Keycloak SPI jar in `dev/keycloak/spi/` is a committed binary (source is on Codeberg).
+- Dev login for the app: `charlie` / `charlie` (admin) — all seed users use their username as password.
 - The Debezium connector in `dev/kafka-connectors/quarkus-db/` reads the backend's outbox table —
   the backend side of the outbox is documented in [../app/monolith/AGENTS.md](../app/monolith/AGENTS.md);
   change both together.
