@@ -8,7 +8,6 @@ package io.github.lorenzo_serchi.projectmanager.core.application.mappers.request
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.spi.CDI;
 import jakarta.inject.Inject;
 import java.util.Objects;
 import java.util.Set;
@@ -37,15 +36,27 @@ public class RequestMapper {
   private final UserMapper userMapper;
   private final RequestStatusMapper requestStatusMapper;
   private final PageMapper pageMapper;
+  private final AssignmentProgressReviewRequestMapper progressReviewMapper;
+  private final TeamJoinRequestMapper teamJoinMapper;
+  private final TaskAssignmentRequestMapper taskAssignmentMapper;
+  private final TeamVerificationRequestMapper teamVerificationMapper;
 
   @Inject
   public RequestMapper(
       @Nonnull UserMapper userMapper,
       @Nonnull RequestStatusMapper requestStatusMapper,
-      @Nonnull PageMapper pageMapper) {
+      @Nonnull PageMapper pageMapper,
+      @Nonnull AssignmentProgressReviewRequestMapper progressReviewMapper,
+      @Nonnull TeamJoinRequestMapper teamJoinMapper,
+      @Nonnull TaskAssignmentRequestMapper taskAssignmentMapper,
+      @Nonnull TeamVerificationRequestMapper teamVerificationMapper) {
     this.userMapper = userMapper;
     this.requestStatusMapper = requestStatusMapper;
     this.pageMapper = pageMapper;
+    this.progressReviewMapper = progressReviewMapper;
+    this.teamJoinMapper = teamJoinMapper;
+    this.taskAssignmentMapper = taskAssignmentMapper;
+    this.teamVerificationMapper = teamVerificationMapper;
   }
 
   /**
@@ -81,25 +92,13 @@ public class RequestMapper {
     final B requestDtoBuilder =
         switch (request.getType()) {
           case ASSIGNMENT_PROGRESS_REVIEW ->
-              CDI.current()
-                  .select(AssignmentProgressReviewRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder((AssignmentProgressReviewRequest) request);
+              progressReviewMapper.toAppDtoBuilder((AssignmentProgressReviewRequest) request);
           case TEAM_JOIN ->
-              CDI.current()
-                  .select(TeamJoinRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder((TeamJoinRequest) request);
+              teamJoinMapper.toAppDtoBuilder((TeamJoinRequest) request);
           case TASK_ASSIGNMENT ->
-              CDI.current()
-                  .select(TaskAssignmentRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder((TaskAssignmentRequest) request);
+              taskAssignmentMapper.toAppDtoBuilder((TaskAssignmentRequest) request);
           case TEAM_VERIFICATION ->
-              CDI.current()
-                  .select(TeamVerificationRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder((TeamVerificationRequest) request);
+              teamVerificationMapper.toAppDtoBuilder((TeamVerificationRequest) request);
         };
     return doToAppDto(requestDtoBuilder, request, domainCapabilities, fieldsToInclude);
   }
@@ -143,25 +142,13 @@ public class RequestMapper {
     final B requestDtoBuilder =
         switch (entityDto) {
           case AssignmentProgressReviewRequestEntityDto assignmentProgressReviewRequestEntityDto ->
-              CDI.current()
-                  .select(AssignmentProgressReviewRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder(assignmentProgressReviewRequestEntityDto);
+              progressReviewMapper.toAppDtoBuilder(assignmentProgressReviewRequestEntityDto);
           case TaskAssignmentRequestEntityDto taskAssignmentRequestEntityDto ->
-              CDI.current()
-                  .select(TaskAssignmentRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder(taskAssignmentRequestEntityDto);
+              taskAssignmentMapper.toAppDtoBuilder(taskAssignmentRequestEntityDto);
           case TeamJoinRequestEntityDto teamJoinRequestEntityDto ->
-              CDI.current()
-                  .select(TeamJoinRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder(teamJoinRequestEntityDto);
+              teamJoinMapper.toAppDtoBuilder(teamJoinRequestEntityDto);
           case TeamVerificationRequestEntityDto teamVerificationRequestEntityDto ->
-              CDI.current()
-                  .select(TeamVerificationRequestMapper.class)
-                  .get()
-                  .toAppDtoBuilder(teamVerificationRequestEntityDto);
+              teamVerificationMapper.toAppDtoBuilder(teamVerificationRequestEntityDto);
         };
     return requestDtoBuilder
         .id(entityDto.requestId().toString())
