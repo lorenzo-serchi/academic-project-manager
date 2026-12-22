@@ -27,8 +27,10 @@ Prefer established standards over custom conventions — this rule applies to th
 Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.0/)):
 
 - Keep each commit to one logical change that builds on its own.
-- Format: `type(scope): subject` — scope optional, free-form kebab-case (prefer module-map names
-  like `space`, `task`, or areas like `api`, `persistence`, `domain`, `ui`, `infra`).
+- Format: `type(scope): subject`, with the scope in kebab-case. Choose it deliberately: name the
+  most specific module or area that covers the whole commit (e.g. `space`, `persistence`,
+  `agents`). Check `git log` first and reuse an existing scope if one fits. Leave it out only when
+  no single area covers the commit.
 - Types: `feat` and `fix` (normative) plus `revert`, `build`, `ci`, `chore`, `docs`, `perf`,
   `refactor`, `style`, `test` (allowed extensions). No custom types — infra/deployment changes
   use `build` or `chore`.
