@@ -23,6 +23,8 @@ Repo-wide rules (SPDX headers, generated code, keeping AGENTS.md files updated):
 ./mvnw verify        # unit + integration tests (*IT.java, failsafe; Testcontainers, P6Spy query counting)
 ```
 
+Builds are reproducible (rules in [../../AGENTS.md](../../AGENTS.md)).
+
 Dependency updates are manual, separate commits:
 
 ```shell

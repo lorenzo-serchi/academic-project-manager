@@ -61,6 +61,20 @@ Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.
 | `infra/`              | Dev and staging infrastructure                                                    | [AGENTS.md](infra/AGENTS.md)        |
 | `.agents/skills/`     | Agent skills (agentskills.io standard) — workflow instructions loaded on demand    | —                                  |
 
+## Reproducible builds
+
+The same commit must produce the same artifacts. Do not undo any of this without asking:
+
+- **Pinned versions.** Everything is pinned exactly: Maven dependencies and plugins via `pom.xml`
+  properties, npm via the committed `package-lock.json` (`npm ci`), docker images and Python packages
+  by exact tag or version. Never use `latest`, ranges or unversioned entries.
+- **No automatic updates.** Version updates are manual, separate commits (commands in
+  [app/monolith/AGENTS.md](app/monolith/AGENTS.md)). No build step may change versions.
+- **Fixed archive timestamp.** `project.build.outputTimestamp` in `app/monolith/pom.xml` is constant on
+  purpose.
+- **`THIRD_PARTY`.** Every monolith build regenerates `app/monolith/src/main/resources/META-INF/THIRD_PARTY`;
+  commit it with any dependency addition, removal or update.
+
 ## Rules for all areas
 
 - **Licensing**: every new file must carry the SPDX header — [REUSE.toml](REUSE.toml) defines the
