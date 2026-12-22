@@ -117,3 +117,7 @@ The same commit must produce the same artifacts. Do not undo any of this without
   and how is documented in the area files (currently only the frontend API client — see
   [app/frontend/AGENTS.md](app/frontend/AGENTS.md)).
 - When you change something an `AGENTS.md` describes, update that file in the same commit.
+
+## Planning
+
+- When grilling, ask one question at a time.
