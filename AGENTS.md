@@ -26,6 +26,7 @@ Prefer established standards over custom conventions — this rule applies to th
 
 Conventional Commits v1.0.0 ([spec](https://www.conventionalcommits.org/en/v1.0.0/)):
 
+- Keep each commit to one logical change that builds on its own.
 - Format: `type(scope): subject` — scope optional, free-form kebab-case (prefer module-map names
   like `space`, `task`, or areas like `api`, `persistence`, `domain`, `ui`, `infra`).
 - Types: `feat` and `fix` (normative) plus `revert`, `build`, `ci`, `chore`, `docs`, `perf`,
